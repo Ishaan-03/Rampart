@@ -62,7 +62,7 @@ Start with one repository. A small success is easier to copy than a big plan.
 | For | DevSecOps, cloud security |
 | Level | Intern-ready, with a contact for each secret that must be replaced |
 | Time | Half a day for the pilot, then about one hour per repository |
-| Risk | The scan is read-only. Replacing secrets changes production |
+| Risk | The Gitleaks scan is read-only. Replacing secrets changes production |
 | Tools | GitHub secret scanning if you have it, or Gitleaks for free |
 
 ## Before you start
@@ -106,7 +106,7 @@ Look, sort, kill, block. In that order.
 
 <Step id="pick-pilot" title="1. Pick a pilot and a safe place for the results" time="30 min">
 
-**Do:** choose one active repository with a friendly team. Agree where the findings go. A private ticket queue with few readers is a good place.
+**Do (Rampart practice):** choose one active repository with a friendly team. Agree where the findings go. A private ticket queue with few readers is a good place.
 
 **Why:** a findings report in a shared chat is a second leak.
 
@@ -118,32 +118,38 @@ Look, sort, kill, block. In that order.
 
 ### Understand
 
-<Step id="scan-history" title="2. Scan the whole history" time="30 min">
+<Step id="scan-history" title="2. Scan the whole history" time="30 min" changesState>
 
 **Do:** scan all commits, not only the current files. Hide the secret values in the output.
 
 **Why:** OWASP points out that a secret that was pushed once stays in the history, for everyone who can read the repository [s7].
 
-**With GitHub:** switch on secret scanning in the repository's security settings. It scans the full history on all branches [s1]. It is free for public repositories. Private ones need a paid plan [s3].
+**With GitHub:** switch on secret scanning in the repository's security settings. It scans the full history on all branches [s1]. It is free for public repositories. Private ones need a paid plan [s3]. Tell the owner first: for a public repository, GitHub also reports some leaked secrets to the company that issued them, and that company may switch them off [s1].
 
 **With Gitleaks (free, runs on your machine):**
 
-<Evidence caption="Gitleaks 8, read-only">
+<Evidence caption="Gitleaks 8, reads only. The report goes one folder above the repository">
 
 ```bash
-gitleaks git --redact --report-format json --report-path findings.json .
+gitleaks git --redact --report-format json --report-path ../findings.json .
 gitleaks dir --redact .
 ```
 
 </Evidence>
 
-The first command reads the Git history. The second reads the files as they are now, including files that Git ignores [s5].
+The first command reads the Git history. The second reads the files as they are now, including files that Git ignores [s5]. Gitleaks now gets security fixes only [s5]. It still does this job.
 
 **Evidence to save:** the report, the tool version and the date. Keep the report out of the repository.
 
-**Check:** plant a harmless fake key on a test branch and see if the tool finds it.
+**Check:** make a test branch that you do not push. Put a harmless fake key in a file, commit it and scan again. Example keys from manuals do not work for this test, because Gitleaks skips AWS keys that end in `EXAMPLE`. Rampart practice: write one own rule for a made-up format such as `TESTSECRET-` plus ten digits, and test with that. Never use a real key.
 
 **Pitfall:** without `--redact`, the report holds the secrets in clear text.
+
+<Rollback>
+
+The Gitleaks scan changes nothing. Delete the test branch. Secret scanning on GitHub is switched off on the same settings page. A report that already went to a provider cannot be taken back.
+
+</Rollback>
 
 </Step>
 
@@ -158,17 +164,20 @@ The first command reads the Git history. The second reads the files as they are 
 | Dead | Already replaced or expired | Close it with the reason |
 | Not a secret | Example value or random text | Close it, and tune the rule |
 
-**Why:** GitHub gives the same advice. High risk means still active, in a public repository, or a production credential [s3].
+**Why:** the four labels are Rampart practice. GitHub is stricter: a secret that still works, is in a public repository or belongs to production is high risk [s3].
 
-**How to know if it is live:** some alerts show a validity status. The provider is always the most reliable source [s3]. For an AWS key, `aws iam get-access-key-last-used` helps:
+**How to know if it is live:** some alerts show a validity status. The provider is always the most reliable source [s3]. For an AWS key, use two commands:
 
 <Evidence caption="AWS CLI, read-only">
 
 ```bash
 aws iam get-access-key-last-used --access-key-id AKIAIOSFODNN7EXAMPLE
+aws iam list-access-keys --user-name USER-FROM-THE-FIRST-ANSWER
 ```
 
 </Evidence>
+
+The first one names the user and the last use. The second one shows if the key is `Active` or `Inactive`. A key that nobody used for a year can still work.
 
 **Check:** every "live and serious" finding has a name next to it.
 
@@ -198,7 +207,9 @@ aws iam get-access-key-last-used --access-key-id AKIAIOSFODNN7EXAMPLE
 
 <Rollback>
 
-Keep the old secret switched off, not deleted, until one full cycle has passed. If something breaks, switch it back on for a short time, fix the forgotten user and switch it off again. If the secret was misused, never switch it back on.
+Test the program with the new secret **before** you turn off the old one. That is your real way back.
+
+Some providers can pause a secret. An AWS access key can be set to inactive and back. There, keep the old one paused until one full cycle has passed, then delete it (Rampart practice). Many providers can only revoke, and that is final. Never switch a secret on again if it was public or misused.
 
 </Rollback>
 
@@ -209,7 +220,7 @@ Keep the old secret switched off, not deleted, until one full cycle has passed. 
 **Do:** add three gates, from early to late.
 
 1. **On the laptop:** a pre-commit hook. It is fast and private, but a developer can skip it.
-2. **At the push:** push protection. GitHub blocks the push before the secret reaches the repository [s2].
+2. **At the push:** push protection. GitHub blocks the push before the secret reaches the repository [s2]. By default, anyone who may write to the repository can pass it by giving a reason, so read those alerts [s2]. For private repositories it needs a paid plan [s2].
 3. **In the pipeline:** a scan of each pull request. It catches what the first two missed.
 
 <Evidence caption=".pre-commit-config.yaml, use the current release number">
@@ -224,6 +235,8 @@ repos:
 
 </Evidence>
 
+The file alone does nothing. Each developer runs `pre-commit install` once in their copy of the repository [s5].
+
 <Evidence caption="Pipeline step, example. Compares only the new commits of a pull request">
 
 ```bash
@@ -232,15 +245,17 @@ gitleaks git --redact --log-opts="origin/main..HEAD" .
 
 </Evidence>
 
-**Dry run:** let the pipeline step report without failing for one week. Read what it finds, tune it, then make it block.
+The pipeline must download the full history first. In `actions/checkout` that is `fetch-depth: 0`. Otherwise `origin/main` is missing.
 
-**Check:** try to push the harmless fake key from step 2. The push must fail with a message that a developer can understand.
+**Dry run:** add `--exit-code 0` for one week. Then the step reports and does not fail. Read what it finds, tune it, and take the option away to make it block.
+
+**Check:** open a pull request with the fake key from step 2. The pipeline step must fail, with a message that a developer can understand. Push protection knows only certain patterns, so it lets your made-up format pass unless you add it as a custom pattern.
 
 **Pitfall:** the ready-made Gitleaks action asks organisations for a licence key. The command line tool does not [s5]. If you use any third-party action, pin it to a full commit SHA.
 
 <Rollback>
 
-Remove the hook file, turn push protection off in the settings, or set the pipeline step back to "report only". Tell the team when you do, because the gate is open again.
+Run `pre-commit uninstall` and remove the hook file, turn push protection off in the settings, or set the pipeline step back to "report only". Tell the team when you do, because the gate is open again.
 
 </Rollback>
 
@@ -248,12 +263,12 @@ Remove the hook file, turn push protection off in the settings, or set the pipel
 
 <Step id="baseline" title="6. Freeze the old findings in a baseline" time="20 min">
 
-**Do:** save the findings you have already handled as a baseline, so that the tool reports only new ones [s5].
+**Do:** go through `findings.json` once more. Each finding must be closed, or have a ticket with an owner and a date. Only then use the report as a baseline, so that the tool shows only new findings [s5].
 
 <Evidence caption="Gitleaks 8, read-only">
 
 ```bash
-gitleaks git --redact --baseline-path findings.json --report-path new-findings.json .
+gitleaks git --redact --baseline-path ../findings.json --report-path ../new-findings.json .
 ```
 
 </Evidence>
@@ -262,7 +277,7 @@ gitleaks git --redact --baseline-path findings.json --report-path new-findings.j
 
 **Check:** a second run shows zero new findings.
 
-**Pitfall:** a baseline is a list of handled items. Never use it to hide live secrets.
+**Pitfall:** the baseline hides everything in it, live secrets too. From now on the ticket list is the only place where an open one is visible.
 
 </Step>
 
@@ -282,7 +297,7 @@ gitleaks git --redact --baseline-path findings.json --report-path new-findings.j
 
 **Do:** write a one-page summary, then repeat steps 2 to 7 for the next repository.
 
-**Two numbers are enough each week:** live secrets still open, and new secrets blocked.
+**Two numbers are enough each week (Rampart practice):** live secrets still open, and new secrets blocked.
 
 **Check:** the first number goes down every week.
 
@@ -328,7 +343,7 @@ Old keys open nothing, and new keys do not get in.
 - [ ] The full history of each repository in scope was scanned.
 - [ ] No live secret is left, or each one has an owner and a date.
 - [ ] The provider's logs were checked for each live and serious secret.
-- [ ] Push protection or a pipeline gate blocks a test key.
+- [ ] The gate stops a test key.
 - [ ] Developers know where secrets belong and how to report a false alarm.
 - [ ] The report is stored where only the right people can read it.
 
@@ -359,11 +374,11 @@ Next:         <next repository, date>
 Secret scanning, web-shop, 2026-12-15
 Scope:        All branches, history since 2021, Gitleaks 8
 Found:        37 findings, of which 2 live and serious, 3 live and small
-Fixed:        5 replaced at the provider, 32 closed (28 examples, 4 expired)
+Fixed:        4 replaced at the provider, 32 closed (28 examples, 4 expired)
 Misuse:       No unknown use of the 2 serious keys in the last 90 days.
               Older use cannot be checked, the logs do not go back further.
-Gate:         Push protection and pipeline step, tested on 2026-12-15
-Still open:   Old mail password, owner: web team, 2026-12-22
+Gate:         Pipeline step, tested on 2026-12-15
+Still open:   1 live and small: old mail password, web team, 2026-12-22
 Next:         mobile-api, 2026-12-17
 ```
 
@@ -380,7 +395,7 @@ The tool is the easy part. People and order are the hard part.
 - **Blocking everyone on day one.** Start with "report only", fix the noise, then block.
 - **Counting findings.** 300 example values matter less than one live database password.
 - **Rewriting history first.** It costs a lot and stops nobody who has a copy.
-- **Forgetting other places.** Secrets also hide in build logs, container images and wikis [s7].
+- **Forgetting other places.** Secrets also hide in build logs and container images [s7]. Rampart practice: look in wikis and chats too.
 
 ## Real breaches where this would have helped
 

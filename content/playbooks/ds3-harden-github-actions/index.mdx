@@ -7,7 +7,7 @@ difficulty: intern-ready
 timeBox: "Half a day per repository"
 risk: changes-production
 tools: [GitHub, zizmor, GitHub CLI]
-access: ["Read access to the repository", "Somebody who can review and merge a pull request", "Admin access for step 6, or a person who has it"]
+access: ["Read access to the repository", "Somebody who can review and merge a pull request", "Admin access for steps 4 and 9, or a person who has it"]
 role: [devsecops, cloud-platform]
 theme: [ci-cd, supply-chain]
 concept: [identity.ci-federation, secrets.store, supply.signing]
@@ -35,6 +35,10 @@ sources:
   - { id: s8, title: "Dependabot options reference", url: "https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference", publisher: GitHub, tier: primary-doc, opened: 2026-12-22, supports: ["cooldown"] }
   - { id: s9, title: "CICD-SEC-4: Poisoned Pipeline Execution", url: "https://github.com/OWASP/www-project-top-10-ci-cd-security-risks/blob/main/CICD-SEC-04-Poisoned-Pipeline-Execution.md", publisher: OWASP, tier: primary-doc, opened: 2026-12-22, supports: ["the main risk"] }
   - { id: s10, title: "GitHub Actions Supply Chain Attack", url: "https://unit42.paloaltonetworks.com/github-actions-supply-chain-attack/", publisher: Unit 42, tier: T3, published: 2025-03-20, supports: ["real example"] }
+  - { id: s11, title: "OpenID Connect reference", url: "https://docs.github.com/en/actions/reference/security/oidc", publisher: GitHub, tier: primary-doc, opened: 2026-12-22, supports: ["id-token permission"] }
+  - { id: s12, title: "Enforcing lockfiles for action dependencies", url: "https://docs.github.com/en/actions/how-tos/administer/enforce-workflow-lockfiles", publisher: GitHub, tier: primary-doc, opened: 2026-12-22, supports: ["Evaluate mode needs Enterprise Cloud", "verify before you switch it on"] }
+  - { id: s13, title: "gh-actions-lock README", url: "https://github.com/github/gh-actions-lock", publisher: GitHub, tier: primary-doc, opened: 2026-12-22, supports: ["commands", "supported products"] }
+  - { id: s14, title: "zizmor audit rules", url: "https://github.com/zizmorcore/zizmor/blob/main/docs/audits.md", publisher: zizmor, tier: primary-doc, opened: 2026-12-22, supports: ["unpinned-uses and lockfiles"] }
 status: published
 ---
 
@@ -63,7 +67,7 @@ One repository, half a day, and one or two small pull requests at the end.
 | For | DevSecOps, cloud platform |
 | Level | Intern-ready. A teammate reviews your pull request |
 | Time | Half a day per repository |
-| Risk | Steps 1 to 3 only read. Later steps can break a build |
+| Risk | Steps 1 to 3 only read. The other steps can break a build |
 | Tools | GitHub, zizmor (free), GitHub CLI |
 
 ## Before you start
@@ -108,22 +112,25 @@ First make a list. Then fix the most dangerous thing first. Each fix is a small 
 
 **Do:** open each file in `.github/workflows` and fill in one line per workflow.
 
-| Workflow | Trigger | Runs outside code? | Secrets | Token rights | Third-party Actions |
-|---|---|---|---|---|---|
-| ci.yml | pull_request | Yes | None | Not set | 4 |
-| deploy.yml | push to main | No | CLOUD_KEY | Not set | 2 |
+| Workflow | Trigger | Runs outside code? | Secrets | Token rights | Third-party Actions | Runs on |
+|---|---|---|---|---|---|---|
+| ci.yml | pull_request | Yes | None | Not set | 4 | GitHub's machine |
+| deploy.yml | push to main | No | CLOUD_KEY | Not set | 2 | Our own machine |
 
 **Why:** you cannot protect a robot if you do not know what it holds.
 
 <Evidence caption="Shell, read-only">
 
 ```bash
-grep -rnE "^on:|pull_request_target|workflow_run|issue_comment" .github/workflows
-grep -rnoE "secrets\.[A-Za-z_]+" .github/workflows | sort -u
-grep -rnE "uses: +[^ .]+@" .github/workflows
+grep -rnE -A8 "^['\"]?on['\"]?:" .github/workflows
+grep -rnE "secrets(\.|\[|: *inherit)" .github/workflows
+grep -rnE "uses:|runs-on:" .github/workflows
+grep -rnE -A4 "permissions:" .github/workflows
 ```
 
 </Evidence>
+
+The first command shows each trigger with the eight lines after it. A longer list is cut off there, so open the file if the block goes on. A `uses:` line can call an Action or a whole workflow from another repository. `secrets: inherit` hands all secrets to that workflow.
 
 **Check:** each workflow has an owner who can say why it exists.
 
@@ -150,6 +157,8 @@ With `--offline` it needs no GitHub token. Some checks need the network, for exa
 
 **Evidence to save:** the output before your changes. You will compare it at the end.
 
+The order is Rampart practice.
+
 **Pitfall:** the tool reads files, it does not run them [s6]. It cannot see repository settings. A clean result is a good start and not a proof.
 
 </Step>
@@ -162,20 +171,47 @@ With `--offline` it needs no GitHub token. Some checks need the network, for exa
 
 **Why:** these triggers run with your secrets, even when the pull request comes from a stranger [s4]. If the job then builds or tests that code, the stranger can read the secrets. OWASP calls this poisoned pipeline execution [s9].
 
-**The safe pattern has two parts:**
+**Look at the machine too.** A job that builds outside code on your own machine is open, even without secrets. GitHub says that public repositories should almost never use such self-hosted runners, because anyone can open a pull request there [s1].
 
-1. The job that builds outside code uses the trigger `pull_request`. For a fork, it gets a read-only token and no secrets [s4].
-2. A separate job does the part that needs rights, and never runs the outside code.
-
-**Check:** no workflow has both outside code and secrets.
+**Check:** each workflow has a yes or a no in the column "Runs outside code?", and you know which ones also hold secrets.
 
 **Pitfall:** GitHub now blocks `pull_request_target` in public repositories by default. That policy does not cover private repositories, or places where somebody has set another policy [s4].
 
-**Stop here if** you find a workflow that is open to this today and holds real secrets. Tell your lead before you write it in a public ticket.
+**Stop here if** you find a workflow that is open to this today and holds real secrets. Tell your lead before you write it in a public ticket. Step 4 closes it, together with your lead.
 
 </Step>
 
-<Step id="least-privilege" title="4. Make the token small" time="30 min" changesState>
+<Step id="split-workflow" title="4. Split the workflow that mixes both" time="1 to 2 hours" changesState>
+
+**Do this only for** a workflow that runs outside code next to secrets. If you have none, go to step 5.
+
+1. **Close it now.** With your lead's approval, switch the workflow off in the Actions tab, or with the first command below.
+2. **Replace the secrets it could read.** Assume that somebody else saw the door too (Rampart practice).
+3. **Split it in two.** The part that builds outside code uses the trigger `pull_request`. For a fork, it gets a read-only token and no secrets [s4]. A separate workflow does the part that needs rights, and never runs the outside code.
+4. **Switch it on again** with the second command.
+
+<Evidence caption="GitHub CLI. Changes state">
+
+```bash
+gh workflow disable preview.yml
+gh workflow enable preview.yml
+```
+
+</Evidence>
+
+**Dry run:** try the new version in a test repository without real secrets. Open a normal, harmless pull request from a second account.
+
+**Check:** the run of that pull request shows a read-only token and no secrets. No workflow has both outside code and secrets.
+
+<Rollback>
+
+Never go back to the old version, because that opens the door again. If the new one fails, switch the workflow off with `gh workflow disable` and do the job by hand until it is fixed.
+
+</Rollback>
+
+</Step>
+
+<Step id="least-privilege" title="5. Make the token small" time="30 min" changesState>
 
 **Do:** set the token to read-only at the top of the file. Add rights only in the job that needs them.
 
@@ -207,7 +243,7 @@ Revert the pull request. The old rights are back with the next run.
 
 </Step>
 
-<Step id="pin-actions" title="5. Fix the version of each Action" time="45 min" changesState>
+<Step id="pin-actions" title="6. Fix the version of each Action" time="45 min" changesState>
 
 **Do:** choose one of two ways.
 
@@ -219,10 +255,12 @@ Revert the pull request. The old rights are back with the next run.
 ```bash
 gh extension install github/gh-actions-lock
 gh actions-lock
-git diff
+git add .github && git diff --staged
 ```
 
 </Evidence>
+
+The tool works with github.com and Enterprise Cloud, and not with Enterprise Server [s13]. If your plan does not offer lockfiles, pin by hand.
 
 <Evidence caption="Pinning by hand, example with an invented SHA">
 
@@ -234,9 +272,13 @@ git diff
 
 **Why:** a label can be moved to other code, a commit cannot. The lockfile also refuses a commit that exists only in a fork [s2].
 
-**Then switch on updates.** Let Dependabot propose new versions. Use its `cooldown` setting, so that a brand-new version waits some days before it reaches you [s8]. Security updates are not delayed by it [s8].
+**Then switch on updates.** Let Dependabot propose new versions. Use its `cooldown` setting, so that a brand-new version waits some days before it reaches you [s8]. Security updates are not delayed by it [s8]. One gap stays: Dependabot sends no security alert for an Action that is pinned to a SHA [s1]. Follow the advisories of the Actions that you pin.
 
-**Check:** the scanner no longer reports `unpinned-uses`. Read the whole diff, because the extension also edits the workflow files [s3].
+**Check a lockfile** with `gh actions-lock --verify`. It fails when an Action is not covered. The scanner cannot check this for you: its `unpinned-uses` rule skips workflows with a lockfile [s14].
+
+**Check pinning by hand** with the scanner. It no longer reports `unpinned-uses`.
+
+Read the whole diff in both cases, because the extension also edits the workflow files [s3].
 
 **Pitfall:** a lockfile does not cover reusable workflows from other repositories. Pin those by hand [s2].
 
@@ -248,7 +290,7 @@ Revert the pull request. The workflows follow the labels again.
 
 </Step>
 
-<Step id="remove-secrets" title="6. Remove stored cloud keys" time="1 to 2 hours" changesState>
+<Step id="remove-secrets" title="7. Remove stored cloud keys" time="1 to 2 hours" changesState>
 
 **Do:** let the workflow prove who it is with OIDC, and give it a cloud role that only this repository and branch can use.
 
@@ -256,21 +298,37 @@ Revert the pull request. The workflows follow the labels again.
 
 <Equivalents concept="identity.ci-federation" />
 
+The job also needs one right in the workflow file. Without it, GitHub does not hand out the proof [s11]:
+
+<Evidence caption="Workflow file, example">
+
+```yaml
+jobs:
+  deploy:
+    permissions:
+      contents: read
+      id-token: write
+```
+
+</Evidence>
+
+**Dry run:** use a test branch and a cloud role that can only read. Change nothing about the old key yet.
+
 **Check two things:** the deploy works, and the same role is refused from another branch.
 
-**Then** delete the old key from the repository secrets and switch it off in the cloud, as in [the leaked key playbook](/playbooks/cs3-leaked-access-key/).
+**Then** set the old key to inactive in the cloud, as in [the leaked key playbook](/playbooks/cs3-leaked-access-key/). Leave it in the repository secrets for now, because GitHub never shows a stored secret again. After one release without problems, delete it in both places (Rampart practice).
 
 **Pitfall:** a trust rule that accepts every repository of the organisation, or every branch, is too wide.
 
 <Rollback>
 
-Keep the old key inactive, not deleted, for one release cycle. If the new way fails, switch the key back on for a short time and fix the role.
+Until you delete the old key, the way back is short: set it to active in the cloud and revert the change in the workflow. Fix the role, then try again.
 
 </Rollback>
 
 </Step>
 
-<Step id="untrusted-input" title="7. Treat names and titles as foreign text" time="30 min" changesState>
+<Step id="untrusted-input" title="8. Treat names and titles as foreign text" time="30 min" changesState>
 
 **Do:** look for `github.event` or a branch name inside a `run:` block. Put the value in an environment variable first, and use the variable in quotes.
 
@@ -299,27 +357,27 @@ Revert the pull request. The change is small and local.
 
 ### Verify and keep it that way
 
-<Step id="guard-settings" title="8. Lock the doors for the future" time="45 min" changesState>
+<Step id="guard-settings" title="9. Lock the doors for the future" time="45 min" changesState>
 
 **Do:** with an administrator, set these rules.
 
 1. The default token right is read-only.
-2. Only listed Actions may run.
-3. A policy asks for a lockfile or for full commit SHAs. Start it in **Evaluate** mode, which only shows what it would block [s7].
+2. Only listed Actions may run. There is no trial mode, so first write the list from step 1. With a lockfile, list full SHAs or a wildcard. An entry with a label no longer matches [s3].
+3. A policy asks for a lockfile, or a setting asks for full commit SHAs. The policy can start in **Evaluate** mode, which only shows what it would block [s7]. That mode needs GitHub Enterprise Cloud [s12]. Without it, run `gh actions-lock --verify` in each repository first.
 4. A `CODEOWNERS` line asks for your team's review when a file in `.github/workflows` changes [s1].
 5. The scanner runs on each pull request.
 
-**Check:** open a test pull request that adds an Action with a label. The scanner should complain.
+**Check:** open a test pull request that adds an Action with a label. With a lockfile, `gh actions-lock --verify` must fail. With pinning by hand, the scanner must complain.
 
 <Rollback>
 
-Set the policy back to Evaluate, or turn the setting off. Write down who did it and until when.
+Turn the policy or the setting off, or set the policy back to Evaluate if you have that mode. Write down who did it and until when.
 
 </Rollback>
 
 </Step>
 
-<Step id="report-hardening" title="9. Show the before and after" time="20 min">
+<Step id="report-hardening" title="10. Show the before and after" time="20 min">
 
 **Do:** run the scanner again and write the short report below.
 
@@ -336,7 +394,7 @@ The dangerous mix is a stranger's code plus your secrets. Everything else can wa
 </Simple>
 
 - **Can outside code run next to secrets?**
-  - *Yes:* tell your lead now, split the workflow, and replace those secrets. Assume that somebody else saw it too.
+  - *Yes:* tell your lead now. Then do step 4 together: close it, replace the secrets, split it.
   - *No:* go on with the token rights.
 - **Did your change break a build?**
   - *Yes:* revert first, then read the error. One missing right is the usual reason.
@@ -364,7 +422,7 @@ The robot has only the keys it needs, and nobody can change its note in secret.
 </Simple>
 
 - [ ] Each workflow has an owner, a known trigger and a known list of secrets.
-- [ ] No job has both outside code and secrets.
+- [ ] No job has both outside code and secrets, and no outside code runs on our own machines.
 - [ ] The token is read-only by default.
 - [ ] Each third-party Action is fixed by a lockfile or a full commit SHA.
 - [ ] Updates come as pull requests, after a waiting time.

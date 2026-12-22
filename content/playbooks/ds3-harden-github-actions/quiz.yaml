@@ -28,9 +28,9 @@ questions:
       - { text: "A stranger writes the title, and it can become part of the command", correct: true, why: "Put it in an environment variable and use the variable in quotes." }
       - { text: "GitHub does not allow titles in scripts", why: "It allows them. That is why you have to be careful." }
   - id: evaluate-mode
-    question: "Why do you start a new policy in Evaluate mode?"
+    question: "Your plan has Evaluate mode. Why do you start a new policy with it?"
     section: "Steps"
     options:
       - { text: "It shows what would be blocked without breaking builds", correct: true, why: "You fix the surprises first and then switch it on." }
-      - { text: "It is the only mode on the free plan", why: "The reason is safety, not price." }
+      - { text: "It makes the workflows run faster", why: "Speed does not change. The mode is there to test a rule." }
       - { text: "It repairs the workflows by itself", why: "It only reports. You do the repairs." }

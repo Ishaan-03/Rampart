@@ -4,7 +4,7 @@ nodes:
   - { id: scanner, type: step, step: run-scanner }
   - { id: triggers, type: step, step: risky-triggers }
   - { id: exposed, type: decision, label: "Can outside code run next to secrets?" }
-  - { id: tell, type: stop, label: "Tell your lead, split the workflow, replace the secrets" }
+  - { id: split, type: step, step: split-workflow }
   - { id: token, type: step, step: least-privilege }
   - { id: pin, type: step, step: pin-actions }
   - { id: keys, type: decision, label: "Is a cloud key stored in the repository?" }
@@ -17,7 +17,8 @@ edges:
   - { from: listing, to: scanner }
   - { from: scanner, to: triggers }
   - { from: triggers, to: exposed }
-  - { from: exposed, to: tell, when: "yes" }
+  - { from: exposed, to: split, when: "yes, and your lead knows" }
+  - { from: split, to: token }
   - { from: exposed, to: token, when: "no" }
   - { from: token, to: pin }
   - { from: pin, to: keys }
@@ -31,6 +32,7 @@ drill:
   wrong_moves:
     - { at: scanner, move: "The scanner is green, so stop here", feedback: "The tool reads files only. It cannot see repository settings or judge if a workflow makes sense." }
     - { at: triggers, move: "Leave the risky trigger, because no attack has happened so far", feedback: "Anyone can open a pull request at any time. Split outside code from secrets now." }
+    - { at: split, move: "Go back to the old workflow, because the new one fails", feedback: "That opens the door again. Switch the workflow off and do the job by hand until it works." }
     - { at: token, move: "Give the whole workflow write rights, so that no job fails", feedback: "Then a single bad step can change your code. Give the right only to the job that needs it." }
     - { at: pin, move: "Replace the label v3 with the newer label v4", feedback: "Both are labels that can be moved. Use a lockfile or the full commit SHA." }
-    - { at: guard, move: "Switch the new policy to block for all repositories today", feedback: "Start in Evaluate mode. It shows what would break before anything breaks." }
+    - { at: guard, move: "Switch the new policy to block for all repositories today", feedback: "First find out what would break: with Evaluate mode if your plan has it, or with a check in each repository." }

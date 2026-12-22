@@ -31,7 +31,7 @@ edges:
 drill:
   wrong_moves:
     - { at: facts, move: "Install the bad version on your laptop to see what it does", feedback: "Now you are a victim too. Read the advisory. You only need names, versions and times." }
-    - { at: search, move: "Look for the package in package.json only", feedback: "Most packages come in through other packages. Read the lock file with npm ls --all." }
+    - { at: search, move: "Look for the package in package.json only", feedback: "Most packages come in through other packages. Read the lock file with npm ls --all --package-lock-only." }
     - { at: ran, move: "Delete the pipeline logs, because they may contain secrets", feedback: "Download them first. They are your only proof of what ran and what was printed." }
     - { at: rotate-all, move: "Update to the clean version and tell everyone that it is over", feedback: "The update stops new runs. Secrets that were read still work for the thief." }
     - { at: clean-build, move: "Remove the bad folder on the build server and continue", feedback: "You cannot know what else the code changed. Replace the machine." }

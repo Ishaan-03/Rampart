@@ -35,6 +35,10 @@ sources:
   - { id: s8, title: "Malware alerts", url: "https://docs.github.com/en/code-security/concepts/supply-chain-security/malware-alerts", publisher: GitHub, tier: primary-doc, opened: 2026-12-22, supports: ["automatic alerts and their limits"] }
   - { id: s9, title: "Eradicate, AWS Security Incident Response User Guide", url: "https://docs.aws.amazon.com/security-ir/latest/userguide/eradicate.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["replace instead of repair"] }
   - { id: s10, title: "npm config: min-release-age", url: "https://github.com/npm/cli/blob/latest/workspaces/config/lib/definitions/definitions.js", publisher: npm, tier: primary-doc, opened: 2026-12-22, supports: ["waiting time for new versions"] }
+  - { id: s11, title: "About GitHub Code Search", url: "https://docs.github.com/en/search-github/github-code-search/about-github-code-search", publisher: GitHub, tier: primary-doc, opened: 2026-12-22, supports: ["generated and large files are left out", "default branch only"] }
+  - { id: s12, title: "package.json, overrides", url: "https://github.com/npm/cli/blob/latest/docs/lib/content/configuring-npm/package-json.md", publisher: npm, tier: primary-doc, opened: 2026-12-22, supports: ["replace the version of an indirect package"] }
+  - { id: s13, title: "npm changelog", url: "https://github.com/npm/cli/blob/v11.10.0/CHANGELOG.md", publisher: npm, tier: primary-doc, opened: 2026-12-22, supports: ["min-release-age since 11.10.0"] }
+  - { id: s14, title: "Viewing recent management events with the AWS CLI", url: "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events-cli.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["90 days", "one region", "management events only"] }
 status: published
 ---
 
@@ -104,7 +108,7 @@ Find it, stop it, replace the keys, clean up, learn. Save the evidence at each s
 
 </Simple>
 
-The steps follow the usual incident phases: analyse, contain, eradicate, recover and learn [s4].
+The order is Rampart practice: analyse, contain, eradicate, recover and learn. NIST treats incident response as a part of everyday risk management [s4]. So the last step, learning, counts as much as the first.
 
 ### Detect and analyse
 
@@ -112,7 +116,7 @@ The steps follow the usual incident phases: analyse, contain, eradicate, recover
 
 **Do:** from the official advisory, copy these facts into your notes: name, bad versions, good version, start and end time in UTC, and what the code does.
 
-**Why:** all later searches use these facts. Different sources often give different times. Take the widest window.
+**Why:** all later searches use these facts. Different sources often give different times. Rampart practice: take the widest window.
 
 **Also note how the code starts.** Some bad packages run at installation. Others run when a program imports them, so blocking install scripts does not help. The AsyncAPI packages of July 2026 were of the second kind [s3].
 
@@ -124,32 +128,47 @@ The steps follow the usual incident phases: analyse, contain, eradicate, recover
 
 **Do:** search all repositories, also for packages that come in through another package.
 
-<Evidence caption="npm, read-only. Run it in each project">
+<Evidence caption="npm and Git, read-only. Run it in a copy of each repository">
 
 ```bash
 npm ls PACKAGE-NAME --all --package-lock-only
-npm explain PACKAGE-NAME
-git log --oneline -5 -- package-lock.json
+git log --all --date=iso --format='%h %ad %D %s' -- package-lock.json
+git show COMMIT:package-lock.json | grep -A2 'node_modules/PACKAGE-NAME"'
 ```
 
 </Evidence>
 
-The first command reads the lock file and installs nothing. The second shows which of your packages pulls it in [s5].
+- The first command reads today's lock file, shows the package and what pulls it in, and installs nothing.
+- The second lists each change of the lock file on all branches, with its date. Take the last change before the window and every change inside it.
+- The third shows which version the lock file had after one of those changes.
 
-<Evidence caption="GitHub code search, read-only">
+`npm explain` is not for this step. It reads the installed files, so in a fresh copy it finds nothing [s5].
+
+<Evidence caption="GitHub code search, read-only. For a first idea, not for a no">
 
 ```text
-org:YOUR-ORG path:package-lock.json "PACKAGE-NAME"
+org:YOUR-ORG path:package.json "PACKAGE-NAME"
 org:YOUR-ORG path:.github/workflows "OWNER/ACTION-NAME"
 ```
 
 </Evidence>
 
-**Look at other branches too.** Wiz gave this advice for the tj-actions case, because a workflow can run on any branch [s2]. Code search reads the default branch only.
+**An empty search is not a "no".** Code search leaves out generated files and files over 350 KiB, so lock files are missing. It also reads the default branch only [s11]. And it does not see an Action that another Action uses.
+
+**Look at other branches too.** Wiz gave this advice for the tj-actions case, because a workflow can run on any branch [s2]. This command searches every branch of one repository:
+
+<Evidence caption="Git, read-only">
+
+```bash
+git grep -n "OWNER/ACTION-NAME" \
+  $(git for-each-ref --format='%(refname)' refs/remotes) -- .github
+```
+
+</Evidence>
 
 **Evidence to save:** the list of repositories with the version each one had in the window, and "not found" for the others.
 
-**Pitfall:** today's lock file shows today's version. Use `git log` to see which version you had during the window.
+**Pitfall:** a clean lock file is no proof for a build that uses `npm install`, `npx` or a global install. Those can fetch another version. Mark such a repository "unknown" and check the logs in step 3.
 
 **Helper:** GitHub can alert you to known bad packages, but a new one can take time to appear there [s8].
 
@@ -157,11 +176,11 @@ org:YOUR-ORG path:.github/workflows "OWNER/ACTION-NAME"
 
 <Step id="did-it-run" title="3. Find out if it ran, and where" time="30 min">
 
-**Do:** for each repository with a bad version, list the places where the code could run during the window.
+**Do:** for each repository with a bad or unknown version, list the places where the code could run during the window.
 
 | Place | How to check |
 |---|---|
-| Pipelines | List of runs between start and end time, and the log of the install step |
+| Pipelines | List of runs between start and end time. In each log, read the install step, and the part "Set up job" for the Actions that were downloaded |
 | Laptops | Ask the team who installed or updated in that window |
 | Production | Date of the last build and the version inside the image or the bundle |
 | Caches and mirrors | Internal package mirror, pipeline cache, base images |
@@ -170,7 +189,7 @@ org:YOUR-ORG path:.github/workflows "OWNER/ACTION-NAME"
 
 **Evidence to save:** download the run logs now. Logs expire, and somebody may delete them with the best intentions. Wiz advises to save them before you remove anything [s2].
 
-**Check:** each place has one of three labels: ran, did not run, unknown. Treat unknown as ran.
+**Check:** each place has one of three labels: ran, did not run, unknown. Rampart practice: treat unknown as ran.
 
 </Step>
 
@@ -178,19 +197,20 @@ org:YOUR-ORG path:.github/workflows "OWNER/ACTION-NAME"
 
 <Step id="stop-spread" title="4. Stop it from running again" time="20 min" changesState>
 
-**Do:** with the owner's approval, do these three things.
+**Do:** with the owner's approval, do these four things.
 
-1. Pause the pipelines that use the bad version.
-2. Block the version in your internal mirror, or pin the last good version in the project.
-3. Delete pipeline caches that may contain it.
+1. **Take affected machines off the network.** That means laptops and your own build machines where the code ran. The AsyncAPI packages left a lasting way back in on the machine [s3]. Do this with IT and the incident lead. Do not wipe anything yet.
+2. **Pause the pipelines** that use the bad version.
+3. **Block the version** in your internal mirror, or pin the last good version in the project. For a package that comes in through another one, npm has `overrides` in `package.json` [s12].
+4. **Clear the pipeline caches** that may contain it. Write down first what each cache held, because it is evidence.
 
 **Dry run:** test the pin on a branch first. `npm ci` installs exactly what the lock file says and stops if the files do not match [s6].
 
-**Check:** a new build shows the good version in its log.
+**Check:** after a test build on that branch, `npm ls PACKAGE-NAME --all` shows the good version. The machines from point 1 are offline.
 
 <Rollback>
 
-Start the pipelines again and remove the block. Do it only when the good version is in the lock file.
+Start the pipelines again and remove the block. Do it only when the good version is in the lock file. A machine goes back on the network after step 7, not before.
 
 </Rollback>
 
@@ -202,7 +222,7 @@ Start the pipelines again and remove the block. Do it only when the good version
 
 **Why:** CISA's advice in the tj-actions case was to treat the exposed secrets as compromised and replace them at once [s1].
 
-**Order:**
+**Order (Rampart practice), always from a clean machine:**
 
 1. Keys that can change production or publish your own packages.
 2. Keys that read customer data.
@@ -230,12 +250,20 @@ Never go back to the old secret. If the new one breaks something, fix the place 
 <Evidence caption="AWS CLI, read-only">
 
 ```bash
-aws cloudtrail lookup-events --region eu-west-3 \
-  --lookup-attributes AttributeKey=AccessKeyId,AttributeValue=AKIAIOSFODNN7EXAMPLE \
-  --start-time 2026-12-01T00:00:00Z --max-items 200
+for region in $(aws ec2 describe-regions --query 'Regions[].RegionName' --output text); do
+  echo "== $region"
+  aws cloudtrail lookup-events --region "$region" \
+    --lookup-attributes AttributeKey=AccessKeyId,AttributeValue=AKIAIOSFODNN7EXAMPLE \
+    --start-time 2026-12-01T00:00:00Z --output text \
+    --query 'Events[].[EventTime,EventSource,EventName]'
+done
 ```
 
 </Evidence>
+
+**An empty answer is not a "no" either.** This search covers 90 days of management events [s14]. It does not show who read a file in storage. It also does not follow a thief who used the key to get a new, temporary one. For both, use [the leaked key playbook](/playbooks/cs3-leaked-access-key/).
+
+**For other secrets:** read the audit log of your GitHub organisation for a stolen GitHub token, and the version list of your packages for a stolen registry token.
 
 **Also check your own releases.** If you publish packages or images, make sure that each release in the window was made by your team. Attackers use one victim to reach the next.
 
@@ -273,7 +301,7 @@ If the new build has problems, roll back to a build from **before** the window. 
 
 - Fix the versions of Actions, as in [Harden GitHub Actions](/playbooks/ds3-harden-github-actions/).
 - Use `npm ci` in all pipelines, so that a build never takes a new version by itself [s6, s7].
-- Wait some days before you take a new version. In npm the setting is called `min-release-age` [s10].
+- Wait some days before you take a new version. In npm the setting is called `min-release-age`, in days [s10]. It needs npm 11.10.0 or newer [s13]. Check with `npm --version`.
 - Turn off install scripts where you can [s7].
 - Keep fewer secrets in places where third-party code runs.
 
@@ -372,6 +400,7 @@ People love the word "updated". It answers a question that nobody asked.
 
 - **Updating and stopping there.** The stolen secrets still work.
 - **Searching only direct dependencies.** Most packages come in through other packages.
+- **Taking an empty search for a "no".** Know what the search cannot see.
 - **Checking the version of today** and not the version of the window.
 - **Deleting logs or packages before saving them.** You lose the proof of what happened.
 - **Putting new secrets on a dirty machine.** Then you replace them twice.

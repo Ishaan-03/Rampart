@@ -1,7 +1,7 @@
 cards:
   - { id: sauce, front: "Four questions after news of a poisoned package?", back: "Do we have it, which version, did it run, what could it read?", section: "The map" }
   - { id: unknown-is-yes, front: "You cannot find out if the bad code ran. What do you assume?", back: "That it ran.", section: "Steps" }
-  - { id: transitive, front: "Which npm command shows a package that came in through another one?", back: "npm ls NAME --all, or npm explain NAME.", section: "Steps" }
+  - { id: transitive, front: "Which npm command shows a package that came in through another one?", back: "npm ls NAME --all --package-lock-only. It reads the lock file and installs nothing.", section: "Steps" }
   - { id: logs-first, front: "What do you do before you delete anything?", back: "Save the logs and the list of versions.", section: "Steps" }
   - { id: replace-not-repair, front: "What do you do with a build machine that ran bad code?", back: "Replace it with a new one. Do not repair it.", section: "Steps" }
   - { id: min-age, front: "How do you make npm wait before it takes a new version?", back: "With the setting min-release-age, in days.", section: "Steps" }
