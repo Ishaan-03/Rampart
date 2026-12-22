@@ -59,6 +59,14 @@ test("the toggle changes the page and its diagrams, and survives a reload", asyn
   await expect(page.locator("html")).toHaveAttribute("data-theme", "night");
 });
 
+test("the theme menu stays closed until it can work", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto(CASE);
+  await expect(page.getByLabel("Theme")).toBeDisabled();
+  await context.close();
+});
+
 test("no drill appears inside a reading page", async ({ page }) => {
   for (const url of [CASE, PLAYBOOK]) {
     await visit(page, url);

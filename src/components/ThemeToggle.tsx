@@ -13,7 +13,9 @@ export function ThemeToggle() {
     <label className="tap gap-2 text-sm text-muted">
       <span>Theme</span>
       <select
-        className="min-h-11 rounded-md border border-line bg-surface px-2 text-text"
+        className="min-h-11 rounded-md border border-line bg-surface px-2 text-text disabled:opacity-100"
+        // A choice made before the script is ready would be lost, so the menu opens only when it works.
+        disabled={!mounted}
         value={mounted ? theme : "system"}
         onChange={(e) => setTheme(e.target.value)}
       >
