@@ -1,0 +1,9 @@
+flowchart TB
+  P["1. Work on production only<br/>from a managed device"]:::good --> L["2. Login bound<br/>to the device"]:::good
+  L --> T["3. Two people open<br/>a restore for one hour"]:::good
+  subgraph A["Trust boundary: backup account"]
+    T --> K["4. Key service decrypts<br/>key cannot be copied"]:::good
+    K --> B["5. Backups"]
+    B --> D["6. Alarm: read without<br/>an open restore"]:::good
+  end
+  X["Private accounts"] -. "7. no link" .- L

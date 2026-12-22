@@ -1,0 +1,8 @@
+flowchart TB
+  A["1. Developer laptop taken over<br/>code and locked keys copied ⊗"]:::fail --> B["2. Company sees it<br/>and ends the access"]:::good
+  A --> C["3. Next day: home computer<br/>of a senior engineer ⊗"]:::fail
+  C --> D["4. Keylogger reads the<br/>master password"]:::attacker
+  D --> E["5. Same password opens<br/>the company vault ⊗"]:::fail
+  E --> F["6. Backups are copied<br/>for over two months ⊗"]:::fail
+  F --> G["7. Threat detection<br/>raises an alarm"]:::good
+  F --> H["8. Content of vaults<br/>stays encrypted"]:::good

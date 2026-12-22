@@ -1,0 +1,11 @@
+flowchart TB
+  D["1. Developer laptop"] --> E["2. Development area<br/>code and encrypted keys"]
+  H["3. Private home computer<br/>of a senior engineer"]:::inferred --> V
+  subgraph C["Trust boundary: company vault"]
+    V["4. Vault entries of<br/>four engineers"] --> K["Keys for<br/>the backups"]
+  end
+  subgraph A["Trust boundary: cloud storage"]
+    B["5. Backups of<br/>customer data"]
+  end
+  K --> B
+  A --> G["6. Threat detection"]

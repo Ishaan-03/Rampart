@@ -1,0 +1,9 @@
+cards:
+  - { id: vault-word, front: "What is a vault in a password manager?", back: "An encrypted file with all your passwords. The master password opens it.", section: "The estate before the breach" }
+  - { id: master-unknown, front: "Does LastPass know the master password of a customer?", back: "No. It is not stored there.", section: "The estate before the breach" }
+  - { id: offline-guess, front: "Why is a stolen vault dangerous for years?", back: "The thief can guess at home, and nobody locks the login.", section: "How the defences failed, layer by layer" }
+  - { id: cookie-mfa, front: "What does a stolen cookie do to a second factor?", back: "It jumps over it, because the login was already done.", section: "How the defences failed, layer by layer" }
+  - { id: next-step, front: "What do you ask after a contained incident?", back: "What did they take, what would I do with it, and who can open it?", section: "If you had been on that team" }
+  - { id: four-people, front: "How many people could open the backup keys?", back: "Four. One of them was enough for the attacker.", section: "How the defences failed, layer by layer" }
+  - { id: kms-copy, front: "What can a thief not do with a key in a key service?", back: "Copy it. The key never leaves the service unencrypted.", section: "The fixed design" }
+  - { id: rounds-word, front: "What do many calculation rounds do for a password?", back: "They make each guess slower, so guessing takes much longer.", section: "How the defences failed, layer by layer" }

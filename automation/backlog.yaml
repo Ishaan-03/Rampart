@@ -4,7 +4,7 @@ units:
   - { id: capital-one-2019, kind: case, title: "Capital One (2019): SSRF, instance metadata and an over-broad role", relevance: 5, evidence: 5, recency: 1, uniqueness: 5, launch: true, status: queued }
   - { id: storm-0558-2023, kind: case, title: "Microsoft Storm-0558 (2023): a stolen signing key and weak token validation", relevance: 5, evidence: 5, recency: 2, uniqueness: 5, launch: true, status: done }
   - { id: circleci-2023, kind: case, title: "CircleCI (2023): a stolen session cookie and rotating every secret", relevance: 5, evidence: 5, recency: 2, uniqueness: 5, launch: true, status: done }
-  - { id: lastpass-2022, kind: case, title: "LastPass (2022): a developer laptop, a home machine and cloud backup keys", relevance: 4, evidence: 4, recency: 2, uniqueness: 5, launch: true, status: queued }
+  - { id: lastpass-2022, kind: case, title: "LastPass (2022): a developer laptop, a home machine and cloud backup keys", relevance: 4, evidence: 4, recency: 2, uniqueness: 5, launch: true, status: done }
   - { id: cloudflare-thanksgiving-2023, kind: case, title: "Cloudflare (2023): credential rotation after a supplier breach, and what was missed", relevance: 5, evidence: 5, recency: 2, uniqueness: 5, launch: true, status: done }
   - { id: snowflake-customers-2024, kind: case, title: "Snowflake customers (2024): stolen passwords without MFA", relevance: 5, evidence: 5, recency: 3, uniqueness: 4, launch: true, status: done }
   - { id: tj-actions-2025, kind: case, title: "tj-actions/changed-files (2025): why Actions are pinned to a commit SHA", relevance: 5, evidence: 5, recency: 4, uniqueness: 5, launch: true, status: done }

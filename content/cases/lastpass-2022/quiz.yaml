@@ -1,0 +1,43 @@
+questions:
+  - id: second-target
+    question: "Why did the attacker go after a senior engineer?"
+    section: "How the defences failed, layer by layer"
+    options:
+      - { text: "The engineer was one of four people who could open the stolen keys", correct: true, why: "The first loot was locked. The key holders were the next logical target." }
+      - { text: "The engineer had a weak second factor", why: "The second factor was active and had been passed." }
+      - { text: "It was a coincidence", why: "The attack came one day later and fits the loot too well." }
+  - id: mfa-late
+    question: "A second factor was active. Why did it not help?"
+    section: "How the defences failed, layer by layer"
+    options:
+      - { text: "The code was too short", why: "Nobody guessed the code." }
+      - { text: "The attacker was already on the device after the login", correct: true, why: "A keylogger and a copied cookie work behind the second factor." }
+      - { text: "It was switched off on that day", why: "The sources say that the engineer used it." }
+  - id: locked-loot
+    question: "An attacker copies encrypted keys. What is the right reaction?"
+    section: "Lessons as principles"
+    options:
+      - { text: "Nothing, they are encrypted", why: "This looks safe until somebody finds the way to open them." }
+      - { text: "Wait for a sign of abuse", why: "That took more than two months here." }
+      - { text: "Exchange them, and protect the people who can open them", correct: true, why: "Then the loot is worthless." }
+  - id: key-service
+    question: "What is the main advantage of a key service?"
+    section: "The fixed design"
+    options:
+      - { text: "It is faster", why: "Speed is not the point." }
+      - { text: "Nobody can copy the key, and each use is logged", correct: true, why: "A thief has to come back for each file, and that can be seen." }
+      - { text: "It needs no permissions", why: "Permissions still decide who may use a key." }
+  - id: customer-step
+    question: "Your vault was copied. Which step helps most?"
+    section: "The fixed design"
+    options:
+      - { text: "Change the passwords inside, e-mail and bank first", correct: true, why: "The thief has the old copy. New passwords make its content worthless." }
+      - { text: "Change only the master password", why: "The stolen copy still opens with the old one." }
+      - { text: "Delete the app", why: "The copy at the thief stays." }
+  - id: backup-read
+    question: "Why is reading a backup a good signal for an alarm?"
+    section: "Detection engineering"
+    options:
+      - { text: "Because backups are small", why: "They are often very large." }
+      - { text: "Because it is forbidden", why: "A restore must be possible." }
+      - { text: "Because it almost never happens in normal work", correct: true, why: "A rare event gives few false alarms." }
