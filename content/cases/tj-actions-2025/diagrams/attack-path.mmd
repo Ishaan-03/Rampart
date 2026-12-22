@@ -1,0 +1,9 @@
+flowchart TB
+  X["Attacker"]:::attacker --> A["1. Stranger's pull request<br/>runs next to a token ⊗"]:::fail
+  A --> B["2. Second token stolen<br/>old token still valid ⊗"]:::fail
+  B --> C["3. Label v1 moved<br/>no audit entry ⊗"]:::fail
+  C --> D["4. changed-files pipeline<br/>loses its write token ⊗"]:::fail
+  D --> K["5. Coinbase project<br/>token leaked, no damage reported ⊗"]:::fail
+  D --> E["6. All labels moved<br/>secrets in build logs ⊗"]:::fail
+  E --> P["Pinned pipelines<br/>not affected"]:::good
+  E -.-> N["7. New network address<br/>raises an alert"]:::good

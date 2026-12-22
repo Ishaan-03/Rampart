@@ -1,0 +1,7 @@
+flowchart TB
+  A["1. SpotBugs side project<br/>pipeline with a personal token"] --> B["2. SpotBugs main project<br/>stores a reviewdog token"]
+  B --> C["3. reviewdog/action-setup"]
+  C --> D["4. tj-actions helper Action"]
+  D --> E["5. tj-actions/changed-files<br/>used by 23,000+ repositories"]
+  E -->|"version label"| F["6. Your pipeline<br/>cloud keys, package tokens"]
+  E -->|"full commit SHA"| G["6. Pinned pipeline<br/>cloud keys, package tokens"]

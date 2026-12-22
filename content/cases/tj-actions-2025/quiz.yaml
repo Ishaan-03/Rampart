@@ -1,0 +1,36 @@
+questions:
+  - id: tag-vs-sha
+    question: "Why were pipelines with a full commit SHA not affected?"
+    section: "How the defences failed, layer by layer"
+    options:
+      - { text: "A SHA always points to the same code", correct: true, why: "The attacker moved labels. A commit SHA cannot be moved." }
+      - { text: "GitHub scans pinned Actions for bad code", why: "Pinning is not scanning. It fixes the content." }
+      - { text: "Pinned Actions run without access to secrets", why: "They have the same access. They just run known code." }
+  - id: old-version
+    question: "A team says: we use a version from 2022, so we are safe. Is that right?"
+    section: "Detection and response timeline"
+    options:
+      - { text: "Yes, only the newest version was changed", why: "Most labels were moved, old ones too." }
+      - { text: "Yes, if the pipeline is in a private repository", why: "The bad code still ran. Only the readers of the log are fewer." }
+      - { text: "No, the labels of old versions were moved as well", correct: true, why: "The label looked old. The code behind it was new." }
+  - id: first-link
+    question: "What was the first weak link in the whole chain?"
+    section: "Root cause analysis"
+    options:
+      - { text: "A weak password on the tj-actions account", why: "No source says that. A bot's token was stolen from a pipeline." }
+      - { text: "A pipeline that ran a stranger's code next to a token", correct: true, why: "It happened in another project, more than three months before." }
+      - { text: "A flaw in the GitHub audit log", why: "The missing log entry hid a later step. It did not open the door." }
+  - id: private-repo
+    question: "The bad Action ran in your private repository. What do you do with the secrets of that job?"
+    section: "Consequences"
+    options:
+      - { text: "Nothing, because a private log is not public", why: "All people and tools with read access can see the log." }
+      - { text: "Replace them, with a lower urgency than for a public one", correct: true, why: "Fewer people could read them, but you cannot prove that nobody did." }
+      - { text: "Delete the log and close the ticket", why: "Save it first. It is your evidence of what was printed." }
+  - id: lockfile
+    question: "What does a workflow lockfile give you that pinning in the file does not?"
+    section: "The fixed design"
+    options:
+      - { text: "It updates every Action automatically each night", why: "It does the opposite: it keeps versions fixed until you change them." }
+      - { text: "It encrypts the secrets of the workflow", why: "It has nothing to do with secrets." }
+      - { text: "It also fixes the Actions that your Actions use", correct: true, why: "The attack came through such a hidden link." }

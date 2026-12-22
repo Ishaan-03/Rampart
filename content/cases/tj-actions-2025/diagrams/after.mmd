@@ -1,0 +1,12 @@
+flowchart TB
+  S["Third-party Action"] --> L["1. Pinned commit<br/>or workflow lockfile"]:::good
+  S --> U["2. Update by bot,<br/>wait, then human review"]:::good
+  U --> L
+  L --> P["5. Policy: only<br/>known Actions run"]:::good
+  subgraph T["Trust boundary: pipeline"]
+    O["3. Job for outside code<br/>no secrets, read-only"]:::good
+    D["4. Deploy job<br/>OIDC, a few minutes"]:::good
+  end
+  P --> O
+  P --> D
+  T -.-> N["6. Network of build<br/>machines is watched"]:::good

@@ -7,7 +7,7 @@ units:
   - { id: lastpass-2022, kind: case, title: "LastPass (2022): a developer laptop, a home machine and cloud backup keys", relevance: 4, evidence: 4, recency: 2, uniqueness: 5, launch: true, status: queued }
   - { id: cloudflare-thanksgiving-2023, kind: case, title: "Cloudflare (2023): credential rotation after a supplier breach, and what was missed", relevance: 5, evidence: 5, recency: 2, uniqueness: 5, launch: true, status: done }
   - { id: snowflake-customers-2024, kind: case, title: "Snowflake customers (2024): stolen passwords without MFA", relevance: 5, evidence: 5, recency: 3, uniqueness: 4, launch: true, status: queued }
-  - { id: tj-actions-2025, kind: case, title: "tj-actions/changed-files (2025): why Actions are pinned to a commit SHA", relevance: 5, evidence: 5, recency: 4, uniqueness: 5, launch: true, status: queued }
+  - { id: tj-actions-2025, kind: case, title: "tj-actions/changed-files (2025): why Actions are pinned to a commit SHA", relevance: 5, evidence: 5, recency: 4, uniqueness: 5, launch: true, status: done }
   - { id: salesloft-drift-2025, kind: case, title: "Salesloft Drift (2025): stolen OAuth tokens opened Salesforce data", relevance: 5, evidence: 5, recency: 4, uniqueness: 5, launch: true, status: queued }
   - { id: teampcp-2026, kind: case, title: "TeamPCP campaign (2026): a wave through developer tools", relevance: 5, evidence: 3, recency: 5, uniqueness: 4, launch: true, status: queued }
   - { id: asyncapi-2026, kind: case, title: "AsyncAPI (2026): valid provenance on a poisoned package", relevance: 5, evidence: 4, recency: 5, uniqueness: 5, launch: true, status: queued }
@@ -71,8 +71,8 @@ units:
   - { id: CS16, kind: playbook, title: "Check an account against the CIS AWS Foundations Benchmark", frequency: 4, interview: 4, links: 3, launch: false, status: queued }
   - { id: DS1, kind: playbook, title: "Review a Terraform pull request for security", frequency: 5, interview: 5, links: 3, launch: true, status: queued }
   - { id: DS2, kind: playbook, title: "Add secret scanning and clean up old leaks", frequency: 5, interview: 5, links: 5, launch: true, status: done }
-  - { id: DS3, kind: playbook, title: "Harden GitHub Actions workflows", frequency: 5, interview: 5, links: 5, launch: true, status: queued }
-  - { id: DS4, kind: playbook, title: "Respond to a compromised dependency or Action", frequency: 4, interview: 5, links: 5, launch: true, status: queued }
+  - { id: DS3, kind: playbook, title: "Harden GitHub Actions workflows", frequency: 5, interview: 5, links: 5, launch: true, status: done }
+  - { id: DS4, kind: playbook, title: "Respond to a compromised dependency or Action", frequency: 4, interview: 5, links: 5, launch: true, status: done }
   - { id: DS5, kind: playbook, title: "Triage the first flood of dependency alerts", frequency: 5, interview: 5, links: 4, launch: true, status: queued }
   - { id: DS6, kind: playbook, title: "Add SAST without blocking developers", frequency: 4, interview: 4, links: 2, launch: false, status: queued }
   - { id: DS7, kind: playbook, title: "Set a container image policy", frequency: 4, interview: 4, links: 3, launch: false, status: queued }

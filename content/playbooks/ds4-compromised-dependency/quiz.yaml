@@ -1,0 +1,36 @@
+questions:
+  - id: four-questions
+    question: "In which order do you ask the four questions?"
+    section: "The map"
+    options:
+      - { text: "Do we have it, which version, did it run, what could it read", correct: true, why: "Each answer decides if you need the next question." }
+      - { text: "Who did it, why, how much did it cost, who pays", why: "Those come later, if at all." }
+      - { text: "What could it read, did it run, which version, do we have it", why: "You would check secrets before you know that you have a problem." }
+  - id: updated-only
+    question: "You updated to the clean version. The bad one ran in two pipelines. What is still missing?"
+    section: "Steps"
+    options:
+      - { text: "Nothing, because the bad code is gone", why: "What it read is not gone." }
+      - { text: "Replace all secrets that these two pipelines could read", correct: true, why: "Treat them as stolen, and then check if they were used." }
+      - { text: "A second update, to be sure", why: "It changes nothing about the stolen secrets." }
+  - id: import-time
+    question: "Your team blocks install scripts. Are you safe from a poisoned package?"
+    section: "Steps"
+    options:
+      - { text: "Yes, because bad code always runs at installation", why: "The AsyncAPI packages ran when a program imported them." }
+      - { text: "Yes, if you also use a private registry", why: "A mirror can pass on the same bad version." }
+      - { text: "No, some packages run their code when they are imported", correct: true, why: "Blocking scripts helps against one kind only." }
+  - id: window-version
+    question: "Today's lock file shows a good version. What do you check next?"
+    section: "Steps"
+    options:
+      - { text: "Which version the lock file had during the attack window", correct: true, why: "The Git history of the lock file tells you." }
+      - { text: "Whether the good version has a nicer changelog", why: "That does not tell you what ran." }
+      - { text: "Nothing, a good version means that you are not affected", why: "You may have had the bad one for some hours." }
+  - id: waiting-time
+    question: "Why does a waiting time of a few days for new versions help?"
+    section: "Steps"
+    options:
+      - { text: "New versions become cheaper after some days", why: "Price plays no role here." }
+      - { text: "Poisoned versions are often removed before you would take them", correct: true, why: "The AsyncAPI packages were online for less than five hours." }
+      - { text: "npm repairs bad packages during that time", why: "They are removed, not repaired." }

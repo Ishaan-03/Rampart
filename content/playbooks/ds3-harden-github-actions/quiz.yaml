@@ -1,0 +1,36 @@
+questions:
+  - id: worst-mix
+    question: "Which workflow do you fix first?"
+    section: "Steps"
+    options:
+      - { text: "One with ten Actions that use version labels", why: "That needs a fix, but there is something more urgent." }
+      - { text: "One that tests strangers' pull requests and holds a cloud key", correct: true, why: "Outside code next to secrets is the most dangerous mix." }
+      - { text: "One that has no name and no comment", why: "That is untidy, not dangerous." }
+  - id: token-default
+    question: "Where do you put the right to write to the repository?"
+    section: "Steps"
+    options:
+      - { text: "In the one job that needs it", correct: true, why: "All other jobs stay read-only, so a bad step there can do less." }
+      - { text: "At the top of the workflow file", why: "Then each job gets it, also those that only run tests." }
+      - { text: "In the settings of the organisation", why: "That would give it to every repository." }
+  - id: lockfile-gap
+    question: "You use a workflow lockfile. What do you still have to pin by hand?"
+    section: "Steps"
+    options:
+      - { text: "The Actions that your Actions use", why: "The lockfile covers those. That is its big advantage." }
+      - { text: "The secrets of the repository", why: "Secrets are not pinned at all." }
+      - { text: "Reusable workflows from other repositories", correct: true, why: "GitHub's documentation says that a lockfile does not pin these calls." }
+  - id: title-input
+    question: "A workflow puts the title of a pull request straight into a shell script. What is the problem?"
+    section: "Steps"
+    options:
+      - { text: "Titles can be too long for the log", why: "That would be ugly, but not a security problem." }
+      - { text: "A stranger writes the title, and it can become part of the command", correct: true, why: "Put it in an environment variable and use the variable in quotes." }
+      - { text: "GitHub does not allow titles in scripts", why: "It allows them. That is why you have to be careful." }
+  - id: evaluate-mode
+    question: "Why do you start a new policy in Evaluate mode?"
+    section: "Steps"
+    options:
+      - { text: "It shows what would be blocked without breaking builds", correct: true, why: "You fix the surprises first and then switch it on." }
+      - { text: "It is the only mode on the free plan", why: "The reason is safety, not price." }
+      - { text: "It repairs the workflows by itself", why: "It only reports. You do the repairs." }

@@ -1,0 +1,407 @@
+---
+title: "tj-actions/changed-files (2025): why Actions are pinned to a commit SHA"
+summary: "Somebody moved the version labels of a popular GitHub Action to a bad commit. Pipelines that trusted the label ran the new code and printed their secrets in the build log. Pipelines that had fixed the exact commit were safe."
+org: "tj-actions and reviewdog (open source)"
+sector: tech
+region: global
+incident: { firstAccess: 2024-12-06, detected: 2025-03-14, disclosed: 2025-03-14 }
+discoveredBy: researcher
+platforms: [GitHub Actions, GitHub]
+role: [devsecops, cloud-security, cloud-platform]
+theme: [supply-chain, ci-cd]
+concept: [identity.ci-federation, secrets.store, supply.signing, logging.audit-trail]
+attack: [T1195.001, T1677, T1528, T1078.004, T1552]
+defend: [D3-TL, D3-CRO, D3-UAP, D3-OTF, D3-SWI, D3-CTS]
+csf: [GV, ID, PR, DE, RS]
+confidence: mostly-confirmed
+layers:
+  - { layer: supplier, outcome: failed, why: "Write tokens of open source maintainers were stolen, one after the other.", sources: [s2] }
+  - { layer: process, outcome: absent, why: "Most users pointed at a version label that the owner, or a thief, can move.", sources: [s1, s3] }
+  - { layer: identity, outcome: failed, why: "Long-lived personal tokens with rights in several projects were stored in pipelines.", sources: [s2] }
+  - { layer: logging, outcome: not-monitored, why: "Moving a label leaves no entry in the audit log on GitHub's free plan.", sources: [s2] }
+  - { layer: detection, outcome: held, why: "A tool that watches network traffic of build machines saw an unexpected address within hours.", sources: [s3] }
+rewind:
+  - situation: "You review a pipeline. It uses a third-party Action like this: someone/some-action@v4. What do you ask for?"
+    choices: ["Nothing, v4 is a fixed version", "A newer version label, for example v5", "The full commit SHA of a reviewed version, or a workflow lockfile"]
+    best: 2
+    feedback: "A label can be moved to other code at any time. A full commit SHA cannot. In this attack nearly all labels were moved at once, including very old ones."
+  - situation: "It is 14 March 2025, evening. You read that this Action was bad for some hours. Your public repository uses it. What is your first question?"
+    choices: ["Did a pipeline with this Action run in that time, and which secrets could it read?", "How do we update to the newest version?", "Who wrote the bad code?"]
+    best: 0
+    feedback: "The secrets matter most, because the log of a public repository can be read by anyone. Updating stops the next run. It does not take back what was printed."
+explainBack:
+  prompt: "Explain to a developer what is wrong with uses: someone/action@v4."
+  reference: "The label v4 is only a pointer. The owner can move it to other code whenever they want, and so can a thief who has the owner's token. Your pipeline then runs the new code with your secrets, and nobody on your team approved it. If you write the full commit SHA, you always get exactly the code that you looked at. Let a bot propose updates, and read them before you merge."
+  rubric: ["Says that a tag is a pointer that can move", "Says that the Action runs with access to your secrets", "Names the full commit SHA or a lockfile", "Explains how to still get updates"]
+interview:
+  - "Why is a Git tag not a security control?"
+  - "A third-party Action you use was compromised for five hours. What do you do in the first hour?"
+playbooks: [ds3-harden-github-actions, ds4-compromised-dependency, ds2-secret-scanning]
+lastVerified: 2026-12-22
+sources:
+  - { id: s1, title: "Supply Chain Compromise of Third-Party tj-actions/changed-files (CVE-2025-30066) and reviewdog/action-setup@v1 (CVE-2025-30154)", url: "https://www.cisa.gov/news-events/alerts/2025/03/18/supply-chain-compromise-third-party-tj-actionschanged-files-cve-2025-30066-and-reviewdogaction", publisher: CISA, tier: T1, published: 2025-03-18, supports: ["what was compromised", "time windows", "official advice"] }
+  - { id: s2, title: "GitHub Actions Supply Chain Attack: A Targeted Attack on Coinbase Expanded to the Widespread tj-actions/changed-files Incident", url: "https://unit42.paloaltonetworks.com/github-actions-supply-chain-attack/", publisher: Unit 42, tier: T3, published: 2025-03-20, supports: ["full chain", "timeline", "Coinbase target"] }
+  - { id: s3, title: "Harden-Runner detection: tj-actions/changed-files action is compromised", url: "https://www.stepsecurity.io/blog/harden-runner-detection-tj-actions-changed-files-action-is-compromised", publisher: StepSecurity, tier: T3, published: 2025-03-14, supports: ["detection", "number of repositories", "recovery"] }
+  - { id: s4, title: "GitHub Action tj-actions/changed-files supply chain attack", url: "https://www.wiz.io/blog/github-action-tj-actions-changed-files-supply-chain-attack-cve-2025-30066", publisher: Wiz, tier: T3, published: 2025-03-15, supports: ["leaked secrets", "who was safe"] }
+  - { id: s5, title: "Secure use reference", url: "https://docs.github.com/en/actions/reference/security/secure-use", publisher: GitHub, tier: primary-doc, opened: 2026-12-22, supports: ["pinning", "least privilege", "risky triggers"] }
+  - { id: s6, title: "Workflow dependency lockfiles", url: "https://docs.github.com/en/actions/concepts/security/workflow-dependency-lockfiles", publisher: GitHub, tier: primary-doc, opened: 2026-12-22, supports: ["lockfile for workflows"] }
+  - { id: s7, title: "CICD-SEC-3: Dependency Chain Abuse", url: "https://github.com/OWASP/www-project-top-10-ci-cd-security-risks/blob/main/CICD-SEC-03-Dependency-Chain-Abuse.md", publisher: OWASP, tier: primary-doc, opened: 2026-12-22, supports: ["standard for the weak spots"] }
+  - { id: s8, title: "CICD-SEC-4: Poisoned Pipeline Execution", url: "https://github.com/OWASP/www-project-top-10-ci-cd-security-risks/blob/main/CICD-SEC-04-Poisoned-Pipeline-Execution.md", publisher: OWASP, tier: primary-doc, opened: 2026-12-22, supports: ["standard for the weak spots"] }
+  - { id: s9, title: "Securely using pull_request_target", url: "https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target", publisher: GitHub, tier: primary-doc, opened: 2026-12-22, supports: ["default policy", "safe use"] }
+  - { id: s10, title: "The NIST Cybersecurity Framework (CSF) 2.0", url: "https://csrc.nist.gov/pubs/cswp/29/the-nist-cybersecurity-framework-csf-20/final", publisher: NIST, tier: primary-doc, published: 2024-02-26, supports: ["standards broken by each weak spot"] }
+status: published
+---
+
+## The story in 60 seconds
+
+<Simple>
+
+A thousand kitchens order "the usual sauce" from one shop. Someone breaks into the shop and sticks the label "the usual" on another jar. Every kitchen gets the new jar. The only safe kitchens are those that wrote down the exact batch number.
+
+- An Action is a ready-made step for a build pipeline. More than 23,000 repositories used this one.
+- On 14 March 2025, somebody moved its version labels to a bad commit.
+- Pipelines ran it and printed their own secrets into the build log. In public repositories, anyone can read that log.
+- Projects that had fixed the full commit SHA kept getting the good code.
+
+</Simple>
+
+The Action `tj-actions/changed-files` does a small job: it lists the files that changed. It was one link in a longer chain. The first link broke more than three months earlier, in another project.
+
+## The estate before the breach
+
+<Simple>
+
+Picture a chain of shops that all buy from each other. Nobody drew the chain on paper, so nobody saw how long it was.
+
+</Simple>
+
+Everything here is public open source, so the picture is well known. It was put together by researchers after the attack.
+
+<Diagram name="before" title="The chain of trust before the attack">
+
+1. A repository of the SpotBugs project has a pipeline that holds a maintainer's personal token.
+2. The main SpotBugs repository stores a token of a person who also maintains reviewdog.
+3. The reviewdog project publishes an Action called action-setup.
+4. A second tj-actions Action uses it, and the pipeline of changed-files uses that one.
+5. The changed-files Action is used by more than 23,000 repositories, mostly by version label.
+6. Each of these pipelines holds its own secrets: cloud keys, package tokens and more.
+
+</Diagram>
+
+| Component | Job | Controls in place | Confidence |
+|---|---|---|---|
+| SpotBugs repositories | Build a Java analysis tool | A pipeline that handled strangers' pull requests with secrets present [s2] | <Confidence level="confirmed" /> |
+| reviewdog/action-setup | A helper step used by other Actions | Many contributors with write rights, invited automatically [s2] | <Confidence level="confirmed" /> |
+| tj-actions/changed-files | Lists changed files | A bot account with a personal token that could write [s3] | <Confidence level="confirmed" /> |
+| Version labels (Git tags) | Tell users which version to run | None. A tag can be moved [s6] | <Confidence level="confirmed" /> |
+| User pipelines | Build and ship software | Different in each project. Some had pinned the commit [s4] | <Confidence level="confirmed" /> |
+| Build log | Shows what happened | Hides secrets by exact match, so an encoded secret can slip through [s5] | <Confidence level="confirmed" /> |
+
+## The weak spots
+
+<Simple>
+
+Each shop trusted the label on the jar. And each shop left the key to the next shop in its own kitchen.
+
+</Simple>
+
+| Weak spot | Type | Why it was there | Standard it breaks | Confidence |
+|---|---|---|---|---|
+| Users pointed at a label that can move [s4, s6] | Configuration | It is the normal example in most manuals, and updates come for free | OWASP CICD-SEC-3: dependency chain abuse [s7] | <Confidence level="confirmed" /> |
+| A pipeline ran a stranger's code while secrets were present [s2] | Configuration | The project wanted to test pull requests from outside | OWASP CICD-SEC-4: poisoned pipeline execution [s8] | <Confidence level="confirmed" /> |
+| Personal tokens with rights in several projects were stored as pipeline secrets [s2] | Identity | It solved a technical problem quickly [s2] | NIST CSF PR.AA-05: least privilege [s10] | <Confidence level="confirmed" /> |
+| Nobody saw that one Action pulls in others [s2] | Process | The chain is not visible in the workflow file | NIST CSF ID.AM-02: software inventory [s10] | <Confidence level="inferred" /> |
+| Moved labels are not in the audit log on the free plan [s2] | Design | A product limit | NIST CSF PR.PS-04: log records are generated [s10] | <Confidence level="reported" /> |
+
+The reasons without a source are Rampart's reading.
+
+## How the defences failed, layer by layer
+
+<Simple>
+
+Follow one key from shop to shop. Each stolen key opened the door to the next one.
+
+</Simple>
+
+<Diagram name="attack-path" title="The path through the chain">
+
+1. A stranger's pull request ran in a SpotBugs pipeline and the token of a maintainer was stolen.
+2. With that token, a new account was invited into the main SpotBugs project, and a second token was stolen.
+3. The second token could write to reviewdog. The label v1 of action-setup was moved to bad code for less than two hours.
+4. The pipeline of changed-files ran in that window and lost its own write token.
+5. First the attacker aimed at one project of Coinbase. A token leaked, but the company reports no damage.
+6. Then all labels of changed-files were moved, and thousands of pipelines ran the bad code.
+7. A network alert on a build machine revealed it.
+
+</Diagram>
+
+### Step 1: a pipeline runs a stranger's code (T1677)
+
+- **What happened:** on 6 December 2024 a pull request from outside changed a build script in a SpotBugs repository. The pipeline ran it with access to a maintainer's personal token, which was stolen [s2].
+- **Defence that should have stopped it:** never run code from a stranger where secrets are present.
+- **Outcome:** <Outcome value="absent" />. The workflow used the trigger `pull_request_target`, which gives the job access to secrets [s2, s9].
+- **Evidence that would exist:** a pipeline run started by an unknown account, for a pull request that touches build files.
+
+### Step 2: the token opens the next project (T1528, T1078.004)
+
+- **What happened:** three months later, on 11 March 2025, the token was used to invite a throwaway account into the main SpotBugs project [s2]. Two minutes later that account added a pipeline which collected the stored secrets. The branch existed for one second [s2].
+- **Defence that should have stopped it:** short-lived tokens, limited to one project.
+- **Outcome:** <Outcome value="failed" />. A token that had been stolen in December still worked in March.
+- **Evidence that would exist:** a new member and a new workflow file, minutes apart.
+
+### Step 3: the label is moved (T1195.001)
+
+- **What happened:** one of the stolen secrets was a token of a reviewdog maintainer. It was used to move the label `v1` of `reviewdog/action-setup` to bad code, from 18:42 to 20:31 UTC on 11 March [s1, s2].
+- **Defence that should have seen it:** an alert to the owners when a release label moves.
+- **Outcome:** <Outcome value="not-monitored" />. On the free plan, this is not written to the audit log [s2].
+- **Evidence that would exist:** the label points to a commit that belongs to no branch of the project.
+
+### Step 4: the popular Action falls (T1552)
+
+- **What happened:** the pipeline of `changed-files` used a second Action, which used `action-setup@v1`. In that window it ran the bad code and lost a token with write access [s2].
+- **Defence that should have stopped it:** pinning, also for the Actions behind the Action.
+- **Outcome:** <Outcome value="absent" />.
+- **Evidence that would exist:** in the run log, the commit SHA that was downloaded for each Action.
+
+### Step 5: one target first, then everyone
+
+- **What happened:** the attacker first tried to use the Action against an open source project of Coinbase, on 14 March at 15:10 UTC [s2]. A token leaked there, but Coinbase told the researchers that no damage was done to the project or to its other assets [s2]. Later that day, the labels of `changed-files` were moved to a commit that printed secrets into the build log [s2, s3].
+- **Defence that should have stopped it:** pinning to the full commit SHA by each user.
+- **Outcome:** <Outcome value="absent" /> for most, <Outcome value="held" /> for the rest. Wiz says that users of a pinned hash were not affected, unless they had moved to the bad hash in that window [s4].
+- **Evidence that would exist:** a long encoded block of text in the log of the step that lists changed files [s1, s4].
+
+### What held
+
+- **Watching the build machine's network.** StepSecurity noticed the attack because a build machine called an address that it had never called before [s3].
+- **Pinning.** A boring line in a file made the whole attack pass by [s4].
+- **Short-lived tokens.** The automatic GitHub token of a job expires when the job ends, or within 24 hours [s4]. A leaked one is of little use later.
+
+## Detection and response timeline
+
+<Simple>
+
+The first theft was quiet and patient. The last step was so loud that it was found the same day.
+
+</Simple>
+
+All times are UTC.
+
+<Timeline>
+
+- **2024-11-28** A SpotBugs maintainer adds a personal token to a pipeline [s2].
+- **2024-12-06** That token is stolen through a pull request [s2].
+- **2025-03-11, 10:50** The stolen token invites a throwaway account into the main SpotBugs project [s2].
+- **2025-03-11, 18:42** The label `v1` of `reviewdog/action-setup` points to bad code [s1, s2].
+- **2025-03-11, 20:31** The label points to clean code again [s1, s2].
+- **2025-03-14, 15:10** A Coinbase project runs a version made for it [s2].
+- **2025-03-14, 16:37** The Coinbase maintainer removes the workflow after a warning [s2].
+- **2025-03-14, 16:57** All labels of `changed-files` are moved to bad code, according to Unit 42 [s2].
+- **2025-03-14, 17:00** StepSecurity confirms the compromise [s3].
+- **2025-03-15, 14:00** GitHub removes the Action [s3].
+- **2025-03-15, 22:00** GitHub restores it with clean versions [s3].
+- **2025-03-18** CISA publishes an alert. On 26 March it says that both flaws are in its catalogue of exploited vulnerabilities [s1].
+
+</Timeline>
+
+**A conflict in the sources.** StepSecurity puts the start at about 16:00 UTC [s3], Unit 42 at 16:57 [s2]. CISA advises to check a wider window: from 12 March, 00:00 to 15 March, 12:00 UTC [s1]. When you investigate, take the widest one.
+
+**Dwell time.** More than three months from the first stolen token to the discovery. **Who found it:** researchers at a security company, not the owners.
+
+**What slowed people down.** The label of every old version was moved too, so "we use an old version" did not help [s3]. And many teams did not know that they used this Action through another one.
+
+## Root cause analysis
+
+<Simple>
+
+The jar was swapped in one shop. It could reach a thousand kitchens because everyone ordered by label.
+
+</Simple>
+
+**Proximate cause.** An attacker with a stolen write token moved the version labels of a popular Action to a bad commit [s2, s3].
+
+**Technical factors**
+
+- Git tags can be moved, and pipelines follow them at each run [s6].
+- One bad Action can reach the secrets of the repository and use its token. GitHub warns about this in its own guide [s5].
+
+**Process factors**
+
+- Personal tokens with wide rights were stored in pipelines and did not expire quickly [s2].
+- Actions were added without a review of what they pull in. This is Rampart's reading.
+
+**Organisational factors**
+
+- A few volunteers maintain a step that thousands of companies depend on. The companies did not see it as a supplier. This is Rampart's reading.
+
+<GoDeeper title="The five whys">
+
+1. **Why were secrets printed in public logs?** The pipelines ran a changed Action that collected them [s1, s3].
+2. **Why did the pipelines run changed code?** They asked for a label, and the label had moved [s3].
+3. **Why could the attacker move it?** They had a token with write access, stolen from a pipeline [s2].
+4. **Why did that pipeline leak a token?** It used another Action by label, which had been changed as well [s2].
+5. **Why did the first token in the chain leak?** A pipeline ran a stranger's code next to a long-lived personal token [s2].
+
+</GoDeeper>
+
+**What was not the cause**
+
+- **A flaw in GitHub's servers.** The attacker used valid tokens [s2].
+- **The Renovate bot.** The bad commit carried its name, but it was not signed, and the bot was not compromised [s3, s4].
+- **Old software.** The newest and the oldest versions were hit in the same way [s3].
+
+## The fixed design
+
+<Simple>
+
+Order by batch number, not by label. Give each kitchen only the ingredients it needs. And watch who the delivery van calls.
+
+</Simple>
+
+<Diagram name="after" title="The better design">
+
+1. Each Action is fixed to a full commit SHA, or a workflow lockfile fixes the whole chain.
+2. A bot proposes updates after a waiting time, and a person reviews them.
+3. A pipeline for outside contributions has no secrets and a read-only token.
+4. The deploy job gets short-lived cloud access through OIDC, and nothing else runs in that job.
+5. A policy allows only known Actions.
+6. The network traffic of build machines is watched or limited.
+
+</Diagram>
+
+| Fix | Layer | Weak spot it closes | D3FEND | CSF | Effort | When |
+|---|---|---|---|---|---|---|
+| Pin each Action to a full commit SHA [s5] | Supplier | Labels that move | D3-TL | PR | Small | Quick win |
+| Use a workflow lockfile, which covers the Actions behind the Actions [s6] | Supplier | Hidden chain | D3-SWI | ID | Small | First 30 days |
+| No secrets where a stranger's code runs [s5, s9] | Data | Pull request pipeline | D3-CTS | PR | Medium | First 30 days |
+| Read-only token by default, more only per job [s5] | Identity | Wide rights | D3-UAP | PR | Small | Quick win |
+| Replace personal tokens with short-lived ones | Identity | Personal tokens | D3-CRO | PR | Medium | First 30 days |
+| Allow only listed Actions [s4] | Process | Actions without review | D3-TL | GV | Medium | First 30 days |
+| Watch outbound traffic of build machines [s3] | Detection | Late discovery | D3-OTF | DE | Medium | Structural |
+
+Two things have changed since the attack. GitHub now offers lockfiles for workflows and calls them stronger than pinning [s5, s6]. And a default policy blocks the risky trigger `pull_request_target` in public repositories [s9].
+
+**No long-lived cloud key in the pipeline** means that a leaked log has much less to show:
+
+<Equivalents concept="identity.ci-federation" />
+
+## Detection engineering
+
+<Simple>
+
+A build machine is a creature of habit. It calls the same few places every day. A new address is a reason to look.
+
+</Simple>
+
+### Detection 1: find every place that uses the Action
+
+**Idea.** Before you can check anything, you need the list. This is a search, not an alert, and it should take minutes.
+
+**Data source.** GitHub code search, over your own organisation.
+
+<Evidence caption="GitHub code search, example">
+
+```text
+org:YOUR-ORG path:.github/workflows "tj-actions/changed-files"
+org:YOUR-ORG path:.github/workflows "reviewdog/action-setup"
+```
+
+</Evidence>
+
+**False positives.** Workflows that exist but never ran in the window. Keep them on the list and mark them.
+
+**Safe test.** Search for an Action that you know you use. If it is missing in the result, your search does not cover everything. Code search reads the default branch only, and other branches can run workflows too.
+
+### Detection 2: find workflow lines without a fixed commit
+
+**Idea.** Every line that ends in a label is a door that somebody else can open. Count them each week.
+
+**Data source.** The workflow files in your repository.
+
+<Evidence caption="Shell, read-only. Lists Actions that are not pinned to 40 hex characters">
+
+```bash
+grep -rnE "uses: +[^ .]+@" .github/workflows | grep -vE "@[0-9a-f]{40}"
+```
+
+</Evidence>
+
+**False positives.** Repositories that use a workflow lockfile. There a label in the file is fine, because the lockfile holds the commit [s6].
+
+**Safe test.** Add a line with a label on a test branch and run the command.
+
+### Detection 3: a build machine calls a new address
+
+**Idea.** This is how the attack was found. Learn the normal addresses of each workflow, then alert on a new one.
+
+**Data source.** A network monitor on the build machine, or the firewall log of your own runners.
+
+<Evidence caption="Pseudocode, adapt to your log tool">
+
+```text
+baseline = addresses seen per workflow in the last 30 days
+for each outbound connection of a build job:
+    if address is not in baseline[workflow]:
+        alert with workflow, step, address and commit SHA
+```
+
+</Evidence>
+
+**False positives.** A new dependency, or a mirror that changes its address. Expect noise in the first weeks.
+
+**Safe test.** Add a step that calls `https://example.com` on a test branch.
+
+## If you had been on that team
+
+<Simple>
+
+Nobody can watch 23,000 suppliers. But one person can make sure that a supplier cannot change your kitchen overnight.
+
+</Simple>
+
+- **DevSecOps.** Own the rules for pipelines: pinned Actions, small tokens, no secrets next to foreign code. [Hardening GitHub Actions](/playbooks/ds3-harden-github-actions/) is your week-one task.
+- **On call that evening.** Follow [the compromised dependency playbook](/playbooks/ds4-compromised-dependency/): who uses it, did it run, what could it read, what must be replaced.
+- **Cloud security.** Own the cloud side. Replace the keys that a pipeline could read, and check if they were used.
+- **Cloud platform.** Own the build machines. Give them a short list of addresses that they may call.
+- **Consulting.** Ask to see the list of third-party Actions. If there is none, you have found your first recommendation.
+
+## Lessons as principles
+
+<Simple>
+
+If you remember one line: a label tells you a name, a hash tells you the content.
+
+</Simple>
+
+1. Pin what you run. Names and labels can move.
+2. Your suppliers have suppliers. Ask for the whole chain.
+3. Never let a stranger's code and your secrets meet in the same job.
+4. A token should open one door for a short time.
+5. When secrets may have leaked, replace them first and investigate next.
+
+## Consequences
+
+<Simple>
+
+Many secrets were printed in public. As far as we know, far fewer were used.
+
+</Simple>
+
+- StepSecurity counted over 23,000 repositories that used the Action [s3]. That is the number of possible victims. The number of leaks is not known.
+- Wiz found dozens of public repositories with leaked secrets, among them AWS keys, GitHub tokens, npm tokens and private RSA keys [s4].
+- The incident got two CVE numbers: CVE-2025-30066 for `changed-files` and CVE-2025-30154 for `action-setup` [s1].
+- StepSecurity saw no evidence that the secrets were sent to another server. They were only printed in the log [s3].
+- The fixed version of the Action is 46.0.1 [s1].
+
+## What we don't know
+
+<Simple>
+
+The path is clear. The person and the reason are not.
+
+</Simple>
+
+- **Who did it.** The sources name no person and no group.
+- **Why the attacker became so loud at the end.** Unit 42 asks the same question and has no answer [s2].
+- **How many leaked secrets were used.** No source gives a number.
+- **Whether other projects were targeted like Coinbase.** Unit 42 says it does not know [s2].
+- **Why the first token was not used for three months.** Unit 42 suggests that the attacker waited for a valuable target. This is a hypothesis [s2].

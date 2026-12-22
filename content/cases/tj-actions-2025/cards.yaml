@@ -1,0 +1,7 @@
+cards:
+  - { id: tag-pointer, front: "Why is a Git tag not a security control?", back: "It is a pointer that anyone with write access can move to other code.", section: "The weak spots" }
+  - { id: pin-sha, front: "What do you write instead of @v4?", back: "The full 40-character commit SHA, or you use a workflow lockfile.", section: "The fixed design" }
+  - { id: stranger-code, front: "Which two things must never meet in one pipeline job?", back: "Code from a stranger and your secrets.", section: "Lessons as principles" }
+  - { id: ghs-token, front: "Why was a leaked automatic job token less dangerous than a personal token?", back: "It expires when the job ends, or within 24 hours.", section: "How the defences failed, layer by layer" }
+  - { id: widest-window, front: "Sources give different start times for an attack. Which one do you investigate?", back: "The widest window.", section: "Detection and response timeline" }
+  - { id: how-found, front: "How was the tj-actions attack found?", back: "A build machine called a network address that it had never called before.", section: "How the defences failed, layer by layer" }

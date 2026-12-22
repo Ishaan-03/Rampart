@@ -1,0 +1,37 @@
+id: ds4-compromised-dependency
+nodes:
+  - { id: facts, type: step, step: read-advisory }
+  - { id: search, type: step, step: find-usage }
+  - { id: had, type: decision, label: "Did you have a bad version in the window?" }
+  - { id: ran, type: step, step: did-it-run }
+  - { id: secrets-there, type: decision, label: "Did it run where secrets were present?" }
+  - { id: contain, type: step, step: stop-spread }
+  - { id: rotate-all, type: step, step: replace-secrets }
+  - { id: abuse, type: step, step: check-abuse }
+  - { id: used, type: decision, label: "Was a stolen secret used?" }
+  - { id: handover, type: stop, label: "Hand over to the incident team" }
+  - { id: clean-build, type: step, step: rebuild }
+  - { id: learn, type: step, step: close-door }
+  - { id: done, type: done }
+edges:
+  - { from: facts, to: search }
+  - { from: search, to: had }
+  - { from: had, to: learn, when: "no, and you wrote down how you checked" }
+  - { from: had, to: ran, when: "yes, or unknown" }
+  - { from: ran, to: contain }
+  - { from: contain, to: secrets-there }
+  - { from: secrets-there, to: rotate-all, when: "yes, or unknown" }
+  - { from: secrets-there, to: clean-build, when: "no" }
+  - { from: rotate-all, to: abuse }
+  - { from: abuse, to: used }
+  - { from: used, to: handover, when: "yes" }
+  - { from: used, to: clean-build, when: "no" }
+  - { from: clean-build, to: learn }
+  - { from: learn, to: done }
+drill:
+  wrong_moves:
+    - { at: facts, move: "Install the bad version on your laptop to see what it does", feedback: "Now you are a victim too. Read the advisory. You only need names, versions and times." }
+    - { at: search, move: "Look for the package in package.json only", feedback: "Most packages come in through other packages. Read the lock file with npm ls --all." }
+    - { at: ran, move: "Delete the pipeline logs, because they may contain secrets", feedback: "Download them first. They are your only proof of what ran and what was printed." }
+    - { at: rotate-all, move: "Update to the clean version and tell everyone that it is over", feedback: "The update stops new runs. Secrets that were read still work for the thief." }
+    - { at: clean-build, move: "Remove the bad folder on the build server and continue", feedback: "You cannot know what else the code changed. Replace the machine." }

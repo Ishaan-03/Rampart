@@ -1,0 +1,7 @@
+cards:
+  - { id: robot-keys, front: "Which question do you ask first about any workflow?", back: "Can a stranger's code run here, and are secrets present?", section: "The task in plain words" }
+  - { id: read-only-token, front: "What is the safe default for the workflow token?", back: "Read-only. Add rights in the single job that needs them.", section: "Steps" }
+  - { id: two-ways-pin, front: "Name two ways to fix the version of an Action.", back: "A workflow lockfile, or the full 40-character commit SHA.", section: "Steps" }
+  - { id: cooldown, front: "Why wait some days before you take a new version?", back: "Bad versions are often found within days. Security updates are not delayed.", section: "Steps" }
+  - { id: env-var, front: "How do you use a pull request title safely in a script?", back: "Put it in an environment variable and use the variable in quotes.", section: "Steps" }
+  - { id: scanner-limits, front: "What can a workflow scanner not see?", back: "Repository settings, and what really happens when the workflow runs.", section: "Steps" }

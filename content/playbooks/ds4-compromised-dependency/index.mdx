@@ -1,0 +1,388 @@
+---
+code: DS4
+title: "Respond to a compromised dependency or Action"
+summary: "A package or an Action that your team uses was poisoned. Find out where it is, if it really ran, what it could read, and which secrets must be replaced. Then clean up and close the door."
+trigger: "News, an alert or a customer says that a package or an Action you may use contains bad code."
+difficulty: needs-support
+timeBox: "Two hours for a first answer, one to three days to finish"
+risk: changes-production
+tools: [npm, GitHub code search, GitHub Actions logs, CloudTrail]
+access: ["Read access to all repositories of the team", "Read access to pipeline logs", "A contact who can stop pipelines", "A contact for each secret that may have leaked"]
+role: [devsecops, cloud-security, cloud-platform]
+theme: [supply-chain, ci-cd]
+concept: [secrets.store, supply.signing, logging.audit-trail, identity.session-revocation]
+attack: [T1195.001, T1195.002, T1552, T1078.004]
+defend: [D3-SWI, D3-CRO, D3-SU, D3-CCSA]
+csf: [ID, DE, RS, RC]
+detours: [bigger-than-the-task, one-hour-deadline, missing-logs, conflicting-instructions]
+cases: [tj-actions-2025]
+interview:
+  question: "You read that a popular npm package was poisoned this morning. What do you do?"
+  answer: "I start with four questions. Do we use it, also through another package? Which exact version did we have, and was it one of the bad ones? Did that code really run, and where: a laptop, a pipeline or production? And what could it read there? While I look, I ask the platform team to stop new builds that would pull it. If the bad version ran, I treat every secret on that machine as stolen and replace those first, starting with production. Then I rebuild from a known good version on clean machines. I save the logs before anything is deleted. At the end I write down which versions we had and since when, because customers will ask."
+explainBack:
+  prompt: "Your manager says: we already updated to the clean version, so we are done. Explain why you are not."
+  reference: "The update stops the bad code from running again. It does not undo what already happened. If the bad version ran, it could read all secrets on that machine, and it may have sent them away. So we must find out where it ran, replace those secrets, check if they were used, and rebuild the machines from scratch."
+  rubric: ["Says that updating only stops future runs", "Asks where the bad version ran", "Says that secrets on that machine count as stolen", "Mentions checking for use or rebuilding"]
+lastVerified: 2026-12-22
+sources:
+  - { id: s1, title: "Supply Chain Compromise of Third-Party tj-actions/changed-files and reviewdog/action-setup@v1", url: "https://www.cisa.gov/news-events/alerts/2025/03/18/supply-chain-compromise-third-party-tj-actionschanged-files-cve-2025-30066-and-reviewdogaction", publisher: CISA, tier: T1, published: 2025-03-18, supports: ["order of the response", "time window"] }
+  - { id: s2, title: "GitHub Action tj-actions/changed-files supply chain attack", url: "https://www.wiz.io/blog/github-action-tj-actions-changed-files-supply-chain-attack-cve-2025-30066", publisher: Wiz, tier: T3, published: 2025-03-15, supports: ["save logs before you delete", "look on all branches"] }
+  - { id: s3, title: "Miasma Supply Chain Attack on AsyncAPI via Compromised CI/CD Pipelines", url: "https://www.asyncapi.com/blog/miasma-supply-chain-attck", publisher: AsyncAPI, tier: T1, published: 2026-07-21, supports: ["code that runs at import", "short exposure window"] }
+  - { id: s4, title: "SP 800-61 Rev. 3, Incident Response Recommendations and Considerations for Cybersecurity Risk Management", url: "https://csrc.nist.gov/pubs/sp/800/61/r3/final", publisher: NIST, tier: primary-doc, opened: 2026-12-22, supports: ["phases of the response"] }
+  - { id: s5, title: "npm explain", url: "https://github.com/npm/cli/blob/latest/docs/lib/content/commands/npm-explain.md", publisher: npm, tier: primary-doc, opened: 2026-12-22, supports: ["why a package is there"] }
+  - { id: s6, title: "npm ci", url: "https://github.com/npm/cli/blob/latest/docs/lib/content/commands/npm-ci.md", publisher: npm, tier: primary-doc, opened: 2026-12-22, supports: ["install exactly what the lock file says"] }
+  - { id: s7, title: "NPM Security Cheat Sheet", url: "https://github.com/OWASP/CheatSheetSeries/blob/master/cheatsheets/NPM_Security_Cheat_Sheet.md", publisher: OWASP, tier: primary-doc, opened: 2026-12-22, supports: ["lock file", "install scripts"] }
+  - { id: s8, title: "Malware alerts", url: "https://docs.github.com/en/code-security/concepts/supply-chain-security/malware-alerts", publisher: GitHub, tier: primary-doc, opened: 2026-12-22, supports: ["automatic alerts and their limits"] }
+  - { id: s9, title: "Eradicate, AWS Security Incident Response User Guide", url: "https://docs.aws.amazon.com/security-ir/latest/userguide/eradicate.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["replace instead of repair"] }
+  - { id: s10, title: "npm config: min-release-age", url: "https://github.com/npm/cli/blob/latest/workspaces/config/lib/definitions/definitions.js", publisher: npm, tier: primary-doc, opened: 2026-12-22, supports: ["waiting time for new versions"] }
+status: published
+---
+
+## The task in plain words
+
+<Simple>
+
+Your restaurant hears that one batch of a sauce was poisoned. Did we buy it? Was it this batch? Did we serve it? Who ate it? You ask the four questions in this order, and you do not throw away the jar before somebody has looked at it.
+
+</Simple>
+
+Modern software is built from hundreds of parts that other people wrote. When one of them turns bad, it runs with your rights: on laptops, in pipelines, sometimes in production. Speed matters here, because the first hours decide how useful the stolen secrets are.
+
+**This playbook starts when** you hear that a package or an Action was poisoned and nobody knows yet if you are affected.
+
+## Task card
+
+<Simple>
+
+Give a first honest answer after two hours. "We do not know yet, and here is what we check" is an honest answer.
+
+</Simple>
+
+| | |
+|---|---|
+| For | DevSecOps, cloud security, cloud platform |
+| Level | Needs support. Work with the person on call |
+| Time | Two hours for a first answer, one to three days to finish |
+| Risk | Changes production from step 4 on |
+| Tools | npm, code search, pipeline logs, cloud logs |
+
+The commands use npm. For other languages the questions stay the same, and only the tool changes.
+
+## Before you start
+
+<Simple>
+
+One person leads, one person writes. Decide that first.
+
+</Simple>
+
+Ask the person on call:
+
+1. Who leads this incident, and where do we write?
+2. Which advisory do we trust? Take the maintainers, CISA, CERT-FR or the package registry first.
+3. May I stop pipelines, or who can?
+4. Which systems hold our most valuable secrets?
+5. Who talks to customers? Not you, and not in a public chat.
+
+**Never install the bad version to look at it.** You only need to know whether you had it.
+
+## The map
+
+<Simple>
+
+Four questions in a row: do we have it, which version, did it run, what could it read?
+
+</Simple>
+
+<Diagram name="map" title="Decision map" />
+
+## Steps
+
+<Simple>
+
+Find it, stop it, replace the keys, clean up, learn. Save the evidence at each step.
+
+</Simple>
+
+The steps follow the usual incident phases: analyse, contain, eradicate, recover and learn [s4].
+
+### Detect and analyse
+
+<Step id="read-advisory" title="1. Write down the facts" time="15 min">
+
+**Do:** from the official advisory, copy these facts into your notes: name, bad versions, good version, start and end time in UTC, and what the code does.
+
+**Why:** all later searches use these facts. Different sources often give different times. Take the widest window.
+
+**Also note how the code starts.** Some bad packages run at installation. Others run when a program imports them, so blocking install scripts does not help. The AsyncAPI packages of July 2026 were of the second kind [s3].
+
+**Check:** you have at least one official source, not only a post on social media.
+
+</Step>
+
+<Step id="find-usage" title="2. Find out if you have it" time="30 min">
+
+**Do:** search all repositories, also for packages that come in through another package.
+
+<Evidence caption="npm, read-only. Run it in each project">
+
+```bash
+npm ls PACKAGE-NAME --all --package-lock-only
+npm explain PACKAGE-NAME
+git log --oneline -5 -- package-lock.json
+```
+
+</Evidence>
+
+The first command reads the lock file and installs nothing. The second shows which of your packages pulls it in [s5].
+
+<Evidence caption="GitHub code search, read-only">
+
+```text
+org:YOUR-ORG path:package-lock.json "PACKAGE-NAME"
+org:YOUR-ORG path:.github/workflows "OWNER/ACTION-NAME"
+```
+
+</Evidence>
+
+**Look at other branches too.** Wiz gave this advice for the tj-actions case, because a workflow can run on any branch [s2]. Code search reads the default branch only.
+
+**Evidence to save:** the list of repositories with the version each one had in the window, and "not found" for the others.
+
+**Pitfall:** today's lock file shows today's version. Use `git log` to see which version you had during the window.
+
+**Helper:** GitHub can alert you to known bad packages, but a new one can take time to appear there [s8].
+
+</Step>
+
+<Step id="did-it-run" title="3. Find out if it ran, and where" time="30 min">
+
+**Do:** for each repository with a bad version, list the places where the code could run during the window.
+
+| Place | How to check |
+|---|---|
+| Pipelines | List of runs between start and end time, and the log of the install step |
+| Laptops | Ask the team who installed or updated in that window |
+| Production | Date of the last build and the version inside the image or the bundle |
+| Caches and mirrors | Internal package mirror, pipeline cache, base images |
+
+**Why:** a bad version in a lock file that nobody installed is a scare. A bad version that ran is an incident.
+
+**Evidence to save:** download the run logs now. Logs expire, and somebody may delete them with the best intentions. Wiz advises to save them before you remove anything [s2].
+
+**Check:** each place has one of three labels: ran, did not run, unknown. Treat unknown as ran.
+
+</Step>
+
+### Contain
+
+<Step id="stop-spread" title="4. Stop it from running again" time="20 min" changesState>
+
+**Do:** with the owner's approval, do these three things.
+
+1. Pause the pipelines that use the bad version.
+2. Block the version in your internal mirror, or pin the last good version in the project.
+3. Delete pipeline caches that may contain it.
+
+**Dry run:** test the pin on a branch first. `npm ci` installs exactly what the lock file says and stops if the files do not match [s6].
+
+**Check:** a new build shows the good version in its log.
+
+<Rollback>
+
+Start the pipelines again and remove the block. Do it only when the good version is in the lock file.
+
+</Rollback>
+
+</Step>
+
+<Step id="replace-secrets" title="5. Replace every secret it could read" time="1 to 4 hours" changesState>
+
+**Do this when** the bad code ran, or when you cannot rule it out. For each place, list the secrets that were there: environment variables, cloud keys, registry tokens, SSH keys, the token of the job. Replace them, production first.
+
+**Why:** CISA's advice in the tj-actions case was to treat the exposed secrets as compromised and replace them at once [s1].
+
+**Order:**
+
+1. Keys that can change production or publish your own packages.
+2. Keys that read customer data.
+3. Tokens for source code.
+4. The rest.
+
+For cloud keys, follow [the leaked key playbook](/playbooks/cs3-leaked-access-key/).
+
+**Check:** every line of the list has a time of replacement. The old secret is refused.
+
+**Pitfall:** do not put the new secret on a machine that is not clean yet. Do step 7 first for that machine.
+
+<Rollback>
+
+Never go back to the old secret. If the new one breaks something, fix the place that uses it.
+
+</Rollback>
+
+</Step>
+
+<Step id="check-abuse" title="6. Look for use of the stolen secrets" time="1 to 2 hours">
+
+**Do:** in the logs of each system, look for the old secrets from the start of the window until the time of replacement.
+
+<Evidence caption="AWS CLI, read-only">
+
+```bash
+aws cloudtrail lookup-events --region eu-west-3 \
+  --lookup-attributes AttributeKey=AccessKeyId,AttributeValue=AKIAIOSFODNN7EXAMPLE \
+  --start-time 2026-12-01T00:00:00Z --max-items 200
+```
+
+</Evidence>
+
+**Also check your own releases.** If you publish packages or images, make sure that each release in the window was made by your team. Attackers use one victim to reach the next.
+
+**Check:** each unknown address or release has an explanation, or it goes to the incident lead.
+
+</Step>
+
+### Eradicate and recover
+
+<Step id="rebuild" title="7. Rebuild from clean parts" time="2 hours or more" changesState>
+
+**Do:** do not try to repair a machine where bad code ran. Replace it. Then build again with the good version and roll out.
+
+**Why:** AWS gives the same advice for cloud servers: replace the infected system with a new one, so that you start from a clean base [s9].
+
+- **Pipelines:** hosted build machines are new for each job. Your own build machines need a rebuild.
+- **Laptops:** hand them to IT for a fresh installation. Do not just delete a folder.
+- **Production:** deploy a new build, and remove the old image from the registry when the evidence is saved.
+
+**Check:** the running version is the good one, and it was built after the clean-up.
+
+<Rollback>
+
+If the new build has problems, roll back to a build from **before** the window. Never to one from inside it.
+
+</Rollback>
+
+</Step>
+
+### Learn
+
+<Step id="close-door" title="8. Write the report and close the door" time="1 hour">
+
+**Do:** fill in the template. Then choose one or two of these changes.
+
+- Fix the versions of Actions, as in [Harden GitHub Actions](/playbooks/ds3-harden-github-actions/).
+- Use `npm ci` in all pipelines, so that a build never takes a new version by itself [s6, s7].
+- Wait some days before you take a new version. In npm the setting is called `min-release-age` [s10].
+- Turn off install scripts where you can [s7].
+- Keep fewer secrets in places where third-party code runs.
+
+**Why the waiting time helps:** the bad AsyncAPI packages were online for 4 hours and 20 minutes [s3]. A team that waits three days never sees such a version.
+
+**Check:** the next team can answer "do we use it?" in ten minutes.
+
+</Step>
+
+## Branches
+
+<Simple>
+
+Each "no" makes the work smaller. Each "we do not know" counts as "yes".
+
+</Simple>
+
+- **Did you have a bad version during the window?**
+  - *No:* write down how you checked, tell the people who asked, and go to the lessons.
+  - *Yes, or unknown:* find out where it ran.
+- **Did it run where secrets were present?**
+  - *Yes, or unknown:* stop it, replace the secrets, look for abuse.
+  - *No:* remove it and rebuild.
+- **Was a stolen secret used?**
+  - *Yes:* this is a bigger incident now. Hand over to the incident team with your notes.
+  - *No:* rebuild and report.
+
+## Stop and escalate if
+
+<Simple>
+
+The sauce was served to guests. Now it is not only a kitchen problem.
+
+</Simple>
+
+- The bad code ran in production, or where customer data is.
+- A stolen secret was used by somebody unknown.
+- One of your own packages or images was published by somebody else.
+- The bad code ran on many laptops.
+- You find signs that go back before the official window.
+
+## Done means
+
+<Simple>
+
+Four questions, four answers, all in writing.
+
+</Simple>
+
+- [ ] The list of repositories with name, version and time is complete.
+- [ ] Each place is marked: ran, did not run or unknown.
+- [ ] Every secret in those places was replaced, with a time next to it.
+- [ ] The logs were checked for use of the old secrets.
+- [ ] Affected machines were replaced, and new builds use the good version.
+- [ ] Your own releases in the window are confirmed.
+- [ ] One change makes the next case faster or less likely.
+
+## Deliverable
+
+<Simple>
+
+Two texts: a short status after two hours, and a report at the end.
+
+</Simple>
+
+**Status after two hours, template**
+
+```text
+What happened:  <package or Action> was poisoned from <time> to <time> UTC
+                (source: <official advisory>)
+Do we use it:   <yes / no>, in <n> of <n> repositories
+Did it run:     <yes / no / unknown>, where: <places>
+Doing now:      <stopping pipelines / replacing secrets / checking logs>
+Next update:    <time>
+```
+
+**Filled-in example (fictional)**
+
+```text
+What happened:  npm package "tiny-date-tool" was poisoned on 2026-12-14
+                from 06:10 to 11:40 UTC (source: maintainers' advisory)
+Do we use it:   Yes, in 2 of 31 repositories, through "calendar-ui"
+Did it run:     Yes, in 3 pipeline runs of web-shop. Not in production.
+                Laptops: 1 person unsure, treated as yes.
+Doing now:      Pipelines of web-shop paused. 4 secrets are being replaced.
+Next update:    16:00 UTC
+```
+
+## Common mistakes
+
+<Simple>
+
+People love the word "updated". It answers a question that nobody asked.
+
+</Simple>
+
+- **Updating and stopping there.** The stolen secrets still work.
+- **Searching only direct dependencies.** Most packages come in through other packages.
+- **Checking the version of today** and not the version of the window.
+- **Deleting logs or packages before saving them.** You lose the proof of what happened.
+- **Putting new secrets on a dirty machine.** Then you replace them twice.
+- **Saying "we are not affected" after five minutes.** Say what you checked and what is open.
+
+## Real breaches where this would have helped
+
+<Simple>
+
+The attack is short. The clean-up is long, unless you know what you run.
+
+</Simple>
+
+- [tj-actions (2025)](/cases/tj-actions-2025/): a popular Action printed secrets into build logs. CISA asked users to find affected projects, find exposed secrets and replace them at once [s1].
