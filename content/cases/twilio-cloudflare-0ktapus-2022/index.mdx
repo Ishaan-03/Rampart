@@ -145,6 +145,18 @@ Follow the same fake message into both houses.
 - **Outcome at Cloudflare:** <Outcome value="held" />. Three people entered their password. The attackers tried to log in, and the hardware key stopped them [s2].
 - **Evidence that would exist:** a login with the right password and a failed second factor. This is one of the most valuable alerts that you can have.
 
+<GoDeeper title="Why the hardware key stays silent on a fake page">
+
+When you register a FIDO2 key, the key makes a pair of secrets for one website. The website keeps one half, and the other half never leaves the key.
+
+At each login, the browser tells the key which website is asking. The key signs an answer for exactly this address. A copy of the page has another address, so the key has nothing to sign with. Cloudflare calls this origin binding [s2].
+
+Compare this with a code of six digits. The code does not know where you type it. It works for everyone who has it, until it expires.
+
+A push message on the phone has another weak point. Attackers send many of them until a tired person presses "yes". CISA calls this push bombing [s6], and Okta saw this group try it [s3]. Asking the user to type a number from the login page makes that harder. It does not stop a page that passes everything on.
+
+</GoDeeper>
+
 ### Step 3: inside Twilio (T1078.004)
 
 - **What happened:** with real staff logins, the attackers used internal administration tools and saw customer data [s1]. They also linked new devices to 93 accounts of Authy, Twilio's app for one-time codes [s1].
