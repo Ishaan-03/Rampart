@@ -86,3 +86,23 @@ One short entry per decision: context, choice, reason.
 - Context: `learn.microsoft.com` was not reachable while the equivalents table was written. Most Azure pages could be read in Microsoft's public docs repositories, some could not.
 - Choice: the table says "Not checked yet" for those names. Glossary entries show the page they were checked against, and the validator requires it. The citation allowlist can name one owner on github.com.
 - Reason: no source means leave it out.
+
+## 2026-12-22: People are not named in cases
+- Context: some attackers were convicted, and some officials are named in reports.
+- Choice: no names of convicted or accused individuals, victims or employees. Officials appear only by office. Threat groups appear only as officially attributed.
+- Reason: the lesson does not need the name, and a person's page on the internet should not be a side effect of a study page.
+
+## 2026-12-22: The theme menu opens only when it works
+- Context: a choice made before the page was ready got lost.
+- Choice: the menu is disabled until the script is ready. A browser test covers it.
+- Reason: a control that ignores a click is worse than one that waits for a moment.
+
+## 2026-12-22: Playbook DS5 uses the current CISA directive
+- Context: the priority table for dependency alerts needs an official basis.
+- Choice: BOD 26-04 and the KEV list, as cited in the playbook.
+- Reason: it replaced the older rule with fixed deadlines, and its text is public.
+
+## 2026-12-22: The phone test compares with the visible width
+- Context: `innerWidth` grows with a page that is too wide on an emulated phone. The overflow test could never fail there.
+- Choice: compare `scrollWidth` with `clientWidth`. The fixture has one very long name on purpose.
+- Reason: a test that cannot fail tests nothing.
