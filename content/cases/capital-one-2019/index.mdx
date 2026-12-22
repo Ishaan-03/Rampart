@@ -232,7 +232,8 @@ The wrong setting explains the first minute. It does not explain why a firewall 
 
 - The risk assessment before the move to the cloud was not effective [s4].
 - Alerts were not handled effectively [s5].
-- The internal audit did not find many weak points [s5].
+- The internal audit missed many weak points [s5].
+- The bank did not correct the problems in time. This was the second reason for the penalty [s4].
 
 **Organisational factors**
 
@@ -243,7 +244,7 @@ The wrong setting explains the first minute. It does not explain why a firewall 
 1. **Why was the data copied?** The attacker had working credentials [s2].
 2. **Why did the attacker have them?** The firewall fetched them at the metadata service and passed them on [s2].
 3. **Why did these credentials open the data?** The role was too wide [s2].
-4. **Why did nobody see the wide role?** The internal audit missed numerous gaps in the cloud [s5].
+4. **Why did nobody correct the wide role?** Our sources do not say. Rampart infers that it was one of the gaps that the internal audit missed. The regulator found that this audit missed numerous gaps in the cloud [s5].
 5. **Why did the audit miss them?** The bank moved to a new technology without an effective risk assessment. So nobody had a complete list of what to check [s4, s5]. The last sentence is Rampart's reading.
 
 </GoDeeper>
@@ -252,7 +253,7 @@ The wrong setting explains the first minute. It does not explain why a firewall 
 
 - **An unknown flaw.** The methods had been understood for years [s2].
 - **An insider at the bank.** The arrested person had worked for the cloud provider in the past. The access came over the open firewall and not over old staff rights [s2].
-- **The cloud as such.** Amazon says that the firewall setting was the cause, and not its infrastructure. Other experts said at that time that AWS could make this trick harder [s2]. Later in the same year, AWS offered the safer version [s9].
+- **The cloud as such.** Amazon says that the firewall setting was the cause, and not its infrastructure. A security expert quoted in the same report said that AWS could make this trick harder [s2]. Later in the same year, AWS offered the safer version [s9].
 
 ## The fixed design
 
@@ -378,7 +379,7 @@ ORDER BY first_seen DESC
 
 **False positives.** Tools for backup or inventory. Put their roles on the list `inventory_roles`.
 
-**Safe test.** Let a test server without special rights ask for the list of buckets. The request is refused and still leaves an entry.
+**Safe test.** Take a test server whose role has no rights for storage. Let it ask for the list of buckets. The request is refused and still leaves an entry.
 
 ### Detection 3: servers that still accept the old way
 

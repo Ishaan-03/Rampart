@@ -36,7 +36,7 @@ questions:
       - { text: "Open it without a trace", why: "Then nobody sees the difference between help and theft." }
   - id: daily-limit
     question: "What is the best thing about a daily limit for record views?"
-    section: "Detection engineering"
+    section: "How the defences failed, layer by layer"
     options:
       - { text: "It works even if the login was stolen", correct: true, why: "The limit does not care who is behind the account." }
       - { text: "It makes a second factor unnecessary", why: "Both are needed. They stop different steps." }

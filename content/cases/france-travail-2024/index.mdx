@@ -1,5 +1,5 @@
 ---
-title: "France Travail (2024): two borrowed badges and 43 million records"
+title: "France Travail (2024): borrowed badges and 43 million records"
 summary: "Attackers took over accounts of advisers at a partner organisation. The accounts could see far more people than the advisers support. Most of the safety measures were already written down, but not built."
 org: "France Travail"
 sector: public-sector
@@ -16,7 +16,7 @@ csf: [GV, ID, PR, DE, RS]
 confidence: mostly-confirmed
 layers:
   - { layer: identity, outcome: failed, why: "The login for partner advisers was not robust enough, says the regulator.", sources: [s1] }
-  - { layer: supplier, outcome: failed, why: "People outside the organisation had access to its main records, with weaker protection.", sources: [s1, s6] }
+  - { layer: supplier, outcome: failed, why: "People outside the organisation had access to its main records, with a login that was not robust enough.", sources: [s1, s6] }
   - { layer: data, outcome: failed, why: "Advisers could open records of people they do not support.", sources: [s1] }
   - { layer: detection, outcome: failed, why: "The logs were not good enough to see strange behaviour early.", sources: [s1] }
   - { layer: detection, outcome: held, why: "In the end, teams noticed queries in the evening and at weekends.", sources: [s5] }
@@ -36,7 +36,7 @@ rewind:
     best: 1
     feedback: "The mailbox may be in the hands of the attacker. Cutting one session costs little. France Travail did both steps: it cut the access and spoke to the advisers."
 explainBack:
-  prompt: "Explain to a friend how two accounts could open the records of 43 million people."
+  prompt: "Explain to a friend how a few accounts could open the records of 43 million people."
   reference: "The advisers of a partner had a login for the big system. The login had no second factor, so a trick was enough to get into it. After the login, the system did not ask whether an adviser really supports a person. So each account was a key to all records. Nobody had set an alarm for thousands of queries at night, and it went on for weeks. Most of the measures against this stood in a study, but they had not been built."
   rubric: ["Says that partner accounts were taken over by a trick on people", "Says that the accounts could see too many people", "Mentions the missing second factor or the weak login", "Mentions late detection by logs", "Says that the measures were known before"]
 interview:
@@ -66,7 +66,7 @@ status: published
 
 <Simple>
 
-Think of a big public library with an archive. A partner organisation has its own badges for the door. Somebody uses a trick on people and gets the badges of two of its staff. The badge opens not only one shelf, but the whole archive. For four weeks, the thief copies cards in the evening and at the weekend.
+Think of a big public library with an archive. A partner organisation has its own badges for the door. Somebody uses a trick on people and gets the badges of at least two of its staff. The badge opens not only one shelf, but the whole archive. For four weeks, the thief copies cards in the evening and at the weekend.
 
 - France Travail is the public employment service of France.
 - Cap emploi is a partner. It supports people with disabilities on their way to work.
@@ -121,7 +121,7 @@ A simple login, a view of everybody, and no alarm. Each one is common. Together 
 
 | Weak spot | Type | Why it was there | Standard it breaks | Confidence |
 |---|---|---|---|---|
-| Login for partner advisers not robust enough [s1] | Identity | A union says that a second factor was advised in 2022 and never built [s6] | NIST CSF PR.AA-03: users are authenticated [s11] | <Confidence level="confirmed" /> |
+| Login for partner advisers not robust enough [s1] | Identity | A union says that a second factor was advised in 2022 and not built before the attack [s6] | NIST CSF PR.AA-03: users are authenticated [s11] | <Confidence level="confirmed" /> |
 | Advisers could see people they do not support [s1] | Access rights | Wide rights are easier to manage | NIST CSF PR.AA-05: least privilege [s11] | <Confidence level="confirmed" /> |
 | Logs did not show strange behaviour in time [s1] | Detection | Logs were written, and not actively watched | NIST CSF DE.CM-03: activity of staff is monitored [s11] | <Confidence level="confirmed" /> |
 | Known measures were not built [s1] | Process | Our sources give no reason | NIST CSF ID.RA-06: risk responses are tracked [s11] | <Confidence level="confirmed" /> |
@@ -225,20 +225,20 @@ Somebody fell for a trick. But a system that shows 43 million records to each ad
 
 **Process factors**
 
-- Most of the right measures had been listed in the impact studies before the start. They were not built [s1].
+- Most of the right measures had been listed in the impact studies before the start. They were not built, and the regulator counted this when it set the fine [s1].
 - A reset by the help desk could be reached by a trick, according to press reports [s6].
 
 **Organisational factors**
 
 - Two organisations shared one system. Who pays for the protection, and who checks it? Our sources do not say how this was settled.
-- Le Monde Informatique sees haste as the origin of the problem: a law of December 2023 asks these organisations to share data [s13]. A union tells the paper that the data could not be separated before the partners got in [s13]. France Travail and the ministry did not answer the paper's questions [s13].
+- Le Monde Informatique sees haste as the origin of the problem: a law of December 2023 asks these organisations to share data [s13]. A union tells the paper that the data could not be separated before the partners got in [s13]. France Travail and the ministry did not answer the paper's questions [s13]. The law cannot explain the start of the access, because a union dates the connection of Cap emploi to 2022 [s6].
 
 <GoDeeper title="The five whys">
 
-1. **Why could 43 million records be copied?** Accounts of advisers could open them [s1].
+1. **Why could 43 million records be reached?** Accounts of advisers could open them [s1].
 2. **Why could these accounts open so many?** Their rights did not depend on the people in care [s1].
 3. **Why were the accounts easy to take?** The login relied on something that a trick can get [s1].
-4. **Why was the login not stronger?** The measure was known, but not in place [s1].
+4. **Why was the login not stronger?** A union says that a second factor was advised in 2022 and not set up [s6]. The regulator says that most of the right measures had been identified before [s1].
 5. **Why was a known measure not in place?** Our sources give no official answer. A union speaks of a choice by the management [s6]. France Travail did not reply to LeMagIT on this point [s6].
 
 </GoDeeper>
@@ -274,7 +274,7 @@ The badge opens only your own shelf. It needs a second proof. And somebody looks
 |---|---|---|---|---|---|---|
 | Call back before each reset | Process | Trick on the help desk | D3-CH | PR | Small | Quick win |
 | Limit and alarm for record views per day | Detection | Mass queries | D3-UDTA | DE | Small | Quick win |
-| Second factor for all partners [s2] | Identity | Weak login | D3-MFA | PR | Medium | First 30 days |
+| Second factor for the partner's advisers [s2] | Identity | Weak login | D3-MFA | PR | Medium | First 30 days |
 | Password rules with a lock after failed attempts [s2] | Identity | Weak login | D3-SPP | PR | Small | First 30 days |
 | Active watch of the logs [s2] | Detection | Late discovery | D3-JFAPA | DE | Medium | 90 days |
 | Access only to people in care [s2] | Data | Rights too wide | D3-UAP | PR | Large | 90 days |
@@ -334,7 +334,7 @@ The regulator recommends that logs record access, creation, change and deletion 
 
 ### Detection 1: too many records in one day
 
-**Idea.** Compare each account with its own past. Ten times more than usual is a question.
+**Idea.** Compare each account with its own past. Ten times more than usual is a question. A long attack raises the "usual" value too, so calculate it from weeks that you have checked.
 
 **Data source.** The access log of the application: who opened which record, and when.
 
@@ -394,7 +394,7 @@ ORDER BY regions DESC
 
 **False positives.** National teams. Put them on a short list, with a date for the next review.
 
-**Safe test.** Open one invented record from each of four regions with a test account.
+**Safe test.** Open one invented record from each of four regions with a test account. The account must be in the table of advisers, or the query leaves it out.
 
 ### Detection 3: a reset, then a night shift
 
@@ -469,7 +469,7 @@ Six sentences that fit on a sticky note.
 
 <Simple>
 
-For the people, the data stays out there. A name and a social security number cannot be changed like a password.
+For the people, the harm cannot be undone. A name and a social security number cannot be changed like a password.
 
 </Simple>
 
@@ -490,7 +490,7 @@ The official story is clear about the weak points, and short about the attack it
 
 - **How exactly did the trick work?** The reset by the help desk comes from press reports. The regulator's summary only says social engineering [s1, s6].
 - **How many accounts were used in the end?** France Travail confirmed two in March 2024 and was checking more [s5].
-- **What did the attackers take away?** The regulator says that the data of all these people was accessed [s1]. The summary does not say how much of it was copied, or where it is now. The press quotes a much smaller number, 1 to 1.5 million accounts [s13]. We found no official confirmation of it.
+- **What did the attackers take away?** The regulator says that the data of all these people was accessed [s1]. The summary does not say how much of it was copied, or where it is now. Le Monde Informatique quotes a much smaller number from the news site Next: 1 to 1.5 million accounts [s13]. We found no official confirmation of it.
 - **Were stolen passwords from infected computers involved?** LeMagIT mentions traces of such data for staff of both organisations. It does not prove a link [s5].
 - **Who was it?** The Paris prosecutor asked for three suspects to be held, and opened an investigation for illegal access, theft of data, fraud and money laundering [s12]. A suspect is not a culprit. We found no report of a verdict.
 - **What does the full decision say?** We read the official summaries. The full text is on Légifrance, which does not let our tools in.
