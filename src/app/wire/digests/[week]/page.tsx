@@ -19,6 +19,7 @@ export default async function DigestPage({ params }: Props) {
       <h2>The trend</h2><p>{d.trend}</p>
       <p>{d.kevCount} new entries in CISA KEV this week.</p>
       <div dangerouslySetInnerHTML={{ __html: d.body }} />
+      {d.questions && <p>Want to check what stuck? There is an <Link href={`/drills/digests/${d.week}/`}>optional five-question quiz on the week</Link>.</p>}
     </article>
   );
 }

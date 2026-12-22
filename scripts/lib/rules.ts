@@ -1,4 +1,4 @@
-import { caseStudy, playbook, wireItem } from "../../src/lib/schemas";
+import { caseStudy, digest, playbook, wireItem } from "../../src/lib/schemas";
 import { citations, countWords, links, longQuotes, prose, withoutCode, type Page } from "./page";
 
 export interface Issue { level: "error" | "warning"; rule: string; message: string }
@@ -171,4 +171,12 @@ export function checkWire(page: Page, refs: Refs): Issue[] {
   if (d.top ? words < 300 || words > 500 : words > 0)
     out.push(err("word-count", d.top ? `top story has ${words} words, expected 300 to 500` : "only a top story has a body"));
   return [...out, ...checkSources("", d.sources, refs), ...checkTags(d, refs), ...bannedPatterns(text), ...styleLint(text)];
+}
+
+export function checkDigest(page: Page, stories: Set<string>): Issue[] {
+  const parsed = digest.safeParse(page.data);
+  if (!parsed.success) return schemaIssues(parsed.error);
+  const d = parsed.data;
+  const about = [...d.stories, ...(d.questions ?? []).map((q) => q.section)];
+  return [...missingLinks([...new Set(about)], stories, "story"), ...bannedPatterns(d.trend), ...styleLint(`${d.trend}\n${page.body}`)];
 }

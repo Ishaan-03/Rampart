@@ -21,6 +21,7 @@ Never commit secrets. Commit small. Stop cleanly at a usage limit and leave `doc
 | `npm run diagrams` | redraw stale diagrams in three themes |
 | `npm run validate` | gate 1 on its own |
 | `npm run build:fixture && npm run test:e2e` | browser and accessibility tests on a fictional site |
+| `scripts/cli-check.sh` | check every `aws` command in the pages against the AWS CLI |
 | `npm run wire:fetch` | fetch feeds and the KEV diff into `automation/state/` |
 | `npm run attack-sync` | refresh ATT&CK and D3FEND data |
 

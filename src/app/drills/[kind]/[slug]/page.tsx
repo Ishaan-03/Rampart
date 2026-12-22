@@ -6,16 +6,28 @@ import { Flashcards } from "@/components/drills/Flashcards";
 import { Quiz } from "@/components/drills/Quiz";
 import { Rewind } from "@/components/drills/Rewind";
 import { Scenario } from "@/components/drills/Scenario";
-import { allDrills } from "@/lib/drills";
+import { allDrills, weeklyQuizzes } from "@/lib/drills";
 import { EMPTY } from "@/lib/pages";
 
 export const dynamicParams = false;
-export const generateStaticParams = () => (allDrills.length ? allDrills.map(({ kind, slug }) => ({ kind, slug })) : [{ kind: "cases", slug: EMPTY }]);
+export const generateStaticParams = () => {
+  const all = [...allDrills, ...weeklyQuizzes].map(({ kind, slug }) => ({ kind: kind as string, slug }));
+  return all.length ? all : [{ kind: "cases", slug: EMPTY }];
+};
 type Props = { params: Promise<{ kind: string; slug: string }> };
 const find = async ({ params }: Props) => { const { kind, slug } = await params; return allDrills.find((d) => d.kind === kind && d.slug === slug); };
-export async function generateMetadata(props: Props): Promise<Metadata> { const d = await find(props); return { title: d ? `Drills: ${d.title}` : "Drills" }; }
+export async function generateMetadata(props: Props): Promise<Metadata> { const d = await find(props); const { kind, slug } = await props.params; return { title: d ? `Drills: ${d.title}` : kind === "digests" ? `Weekly quiz: ${slug}` : "Drills" }; }
 
 export default async function DrillPage(props: Props) {
+  const { kind, slug } = await props.params;
+  const week = weeklyQuizzes.find((w) => w.kind === kind && w.slug === slug);
+  if (week) return (
+    <div className="mx-auto max-w-3xl space-y-6">
+      <p className="text-base"><Link className="text-link underline" href={week.href}>Back to the digest</Link></p>
+      <h1>Weekly quiz: {week.slug}</h1>
+      <Quiz questions={week.questions} page={week.href} tags={week.tags} stories={week.titles} />
+    </div>
+  );
   const d = await find(props);
   if (!d) return <p>No drills are published yet.</p>;
   return (

@@ -137,32 +137,28 @@ export const wireItem = z.object({
   corrections,
 });
 
+const option = z.object({ text: z.string().min(1), correct: z.boolean().default(false), why: z.string().min(1) });
+const question = z.object({
+  id: slug,
+  question: z.string().min(1),
+  section: z.string().min(1),
+  options: z
+    .array(option)
+    .min(3)
+    .max(5)
+    .refine((o) => o.filter((x) => x.correct).length === 1, "exactly one option must be correct"),
+});
+export const quiz = z.object({ questions: z.array(question).min(5).max(8) });
 export const digest = z.object({
   week: z.string().regex(/^\d{4}-w\d{2}$/),
   published: day,
   stories: z.array(slug).max(5),
   kevCount: z.number().int().min(0),
   trend: z.string().min(1),
+  /** The optional five-question quiz on the week. A question's `section` is the slug of the story it is about. */
+  questions: z.array(question).length(5).optional(),
 });
 
-const option = z.object({ text: z.string().min(1), correct: z.boolean().default(false), why: z.string().min(1) });
-export const quiz = z.object({
-  questions: z
-    .array(
-      z.object({
-        id: slug,
-        question: z.string().min(1),
-        section: z.string().min(1),
-        options: z
-          .array(option)
-          .min(3)
-          .max(5)
-          .refine((o) => o.filter((x) => x.correct).length === 1, "exactly one option must be correct"),
-      }),
-    )
-    .min(5)
-    .max(8),
-});
 export const cards = z.object({
   cards: z
     .array(z.object({ id: slug, front: z.string().min(1), back: z.string().min(1), section: z.string().min(1) }))

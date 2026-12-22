@@ -59,4 +59,4 @@ const story = (over: object, body = "") => page({
 }, body);
 put("wire/2024/03/01-fictional-login-flaw.md", story({ top: true, updates: [{ date: "2024-03-02", note: "The vendor added a second fix." }] }, "Body text with **bold** words."));
 put("wire/2024/03/02-fictional-dispute.md", story({ title: "Two fictional accounts disagree", trust: "disputed", stage: "developing", cves: [], kev: false, story: "fictional-dispute", corrections: [{ date: "2024-03-03", note: "An earlier version had the wrong date." }] }));
-put("digests/2024-w09.md", page({ week: "2024-w09", published: "2024-03-03", stories: ["fictional-login-flaw", "fictional-dispute"], kevCount: 1, trend: "A quiet fictional week." }, ""));
+put("digests/2024-w09.md", page({ week: "2024-w09", published: "2024-03-03", stories: ["fictional-login-flaw", "fictional-dispute"], kevCount: 1, trend: "A quiet fictional week.", questions: [1, 2, 3, 4, 5].map((n) => ({ ...question(n), section: "fictional-login-flaw" })) }, ""));

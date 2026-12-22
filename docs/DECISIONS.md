@@ -56,3 +56,8 @@ One short entry per decision: context, choice, reason.
 - Context: the spec says 2,000 free minutes. GitHub now gives Free accounts 12 USD of compute a month for private repositories, at 0.006 USD a minute on standard Linux.
 - Choice: keep the 1,600-minute guard.
 - Reason: 12 / 0.006 is still 2,000 minutes. With no payment method on file, GitHub blocks further use and sends no bill.
+
+## 2026-12-22: AWS commands are checked against the AWS CLI itself
+- Context: every CLI command must match the current official reference.
+- Choice: `scripts/cli-check.py` compares each `aws` command in the pages with the tables inside the official `awscli` package. Nothing is run against AWS. The reviewer checks `az`, `gcloud` and other tools by hand.
+- Reason: a plain check catches an invented command or option every time. The playbooks are written for AWS first.

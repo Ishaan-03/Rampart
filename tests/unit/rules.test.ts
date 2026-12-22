@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { countWords, parsePage, type Page } from "../../scripts/lib/page";
-import { CASE_SECTIONS, checkCase, checkPlaybook, checkWire, PLAYBOOK_SECTIONS, type Refs } from "../../scripts/lib/rules";
+import { CASE_SECTIONS, checkCase, checkDigest, checkPlaybook, checkWire, PLAYBOOK_SECTIONS, type Refs } from "../../scripts/lib/rules";
 
 const refs: Refs = {
   attack: new Set(["T1530"]), retired: new Map([["T1562.008", "T1685.002"]]), defend: new Set(["D3-MFA"]),
@@ -103,6 +103,17 @@ describe("wire rules", () => {
     expect(w((x) => { x.data.trust = "reported"; x.data.sources = [press(1, "a"), press(2, "b")]; })).toEqual([]));
   it("blocks Official without a tier 1 source", () =>
     expect(rules(w((x) => { x.data.sources = [press(1, "a")]; }))).toContain("trust"));
+});
+
+describe("digest rules", () => {
+  const d = (change = {}) => checkDigest({ data: { week: "2027-w02", published: "2027-01-17", stories: ["a"], kevCount: 2, trend: "Quiet.", ...change }, body: "", sections: [] }, new Set(["a", "b"]));
+  const questions = (section: string) => [1, 2, 3, 4, 5].map((n) => ({ id: `q${n}`, question: "?", section, options: [1, 2, 3].map((o) => ({ text: `${o}`, correct: o === 1, why: "x" })) }));
+  it("accepts real stories and an optional quiz", () => { expect(d()).toEqual([]); expect(d({ questions: questions("b") })).toEqual([]); });
+  it("blocks a story or a question that points nowhere", () => {
+    expect(rules(d({ stories: ["ghost"] }))).toEqual(["cross-link"]);
+    expect(rules(d({ questions: questions("ghost") }))).toEqual(["cross-link"]);
+  });
+  it("wants exactly five questions", () => expect(rules(d({ questions: questions("a").slice(1) }))).toContain("schema"));
 });
 
 describe("parsePage", () => {

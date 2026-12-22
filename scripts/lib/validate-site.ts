@@ -5,7 +5,7 @@ import { cards, graph, quiz } from "../../src/lib/schemas";
 import { findDiagrams, staleThemes } from "./diagrams";
 import { checkGraph } from "./graph";
 import { parsePage, type Page } from "./page";
-import { checkCase, checkPlaybook, checkWire, type Issue, type Refs } from "./rules";
+import { checkCase, checkDigest, checkPlaybook, checkWire, type Issue, type Refs } from "./rules";
 
 export type FileIssue = Issue & { file: string };
 
@@ -79,6 +79,9 @@ export function validateSite(root = "."): FileIssue[] {
       if (stale.length)
         fail(`content/${d.kind}/${d.slug}`, "diagram-stale", `${d.name}: run npm run diagrams (${stale.join(", ")})`);
     }
-  for (const file of files(path.join(root, "content/wire"))) page(file, (p) => checkWire(p, refs));
+  const wire = files(path.join(root, "content/wire"));
+  for (const file of wire) page(file, (p) => checkWire(p, refs));
+  const stories = new Set(wire.map((f) => path.basename(f, ".md").replace(/^\d+-/, "")));
+  for (const file of files(path.join(root, "content/digests"))) page(file, (p) => checkDigest(p, stories));
   return out;
 }

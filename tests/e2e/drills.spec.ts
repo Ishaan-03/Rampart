@@ -4,13 +4,14 @@ import { expect, test, type Page } from "@playwright/test";
 
 const CASE = "/drills/cases/fictional-breach/";
 const PLAYBOOK = "/drills/playbooks/fictional-role-review/";
+const WEEK = "/drills/digests/2024-w09/";
 const visit = async (page: Page, url: string) => expect((await page.goto(url))?.status(), url).toBe(200);
 const drill = (page: Page, id: string) => page.locator(`[data-drill="${id}"]`);
 
 for (const theme of ["dark", "light", "night"])
   test(`drill pages are accessible in ${theme}`, async ({ page }) => {
     await page.addInitScript((t) => localStorage.setItem("theme", t), theme);
-    for (const url of ["/drills/", CASE, PLAYBOOK]) {
+    for (const url of ["/drills/", CASE, PLAYBOOK, WEEK]) {
       await visit(page, url);
       const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
       expect(violations.map((v) => `${url} ${v.id}: ${v.nodes[0]?.html.slice(0, 120)}`)).toEqual([]);
@@ -98,4 +99,12 @@ test("explain it back offers a rubric and builds the Claude prompt", async ({ pa
   await e.getByRole("button", { name: "Grade it myself" }).click();
   await e.getByLabel("Names the role").check();
   await expect(e.getByText("1 of 4")).toBeVisible();
+});
+
+test("the weekly quiz is one click from the digest and sends you back to the story", async ({ page }) => {
+  await visit(page, "/wire/");
+  await page.getByRole("link", { name: "2024-w09" }).click();
+  await page.getByRole("link", { name: "optional five-question quiz" }).click();
+  await page.getByRole("radio", { name: "Right answer" }).check();
+  await expect(page.getByRole("link", { name: "Re-read: Fictional vendor fixes a login flaw" })).toHaveAttribute("href", "/wire/fictional-login-flaw/");
 });

@@ -35,6 +35,7 @@ runs:
         npm run diagrams || ok=false
         npm run content || ok=false
         npm run validate 2>&1 | tee "$RUNNER_TEMP/validator.txt" || ok=false
+        "$GITHUB_WORKSPACE/scripts/cli-check.sh" || ok=false
         npm run build || ok=false
         echo "ok=$ok" >> "$GITHUB_OUTPUT"
         git add -A && git write-tree > "$RUNNER_TEMP/draft-tree"

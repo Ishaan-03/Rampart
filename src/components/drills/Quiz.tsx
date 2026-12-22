@@ -8,7 +8,8 @@ import { usePractice } from "./usePractice";
 
 const anchor = (section: string) => section.toLowerCase().replace(/['’,?]/g, "").replace(/[^a-z0-9]+/g, "-");
 
-export function Quiz({ questions, page, tags }: { questions: QuizData["questions"]; page: string; tags: string[] }) {
+/** `stories` is for the weekly quiz, where each question points at a Wire story instead of a section of one page. */
+export function Quiz({ questions, page, tags, stories }: { questions: QuizData["questions"]; page: string; tags: string[]; stories?: Record<string, string> }) {
   const { update } = usePractice();
   const [at, setAt] = useState(0);
   const [picked, setPicked] = useState<number>();
@@ -40,7 +41,7 @@ export function Quiz({ questions, page, tags }: { questions: QuizData["questions
               <details><summary className="tap cursor-pointer text-link">Why the other options are wrong or right</summary>
                 <ul className="list-disc space-y-2 pl-5">{q.options.filter((_, i) => i !== picked).map((o) => <li key={o.text}><strong>{o.text}{o.correct ? " (right)" : ""}:</strong> {o.why}</li>)}</ul>
               </details>
-              <p><Link className="text-link underline" href={`${page}#${anchor(q.section)}`}>Re-read: {q.section}</Link></p>
+              <p><Link className="text-link underline" href={stories ? `/wire/${q.section}/` : `${page}#${anchor(q.section)}`}>Re-read: {stories?.[q.section] ?? q.section}</Link></p>
               <button type="button" className={BUTTON} onClick={next}>{at + 1 < questions.length ? "Next question" : "See the result"}</button>
             </>
           )}

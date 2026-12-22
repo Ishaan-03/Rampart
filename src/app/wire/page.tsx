@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { digests } from "#content";
 import { Browse } from "@/components/Browse";
 import { Table } from "@/components/mdx";
 import { label } from "@/lib/content";
@@ -12,6 +14,7 @@ export default function Wire() {
     <>
       <h1>Wire</h1>
       <p className="mt-2 text-muted">Security news from named sources only. Every item carries a trust label.</p>
+      {digests.length > 0 && <p className="mt-2">Short on time? Read a weekly digest: {[...digests].sort((a, b) => b.week.localeCompare(a.week)).slice(0, 4).map((d, i) => <span key={d.week}>{i > 0 && ", "}<Link className="text-link underline" prefetch={false} href={`/wire/digests/${d.week}/`}>{d.week}</Link></span>)}.</p>}
       <Browse base="/wire/" items={stories.map((s) => ({ slug: s.slug, title: s.title, summary: s.summary, note: `${s.published.slice(0, 10)} · ${label(s.trust)}`, facets: { Trust: [s.trust], Role: s.role, Theme: s.theme } }))} />
       <section aria-labelledby="kev" className="prose mt-12">
         <h2 id="kev">New in KEV</h2>

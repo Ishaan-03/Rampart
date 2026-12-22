@@ -1,5 +1,5 @@
-import { cards, graphs, quizzes } from "#content";
-import { cases, playbooks } from "./pages";
+import { cards, digests, graphs, quizzes } from "#content";
+import { cases, playbooks, stories } from "./pages";
 
 /** Everything a page's drills need, gathered at build time. */
 const drillPages = [
@@ -17,3 +17,9 @@ const drillPages = [
 });
 export const allDrills = drillPages;
 export type DrillPage = (typeof drillPages)[number];
+
+export const weeklyQuizzes = digests.flatMap((d) => (d.questions ? [{
+  kind: "digests" as const, slug: d.week, href: `/wire/digests/${d.week}/`, questions: d.questions,
+  titles: Object.fromEntries(stories.filter((x) => d.questions?.some((q) => q.section === x.slug)).map((x) => [x.slug, x.title])),
+  tags: [...new Set(stories.filter((x) => d.stories.includes(x.slug)).flatMap((x) => x.theme))],
+}] : []));
