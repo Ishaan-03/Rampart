@@ -30,7 +30,7 @@ rewind:
   - situation: "You are an analyst in a government office. Your own rule reports that an unknown program read six mailboxes. The rule gave false alarms before. It is Friday. What do you do?"
     choices: ["Close it, because the rule is noisy", "Look at it on Monday", "Check whose mailboxes these are, and call the provider today"]
     best: 2
-    feedback: "The State Department rated the alert as moderate and still called Microsoft on that Friday. Over the weekend it saw what the owners of the mailboxes had in common: they prepared a visit to Beijing. Ask this question early."
+    feedback: "The State Department rated the alert as moderate and still called Microsoft on that Friday. Over the weekend it saw that some of the mailboxes belonged to people who prepared a visit to Beijing. Ask this question early."
 explainBack:
   prompt: "Explain to a friend how somebody could read mail without knowing a single password."
   reference: "When you log in, the service gives you a pass with a stamp. After that, the doors look only at the stamp. The spy group had a real stamp from the company. So it could make passes for everybody, and no password was needed. The stamp was old and made for another building. The doors should have refused it for both reasons, and they did not."
@@ -186,7 +186,7 @@ Five times somebody could have said stop. Four times nobody did.
 
 <Simple>
 
-Weeks of silent reading. Then one alarm, and nine more days.
+Weeks of silent reading. Then one alarm, and eight more days.
 
 </Simple>
 
@@ -199,7 +199,7 @@ Weeks of silent reading. Then one alarm, and nine more days.
 - **2023-06-16** Its own alarm fires. It informs Microsoft on the same day [s1].
 - **2023-06-24** Microsoft makes the stolen key invalid [s1].
 - **2023-06-26** Microsoft understands that the tokens are forged and starts work through the night [s1].
-- **2023-07-03** The flaw in the check is fixed, and the other keys are replaced [s1].
+- **By 2023-07-03** The flaw in the check is fixed, and the other keys are replaced [s1].
 - **2023-07-11** Microsoft informs the public [s1].
 - **2023-07-12** CISA and the FBI publish advice about logs [s3].
 - **2023-09-06** Microsoft names a probable way of the theft [s1].
@@ -370,7 +370,7 @@ ORDER BY mailboxes DESC
 SELECT u.app, u.token_id, u.subject, u.client_ip, min(u.event_time) AS first_use
 FROM token_used u
 LEFT JOIN token_issued i ON i.token_id = u.token_id
-WHERE u.event_time >= CURRENT_TIMESTAMP - INTERVAL 1 DAY
+WHERE u.event_time >= CURRENT_TIMESTAMP - INTERVAL 25 HOUR
   AND u.event_time < CURRENT_TIMESTAMP - INTERVAL 1 HOUR
   AND i.token_id IS NULL
 GROUP BY u.app, u.token_id, u.subject, u.client_ip
@@ -379,7 +379,7 @@ ORDER BY first_use
 
 </Evidence>
 
-**False positives.** Logs that arrive late. That is why the query leaves out the last hour. Tokens from a second login service, for example of a partner.
+**False positives.** Logs that arrive late. That is why the query leaves out the last hour. It looks back 25 hours, so that daily runs join without a gap. Tokens from a second login service, for example of a partner.
 
 **Safe test.** In a test environment, sign a token with a test key that the service trusts, but do not write it into the log of issued tokens. It should appear in the result after one hour.
 
@@ -416,7 +416,7 @@ Two moments where a normal working day decides about a big case.
 
 **2021, in the key team.** The last change of a key caused an outage. Everybody is tired, and nobody wants to touch it again. Your most valuable sentence is: "We pause until this date, and then this person decides." Write it into the ticket.
 
-**Friday, 16 June 2023, in the State Department.** Your rule fires. It has been wrong before. The team rates the alert as moderate and still calls Microsoft on the same day [s1]. You ask one more question: whose mailboxes are these? Over the long weekend the answer becomes clear. They belong to people who prepare a visit to Beijing [s1]. Now nobody calls it noise.
+**Friday, 16 June 2023, in the State Department.** Your rule fires. It has been wrong before. The team rates the alert as moderate and still calls Microsoft on the same day [s1]. You ask one more question: whose mailboxes are these? Over the long weekend the answer becomes clear. Some of them belong to people who prepare a visit to Beijing [s1]. Now nobody calls it noise.
 
 <GoDeeper title="How do you build an alarm like this in a small team?">
 
@@ -472,6 +472,6 @@ The biggest question is still open, and it is honest to say so.
 - **How was the key stolen?** Microsoft worked through 46 theories. At the end of the review, none was proven [s1]. In April 2025, the company still wrote about ways that it "suspects" [s6].
 - **When was it stolen?** Unknown. The attack on the company network in 2021 is a guess without direct proof [s1].
 - **Did the group take other keys?** The board writes that this question is not resolved [s1].
-- **How far could the key reach?** Wiz concluded that it could have opened many more kinds of apps than mail [s7]. Microsoft says that only Exchange Online was affected [s1].
+- **How far could the key reach?** Wiz concluded that it could have opened many more kinds of apps than mail [s7]. Microsoft says that only Exchange Online was affected. The board writes that the key could also have been used for other applications [s1].
 - **How many organisations were hit?** Microsoft wrote about 25 in July 2023 [s2]. The board counts 22 [s1]. Rampart uses the later number.
 - **How many messages were copied in total?** Only the number from the State Department is public in the sources we read.

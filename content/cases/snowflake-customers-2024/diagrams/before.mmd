@@ -1,6 +1,6 @@
 flowchart TB
   E["1. Employees"] --> L
-  K["2. Contractors, laptops<br/>also used privately"]:::inferred --> L
+  K["2. Contractors, laptops<br/>also used privately"] --> L
   subgraph P["Trust boundary: Snowflake platform"]
     L["3. Login page<br/>open to the internet"]
     subgraph C["Trust boundary: one customer"]

@@ -70,13 +70,13 @@ This case is important because nobody found a new trick. Mandiant, which investi
 
 <Simple>
 
-One building, many rooms. The owner of the building guards the walls. Each tenant is responsible for the own door.
+One building, many rooms. The owner of the building guards the walls. Each tenant is responsible for their own door.
 
 </Simple>
 
 This split has a name: **shared responsibility**. The provider protects the platform. The customer decides who may log in, how and from where.
 
-<Diagram name="before" title="One platform, many customers with their own doors" inferred>
+<Diagram name="before" title="One platform, many customers with their own doors">
 
 1. Employees and contractors work with the data of a customer.
 2. Some contractors use their laptops also for games and private downloads.
@@ -208,7 +208,7 @@ The keys were copied years before. The doors opened within weeks. The news came 
 
 </Timeline>
 
-**Dwell time.** Very different per customer. At AT&T, the copying took eleven days. **Who found it:** Mandiant, from stolen records that appeared outside. **What went well:** all possible victims got a warning, and the instructions were public within about a week. **What slowed it down:** AT&T's public notice came in July. The US Department of Justice had allowed the delay twice, for reasons of security [s4].
+**Dwell time.** Very different per customer. At AT&T, the copying took eleven days. **Who found it:** Mandiant, from stolen records that appeared outside. **What went well:** about 165 possibly exposed organisations got a warning, and the instructions were public within about a week. **What slowed it down:** AT&T's public notice came in July. The US Department of Justice had allowed the delay twice, for reasons of security [s4].
 
 ## Root cause analysis
 
@@ -288,7 +288,7 @@ Many teams wait because they fear for their data jobs. This order avoids the tro
 2. **Start with administrators.** They are few, and their logins open the most.
 3. **Then all people.** Best through the company's single sign-on, so that leaving the company also ends this access.
 4. **Move the programs one by one.** Give each job its own key. Run it once with the key before you remove the password.
-5. **Watch for a week.** Detection 1 should now show nobody.
+5. **Watch for a week.** Then run detection 1 with -7 instead of -90. It should show nobody.
 6. **Add the network policy last.** Collect the real addresses from the login history first. Keep one administrator session open while you test, so that you do not lock yourself out.
 
 </GoDeeper>

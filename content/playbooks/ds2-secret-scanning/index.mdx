@@ -34,6 +34,7 @@ sources:
   - { id: s7, title: "CICD-SEC-6: Insufficient Credential Hygiene", url: "https://github.com/OWASP/www-project-top-10-ci-cd-security-risks/blob/main/CICD-SEC-06-Insufficient-Credential-Hygiene.md", publisher: OWASP, tier: primary-doc, opened: 2026-12-22, supports: ["secrets in history", "secrets in logs and images"] }
   - { id: s8, title: "SEC02-BP03 Store and use secrets securely", url: "https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/sec_identities_secrets.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["secrets store instead of code"] }
   - { id: s9, title: "CircleCI Jan 4, 2023 security incident report", url: "https://circleci.com/blog/jan-4-2023-incident-report/", publisher: CircleCI, tier: T1, published: 2023-01-12, supports: ["real example"] }
+  - { id: s10, title: "Gitleaks Action README", url: "https://github.com/gitleaks/gitleaks-action", publisher: Gitleaks, tier: primary-doc, opened: 2026-12-22, supports: ["licence key for organisations"] }
 status: published
 ---
 
@@ -137,11 +138,27 @@ gitleaks dir --redact .
 
 </Evidence>
 
-The first command reads the Git history. The second reads the files as they are now, including files that Git ignores [s5]. Gitleaks now gets security fixes only [s5]. It still does this job.
+The first command reads the Git history. The second reads the files as they are now, including files that Git ignores (Rampart tested this with version 8). Gitleaks now gets security fixes only [s5]. It still does this job.
 
 **Evidence to save:** the report, the tool version and the date. Keep the report out of the repository.
 
-**Check:** make a test branch that you do not push. Put a harmless fake key in a file, commit it and scan again. Example keys from manuals do not work for this test, because Gitleaks skips AWS keys that end in `EXAMPLE`. Rampart practice: write one own rule for a made-up format such as `TESTSECRET-` plus ten digits, and test with that. Never use a real key.
+**Check:** make a test branch that you do not push. Put a harmless fake key in a file, commit it and scan again. Example keys from manuals do not work for this test, because Gitleaks skips AWS keys that end in `EXAMPLE`. Rampart practice: write one own rule for a made-up format, and test with that. Never use a real key.
+
+<Evidence caption="File .gitleaks.toml in the repository">
+
+```toml
+[extend]
+useDefault = true
+
+[[rules]]
+id = "test-secret"
+description = "Made-up key for testing"
+regex = '''TESTSECRET-[0-9]{10}'''
+```
+
+</Evidence>
+
+**Do not forget the first two lines.** They keep the built-in rules [s5]. Without them, only your own rule counts. Rampart tried it: the test key was found, and a key in GitHub's format was missed without a word.
 
 **Pitfall:** without `--redact`, the report holds the secrets in clear text.
 
@@ -251,7 +268,7 @@ The pipeline must download the full history first. In `actions/checkout` that is
 
 **Check:** open a pull request with the fake key from step 2. The pipeline step must fail, with a message that a developer can understand. Push protection knows only certain patterns, so it lets your made-up format pass unless you add it as a custom pattern.
 
-**Pitfall:** the ready-made Gitleaks action asks organisations for a licence key. The command line tool does not [s5]. If you use any third-party action, pin it to a full commit SHA.
+**Pitfall:** the ready-made Gitleaks action asks organisations for a licence key [s10]. The command line tool needs none. If you use any third-party action, pin it to a full commit SHA.
 
 <Rollback>
 
@@ -405,4 +422,4 @@ The fewer keys you leave lying around, the smaller somebody else's bad day becom
 
 </Simple>
 
-- [CircleCI (2023)](/cases/circleci-2023/): customers had to replace every secret stored on the platform [s9]. Teams needed a list of what was stored, and where each secret was used. The inventory you build here is that list.
+- [CircleCI (2023)](/cases/circleci-2023/): CircleCI told customers to replace every secret stored on the platform [s9]. That is quick for a team with a list of what is stored where. The findings and owners that you collect here are a good start (Rampart practice).

@@ -216,7 +216,7 @@ Times are in UTC, where the source gives them.
 
 </Timeline>
 
-**Dwell time.** About five months at the supplier, from March to August. Eleven days at Cloudflare, from the first login to the notice. **Who found it:** the public sources do not say who noticed first. **What went well:** Cloudflare disconnected everything and not only Drift [s1]. **What slowed it down:** the supplier acted on 20 August, and Cloudflare heard about it on 23 August [s1].
+**Dwell time.** At least five months at the supplier. The final summary covers 22 March to 5 September 2025 [s2]. Eleven days at Cloudflare, from the first login to the notice. **Who found it:** the public sources do not say who noticed first. **What went well:** Cloudflare disconnected everything and not only Drift [s1]. **What slowed it down:** the supplier acted on 20 August, and Cloudflare heard about it on 23 August [s1].
 
 ## Root cause analysis
 
@@ -306,7 +306,7 @@ A helper who always waters the plants suddenly photographs all your papers. You 
 
 **Idea.** An integration normally works from a few fixed addresses. A new network is suspicious.
 
-**Data source.** The login history of Salesforce. The names below follow the Salesforce objects. Check them in your own version.
+**Data source.** The login history of Salesforce. The names below are examples. First list all values of `application`, and use the exact name of your connected app. A wrong name gives an empty answer.
 
 <Evidence caption="Sketch in SQL, on login data that you have copied to your own log system">
 
@@ -320,7 +320,7 @@ ORDER BY login_time
 
 </Evidence>
 
-**False positives.** The supplier moves to new addresses. Ask for the list, and for a notice before changes. Salesloft had published the addresses of Drift, so this check was possible [s2].
+**False positives.** The supplier moves to new addresses. Ask for the list, and for a notice before changes. In its advisory, Salesloft lists the addresses that Drift works from [s2]. With such a list, this check is possible.
 
 **Safe test.** Take one known address off the list in a test copy.
 

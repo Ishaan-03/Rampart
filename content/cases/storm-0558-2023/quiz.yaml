@@ -12,7 +12,7 @@ questions:
     options:
       - { text: "A weak password and a missing second factor", why: "The group did not use a login." }
       - { text: "A virus and a missing update at the customer", why: "The customers' devices were not the way in." }
-      - { text: "An old key still counted, and it also opened company mail", correct: true, why: "Each error alone would have made the damage much smaller." }
+      - { text: "An old key still counted, and it also opened company mail", correct: true, why: "Without either one of them, the damage would have been much smaller." }
   - id: who-noticed
     question: "Why did the State Department notice the attack?"
     section: "How the defences failed, layer by layer"

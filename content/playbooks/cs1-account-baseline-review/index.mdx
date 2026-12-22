@@ -226,7 +226,7 @@ aws cloudtrail get-event-selectors --trail-name main-trail
 
 **Do:** look for three doors: storage, remote access and databases.
 
-<Evidence caption="AWS CLI, read-only. Repeat all but the first command for each region in use">
+<Evidence caption="AWS CLI, read-only. Repeat all but the first command for every region that is switched on">
 
 ```bash
 aws s3control get-public-access-block --account-id 111122223333
@@ -242,9 +242,9 @@ aws rds describe-db-instances --region eu-west-3 \
 
 </Evidence>
 
-**How to read it:** a security group is the firewall of a server. The first command shows what is open to the whole internet, the second one does the same for newer addresses (IPv6). The protocol `-1` without ports means that everything is open. Port 443 of a website may be open. The ports 22 and 3389 for remote access should not be open to everybody. The benchmark checks these, and public databases too [s1].
+**How to read it:** a security group is the firewall of a server. The two `describe-security-groups` commands show what is open to the whole internet. The first is for normal addresses, the second for newer ones (IPv6). The protocol `-1` without ports means that everything is open. Port 443 of a website may be open. The ports 22 and 3389 for remote access should not be open to everybody. The benchmark checks these, and public databases too [s1].
 
-**For storage,** the block should be on for the whole account [s5]. If you find an open bucket, go to [the public bucket playbook](/playbooks/cs4-public-storage-bucket/).
+**For storage,** the block should be on for the whole account [s5]. The first command shows four settings, and all four should be `true`. The error `NoSuchPublicAccessBlockConfiguration` means that nobody has set the block for the account. If you find an open bucket, go to [the public bucket playbook](/playbooks/cs4-public-storage-bucket/).
 
 **Check:** each open door has a reason, or it is on your list.
 
@@ -256,7 +256,7 @@ aws rds describe-db-instances --region eu-west-3 \
 
 **Do:** GuardDuty is the AWS service that reads the logs and reports signs of an attack. Check if it is on, and if somebody reads it.
 
-<Evidence caption="AWS CLI, read-only. Per region">
+<Evidence caption="AWS CLI, read-only. For every region that is switched on">
 
 ```bash
 DET=$(aws guardduty list-detectors --region eu-west-3 \
@@ -268,6 +268,8 @@ aws accessanalyzer list-analyzers --region eu-west-3 --query 'analyzers[].[name,
 ```
 
 </Evidence>
+
+The last command shows if IAM Access Analyzer is on. It reports things that are shared outside the account. An empty list means that it is off in this region.
 
 **The more important question is for a human:** who looked at the last finding, and when? An alarm that rings in an empty room is not an alarm.
 
@@ -338,7 +340,7 @@ The owner knows what to do on Monday morning.
 
 </Simple>
 
-- [ ] Root user, people, logs, doors and alarms are checked in all regions in use.
+- [ ] Root user, people, logs, doors and alarms are checked in every region that is switched on, also in those that nobody uses.
 - [ ] Each point says: fine, not fine or not checked, with the reason.
 - [ ] The first three things have an owner and a date.
 - [ ] The file with user names is deleted or stored safely.

@@ -3,4 +3,4 @@ cards:
   - { id: danger-sort, front: "How do you sort findings?", back: "Does it still work, what does it open, and who can read it?", section: "Steps" }
   - { id: three-gates, front: "Name three gates against new secrets.", back: "A hook on the laptop, push protection, and a scan in the pipeline.", section: "Steps" }
   - { id: baseline, front: "What is a baseline for?", back: "It hides old findings, so new ones stand out. It hides live ones too, so each of those needs a ticket first.", section: "Steps" }
-  - { id: best-secret, front: "What is better than a well-stored pipeline secret?", back: "No secret: short-lived access through OIDC.", section: "Steps" }
+  - { id: best-secret, front: "What is better than a well-stored pipeline secret?", back: "No secret: the pipeline proves who it is and gets access for a few minutes.", section: "Steps" }
