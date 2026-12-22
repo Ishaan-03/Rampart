@@ -3,13 +3,13 @@
 Read this first, update it last. Last update: 2026-12-22.
 
 ## Now
-- Nothing is pushed. The GitHub repository is public and the spec wants it private. Only the owner can change that.
-- The build session cannot reach most source sites (CISA, CERT-FR, AWS docs, press). Content waits for that access.
+- The repository is public by the owner's choice (docs/DECISIONS.md).
+- Next: verify the feeds, write the concept table and the glossary, then the launch content.
 
 ## Phases
 | Phase | State | Left to do |
 |---|---|---|
-| 0 Setup | Built | Push, first green CI run, Vercel project (owner), one issue with the owner steps |
+| 0 Setup | Built | First green CI run, Vercel project (owner), one issue with the owner steps |
 | 1 Design system | Built. Lighthouse on mobile: performance 97 to 100, accessibility 98 or more. axe clean in three themes | Same check on real content |
 | 2 Content model | Built. Every validator rule has a failing test | `data/concepts.yaml` and `data/glossary.yaml`, with names and links checked in current docs |
 | 3 Wire | Built. Only the CISA KEV feed is verified | Verify the other feeds, three good daily runs, one run without the token |

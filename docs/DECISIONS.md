@@ -61,3 +61,8 @@ One short entry per decision: context, choice, reason.
 - Context: every CLI command must match the current official reference.
 - Choice: `scripts/cli-check.py` compares each `aws` command in the pages with the tables inside the official `awscli` package. Nothing is run against AWS. The reviewer checks `az`, `gcloud` and other tools by hand.
 - Reason: a plain check catches an invented command or option every time. The playbooks are written for AWS first.
+
+## 2026-12-22: The repository is public
+- Context: the spec starts with a private repository. The owner chose to keep it public.
+- Choice: public code, issues and job logs. Personal details were taken out of `docs/SPEC.md`.
+- Reason: owner's call. Actions minutes are free and unlimited for a public repository, so the usage guard only reports. The site itself still tells search engines to stay away until `PUBLIC_LAUNCH` is on.
