@@ -1,0 +1,36 @@
+questions:
+  - id: password-only
+    question: "The colleague has changed the password. Why can the thief still be inside?"
+    section: "Common mistakes"
+    options:
+      - { text: "A running session works without the password", correct: true, why: "Like a wristband at a festival. You must end the sessions." }
+      - { text: "Password changes take one day to work", why: "They work at once, but only at the next login." }
+      - { text: "The thief can see the new password", why: "Usually not. They do not need it." }
+  - id: first-channel
+    question: "How do you contact a colleague whose account may be stolen?"
+    section: "Before you start"
+    options:
+      - { text: "By mail, so that it is documented", why: "The thief may read it, and even answer it." }
+      - { text: "In the company chat", why: "The chat uses the same login." }
+      - { text: "By phone, on a number that you already have", correct: true, why: "This channel does not depend on the stolen login." }
+  - id: leftovers-check
+    question: "Which finding lets the thief come back after a password reset?"
+    section: "Steps"
+    options:
+      - { text: "A new phone registered as second factor", correct: true, why: "That is why you check factors and devices before you give the account back." }
+      - { text: "An old mail in the archive", why: "It gives no access." }
+      - { text: "A changed profile picture", why: "Strange, but no way in." }
+  - id: app-sessions
+    question: "You ended all sessions in Okta. What is still open?"
+    section: "Steps"
+    options:
+      - { text: "Nothing", why: "Okta's documentation says something else." }
+      - { text: "Sessions that apps have created themselves", correct: true, why: "Log the user out inside each important tool." }
+      - { text: "Only sessions on phones", why: "The kind of device is not the point." }
+  - id: return-login
+    question: "Somebody calls the help desk and asks for a new second factor for the locked account. What do you do?"
+    section: "Steps"
+    options:
+      - { text: "Help quickly, because the person sounds stressed", why: "Stress is part of the trick." }
+      - { text: "Ask for the employee number", why: "The thief may know it." }
+      - { text: "Check who it is, on video or in person", correct: true, why: "This call is a well-known second attack." }

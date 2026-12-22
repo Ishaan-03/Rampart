@@ -1,0 +1,8 @@
+flowchart TB
+  A["Attacker"]:::attacker --> D["1. New address that<br/>looks like the login ⊗"]:::fail
+  D --> M["2. Text messages<br/>to many employees"]:::attacker
+  M --> F["3. Fake page passes on<br/>password and code ⊗"]:::fail
+  F --> T["4. Twilio: login works<br/>internal tools open ⊗"]:::fail
+  T --> S["5. Customer data and<br/>codes of others read ⊗"]:::fail
+  F --> C["6. Cloudflare: hardware key<br/>does not answer"]:::good
+  C --> R["7. Staff report it<br/>sessions ended"]:::good

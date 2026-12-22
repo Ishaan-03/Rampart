@@ -1,0 +1,419 @@
+---
+code: IA1
+title: "Contain an account takeover in single sign-on"
+summary: "Somebody else is using a colleague's company login. Confirm it, lock the account, end every session, remove what the thief left behind, and check each tool behind the login."
+trigger: "A colleague reports a fake login page, or an alert shows a strange login on their account."
+difficulty: needs-support
+timeBox: "15 minutes to lock, half a day to finish"
+risk: changes-production
+tools: [Okta or Microsoft Entra ID, System log, CloudTrail]
+access: ["Read access to the login logs", "A role that may suspend users and end sessions, or a person on call who has it", "A phone number of the colleague that you already trust"]
+role: [iam, cloud-security, consulting]
+theme: [identity, saas-oauth]
+concept: [identity.human-sso, identity.mfa, identity.session-revocation, logging.audit-trail]
+attack: [T1566, T1539, T1078.004, T1098.005, T1556.006]
+defend: [D3-AL, D3-ST, D3-CR, D3-ANCI, D3-MFA]
+csf: [DE, RS, RC]
+detours: [no-permission, missing-logs, bigger-than-the-task, personal-data]
+cases: [twilio-cloudflare-0ktapus-2022, circleci-2023, cloudflare-thanksgiving-2023]
+interview:
+  question: "A colleague calls: I typed my password and my code into a page that was not ours. What do you do?"
+  answer: "I thank them first, because the fast call helps a lot. Then I act within minutes. I suspend the account or block new logins, and I end all sessions, because a new password alone does not throw out somebody who is already in. While that runs, I look at the login log for a new device or address. Then I check what the thief may have added: a new second factor, a new device, a mail rule or access for an app. I remove those before I give the account back. After that I go through each tool that the account opened, because tools can keep their own sessions. The colleague gets a new login on a channel that we both trust, and best with a hardware key."
+explainBack:
+  prompt: "A colleague says: I have changed my password, so the thief is out. Explain why that may not be true."
+  reference: "The password is needed only at the door. After the login, the browser gets a session, like a wristband at a festival. Whoever has the wristband can walk around without a password. The thief may also have added their own phone as a second factor. So we end all sessions, check the second factors and devices, and look into each tool."
+  rubric: ["Says that a session works without the password", "Says that all sessions must be ended", "Mentions a second factor or device added by the thief", "Mentions tools with their own sessions"]
+lastVerified: 2026-12-22
+sources:
+  - { id: s1, title: "Revoke user access in Microsoft Entra ID", url: "https://github.com/MicrosoftDocs/entra-docs/blob/main/docs/identity/users/users-revoke-access.md", publisher: Microsoft, tier: primary-doc, opened: 2026-12-22, supports: ["disable and end sessions", "limits of tokens and sessions"] }
+  - { id: s2, title: "Okta Management API", url: "https://github.com/okta/okta-management-openapi-spec/blob/master/dist/current/management-minimal.yaml", publisher: Okta, tier: primary-doc, opened: 2026-12-22, supports: ["suspend", "end sessions", "reset factors", "read the log"] }
+  - { id: s3, title: "Okta event types", url: "https://github.com/okta/okta-developer-docs/blob/master/packages/%40okta/vuepress-site/data/event-types.json", publisher: Okta, tier: primary-doc, opened: 2026-12-22, supports: ["names and meaning of log events"] }
+  - { id: s4, title: "Continuous access evaluation in Microsoft Entra", url: "https://github.com/MicrosoftDocs/entra-docs/blob/main/docs/identity/conditional-access/concept-continuous-access-evaluation.md", publisher: Microsoft, tier: primary-doc, opened: 2026-12-22, supports: ["how fast a stop reaches the apps"] }
+  - { id: s5, title: "The mechanics of a sophisticated phishing scam and how we stopped it", url: "https://blog.cloudflare.com/2022-07-sms-phishing-attacks/", publisher: Cloudflare, tier: T1, published: 2022-08-09, supports: ["order of the response", "no blame"] }
+  - { id: s6, title: "Detecting Scatter Swine: Insights into a Relentless Phishing Campaign", url: "https://sec.okta.com/articles/scatterswine", publisher: Okta, tier: T1, published: 2022-08-25, supports: ["signs of a stolen login", "query"] }
+  - { id: s7, title: "Implementing Phishing-Resistant MFA", url: "https://www.cisa.gov/sites/default/files/publications/fact-sheet-implementing-phishing-resistant-mfa-508c.pdf", publisher: CISA, tier: T1, opened: 2026-12-22, supports: ["which second factor to use next"] }
+status: published
+---
+
+## The task in plain words
+
+<Simple>
+
+Somebody copied a colleague's festival ticket and is already inside. A new ticket for the colleague does not help. You have to cut off all wristbands, find out which tents the stranger visited, and check what they left there.
+
+</Simple>
+
+In most companies one login opens everything: mail, code, cloud, customer data. This is called single sign-on, or SSO. If that login is stolen, the thief gets the same convenience as your colleague.
+
+**This playbook starts when** a colleague reports a fake login page, or when a login looks wrong.
+
+## Task card
+
+<Simple>
+
+Lock first, investigate second. The colleague loses an hour of work. The thief loses everything.
+
+</Simple>
+
+| | |
+|---|---|
+| For | IAM, cloud security, SOC, consulting |
+| Level | Needs support. Work with the person on call |
+| Time | 15 minutes to lock, half a day to finish |
+| Risk | Changes production. A real person cannot work for a while |
+| Tools | Okta or Microsoft Entra ID, their logs, CloudTrail |
+
+The steps show Okta and Microsoft Entra ID. Google Workspace and others follow the same order.
+
+## Before you start
+
+<Simple>
+
+Call the colleague on a number that you already have. Do not write to the account that may be stolen.
+
+</Simple>
+
+1. **Who is it?** An administrator, a developer or somebody in finance? For an administrator, call the incident lead at once.
+2. **How do I reach them?** By phone or in person. The thief may be reading the mail and the chat.
+3. **May I suspend an account?** If not, who can, right now?
+4. **Is this a personal matter too?** You will see private data in the logs. Look only at what you need.
+
+## The map
+
+<Simple>
+
+Is it real? Lock. Throw out. Look for what stayed behind. Visit each tool. Give the login back.
+
+</Simple>
+
+<Diagram name="map" title="Decision map" />
+
+## Steps
+
+<Simple>
+
+The first three steps take 15 minutes. Do them before you try to understand the whole story.
+
+</Simple>
+
+### Detect and decide
+
+<Step id="confirm" title="1. Is it real?" time="5 min">
+
+**Do:** talk to the colleague and look at the login log. Three questions:
+
+1. Did you enter your password or a code somewhere today?
+2. Did you just get a login request that you did not start?
+3. Do you know this device and this place?
+
+<Evidence caption="Okta System Log query, read-only">
+
+```text
+actor.alternateId eq "colleague@example.com"
+  and (eventType eq "user.session.start"
+    or eventType eq "user.authentication.auth_via_mfa"
+    or eventType eq "user.mfa.factor.activate")
+```
+
+</Evidence>
+
+**What looks wrong:** a new device together with a new address, an anonymous network, or a new second factor right after a login. Okta saw the first pattern in nearly all logins of one large campaign [s6].
+
+**Careful with one event:** `user.session.start` records an attempt. By itself it does not prove that somebody got in [s3].
+
+**Check:** you can say yes, no or not sure. "Not sure" counts as yes.
+
+</Step>
+
+### Contain
+
+<Step id="lock" title="2. Lock the account" time="3 min" changesState>
+
+**Do:** stop new logins. Get the approval of the person on call, by phone if you must.
+
+<Evidence caption="Okta API. The user cannot log in until you unsuspend them">
+
+```bash
+curl -s -X POST -H "Authorization: SSWS $OKTA_TOKEN" \
+  "https://example.okta.com/api/v1/users/USER_ID/lifecycle/suspend"
+```
+
+</Evidence>
+
+<Evidence caption="Microsoft Entra ID, PowerShell">
+
+```powershell
+$User = Get-MgUser -UserId "colleague@example.com"
+Update-MgUser -UserId $User.Id -AccountEnabled:$false
+```
+
+</Evidence>
+
+**Why suspend and not only a new password:** you do not know yet what else the thief has. In Okta a suspended user keeps their groups and apps, so nothing is lost [s2].
+
+**Dry run:** read the user's name on the screen aloud before you press enter. Two people can have similar names.
+
+**Check:** the status is suspended or disabled.
+
+<Rollback>
+
+Okta: unsuspend the user. Entra: set `AccountEnabled` to true. Do it only after step 6.
+
+</Rollback>
+
+</Step>
+
+<Step id="end-sessions" title="3. End every session" time="5 min" changesState>
+
+**Do:** end the sessions at the front door. Then make a list of the tools that need their own stop.
+
+<Evidence caption="Okta API. Also ends issued tokens and forgets remembered devices">
+
+```bash
+curl -s -X DELETE -H "Authorization: SSWS $OKTA_TOKEN" \
+  "https://example.okta.com/api/v1/users/USER_ID/sessions?oauthTokens=true&forgetDevices=true"
+```
+
+</Evidence>
+
+<Evidence caption="Microsoft Entra ID, PowerShell">
+
+```powershell
+Revoke-MgUserSignInSession -UserId $User.Id
+```
+
+</Evidence>
+
+**The trap:** this does not reach everything. Okta says that the call does not clear sessions inside web and native apps [s2]. Microsoft says the same about session cookies that an app has given out itself [s1]. Access tokens from Entra live for one hour by default [s1]. Some Microsoft services react faster, with a delay of up to 15 minutes [s4].
+
+**So also:** log the user out inside mail, chat, code hosting, cloud and customer tools.
+
+**Check:** the log shows `user.session.clear`. In each important tool the list of active sessions is empty.
+
+<Rollback>
+
+Not needed. The colleague logs in again after step 6.
+
+</Rollback>
+
+</Step>
+
+### Analyse
+
+<Step id="leftovers" title="4. Find what the thief left behind" time="30 min">
+
+**Do:** compare the account with yesterday. Look for these things:
+
+| Look for | Why |
+|---|---|
+| New second factor or new device | The thief can come back with it |
+| New mail rule that forwards or hides mail | They read along, and the colleague does not see warnings |
+| New app with access to mail or files | It works without any login |
+| New API token or access key | It works without any login |
+| New group or admin role | More power than before |
+
+<Evidence caption="Okta API, read-only. Lists the second factors of the user">
+
+```bash
+curl -s -H "Authorization: SSWS $OKTA_TOKEN" \
+  "https://example.okta.com/api/v1/users/USER_ID/factors" |
+  jq -r '.[] | [.factorType, .provider, .created, .status] | @tsv'
+```
+
+</Evidence>
+
+**Evidence to save:** export the log of the user from two weeks before until now. Logs are kept for a limited time only.
+
+**Check:** each new thing since the first strange login has an explanation from the colleague, or it is on your list for removal.
+
+</Step>
+
+<Step id="visit-tools" title="5. Visit each tool behind the login" time="1 to 3 hours">
+
+**Do:** list the apps that were opened, then look into each one.
+
+<Evidence caption="Okta System Log query, read-only">
+
+```text
+actor.alternateId eq "colleague@example.com" and eventType eq "user.authentication.sso"
+```
+
+</Evidence>
+
+This event tells you that Okta sent the user to an app. It does not confirm that the app let them in [s3]. The answer is in the log of the app.
+
+<Evidence caption="AWS CLI, read-only. What did this person do in the cloud?">
+
+```bash
+aws cloudtrail lookup-events --region eu-west-3 \
+  --lookup-attributes AttributeKey=Username,AttributeValue=colleague@example.com \
+  --start-time 2026-12-20T00:00:00Z --max-items 200
+```
+
+</Evidence>
+
+**Order:** cloud console, code hosting, customer data, mail, the rest.
+
+**Check:** for each tool you can say: not opened, opened and only read, or opened and changed.
+
+</Step>
+
+### Eradicate and recover
+
+<Step id="clean-return" title="6. Clean up and give the account back" time="1 hour" changesState>
+
+**Do:** in this order.
+
+1. Remove all second factors and devices, and not only the new one.
+2. Remove mail rules, apps, tokens and keys from step 4.
+3. Set a new password.
+4. Meet the colleague, or call them on video. Check that it is really them.
+5. Set up a new second factor together. A FIDO2 key or a passkey is best, because a fake page cannot use it [s7].
+6. Unlock the account.
+
+<Evidence caption="Okta API. Removes all second factors of the user">
+
+```bash
+curl -s -X POST -H "Authorization: SSWS $OKTA_TOKEN" \
+  "https://example.okta.com/api/v1/users/USER_ID/lifecycle/reset_factors"
+```
+
+</Evidence>
+
+**Why identity matters here:** attackers call the help desk and pretend to be the victim. A call from an unknown number is not enough.
+
+**If the laptop is infected:** do not log in there again. A stolen session came from a machine with malware in [the CircleCI case](/cases/circleci-2023/). Give the machine to IT first.
+
+**Check:** exactly one person, one new factor, one known device.
+
+<Rollback>
+
+If the colleague is locked out for longer than planned, give them a temporary login with few rights. Do not bring back the old second factor.
+
+</Rollback>
+
+</Step>
+
+### Learn
+
+<Step id="look-wider" title="7. Look for others, then write it down" time="1 hour">
+
+**Do:** search for the same signs in all accounts.
+
+- The same address or device in other accounts.
+- Other people who got the same message. Ask in the chat, in a friendly way.
+- Logins with the right password and a failed second factor.
+
+Cloudflare did this in 2022. It compared the people who got the message with the login attempts, and so found three stolen passwords [s5]. It did not punish anyone [s5].
+
+**Check:** the report names what happened, what was seen and one improvement.
+
+</Step>
+
+## Branches
+
+<Simple>
+
+Two questions change the plan: is it an administrator, and did the thief change something?
+
+</Simple>
+
+- **Is it real?**
+  - *No:* thank the colleague, note it and close.
+  - *Yes, or not sure:* lock the account.
+- **Is the account an administrator?**
+  - *Yes:* call the incident lead. Check new users, new apps and changed login rules in the whole company.
+  - *No:* go on with the steps.
+- **Did the thief open customer data or change something?**
+  - *Yes:* escalate, and keep all logs.
+  - *No:* clean up and give the account back.
+
+## Stop and escalate if
+
+<Simple>
+
+If the stranger had the master wristband, call the head of security.
+
+</Simple>
+
+- The account is an administrator of the login system, the cloud or the code.
+- Customer data or mail was read.
+- You find the same signs in more than one account.
+- The thief created new users, apps or keys.
+- The colleague's laptop shows signs of malware.
+
+## Done means
+
+<Simple>
+
+One person, one new key, no old wristbands.
+
+</Simple>
+
+- [ ] All sessions are ended, also inside the important tools.
+- [ ] Second factors, devices, mail rules, apps and keys are checked.
+- [ ] For each tool there is a note: not opened, read or changed.
+- [ ] The colleague has a new password and a stronger second factor.
+- [ ] Other accounts were searched for the same signs.
+- [ ] The logs are saved, and the report is written.
+
+## Deliverable
+
+<Simple>
+
+A short report. It protects the colleague too, because it shows that they did the right thing.
+
+</Simple>
+
+**Template**
+
+```text
+Account:          <role, not the name>
+What happened:    <how the login was stolen>, <time> UTC
+Reported:         <time>, by <colleague / alert>
+Locked:           <time>    Sessions ended: <time>
+Left behind:      <second factors, devices, rules, apps, keys>
+Tools opened:     <tool: read / changed>
+Others affected:  <n accounts, how you searched>
+Now in place:     <new factor>, <one improvement>
+```
+
+**Filled-in example (fictional)**
+
+```text
+Account:          Developer in the web team
+What happened:    Fake login page from a text message, 2026-12-21 09:14 UTC
+Reported:         09:16, by the colleague
+Locked:           09:21     Sessions ended: 09:23
+Left behind:      1 new phone as second factor, added at 09:17. Removed.
+Tools opened:     Mail: read. Code hosting: opened, nothing changed.
+Others affected:  4 people got the message, nobody else typed anything.
+Now in place:     Hardware key. All developers get one in January.
+```
+
+## Common mistakes
+
+<Simple>
+
+A new password feels good. It closes the door behind the thief, who is already inside.
+
+</Simple>
+
+- **Changing the password only.** Sessions and a new second factor stay.
+- **Warning the thief.** Do not write about the case to the stolen mailbox.
+- **Forgetting the tools.** Many keep their own session for days.
+- **Trusting a phone call.** Check who is calling before you reset a second factor.
+- **Blaming the colleague.** Next time the call will come after three days, or never.
+- **Looking at private things.** You need the logs, and not the holiday photos.
+
+## Real breaches where this would have helped
+
+<Simple>
+
+In all three cases, the thief had a login that still worked.
+
+</Simple>
+
+- [Twilio and Cloudflare (2022)](/cases/twilio-cloudflare-0ktapus-2022/): Cloudflare reset three stolen logins 47 minutes after the first report. The hardware keys had already stopped the attackers [s5].
+- [CircleCI (2023)](/cases/circleci-2023/): malware stole a session that had passed the second factor. A new password would not have ended it.
+- [Cloudflare (2023)](/cases/cloudflare-thanksgiving-2023/): a few logins were believed to be unused, and stayed valid. Weeks later somebody used them.

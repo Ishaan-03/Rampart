@@ -1,0 +1,10 @@
+flowchart TB
+  P["1. Phones of staff<br/>anyone can text them"]
+  subgraph T["Trust boundary: Twilio"]
+    O1["2. Okta login<br/>password and code"]:::inferred --> A1["3. Internal tools<br/>many customers"]
+  end
+  subgraph C["Trust boundary: Cloudflare"]
+    O2["4. Okta login<br/>password and hardware key"] --> A2["5. One gateway<br/>logs each login"]
+  end
+  P --> O1
+  P --> O2

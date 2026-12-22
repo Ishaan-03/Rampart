@@ -1,0 +1,36 @@
+id: ia1-account-takeover-sso
+nodes:
+  - { id: check, type: step, step: confirm }
+  - { id: real, type: decision, label: "Is it real?" }
+  - { id: false-alarm, type: done, label: "False alarm. Say thanks and note it" }
+  - { id: lock-account, type: step, step: lock }
+  - { id: sessions, type: step, step: end-sessions }
+  - { id: admin, type: decision, label: "Is it an administrator?" }
+  - { id: lead, type: stop, label: "Call the incident lead" }
+  - { id: traces, type: step, step: leftovers }
+  - { id: tools, type: step, step: visit-tools }
+  - { id: changed, type: decision, label: "Was data read or something changed?" }
+  - { id: escalate, type: stop, label: "Escalate and keep all logs" }
+  - { id: give-back, type: step, step: clean-return }
+  - { id: wider, type: step, step: look-wider }
+  - { id: done, type: done }
+edges:
+  - { from: check, to: real }
+  - { from: real, to: false-alarm, when: "no" }
+  - { from: real, to: lock-account, when: "yes, or not sure" }
+  - { from: lock-account, to: sessions }
+  - { from: sessions, to: admin }
+  - { from: admin, to: lead, when: "yes" }
+  - { from: admin, to: traces, when: "no" }
+  - { from: traces, to: tools }
+  - { from: tools, to: changed }
+  - { from: changed, to: escalate, when: "yes" }
+  - { from: changed, to: give-back, when: "no" }
+  - { from: give-back, to: wider }
+  - { from: wider, to: done }
+drill:
+  wrong_moves:
+    - { at: check, move: "Write a mail to the colleague and ask if they are there", feedback: "The thief may be reading that mailbox. Use the phone." }
+    - { at: lock-account, move: "Ask the colleague to change the password and continue to work", feedback: "A thief with a session needs no password. Lock the account first." }
+    - { at: sessions, move: "End the sessions at the front door and close the case", feedback: "Many tools keep their own session. Log the user out there too." }
+    - { at: give-back, move: "Reset the second factor for a caller who sounds stressed", feedback: "Attackers call the help desk. Check who it is, on video or in person." }

@@ -1,0 +1,392 @@
+---
+title: "Twilio and Cloudflare (2022): same text message, different ending"
+summary: "In July 2022, staff at two companies got the same kind of fake message and some typed their password into a fake login page. One company lost customer data. At the other, a small hardware key stopped the attack."
+org: "Twilio and Cloudflare"
+sector: tech
+region: us
+incident: { detected: 2022-08-04, disclosed: 2022-08-07 }
+discoveredBy: unknown
+platforms: [Okta, SMS, Internal admin tools]
+role: [iam, cloud-security, consulting]
+theme: [identity, saas-oauth]
+concept: [identity.mfa, identity.human-sso, identity.session-revocation, detect.threat]
+attack: [T1684, T1566, T1557, T1111, T1078.004]
+defend: [D3-MFA, D3-CBAN, D3-ST, D3-DNSDL, D3-UBA]
+csf: [GV, PR, DE, RS]
+confidence: mostly-confirmed
+layers:
+  - { layer: identity, outcome: failed, why: "At Twilio, a stolen login was enough to reach internal tools. FIDO2 keys for all staff came after the incident.", sources: [s1] }
+  - { layer: identity, outcome: held, why: "At Cloudflare, every login needs a hardware key that works only on the real website.", sources: [s2] }
+  - { layer: detection, outcome: held, why: "Cloudflare staff reported the message within one minute.", sources: [s2] }
+  - { layer: data, outcome: failed, why: "Twilio's internal tools let one account see data of many customers, including one-time codes.", sources: [s1, s3] }
+  - { layer: network, outcome: bypassed, why: "The fake address was less than an hour old, so filters did not know it yet.", sources: [s2] }
+rewind:
+  - situation: "You roll out a second factor for 3,000 people. The budget is tight. What do you choose for the first 300, who have access to customer data?"
+    choices: ["Codes by text message, because everyone has a phone", "Codes from an app", "FIDO2 keys or passkeys"]
+    best: 2
+    feedback: "A code can be typed into a fake page, whether it comes by text or from an app. A FIDO2 key answers only to the real website. Start with the people whose account hurts most."
+  - situation: "It is 22:50. A colleague writes: I think I just typed my password into a fake page. I am so sorry. What do you do first?"
+    choices: ["Explain how to recognise fake pages", "Thank them, end their sessions and reset the login right now", "Open a ticket for tomorrow morning"]
+    best: 1
+    feedback: "The attacker used stolen logins within minutes, because one-time codes expire. Every minute counts. And the thanks matters, because next time you want the same fast call."
+explainBack:
+  prompt: "Explain to a colleague in sales why a hardware key stops a fake login page and a six-digit code does not."
+  reference: "The six-digit code is like a word that you say aloud. If you say it to the wrong person, they can repeat it at the real door. The hardware key is different. It first checks which website is asking, and it answers only to the real one. On a fake page it stays silent, even if you were fooled. So it protects you on your worst day. That is why the same trick failed at Cloudflare and worked at Twilio."
+  rubric: ["Says that a code can be passed on to the real site", "Says that the key checks the address of the website", "Says that it works even when the person is fooled", "Compares this with what happened at the two companies"]
+interview:
+  - "Why does MFA with one-time codes not stop real-time phishing?"
+  - "What would you do in the first ten minutes after an employee reports that they fell for a phishing page?"
+playbooks: [ia1-account-takeover-sso, cs3-leaked-access-key]
+lastVerified: 2026-12-22
+sources:
+  - { id: s1, title: "Incident Report: Employee and Customer Account Compromise", url: "https://www.twilio.com/en-us/blog/archive/2022/august-2022-social-engineering-attack", publisher: Twilio, tier: T1, published: 2022-10-27, supports: ["what happened at Twilio", "numbers", "changes afterwards"] }
+  - { id: s2, title: "The mechanics of a sophisticated phishing scam and how we stopped it", url: "https://blog.cloudflare.com/2022-07-sms-phishing-attacks/", publisher: Cloudflare, tier: T1, published: 2022-08-09, supports: ["what happened at Cloudflare", "timeline", "real-time relay"] }
+  - { id: s3, title: "Detecting Scatter Swine: Insights into a Relentless Phishing Campaign", url: "https://sec.okta.com/articles/scatterswine", publisher: Okta, tier: T1, published: 2022-08-25, supports: ["one-time codes seen at Twilio", "method of the attackers", "log queries"] }
+  - { id: s4, title: "Twilio breach let hackers gain access to Authy 2FA accounts", url: "https://www.bleepingcomputer.com/news/security/twilio-breach-let-hackers-gain-access-to-authy-2fa-accounts/", publisher: BleepingComputer, tier: T2, published: 2022-08-26, supports: ["size of the campaign"] }
+  - { id: s5, title: "Okta one-time MFA passcodes exposed in Twilio cyberattack", url: "https://www.bleepingcomputer.com/news/security/okta-one-time-mfa-passcodes-exposed-in-twilio-cyberattack/", publisher: BleepingComputer, tier: T2, published: 2022-08-28, supports: ["about 1,000 stolen logins"] }
+  - { id: s6, title: "Implementing Phishing-Resistant MFA", url: "https://www.cisa.gov/sites/default/files/publications/fact-sheet-implementing-phishing-resistant-mfa-508c.pdf", publisher: CISA, tier: T1, opened: 2026-12-22, supports: ["ranking of second factors"] }
+  - { id: s7, title: "Okta Management API: User Sessions", url: "https://github.com/okta/okta-management-openapi-spec/blob/master/dist/current/management-minimal.yaml", publisher: Okta, tier: primary-doc, opened: 2026-12-22, supports: ["limits of ending a session"] }
+  - { id: s8, title: "The NIST Cybersecurity Framework (CSF) 2.0", url: "https://csrc.nist.gov/pubs/cswp/29/the-nist-cybersecurity-framework-csf-20/final", publisher: NIST, tier: primary-doc, published: 2024-02-26, supports: ["standards broken by each weak spot"] }
+status: published
+---
+
+## The story in 60 seconds
+
+<Simple>
+
+Two houses get the same fake postman at the door. In both houses, somebody is fooled and tells him the code of the alarm. In the first house that is enough. In the second house, the door also needs a key that cannot be told. The postman leaves.
+
+- In July 2022 a group sent text messages to staff of many companies: your password has expired, please log in here.
+- The page behind the link was a copy of the company's login page. It passed the password and the one-time code to the attackers at once.
+- At Twilio the attackers got in and saw data of 209 customers.
+- At Cloudflare three people were fooled too, and the attackers still did not get in.
+
+</Simple>
+
+This is a rare gift for learners: the same attack, in the same weeks, against two good companies with one difference in the design. Both companies published what happened.
+
+## The estate before the breach
+
+<Simple>
+
+Both companies have one front door for all their tools. What differs is the lock on that door.
+
+</Simple>
+
+Both used Okta as the front door for staff [s1, s2]. This is called **single sign-on**, or SSO: one login for all tools. How exactly Twilio's second factor looked is inferred.
+
+<Diagram name="before" title="Two estates, one front door each" inferred>
+
+1. Staff at both companies have private and work phones that anyone can text.
+2. At Twilio, a login with password and one-time code opens the internal tools. The type of code is inferred.
+3. The internal tools show data of many customers.
+4. At Cloudflare, a login needs the password and a hardware key.
+5. At Cloudflare, one gateway in front of all tools writes down each login.
+
+</Diagram>
+
+| Component | Job | Controls in place | Confidence |
+|---|---|---|---|
+| Okta at Twilio | Front door for staff tools | A second factor that could be phished. Hardware keys came later [s1] | <Confidence level="inferred" /> |
+| Internal admin tools at Twilio | Help customers with their accounts | Reachable after login, with data of many customers [s1] | <Confidence level="confirmed" /> |
+| Message console at Twilio | Shows sent text messages | The 50 latest messages of a customer were visible, with codes [s3] | <Confidence level="confirmed" /> |
+| Okta at Cloudflare | Front door for staff tools | FIDO2 key for every employee and every tool [s2] | <Confidence level="confirmed" /> |
+| Reporting line at Cloudflare | Staff report anything odd | A team that is awake around the clock [s2] | <Confidence level="confirmed" /> |
+
+## The weak spots
+
+<Simple>
+
+The people were not the weak spot. In both houses, people were fooled. The lock was the difference.
+
+</Simple>
+
+| Weak spot | Type | Why it was there | Standard it breaks | Confidence |
+|---|---|---|---|---|
+| A second factor that can be typed into a fake page [s1, s6] | Design | Codes are cheap and work on every phone | NIST CSF PR.AA-03: users are authenticated [s8] | <Confidence level="inferred" /> |
+| Internal tools with a wide view [s1] | Identity | Support staff help many customers | NIST CSF PR.AA-05: least privilege [s8] | <Confidence level="confirmed" /> |
+| One-time codes readable in a console [s3] | Data | Useful for finding delivery problems | NIST CSF PR.DS-10: data in use is protected [s8] | <Confidence level="confirmed" /> |
+| Sessions that lived long after login [s1] | Configuration | Fewer logins annoy staff less | NIST CSF PR.AA-03 [s8] | <Confidence level="inferred" /> |
+
+The first and last row are inferred from Twilio's list of improvements: hardware keys for all, and shorter token lifetimes [s1]. The reasons are Rampart's reading.
+
+## How the defences failed, layer by layer
+
+<Simple>
+
+Follow the same fake message into both houses.
+
+</Simple>
+
+<Diagram name="attack-path" title="One attack, two endings">
+
+1. Attackers register an address that looks like the company's login page.
+2. They text many employees within a minute.
+3. The fake page passes password and code to the attackers in real time.
+4. At Twilio the login works, and the attackers reach internal tools.
+5. They look up customers, and search for one-time codes of other companies.
+6. At Cloudflare the hardware key refuses to answer the fake page.
+7. Cloudflare's staff report the message, and the team ends sessions and resets logins.
+
+</Diagram>
+
+### Step 1: a believable message (T1684, T1566)
+
+- **What happened:** messages said that a password had expired or a schedule had changed. The address contained words such as "okta" and "sso" [s1]. At Cloudflare at least 76 people got one in less than a minute, and some went to family members [s2].
+- **Defence that should have stopped it:** a filter for new addresses that contain the company name.
+- **Outcome:** <Outcome value="bypassed" />. The address was registered less than 40 minutes before the first message, so no list knew it [s2].
+- **Evidence that would exist:** a new domain with the company name in the public registration data. Reports from staff.
+
+### Step 2: the page that passes everything on (T1557, T1111)
+
+- **What happened:** the fake page sent the login data to the attackers through a messaging service at once. Then it asked for the one-time code. The attackers could use the code before it expired [s2].
+- **Defence that should have stopped it:** a second factor that cannot be passed on. CISA calls it phishing-resistant and puts it at the top of its ranking. Text messages are at the bottom [s6].
+- **Outcome at Twilio:** <Outcome value="absent" />.
+- **Outcome at Cloudflare:** <Outcome value="held" />. Three people entered their password. The attackers tried to log in, and the hardware key stopped them [s2].
+- **Evidence that would exist:** a login with the right password and a failed second factor. This is one of the most valuable alerts that you can have.
+
+### Step 3: inside Twilio (T1078.004)
+
+- **What happened:** with real staff logins, the attackers used internal administration tools and saw customer data [s1]. They also linked new devices to 93 accounts of Authy, Twilio's app for one-time codes [s1].
+- **Defence that should have limited it:** tools that show only the customer who asked for help, and an alarm for staff accounts that look at many customers.
+- **Outcome:** <Outcome value="failed" />. In the end 209 customers were affected [s1].
+- **Evidence that would exist:** an administration log with one staff account and many different customers in a short time.
+
+### Step 4: from one company to the next (T1111)
+
+- **What happened:** Okta sent some of its text messages through Twilio. The attackers searched the Twilio console for 38 phone numbers, nearly all from one organisation. They started logins there with passwords they had stolen before, and read the codes in the console [s3].
+- **Defence that should have stopped it:** no codes by text message for important accounts. Hidden codes in the supplier's console.
+- **Outcome:** <Outcome value="failed" />. A supplier for messages had quietly become part of the login of other companies.
+- **Evidence that would exist:** at the target, a request for a text code from a new device and a new address. Okta published a query for it [s3].
+
+### What held
+
+- **The hardware key.** It is bound to the real web address, so a copy of the page gets nothing [s2].
+- **People who report.** The first reports came within one minute [s2].
+- **Kindness.** Cloudflare did not punish the three people. It calls this a paranoid but blame-free culture [s2].
+
+## Detection and response timeline
+
+<Simple>
+
+At Cloudflare the whole story took less than one hour. At Twilio it took weeks.
+
+</Simple>
+
+Times are in UTC.
+
+<Timeline>
+
+- **2022-06-29** A caller tricks a Twilio employee. The access is ended within 12 hours. Twilio later thinks that it was the same group [s1].
+- **Mid-July 2022** Hundreds of text messages go to current and former Twilio staff [s1].
+- **2022-07-20, 22:13** The fake Cloudflare address is registered [s2].
+- **2022-07-20, 22:50** Cloudflare staff report the first messages [s2].
+- **2022-07-20, 22:58** Cloudflare warns all employees [s2].
+- **2022-07-20, 23:26** The fake page is taken down by its hosting company [s2].
+- **2022-07-20, 23:37** The three stolen logins are reset [s2].
+- **2022-08-04** Twilio learns of the access to customer data [s1].
+- **2022-08-07** Twilio informs the public [s1].
+- **2022-08-09** The last unauthorised activity at Twilio [s1].
+- **2022-10-27** Twilio publishes its final findings [s1].
+
+</Timeline>
+
+**Dwell time.** At Twilio, some weeks between the messages of mid-July and the discovery on 4 August. The exact day of the first login is not public. **What went well at Twilio:** regular updates with corrected numbers. **What slowed them down:** the attackers kept changing phone companies and hosting companies [s1].
+
+## Root cause analysis
+
+<Simple>
+
+A person made a mistake. That is normal. The question is why one mistake was enough.
+
+</Simple>
+
+**Proximate cause.** Some employees typed their login data into a fake page [s1].
+
+**Technical factors**
+
+- The second factor at Twilio could be passed on. This is inferred from the change to FIDO2 keys for all [s1].
+- Internal tools gave a wide view of customer data [s1].
+- One-time codes were readable in a console [s3].
+
+**Process factors**
+
+- The call of 29 June was a first warning. Rampart infers that it was not yet seen as part of a campaign.
+
+**Organisational factors**
+
+- Companies trust their message suppliers with login codes, and few had this on their risk list. This is Rampart's reading.
+
+<GoDeeper title="The five whys">
+
+1. **Why did strangers see customer data?** They used internal tools with real staff logins [s1].
+2. **Why did they have logins?** Employees entered them on a fake page [s1].
+3. **Why was the second factor no obstacle?** A code can be typed anywhere, and the page passed it on at once [s2, s6].
+4. **Why was a code enough for such tools?** The stronger key was not yet given to everyone [s1].
+5. **Why not?** The sources do not say. Rampart infers cost and effort, as in most companies.
+
+</GoDeeper>
+
+**What was not the cause**
+
+- **Careless employees.** Cloudflare writes that most organisations would probably have been breached by this attack [s2].
+- **A flaw in Okta.** The login page was copied. The product was not broken [s3].
+
+## The fixed design
+
+<Simple>
+
+Give people a key that cannot be told. And let each helper see only the customer who is asking for help.
+
+</Simple>
+
+<Diagram name="after" title="The better design">
+
+1. Every login needs a FIDO2 key or a passkey.
+2. Logins from unknown devices and anonymous networks are refused or checked again.
+3. Internal tools show one customer at a time, with a reason.
+4. One-time codes are hidden in the supplier's console.
+5. An alert fires when the password is right and the second factor fails.
+6. One button ends all sessions of a person.
+
+</Diagram>
+
+| Fix | Layer | Weak spot it closes | D3FEND | CSF | Effort | When |
+|---|---|---|---|---|---|---|
+| FIDO2 keys or passkeys, first for people with powerful access [s2, s6] | Identity | Codes that can be passed on | D3-MFA | PR | Medium | First 30 days |
+| No text messages as a second factor [s6] | Identity | Codes readable at a supplier | D3-MFA | PR | Medium | First 30 days |
+| Shorter lifetimes for sessions [s1] | Identity | Long sessions | D3-ST | PR | Small | Quick win |
+| Fewer functions and less data in admin tools [s1] | Data | Wide view | D3-UAP | PR | Medium | First 30 days |
+| Block or isolate addresses younger than a day [s2] | Network | New fake addresses | D3-DNSDL | PR | Small | Quick win |
+| An easy way to report, and no blame [s2] | Process | Slow detection | D3-UBA | DE | Small | Quick win |
+
+Twilio did the first, third and fourth row after the incident [s1]. Cloudflare added the fifth [s2].
+
+**The same idea on each platform:**
+
+<Equivalents concept="identity.mfa" />
+
+## Detection engineering
+
+<Simple>
+
+The best alarm here is a quiet one: the password was right, but the second key was missing.
+
+</Simple>
+
+### Detection 1: right password, failed second factor
+
+**Idea.** A stranger who knows the password will fail at the hardware key. Each such event means that a password is stolen. Cloudflare found its three stolen logins by comparing the people who got a message with the login attempts [s2].
+
+**Data source.** The log of your identity provider.
+
+<Evidence caption="Okta System Log query, read-only">
+
+```text
+eventType eq "user.authentication.auth_via_mfa"
+  and outcome.result eq "FAILURE"
+```
+
+</Evidence>
+
+Group the results by user. Look first at people whose device and network are both new.
+
+**False positives.** Forgotten keys and wrong fingers. Usually there is a good login from the same device a minute later.
+
+**Safe test.** With a test user, enter the right password and then cancel the second step.
+
+### Detection 2: a text code for a new device from an anonymous network
+
+**Idea.** The attackers used an anonymous network and a device that the user had never used [s3]. Okta published this combination.
+
+**Data source.** The Okta System Log.
+
+<Evidence caption="Okta System Log query, shortened from Okta's report">
+
+```text
+eventType sw "system.sms.send" and securityContext.isProxy eq "true"
+  and debugContext.debugData.behaviors co "New Device=POSITIVE"
+  and debugContext.debugData.behaviors co "New IP=POSITIVE"
+```
+
+</Evidence>
+
+**False positives.** Staff who travel, or who use a private network tool. Ask them on a channel that you already trust.
+
+**Safe test.** Log in with a test user from a new browser profile.
+
+### Detection 3: one helper, many customers
+
+**Idea.** A support person opens a few customers per hour. A thief opens many.
+
+**Data source.** The log of your internal admin tool. If it has no such log, that is your first finding.
+
+<Evidence caption="SQL sketch. Change the names to match your own log">
+
+```sql
+SELECT staff_account, count(DISTINCT customer_id) AS customers
+FROM admin_tool_log
+WHERE event_time > now() - interval '1 hour'
+GROUP BY staff_account
+HAVING count(DISTINCT customer_id) > 20
+```
+
+</Evidence>
+
+**False positives.** Large support actions that were announced. Choose the limit from two weeks of normal days.
+
+**Safe test.** Open 21 test customers with a test account.
+
+## If you had been on that team
+
+<Simple>
+
+The hero of this story is the person who wrote after one minute: this message looks strange.
+
+</Simple>
+
+- **IAM.** Plan the change to FIDO2 keys, with the most powerful accounts first. Keep a list of who still uses text messages.
+- **On call.** Know the button that ends all sessions. [The account takeover playbook](/playbooks/ia1-account-takeover-sso/) walks through it.
+- **Cloud security.** Ending a session at the front door may not end sessions inside each tool. Okta's own documentation says so [s7]. Know which tools need a second click.
+- **Product team.** Ask which staff tools can see many customers, and why.
+- **Consulting.** Ask clients which supplier sends their login codes. Few know the answer.
+
+## Lessons as principles
+
+<Simple>
+
+If you remember one line: do not try to build people who are never fooled. Build a login that survives it.
+
+</Simple>
+
+1. A code can be told. A key that checks the website cannot.
+2. The right password with a failed second factor is an alarm and not a success.
+3. Suppliers who carry your login codes are part of your login.
+4. Fast, friendly reporting is a security control.
+5. Internal tools need limits too, because staff logins get stolen.
+
+## Consequences
+
+<Simple>
+
+One company wrote apologies to its customers. The other wrote a proud blog post. Both helped everyone by telling the story.
+
+</Simple>
+
+- Twilio: 209 of more than 270,000 customers and 93 of about 75 million Authy users were affected. Twilio found no evidence that passwords, tokens or API keys of customers were taken [s1].
+- Cloudflare: no systems were compromised [s2].
+- BleepingComputer reported at least 130 targeted organisations [s4] and close to 1,000 stolen logins in the campaign [s5].
+- Twilio gave FIDO2 keys to all employees and shortened the lifetime of tokens [s1].
+
+## What we don't know
+
+<Simple>
+
+We know the trick very well. We know less about the first days inside Twilio.
+
+</Simple>
+
+- **The exact second factor at Twilio.** The report does not name it. We infer that it could be phished.
+- **The first day inside.** Only "mid-July" for the messages and 4 August for the discovery are public [s1].
+- **Where the phone numbers came from.** Okta thinks that they were bought from commercial data collections [s3]. Cloudflare found no sign of theft in its own directory [s2].
+- **Who they were.** Twilio named no group and worked with the police [s1]. Researchers use the names "0ktapus" and "Scatter Swine" [s1, s3].

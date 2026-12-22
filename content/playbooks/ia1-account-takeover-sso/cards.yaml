@@ -1,0 +1,7 @@
+cards:
+  - { id: wristband, front: "Why is a session like a festival wristband?", back: "It works without showing the ticket, so without the password.", section: "The task in plain words" }
+  - { id: lock-first, front: "What comes first: understanding or locking?", back: "Locking. Then end all sessions, then investigate.", section: "Task card" }
+  - { id: five-leftovers, front: "What can a thief leave behind in an account?", back: "Second factors, devices, mail rules, apps and keys.", section: "Steps" }
+  - { id: phone-call, front: "Which channel do you use to reach the victim?", back: "A phone number that you already had.", section: "Before you start" }
+  - { id: entra-hour, front: "How long does an Entra access token live by default?", back: "One hour, also after you end the session.", section: "Steps" }
+  - { id: helpdesk, front: "What do you check before you reset a second factor?", back: "That the person is really who they say, on video or in person.", section: "Steps" }

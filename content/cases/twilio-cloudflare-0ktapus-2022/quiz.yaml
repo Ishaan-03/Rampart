@@ -1,0 +1,36 @@
+questions:
+  - id: difference
+    question: "People at both companies were fooled. Why did only one company lose data?"
+    section: "The story in 60 seconds"
+    options:
+      - { text: "Cloudflare's staff was better trained", why: "Three people there typed in their password too." }
+      - { text: "Cloudflare's login needed a hardware key that works only on the real site", correct: true, why: "The fake page got the password and nothing else." }
+      - { text: "The attackers were not interested in Cloudflare", why: "They tried to log in with the stolen passwords." }
+  - id: realtime
+    question: "A one-time code is valid for a short time only. Why did that not help?"
+    section: "How the defences failed, layer by layer"
+    options:
+      - { text: "The fake page passed the code on at once", correct: true, why: "The attackers used it before it expired." }
+      - { text: "The code was valid for a whole day", why: "Such codes live for minutes at most." }
+      - { text: "The attackers could guess the code", why: "They did not have to. People typed it in." }
+  - id: best-alert
+    question: "Which event in the login log is the strongest sign of a stolen password?"
+    section: "Detection engineering"
+    options:
+      - { text: "A wrong password in the morning", why: "This is mostly a sleepy employee." }
+      - { text: "A login from the office network", why: "This is normal." }
+      - { text: "A right password with a failed second factor from a new device", correct: true, why: "Somebody knows the password and does not have the key." }
+  - id: supplier-codes
+    question: "How did the break-in at Twilio help the attackers at other companies?"
+    section: "How the defences failed, layer by layer"
+    options:
+      - { text: "They could read one-time codes that Twilio had sent for others", correct: true, why: "Okta used Twilio for some of its text messages." }
+      - { text: "They could change the software of other companies", why: "No source reports that." }
+      - { text: "They got a list of all passwords at Okta", why: "Okta usernames were not even visible in Twilio's logs." }
+  - id: first-reaction
+    question: "A colleague tells you that they fell for a fake page. What comes first?"
+    section: "If you had been on that team"
+    options:
+      - { text: "A training course", why: "Perhaps later. Right now the attacker is trying the login." }
+      - { text: "A written warning", why: "Then nobody will tell you next time." }
+      - { text: "End their sessions and reset the login", correct: true, why: "The attackers act within minutes." }
