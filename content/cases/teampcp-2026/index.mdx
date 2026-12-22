@@ -324,7 +324,7 @@ The search is wide on purpose. Trivy can also come from an image without a label
 
 Open the log of each run that used Trivy. Did you get exactly as many runs as the limit? Then some are missing.
 
-**On a developer's computer, do not start Trivy to ask for its version.** You could start the bad program. Ask the package manager, for example `dpkg-query -W trivy`, `rpm -q trivy` or `brew list --versions trivy`. Then look for the file `~/.config/systemd/user/sysmon.py` that Wiz describes [s2].
+**On a developer's computer, do not start Trivy to ask for its version.** You could start the bad program. Ask the package manager, for example `dpkg-query -W trivy`, `rpm -q trivy` or `brew list --versions trivy`. No answer does not mean no Trivy, because a script may have put it there. Then look for the file `~/.config/systemd/user/sysmon.py` that Wiz describes [s2].
 
 **False positives.** Workflows that did not run in these hours. Keep them on the list and mark them.
 
@@ -370,7 +370,9 @@ done
 
 </Evidence>
 
-No result from the last part is good news. It is no proof that nothing was stolen, because this was only the plan B. Somebody could also have deleted the repository again.
+The last search looks for `tpcp` anywhere in the name, because the attack through KICS used `docs-tpcp` [s5].
+
+No result from it is good news. It is no proof that nothing was stolen, because this was only the plan B. Somebody could also have deleted the repository again.
 
 **False positives.** For the first command, normal new projects. Ask the owner.
 
