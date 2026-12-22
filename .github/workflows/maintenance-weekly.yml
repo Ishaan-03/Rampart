@@ -72,6 +72,7 @@ jobs:
       - name: Ask for a new token
         if: steps.auth.outcome == 'failure'
         run: |
+          # shellcheck disable=SC2016 # the backticks are Markdown
           printf 'Renew the Claude token\nThe weekly check could not sign in to Claude. Until this is fixed, the Wire publishes headlines only and no new pages are written.\n\n1. On your laptop, run `claude setup-token`.\n2. Save the result as the repository secret `CLAUDE_CODE_OAUTH_TOKEN`.\n\nIf Claude works for you as normal and you simply reached a usage limit that night, close this issue. It comes back if the problem does.\n' > "$RUNNER_TEMP/issues/token.md"
       - name: Re-check one claim on three pages
         if: steps.auth.outcome == 'success' && steps.setup.outputs.count != '0'

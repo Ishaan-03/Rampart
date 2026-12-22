@@ -29,6 +29,7 @@ async function get(s: FeedSource): Promise<string | undefined> {
 
 let kev = readState<{ version: string; known: string[]; recent: ReturnType<typeof kevDiff> }>("kev.json", { version: "", known: [], recent: [] });
 const found: FeedItem[] = [];
+const waiting = readState<{ items: FeedItem[] }>("inbox.json", { items: [] }).items;
 await Promise.all(
   sources.filter((s) => s.verified !== "no").map(async (s) => {
     try {
@@ -41,6 +42,8 @@ await Promise.all(
         const recent = [...fresh, ...kev.recent].filter((v) => now.getTime() - Date.parse(v.added) < 14 * 86_400_000).sort((a, b) => b.added.localeCompare(a.added));
         kev = { version: d.catalogVersion, known: d.vulnerabilities.map((v) => v.cveID), recent };
       } else if (body !== undefined) found.push(...parseFeed(body, s));
+      // Not modified since the last run. Whatever nobody handled then is still waiting.
+      else found.push(...waiting.filter((i) => i.source === s.id));
       health[s.id] = { ...health[s.id], failures: 0, lastOk: now.toISOString(), lastError: undefined };
     } catch (e) {
       // One dead feed never stops the others.

@@ -1,6 +1,8 @@
 {
  "version": "2026.12.22",
  "known": [
+  "CVE-2026-138442",
+  "CVE-2026-145459",
   "CVE-2026-152070",
   "CVE-2026-152079",
   "CVE-2026-146888",
@@ -1864,6 +1866,24 @@
   "CVE-2020-29583"
  ],
  "recent": [
+  {
+   "cve": "CVE-2026-138442",
+   "vendor": "ServiceNow",
+   "product": "ServiceNow AI Platform",
+   "name": "ServiceNow AI Platform Unsafe Reflection Vulnerability",
+   "added": "2026-12-22",
+   "due": "2026-12-25",
+   "inStack": false
+  },
+  {
+   "cve": "CVE-2026-145459",
+   "vendor": "Apple",
+   "product": "iOS and iPadOS",
+   "name": "Apple iOS and iPadOS SQL Injection Vulnerability",
+   "added": "2026-12-22",
+   "due": "2026-12-25",
+   "inStack": false
+  },
   {
    "cve": "CVE-2026-152070",
    "vendor": "Acronis",
