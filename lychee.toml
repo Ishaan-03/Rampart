@@ -1,0 +1,7 @@
+# Weekly link check. A site that blocks bots is not a dead link.
+accept = ["100..=103", "200..=299", "401", "403", "405", "429", "503"]
+max_retries = 2
+timeout = 25
+max_concurrency = 16
+exclude_all_private = true
+include_fragments = "none"

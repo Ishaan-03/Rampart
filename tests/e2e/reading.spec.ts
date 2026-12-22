@@ -3,7 +3,8 @@ import { expect, test, type Page } from "@playwright/test";
 
 const CASE = "/cases/fictional-breach/";
 const PLAYBOOK = "/playbooks/fictional-role-review/";
-const PAGES = ["/", "/cases/", "/playbooks/", CASE, PLAYBOOK, "/wire/", "/explore/", "/explore/theme/identity/", "/equivalents/", "/search/", "/status/", "/about/"];
+const STORY = "/wire/fictional-login-flaw/";
+const PAGES = ["/", "/cases/", "/playbooks/", CASE, PLAYBOOK, "/wire/", STORY, "/wire/digests/2024-w09/", "/explore/", "/explore/theme/identity/", "/equivalents/", "/search/", "/status/", "/about/"];
 /** A missing page also passes many checks, so every visit must be a real one. */
 const visit = async (page: Page, url: string) => expect((await page.goto(url))?.status(), url).toBe(200);
 const setTheme = (theme: string) => `try { localStorage.setItem("theme", "${theme}") } catch {}`;
@@ -19,6 +20,13 @@ for (const theme of ["dark", "light", "night"])
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       expect(overflow).toBeLessThanOrEqual(0);
     });
+
+test("a story shows its trust label, sources and updates", async ({ page }) => {
+  await visit(page, STORY);
+  const article = page.getByRole("article");
+  for (const text of ["Official", "In CISA KEV", "The vendor added a second fix.", "First seen 2024-03-01 06:00 UTC"]) await expect(article.getByText(text).first()).toBeVisible();
+  await expect(article.getByRole("link", { name: "Fictional report 1" })).toHaveAttribute("href", "https://www.example.com/report-1");
+});
 
 test("the title is on screen without scrolling", async ({ page }) => {
   for (const url of [CASE, PLAYBOOK]) {

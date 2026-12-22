@@ -26,3 +26,33 @@ One short entry per decision: context, choice, reason.
 - Context: CISA publishes the KEV JSON on cisa.gov and in `cisagov/kev-data`.
 - Choice: read the GitHub copy.
 - Reason: same publisher and same data, on a host that is reachable from every environment used here.
+
+## 2026-12-22: The Claude job cannot write to the repository
+- Context: the spec gives the Claude workflow write access and `id-token: write`, and allowlists tools in `.claude/settings.json`.
+- Choice: Claude runs in a job with `contents: read` and the workflow's own read-only token. It hands over a patch. A second job, which never sees the Claude token, checks the paths again and commits. `scripts/claude-args.ts` prints the tool allowlist from `sources.yaml` and `citation-domains.yaml`.
+- Reason: text from the web can never reach a job that is able to push. It also means the Claude GitHub App is not needed. The allowlist cannot drift from the source list.
+
+## 2026-12-22: A blocked draft becomes a branch and an issue, not a pull request
+- Context: the spec leaves a failed unit as an open pull request.
+- Choice: the draft goes to `draft/<unit>` and an issue labelled `needs-attention` explains why.
+- Reason: GitHub lets Actions open pull requests only after the owner changes a repository setting. An issue needs no extra step.
+
+## 2026-12-22: A failed Wire run is redone, not repaired
+- Context: the spec says the next run starts by repairing the failed output.
+- Choice: nothing from a failed run reaches `main`, including the list of seen items. The next run therefore sees the same stories again and writes them fresh. The failed output stays on `wire/failed-<date>` for a look.
+- Reason: same result with no extra prompt, and no draft with a known fault goes back in.
+
+## 2026-12-22: Page text cannot contain code
+- Context: MDX runs as code, and the pages are written by a model that reads the web.
+- Choice: the content step rejects imports, exports, `{}` expressions, raw HTML, images, unknown components and links that are not `https://` or internal (`src/lib/safe-markdown.ts`). It also fails when any content file did not become a page.
+- Reason: a poisoned source must not be able to run code during the build or in the reader's browser. Velite also skips a broken page and still reports success.
+
+## 2026-12-22: Local actions use the `$/` path
+- Context: GitHub recommends `$/` for an action in the same repository, because it is read from the running commit and not from the workspace that Claude writes to. actionlint 1.7.12 does not know the syntax.
+- Choice: use it, with one narrow exception in `.github/actionlint.yaml`.
+- Reason: safer. Remove the exception when actionlint catches up.
+
+## 2026-12-22: GitHub's free allowance is now counted in dollars
+- Context: the spec says 2,000 free minutes. GitHub now gives Free accounts 12 USD of compute a month for private repositories, at 0.006 USD a minute on standard Linux.
+- Choice: keep the 1,600-minute guard.
+- Reason: 12 / 0.006 is still 2,000 minutes. With no payment method on file, GitHub blocks further use and sends no bill.

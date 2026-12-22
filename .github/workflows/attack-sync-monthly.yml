@@ -1,0 +1,42 @@
+name: attack-sync-monthly
+on:
+  schedule:
+    - cron: "53 2 1 * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: publish
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # commit the refreshed data
+      issues: write # list pages that use retired techniques
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 # zizmor: ignore[artipacked] this job pushes the commit
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npm run attack-sync
+      - name: Commit, or open an issue when a page uses a retired technique
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          start=$(date -u +%FT%TZ)
+          npm run content
+          result=ok reason=
+          if ! npm run validate > "$RUNNER_TEMP/report.txt"; then
+            result=degraded reason="pages use retired technique IDs, see the open issue"
+            git restore data
+            { echo "The new MITRE data was not merged, because these pages need a new technique ID first:"; echo '```'; grep ERROR "$RUNNER_TEMP/report.txt"; echo '```'; } > "$RUNNER_TEMP/body.md"
+            scripts/issue.sh "Pages use retired ATT&CK or D3FEND IDs" "$RUNNER_TEMP/body.md" upkeep
+          fi
+          npx tsx scripts/log-run.ts attack-sync-monthly "$start" "$result" "$(git diff --name-only data | wc -l)" "$reason"
+          git config user.name "rampart-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data automation/state
+          git commit -m "Monthly ATT&CK and D3FEND check"
+          git push origin HEAD:main

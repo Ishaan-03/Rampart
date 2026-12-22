@@ -1,0 +1,111 @@
+# The writing queue. score = 2 x relevance + 2 x evidence + recency + uniqueness, each 0 to 5 (docs/SPEC.md, section 8).
+# A case needs evidence >= 3. status: queued | in-progress | done | blocked | parked. Seeds are leads, not facts.
+units:
+  - { id: capital-one-2019, kind: case, title: "Capital One (2019): SSRF, instance metadata and an over-broad role", relevance: 5, evidence: 5, recency: 1, uniqueness: 5, launch: true, status: queued }
+  - { id: storm-0558-2023, kind: case, title: "Microsoft Storm-0558 (2023): a stolen signing key and weak token validation", relevance: 5, evidence: 5, recency: 2, uniqueness: 5, launch: true, status: queued }
+  - { id: circleci-2023, kind: case, title: "CircleCI (2023): a stolen session cookie and rotating every secret", relevance: 5, evidence: 5, recency: 2, uniqueness: 5, launch: true, status: queued }
+  - { id: lastpass-2022, kind: case, title: "LastPass (2022): a developer laptop, a home machine and cloud backup keys", relevance: 4, evidence: 4, recency: 2, uniqueness: 5, launch: true, status: queued }
+  - { id: cloudflare-thanksgiving-2023, kind: case, title: "Cloudflare (2023): credential rotation after a supplier breach, and what was missed", relevance: 5, evidence: 5, recency: 2, uniqueness: 5, launch: true, status: queued }
+  - { id: snowflake-customers-2024, kind: case, title: "Snowflake customers (2024): stolen passwords without MFA", relevance: 5, evidence: 5, recency: 3, uniqueness: 4, launch: true, status: queued }
+  - { id: tj-actions-2025, kind: case, title: "tj-actions/changed-files (2025): why Actions are pinned to a commit SHA", relevance: 5, evidence: 5, recency: 4, uniqueness: 5, launch: true, status: queued }
+  - { id: salesloft-drift-2025, kind: case, title: "Salesloft Drift (2025): stolen OAuth tokens opened Salesforce data", relevance: 5, evidence: 5, recency: 4, uniqueness: 5, launch: true, status: queued }
+  - { id: teampcp-2026, kind: case, title: "TeamPCP campaign (2026): a wave through developer tools", relevance: 5, evidence: 3, recency: 5, uniqueness: 4, launch: true, status: queued }
+  - { id: asyncapi-2026, kind: case, title: "AsyncAPI (2026): valid provenance on a poisoned package", relevance: 5, evidence: 4, recency: 5, uniqueness: 5, launch: true, status: queued }
+  - { id: france-travail-2024, kind: case, title: "France Travail (2024): partner accounts and a CNIL sanction", relevance: 4, evidence: 4, recency: 3, uniqueness: 5, launch: true, status: queued }
+  - { id: twilio-cloudflare-0ktapus-2022, kind: case, title: "Twilio and Cloudflare (2022): the same phishing, two outcomes", relevance: 5, evidence: 5, recency: 1, uniqueness: 5, launch: true, status: queued }
+  - { id: uber-2022, kind: case, title: "Uber (2022): MFA fatigue and credentials in a script", relevance: 5, evidence: 3, recency: 1, uniqueness: 4, launch: false, status: queued }
+  - { id: uber-2016, kind: case, title: "Uber (2016): cloud keys in a code repo", relevance: 5, evidence: 4, recency: 0, uniqueness: 3, launch: false, status: queued }
+  - { id: microsoft-sas-token-2023, kind: case, title: "Microsoft AI research (2023): an over-permissive storage link", relevance: 5, evidence: 4, recency: 2, uniqueness: 4, launch: false, status: queued }
+  - { id: toyota-2022, kind: case, title: "Toyota (2022): a secret in a public repo for years", relevance: 4, evidence: 3, recency: 1, uniqueness: 3, launch: false, status: queued }
+  - { id: midnight-blizzard-2024, kind: case, title: "Midnight Blizzard and Microsoft (2024): a legacy test tenant", relevance: 5, evidence: 4, recency: 3, uniqueness: 4, launch: false, status: queued }
+  - { id: okta-support-2023, kind: case, title: "Okta support system (2023): session tokens in uploaded files", relevance: 5, evidence: 4, recency: 2, uniqueness: 4, launch: false, status: queued }
+  - { id: retool-2023, kind: case, title: "Retool (2023): SMS phishing and synced authenticator codes", relevance: 4, evidence: 4, recency: 2, uniqueness: 4, launch: false, status: queued }
+  - { id: help-desk-mgm-ms, kind: case, title: "MGM Resorts (2023) and Marks & Spencer (2025): the help desk as a way in", relevance: 4, evidence: 3, recency: 4, uniqueness: 4, launch: false, status: queued }
+  - { id: change-healthcare-2024, kind: case, title: "Change Healthcare (2024): remote access without MFA", relevance: 4, evidence: 4, recency: 3, uniqueness: 4, launch: false, status: queued }
+  - { id: 23andme-2023, kind: case, title: "23andMe (2023): credential stuffing", relevance: 3, evidence: 4, recency: 2, uniqueness: 3, launch: false, status: queued }
+  - { id: rotation-failures-2024, kind: case, title: "Sisense, Dropbox Sign and Internet Archive (2024): tokens that were never rotated", relevance: 4, evidence: 3, recency: 3, uniqueness: 3, launch: false, status: queued }
+  - { id: klue-anodot-2026, kind: case, title: "Klue and Anodot (2026): old credentials reaching SaaS data", relevance: 5, evidence: 3, recency: 5, uniqueness: 3, launch: false, status: queued }
+  - { id: idscan-canvas-2026, kind: case, title: "IDScan.net and Instructure Canvas (2026): third parties holding identity data", relevance: 3, evidence: 3, recency: 5, uniqueness: 3, launch: false, status: queued }
+  - { id: coinbase-2025, kind: case, title: "Coinbase (2025): bribed insiders at a support provider", relevance: 3, evidence: 4, recency: 4, uniqueness: 5, launch: false, status: queued }
+  - { id: code-spaces-2014, kind: case, title: "Code Spaces (2014): a console takeover that ended a company", relevance: 4, evidence: 3, recency: 0, uniqueness: 5, launch: false, status: queued }
+  - { id: codecov-2021, kind: case, title: "Codecov (2021): a modified CI script", relevance: 5, evidence: 4, recency: 1, uniqueness: 3, launch: false, status: queued }
+  - { id: solarwinds-2020, kind: case, title: "SolarWinds (2020): a compromised build system", relevance: 4, evidence: 5, recency: 1, uniqueness: 4, launch: false, status: queued }
+  - { id: 3cx-2023, kind: case, title: "3CX (2023): one supply chain attack feeding another", relevance: 4, evidence: 4, recency: 2, uniqueness: 4, launch: false, status: queued }
+  - { id: xz-utils-2024, kind: case, title: "xz utils (2024): a patient backdoor caught in time", relevance: 4, evidence: 4, recency: 3, uniqueness: 5, launch: false, status: queued }
+  - { id: ultralytics-2024, kind: case, title: "Ultralytics on PyPI (2024): Actions cache poisoning", relevance: 5, evidence: 4, recency: 3, uniqueness: 4, launch: false, status: queued }
+  - { id: pytorch-nightly-2022, kind: case, title: "PyTorch nightly (2022): dependency confusion", relevance: 4, evidence: 4, recency: 1, uniqueness: 4, launch: false, status: queued }
+  - { id: npm-worms-2025-2026, kind: case, title: "Shai-Hulud and later npm compromises (2025 to 2026)", relevance: 5, evidence: 4, recency: 5, uniqueness: 4, launch: false, status: queued }
+  - { id: litellm-2026, kind: case, title: "LiteLLM on PyPI (2026): an AI gateway compromised twice", relevance: 5, evidence: 3, recency: 5, uniqueness: 4, launch: false, status: queued }
+  - { id: log4shell-2021, kind: case, title: "Log4Shell (2021): finding every affected system fast", relevance: 4, evidence: 5, recency: 1, uniqueness: 4, launch: false, status: queued }
+  - { id: moveit-2023, kind: case, title: "MOVEit (2023): mass exploitation of file transfer", relevance: 3, evidence: 4, recency: 2, uniqueness: 3, launch: false, status: queued }
+  - { id: citrix-bleed-2023, kind: case, title: "Citrix Bleed (2023): sessions that survive the patch", relevance: 4, evidence: 4, recency: 2, uniqueness: 4, launch: false, status: queued }
+  - { id: ivanti-2024, kind: case, title: "Ivanti Connect Secure (2024): a fooled integrity checker", relevance: 3, evidence: 4, recency: 3, uniqueness: 4, launch: false, status: queued }
+  - { id: toolshell-2025, kind: case, title: "SharePoint ToolShell (2025): rotate machine keys after the patch", relevance: 3, evidence: 4, recency: 4, uniqueness: 3, launch: false, status: queued }
+  - { id: equifax-2017, kind: case, title: "Equifax (2017): an expired certificate that blinded inspection", relevance: 4, evidence: 5, recency: 0, uniqueness: 4, launch: false, status: queued }
+  - { id: notpetya-maersk-2017, kind: case, title: "Maersk and NotPetya (2017): rebuilding from one domain controller", relevance: 4, evidence: 3, recency: 0, uniqueness: 5, launch: false, status: queued }
+  - { id: colonial-pipeline-2021, kind: case, title: "Colonial Pipeline (2021): a legacy VPN account", relevance: 3, evidence: 4, recency: 1, uniqueness: 3, launch: false, status: queued }
+  - { id: target-2013, kind: case, title: "Target (2013): alerts that fired and were not acted on", relevance: 3, evidence: 4, recency: 0, uniqueness: 4, launch: false, status: queued }
+  - { id: tesla-kubernetes-2018, kind: case, title: "Tesla (2018): an exposed Kubernetes console", relevance: 5, evidence: 3, recency: 0, uniqueness: 4, launch: false, status: queued }
+  - { id: ants-2026, kind: case, title: "ANTS / France Titres (2026): millions of accounts exposed", relevance: 4, evidence: 3, recency: 5, uniqueness: 3, launch: false, status: queued }
+  - { id: dgfip-2026, kind: case, title: "DGFiP (2026): two intrusions and a formal notice", relevance: 4, evidence: 3, recency: 5, uniqueness: 4, launch: false, status: queued }
+  - { id: insee-2026, kind: case, title: "INSEE (2026)", relevance: 3, evidence: 2, recency: 5, uniqueness: 3, launch: false, status: parked, reason: evidence below 3 so far }
+  - { id: free-2024, kind: case, title: "Free (2024): telecom data with bank details", relevance: 4, evidence: 4, recency: 3, uniqueness: 3, launch: false, status: queued }
+  - { id: viamedis-almerys-2024, kind: case, title: "Viamedis and Almerys (2024): health payment platforms", relevance: 4, evidence: 3, recency: 3, uniqueness: 3, launch: false, status: queued }
+  - { id: corbeil-essonnes-2022, kind: case, title: "Corbeil-Essonnes hospital (2022): ransomware in a hospital", relevance: 3, evidence: 3, recency: 1, uniqueness: 4, launch: false, status: queued }
+  # Playbooks: frequency = how often interns get it, interview = how often it is asked, links = how many cases it connects to.
+  - { id: CS1, kind: playbook, title: "Day-one security baseline review of an AWS account", frequency: 5, interview: 5, links: 5, launch: true, status: queued }
+  - { id: CS2, kind: playbook, title: "Triage a threat-detection finding", frequency: 5, interview: 5, links: 3, launch: true, status: queued }
+  - { id: CS3, kind: playbook, title: "Respond to a leaked cloud access key", frequency: 5, interview: 5, links: 5, launch: true, status: queued }
+  - { id: CS4, kind: playbook, title: "Investigate and close a publicly exposed storage bucket", frequency: 5, interview: 5, links: 4, launch: true, status: queued }
+  - { id: CS5, kind: playbook, title: "Right-size an over-permissive IAM role", frequency: 5, interview: 5, links: 5, launch: true, status: queued }
+  - { id: CS6, kind: playbook, title: "Set up organisation-wide audit logging with a log archive account", frequency: 3, interview: 4, links: 4, launch: false, status: queued }
+  - { id: CS7, kind: playbook, title: "Roll out guardrails without breaking teams", frequency: 3, interview: 4, links: 4, launch: false, status: queued }
+  - { id: CS8, kind: playbook, title: "Investigate root or break-glass account use", frequency: 3, interview: 4, links: 3, launch: false, status: queued }
+  - { id: CS9, kind: playbook, title: "Investigate a sudden compute cost spike", frequency: 4, interview: 3, links: 3, launch: false, status: queued }
+  - { id: CS10, kind: playbook, title: "Lock down a new workload's network exposure", frequency: 4, interview: 4, links: 3, launch: false, status: queued }
+  - { id: CS11, kind: playbook, title: "Review KMS key policies and encryption settings", frequency: 3, interview: 3, links: 3, launch: false, status: queued }
+  - { id: CS12, kind: playbook, title: "Move hardcoded secrets into a secrets manager", frequency: 5, interview: 4, links: 5, launch: false, status: queued }
+  - { id: CS13, kind: playbook, title: "Contain a compromised instance and preserve evidence", frequency: 3, interview: 5, links: 3, launch: false, status: queued }
+  - { id: CS14, kind: playbook, title: "Find and fix dangling DNS records", frequency: 3, interview: 3, links: 1, launch: false, status: queued }
+  - { id: CS15, kind: playbook, title: "Secure an AI workload", frequency: 3, interview: 4, links: 2, launch: false, status: queued }
+  - { id: CS16, kind: playbook, title: "Check an account against the CIS AWS Foundations Benchmark", frequency: 4, interview: 4, links: 3, launch: false, status: queued }
+  - { id: DS1, kind: playbook, title: "Review a Terraform pull request for security", frequency: 5, interview: 5, links: 3, launch: true, status: queued }
+  - { id: DS2, kind: playbook, title: "Add secret scanning and clean up old leaks", frequency: 5, interview: 5, links: 5, launch: true, status: queued }
+  - { id: DS3, kind: playbook, title: "Harden GitHub Actions workflows", frequency: 5, interview: 5, links: 5, launch: true, status: queued }
+  - { id: DS4, kind: playbook, title: "Respond to a compromised dependency or Action", frequency: 4, interview: 5, links: 5, launch: true, status: queued }
+  - { id: DS5, kind: playbook, title: "Triage the first flood of dependency alerts", frequency: 5, interview: 5, links: 4, launch: true, status: queued }
+  - { id: DS6, kind: playbook, title: "Add SAST without blocking developers", frequency: 4, interview: 4, links: 2, launch: false, status: queued }
+  - { id: DS7, kind: playbook, title: "Set a container image policy", frequency: 4, interview: 4, links: 3, launch: false, status: queued }
+  - { id: DS8, kind: playbook, title: "Threat-model a new feature", frequency: 3, interview: 5, links: 3, launch: false, status: queued }
+  - { id: DS9, kind: playbook, title: "Run DAST against staging safely", frequency: 3, interview: 3, links: 1, launch: false, status: queued }
+  - { id: DS10, kind: playbook, title: "Review a Kubernetes manifest or Helm chart", frequency: 4, interview: 4, links: 2, launch: false, status: queued }
+  - { id: DS11, kind: playbook, title: "A critical CVE drops today: are we affected?", frequency: 4, interview: 5, links: 4, launch: false, status: queued }
+  - { id: DS12, kind: playbook, title: "Replace static cloud keys in CI with OIDC", frequency: 4, interview: 5, links: 5, launch: false, status: queued }
+  - { id: DS13, kind: playbook, title: "Secure Terraform state and the pipeline's credentials", frequency: 4, interview: 4, links: 3, launch: false, status: queued }
+  - { id: IA1, kind: playbook, title: "Respond to a suspected account takeover in SSO", frequency: 4, interview: 5, links: 5, launch: true, status: queued }
+  - { id: IA2, kind: playbook, title: "Review OAuth grants and third-party SaaS integrations", frequency: 4, interview: 5, links: 5, launch: true, status: queued }
+  - { id: IA3, kind: playbook, title: "Review the joiner, mover and leaver process", frequency: 4, interview: 4, links: 3, launch: false, status: queued }
+  - { id: IA4, kind: playbook, title: "Run an access recertification campaign", frequency: 4, interview: 4, links: 2, launch: false, status: queued }
+  - { id: IA5, kind: playbook, title: "Find and remove dormant accounts and unused privileges", frequency: 5, interview: 4, links: 4, launch: false, status: queued }
+  - { id: IA6, kind: playbook, title: "Roll out phishing-resistant MFA for admins", frequency: 4, interview: 5, links: 5, launch: false, status: queued }
+  - { id: IA7, kind: playbook, title: "Inventory and clean up non-human identities", frequency: 4, interview: 5, links: 5, launch: false, status: queued }
+  - { id: IA8, kind: playbook, title: "Review Entra ID Conditional Access policies", frequency: 3, interview: 4, links: 3, launch: false, status: queued }
+  - { id: IA9, kind: playbook, title: "Onboard privileged access with just-in-time admin", frequency: 3, interview: 4, links: 3, launch: false, status: queued }
+  - { id: IA10, kind: playbook, title: "Harden the help-desk reset process", frequency: 3, interview: 4, links: 3, launch: false, status: queued }
+  - { id: IA11, kind: playbook, title: "Connect a new SaaS app with SSO securely", frequency: 4, interview: 4, links: 3, launch: false, status: queued }
+  - { id: CP1, kind: playbook, title: "On call: service down, the first 15 minutes", frequency: 4, interview: 5, links: 2, launch: false, status: queued }
+  - { id: CP2, kind: playbook, title: "Write a blameless postmortem", frequency: 4, interview: 5, links: 4, launch: false, status: queued }
+  - { id: CP3, kind: playbook, title: "Rotate a secret or certificate with zero downtime", frequency: 4, interview: 5, links: 5, launch: false, status: queued }
+  - { id: CP4, kind: playbook, title: "Patch a fleet for a critical OS vulnerability", frequency: 4, interview: 4, links: 3, launch: false, status: queued }
+  - { id: CP5, kind: playbook, title: "Test backup and restore for ransomware resilience", frequency: 3, interview: 4, links: 3, launch: false, status: queued }
+  - { id: CP6, kind: playbook, title: "Bring click-ops resources under infrastructure as code", frequency: 5, interview: 4, links: 1, launch: false, status: queued }
+  - { id: CP7, kind: playbook, title: "Harden a Kubernetes cluster baseline", frequency: 3, interview: 5, links: 2, launch: false, status: queued }
+  - { id: CP8, kind: playbook, title: "Add monitoring and alerting for a new service", frequency: 4, interview: 4, links: 3, launch: false, status: queued }
+  - { id: CP9, kind: playbook, title: "Run a disaster-recovery drill", frequency: 2, interview: 4, links: 3, launch: false, status: queued }
+  - { id: CP10, kind: playbook, title: "Prevent expired-certificate outages", frequency: 3, interview: 3, links: 2, launch: false, status: queued }
+  - { id: CP11, kind: playbook, title: "Decommission a service safely", frequency: 3, interview: 3, links: 2, launch: false, status: queued }
+  - { id: CO1, kind: playbook, title: "Rapid cloud security assessment for a client in five days", frequency: 3, interview: 4, links: 3, launch: false, status: queued }
+  - { id: CO2, kind: playbook, title: "Write a finding that developers actually fix", frequency: 5, interview: 4, links: 2, launch: false, status: queued }
+  - { id: CO3, kind: playbook, title: "Prioritise 200 findings by risk", frequency: 4, interview: 5, links: 3, launch: false, status: queued }
+  - { id: CO4, kind: playbook, title: "Run an authorised vulnerability scan", frequency: 4, interview: 4, links: 2, launch: false, status: queued }
+  - { id: CO5, kind: playbook, title: "Write incident status updates for leaders", frequency: 3, interview: 4, links: 3, launch: false, status: queued }

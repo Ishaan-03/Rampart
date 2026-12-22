@@ -1,0 +1,7 @@
+# One line per job. The cron times in .github/workflows/ are the ones that count: change both together.
+wire-daily: "17 4 * * *"
+content: "41 1 * * 1,3,6"
+maintenance-weekly: "23 3 * * 1"
+attack-sync-monthly: "53 2 1 * *"
+# Until this date, two playbook units are written for each case study.
+playbooks-first-until: "2027-03-01"

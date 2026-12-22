@@ -1,0 +1,131 @@
+name: content
+on:
+  schedule:
+    - cron: "41 1 * * 1,3,6"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: publish
+  cancel-in-progress: false
+jobs:
+  # Researches, writes and reviews one unit. Holds the Claude token, and no permission to change the repository.
+  write:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    outputs:
+      unit: ${{ steps.start.outputs.unit }}
+      result: ${{ steps.finish.outputs.result }}
+      why: ${{ steps.finish.outputs.why }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Take the next unit, or resume a paused one
+        id: start
+        env:
+          TOKEN_SET: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+        run: |
+          echo "at=$(date -u +%FT%TZ)" >> "$GITHUB_OUTPUT"
+          if [ "$(cat automation/MODE)" != actions ] || [ "$TOKEN_SET" != true ]; then echo "Claude steps are off."; exit 0; fi
+          unit=$(npx tsx scripts/backlog.ts start)
+          echo "unit=$unit" >> "$GITHUB_OUTPUT"
+          if [ -n "$unit" ] && git rev-parse -q --verify "origin/draft/$unit" >/dev/null; then
+            # Three dots: only what the draft added, so newer work on main stays.
+            git diff --binary "origin/main...origin/draft/$unit" | git apply --index
+          fi
+      - name: First draft and review
+        id: one
+        if: steps.start.outputs.unit != ''
+        continue-on-error: true
+        timeout-minutes: 50
+        uses: $/.github/actions/content-round
+        with: { token: "${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}", github-token: "${{ github.token }}" }
+      - name: First fix round
+        id: two
+        if: steps.one.outputs.finished == 'true' && steps.one.outputs.pass != 'true'
+        continue-on-error: true
+        timeout-minutes: 15
+        uses: $/.github/actions/content-round
+        with: { token: "${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}", github-token: "${{ github.token }}" }
+      - name: Second fix round
+        id: three
+        if: steps.two.outputs.finished == 'true' && steps.two.outputs.pass != 'true'
+        continue-on-error: true
+        timeout-minutes: 15
+        uses: $/.github/actions/content-round
+        with: { token: "${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}", github-token: "${{ github.token }}" }
+      - name: Path guard
+        run: npm run guard content
+      - name: Record the result
+        id: finish
+        if: steps.start.outputs.unit != ''
+        env:
+          PASS: ${{ steps.one.outputs.pass == 'true' || steps.two.outputs.pass == 'true' || steps.three.outputs.pass == 'true' }}
+          # Two fix rounds were used up. Anything else that did not pass was cut short, and carries on next time.
+          SPENT: ${{ steps.three.outputs.finished == 'true' }}
+          WHY: ${{ steps.three.outputs.why || steps.two.outputs.why || steps.one.outputs.why || 'the round ran out of time' }}
+          AT: ${{ steps.start.outputs.at }}
+        run: |
+          result=paused
+          [ "$SPENT" != true ] || result=blocked
+          [ "$PASS" != true ] || result=pass
+          # The script has the last word: a unit paused too often comes back as blocked.
+          { npx tsx scripts/backlog.ts finish "$result" "$WHY" "$AT"; echo "why=$WHY"; } >> "$GITHUB_OUTPUT"
+      - name: Pack the changes
+        run: |
+          git add -A
+          git diff --cached --binary --no-renames HEAD -- automation > "$RUNNER_TEMP/state.patch"
+          git diff --cached --binary --no-renames HEAD -- content data public > "$RUNNER_TEMP/draft.patch"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: content, path: "${{ runner.temp }}/*.patch", retention-days: 7 }
+  # Publishes. Holds write access, and never sees the Claude token.
+  publish:
+    needs: write
+    if: needs.write.outputs.unit != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read # download the patches from the job above
+      contents: write # commit the unit, or park its draft on a branch
+      issues: write # report a blocked unit
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 # zizmor: ignore[artipacked] this job pushes the commit
+      - name: Commit the unit, or park its draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UNIT: ${{ needs.write.outputs.unit }}
+          RESULT: ${{ needs.write.outputs.result }}
+          WHY: ${{ needs.write.outputs.why }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" --name content --dir "$RUNNER_TEMP"
+          cd "$GITHUB_WORKSPACE"
+          [[ "$UNIT" =~ ^[A-Za-z0-9-]+$ ]] || { echo "::error::Odd unit name."; exit 1; }
+          # The patches come from the job that read the web, so check their paths again before using them.
+          if cat "$RUNNER_TEMP"/{state,draft}.patch | git apply --numstat -z - | tr '\0' '\n' | cut -f3 | grep -vE '^(content/(cases|playbooks)/|public/diagrams/|automation/state/|automation/backlog\.yaml$|data/glossary\.yaml$)'; then
+            echo "::error::The patch touches files outside the content folders."; exit 1
+          fi
+          git config user.name "rampart-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git apply --index "$RUNNER_TEMP/state.patch"
+          if [ "$RESULT" = pass ]; then
+            git apply --index "$RUNNER_TEMP/draft.patch"
+            git commit -m "Publish $UNIT"
+            git push origin HEAD:main
+            git push origin --delete "draft/$UNIT" 2>/dev/null || true
+            exit 0
+          fi
+          git commit -m "Content run: $UNIT $RESULT"
+          git push origin HEAD:main
+          [ -s "$RUNNER_TEMP/draft.patch" ] || exit 0
+          git switch -c "draft/$UNIT"
+          git apply --index "$RUNNER_TEMP/draft.patch"
+          git commit -m "Draft of $UNIT"
+          git push --force origin "HEAD:draft/$UNIT"
+          if [ "$RESULT" = blocked ]; then
+            printf 'The draft is on branch `draft/%s` and nothing reached the site.\n\nReason: %s\n\nThe job tries once more with fresh research, then parks the unit. Nothing to do unless you want to look.\n' "$UNIT" "$WHY" > "$RUNNER_TEMP/body.md"
+            scripts/issue.sh "Content unit $UNIT did not pass review" "$RUNNER_TEMP/body.md" needs-attention
+          fi

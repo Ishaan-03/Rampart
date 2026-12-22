@@ -51,3 +51,12 @@ put("playbooks/fictional-role-review/graph.yaml", stringify({
 }));
 put("cases/fictional-breach/diagrams/before.mmd", 'flowchart LR\n  U["1. Attacker"]:::attacker --> W\n  subgraph VPC["Trust boundary: production"]\n    W["2. Web server ⊗"]:::fail --> R["Broad role"]:::inferred\n  end\n  R --> B[("Data store")]\n');
 cpSync("src/styles/tokens.css", path.join(root, "src/styles/tokens.css"));
+
+const story = (over: object, body = "") => page({
+  title: "Fictional vendor fixes a login flaw", firstSeen: "2024-03-01T06:00:00Z", published: "2024-03-01T06:00:00Z", trust: "official", relevance: 7,
+  role: ["cloud-security"], theme: ["identity"], concept: ["identity.workload-role"], cves: ["CVE-2024-0001"], kev: true, summary: "A made-up story used only by automated tests.",
+  whyItMatters: "Because tests need a story.", whatToDo: ["Update the product."], sources: [sources[0]], story: "fictional-login-flaw", ...over,
+}, body);
+put("wire/2024/03/01-fictional-login-flaw.md", story({ top: true, updates: [{ date: "2024-03-02", note: "The vendor added a second fix." }] }, "Body text with **bold** words."));
+put("wire/2024/03/02-fictional-dispute.md", story({ title: "Two fictional accounts disagree", trust: "disputed", stage: "developing", cves: [], kev: false, story: "fictional-dispute", corrections: [{ date: "2024-03-03", note: "An earlier version had the wrong date." }] }));
+put("digests/2024-w09.md", page({ week: "2024-w09", published: "2024-03-03", stories: ["fictional-login-flaw", "fictional-dispute"], kevCount: 1, trend: "A quiet fictional week." }, ""));

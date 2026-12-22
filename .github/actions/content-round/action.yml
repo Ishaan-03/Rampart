@@ -1,0 +1,68 @@
+name: content round
+description: One round of writing, plain checks and an independent review. Changes files only, and never commits.
+inputs:
+  token: { description: Claude subscription token, required: true }
+  github-token: { description: The job's read-only token, required: true }
+outputs:
+  pass: { description: "true when both gates are green", value: "${{ steps.gate.outputs.pass }}" }
+  why: { description: The reason for the verdict, value: "${{ steps.gate.outputs.why }}" }
+  finished: { description: "false when a Claude step stopped early, for example at a usage limit", value: "${{ steps.gate.outputs.finished }}" }
+runs:
+  using: composite
+  steps:
+    - id: setup
+      shell: bash
+      run: |
+        echo "writer=$(npx tsx scripts/claude-args.ts writer)" >> "$GITHUB_OUTPUT"
+        echo "reviewer=$(npx tsx scripts/claude-args.ts reviewer)" >> "$GITHUB_OUTPUT"
+    - id: writer
+      continue-on-error: true
+      uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
+      with:
+        claude_code_oauth_token: ${{ inputs.token }}
+        github_token: ${{ inputs.github-token }}
+        claude_args: ${{ steps.setup.outputs.writer }}
+        prompt: Read automation/prompts/writer.md and do that job.
+    - id: check
+      if: steps.writer.outcome == 'success'
+      shell: bash
+      run: |
+        # Keep the last review for the next fix round, but never let it pass for a new one.
+        if [ -f automation/state/review.json ]; then mv automation/state/review.json automation/state/previous-review.json; fi
+        npm run guard content
+        # One command per line, so that any failure counts.
+        ok=true
+        npm run diagrams || ok=false
+        npm run content || ok=false
+        npm run validate 2>&1 | tee "$RUNNER_TEMP/validator.txt" || ok=false
+        npm run build || ok=false
+        echo "ok=$ok" >> "$GITHUB_OUTPUT"
+        git add -A && git write-tree > "$RUNNER_TEMP/draft-tree"
+    - id: reviewer
+      if: steps.check.outputs.ok == 'true'
+      continue-on-error: true
+      uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
+      with:
+        claude_code_oauth_token: ${{ inputs.token }}
+        github_token: ${{ inputs.github-token }}
+        claude_args: ${{ steps.setup.outputs.reviewer }}
+        prompt: Read automation/prompts/reviewer.md and do that job.
+    - id: gate
+      shell: bash
+      env:
+        WRITER: ${{ steps.writer.outcome }}
+        CHECK: ${{ steps.check.outputs.ok }}
+        REVIEWER: ${{ steps.reviewer.outcome }}
+      run: |
+        if [ "$WRITER" != success ]; then
+          printf 'finished=false\npass=false\nwhy=the writer stopped early\n' >> "$GITHUB_OUTPUT"
+        elif [ "$CHECK" != true ]; then
+          printf 'finished=true\npass=false\nwhy=the validator or the build failed\n' >> "$GITHUB_OUTPUT"
+        elif [ "$REVIEWER" != success ]; then
+          printf 'finished=false\npass=false\nwhy=the reviewer stopped early\n' >> "$GITHUB_OUTPUT"
+        else
+          # The reviewer may write its verdict and nothing else.
+          changed=$(git diff --name-only "$(cat "$RUNNER_TEMP/draft-tree")"; git ls-files --others --exclude-standard)
+          if grep -vxE 'automation/state/review\.json|' <<<"$changed"; then echo "::error::The reviewer changed the draft."; exit 1; fi
+          { echo finished=true; npx tsx scripts/backlog.ts gate; } | tee -a "$GITHUB_OUTPUT"
+        fi

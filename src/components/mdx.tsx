@@ -56,7 +56,7 @@ export function Evidence({ caption, children }: Children & { caption: string }) 
 export function Step({ id, title, time, changesState, children }: Children & { id: string; title: string; time?: string; changesState?: boolean }) {
   return (
     <section id={`step-${id}`} className="rounded-lg border border-line p-4">
-      <h4 className="font-semibold">{title}</h4>
+      <h3 className="font-semibold">{title}</h3>
       <p className="text-base text-muted">
         {time}
         {changesState ? <span className="ml-2 font-semibold text-reported">⚠ Changes state</span> : <span className="ml-2">Read-only</span>}

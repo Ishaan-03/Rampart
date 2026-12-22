@@ -1,0 +1,5 @@
+# actionlint 1.7.12 does not know GitHub's "$/" self-repository syntax yet. Remove this once it does.
+paths:
+  .github/workflows/content.yml:
+    ignore:
+      - 'specifying action "\$/\.github/actions/content-round" in invalid format'
