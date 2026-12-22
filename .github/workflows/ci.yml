@@ -24,7 +24,7 @@ jobs:
       - name: Lint workflows
         run: pipx run --spec 'actionlint-py==1.7.12.*' actionlint && pipx run zizmor==1.33.1 .github/workflows
       - run: npm run check
-      - name: Check every AWS command in the pages against the CLI's own tables
+      - name: Check every cloud command in the pages against the tool itself
         run: scripts/cli-check.sh
       - name: Build the real site
         run: npm run build

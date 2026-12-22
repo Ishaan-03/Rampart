@@ -21,5 +21,5 @@ Read this first, update it last. Last update: 2026-12-22.
 
 ## Known gaps
 - The Claude steps in the workflows have never run. They need the owner's token.
-- `az`, `gcloud` and Microsoft Graph commands have no script like `cli-check.sh`. All of them were checked by hand against the official reference on 2026-12-22.
+- Microsoft Graph commands have no automatic check. All of them were compared with the official reference by hand on 2026-12-22.
 - The full CNIL decision on France Travail is on Légifrance, which refuses automated readers. The page uses the CNIL's own summaries.

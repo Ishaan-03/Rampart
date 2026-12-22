@@ -2,10 +2,15 @@
 
 The CLI ships the full list of services, operations and options, so no network, account or credentials are needed:
 nothing is ever run against AWS. Usage: python3 scripts/cli-check.py [content folder]   (needs: pip install awscli)
+
+`az` and `gcloud` commands are checked with the tool's own --help, which needs no account either. A tool that is not
+installed is skipped with a message.
 """
 import pathlib
 import re
 import shlex
+import shutil
+import subprocess
 import sys
 
 from awscli.clidriver import create_clidriver
@@ -66,6 +71,58 @@ def check(tokens, driver, top_table, global_options):
     return None
 
 
+def other_commands(text, tool):
+    """Yields each command of another cloud tool, from shell blocks and from code inside a sentence."""
+    for lang, body in re.findall(r"^```(\w*)[^\n]*\n(.*?)^```", text, re.S | re.M):
+        if lang in SHELLS:
+            for line in re.sub(r"\\\n\s*", " ", body).splitlines():
+                for m in re.finditer(rf"(?:^\s*(?:\$ )?|[|;&(]\s*){tool}\s+(?=[a-z])", line):
+                    yield line[m.end() :]
+    prose = re.sub(r"^```.*?^```", "", text, flags=re.S | re.M)
+    for span in re.findall(rf"`{tool} ([a-z][^`\n]*)`", prose):
+        yield span
+
+
+def check_with_help(tool, tokens, seen):
+    """Asks the tool for the help page of a command. Only plain lower-case words reach it, and always with --help."""
+    path = []
+    for token in tokens:
+        if not re.fullmatch(r"[a-z][a-z0-9-]*", token):
+            break
+        path.append(token)
+    name = " ".join([tool, *path])
+    if name not in seen:
+        run = subprocess.run([shutil.which(tool), *path, "--help"], capture_output=True, text=True, timeout=120)
+        seen[name] = run.stdout if run.returncode == 0 else None
+    if seen[name] is None:
+        return f"unknown command: {name}"
+    for option in sorted({t.split("=", 1)[0] for t in tokens if t.startswith("--")}):
+        if not re.search(rf"(?<![\w-]){re.escape(option)}(?![\w-])", seen[name]):
+            return f"{name} has no option {option}"
+    return None
+
+
+def check_other_tools(root):
+    bad = 0
+    for tool, label in (("az", "Azure"), ("gcloud", "Google Cloud")):
+        found = [(f, c) for f in sorted(root.glob("*/*/index.mdx")) for c in other_commands(f.read_text(encoding="utf8"), tool)]
+        if found and not shutil.which(tool):
+            print(f"{label} commands: {len(found)} not checked, because {tool} is not installed here.")
+            continue
+        seen, wrong = {}, 0
+        for file, command in found:
+            try:
+                problem = check_with_help(tool, split(command), seen)
+            except (ValueError, subprocess.TimeoutExpired) as error:
+                problem = f"cannot check: {error}"
+            if problem:
+                wrong += 1
+                print(f"ERROR {file}: {problem}\n      in: {tool} {command[:160]}")
+        print(f"{label} commands: {len(found)} checked, {wrong} wrong.")
+        bad += wrong
+    return bad
+
+
 def main():
     root = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "content")
     driver = create_clidriver()
@@ -83,6 +140,7 @@ def main():
                 bad += 1
                 print(f"ERROR {file}: {problem}\n      in: aws {command[:160]}")
     print(f"AWS commands: {count} checked, {bad} wrong.")
+    bad += check_other_tools(root)
     return 1 if bad else 0
 
 

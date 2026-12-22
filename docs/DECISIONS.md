@@ -59,7 +59,7 @@ One short entry per decision: context, choice, reason.
 
 ## 2026-12-22: AWS commands are checked against the AWS CLI itself
 - Context: every CLI command must match the current official reference.
-- Choice: `scripts/cli-check.py` compares each `aws` command in the pages with the tables inside the official `awscli` package. Nothing is run against AWS. The reviewer checks `az`, `gcloud` and other tools by hand.
+- Choice: `scripts/cli-check.py` compares each `aws` command in the pages with the tables inside the official `awscli` package. Nothing is run against AWS. For `az` and `gcloud`, it asks the tool's own `--help`, and skips a tool that is not installed. The reviewer checks other tools by hand.
 - Reason: a plain check catches an invented command or option every time. The playbooks are written for AWS first.
 
 ## 2026-12-22: The repository is public
