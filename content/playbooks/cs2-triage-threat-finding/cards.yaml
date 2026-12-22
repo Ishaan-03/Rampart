@@ -1,0 +1,7 @@
+cards:
+  - { id: triage-word, front: "What does triage mean?", back: "Sorting quickly: urgent, can wait, or false alarm.", section: "The task in plain words" }
+  - { id: high-means, front: "What does GuardDuty mean by high severity?", back: "The resource is compromised and in use for something unauthorised.", section: "Steps" }
+  - { id: four-answers, front: "Which four answers can a triage have?", back: "Real, not sure, real but allowed, false alarm.", section: "Steps" }
+  - { id: akia-asia, front: "AKIA or ASIA: which key is temporary?", back: "ASIA.", section: "Steps" }
+  - { id: message-order, front: "In which order do you report a finding by phone?", back: "What, where, since when, how sure, what you need.", section: "Steps" }
+  - { id: hidden-findings, front: "What is the risk of a suppression rule?", back: "Hidden findings do not reach your other tools. Keep the rule narrow.", section: "Steps" }

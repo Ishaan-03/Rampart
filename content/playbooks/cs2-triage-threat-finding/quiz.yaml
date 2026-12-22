@@ -1,0 +1,36 @@
+questions:
+  - id: actor-target
+    question: "The finding says that your server was the actor. What does that mean?"
+    section: "Steps"
+    options:
+      - { text: "Somebody tried to get into it", why: "Then it would be the target." }
+      - { text: "The strange activity came from your server", correct: true, why: "This is usually worse, because somebody may already control it." }
+      - { text: "The server found the attack", why: "GuardDuty found it in the logs." }
+  - id: unsure
+    question: "After an hour you cannot explain a medium finding. What do you do?"
+    section: "Steps"
+    options:
+      - { text: "Escalate, and say what you know and what is missing", correct: true, why: "Unexplained means that it may be real. A second person helps." }
+      - { text: "Close it, because it is only medium", why: "Medium can be a compromise." }
+      - { text: "Wait until it comes again", why: "The attacker uses the time." }
+  - id: key-prefix
+    question: "An access key in the finding starts with ASIA. What do you know?"
+    section: "Steps"
+    options:
+      - { text: "It belongs to a user in Asia", why: "The letters have nothing to do with a place." }
+      - { text: "It is temporary, and mostly belongs to a role", correct: true, why: "Keys with AKIA live long and belong to a user." }
+      - { text: "It is a fake key", why: "It is a normal type of key." }
+  - id: isolate-limit
+    question: "The team puts the server into an isolation security group. What stays open?"
+    section: "Steps"
+    options:
+      - { text: "Nothing", why: "AWS warns about one thing." }
+      - { text: "The console", why: "The console is not a network connection of the server." }
+      - { text: "Connections that already exist", correct: true, why: "Only new traffic is blocked by the change." }
+  - id: good-reason
+    question: "Which note closes a finding in a good way?"
+    section: "Common mistakes"
+    options:
+      - { text: "Looks fine", why: "Nobody can check a feeling." }
+      - { text: "Address is our office line, confirmed by the network team, 14:20", correct: true, why: "A fact, a source and a time." }
+      - { text: "Known problem", why: "Known to whom, and since when?" }

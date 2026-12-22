@@ -1,0 +1,354 @@
+---
+code: CS2
+title: "Triage a threat finding from your cloud"
+summary: "The cloud says that something looks like an attack. Decide in half an hour if it is real, how bad it is and who must know. Keep the evidence, and learn to close false alarms in an honest way."
+trigger: "GuardDuty or a similar service reports a finding, by mail, chat or ticket."
+difficulty: intern-ready
+timeBox: "15 minutes for the first answer, 2 hours for the full triage"
+risk: read-only
+tools: [Amazon GuardDuty, CloudTrail, AWS CLI]
+access: ["Read access to GuardDuty, CloudTrail and EC2", "A way to reach the owner of the machine or account", "The number of the person on call"]
+role: [cloud-security, consulting, cloud-platform]
+theme: [identity, misconfiguration]
+concept: [detect.threat, logging.audit-trail, logging.network-flow]
+attack: [T1078.004, T1110, T1496, T1552.005]
+defend: [D3-NTA, D3-UBA, D3-NI]
+csf: [DE, RS]
+detours: [too-many-alerts, no-owner, missing-logs, bigger-than-the-task, client-environment]
+cases: [circleci-2023, cloudflare-thanksgiving-2023]
+interview:
+  question: "GuardDuty reports that the credentials of one of your servers are used from outside of AWS. Walk me through your first 15 minutes."
+  answer: "This finding is serious, because the credentials of a server should be used only on that server. I note the time, the server, the role and the outside address. Then I ask one quick question: is this address ours, for example an office connection that all traffic goes through? If yes, I check that with the network team. If no, or if I am not sure, I call the person on call. While they join, I look in CloudTrail at what the role did from that address, and what the role may do. I do not switch off the server, because its memory is evidence. The next steps are to block the old sessions of the role and to isolate the server, and the person on call decides that with me."
+explainBack:
+  prompt: "Explain to a new colleague why we do not close an alarm with the words: looks fine."
+  reference: "Looks fine is a feeling. In half a year nobody knows why we thought so. If the same alarm comes again, we start from zero, and if it was an attack, we have nothing in our hands. So we write what we saw, what explains it and how we checked it. For example: the address belongs to our office, confirmed by the network team. Then anybody can agree or disagree."
+  rubric: ["Says that a feeling cannot be checked later", "Names what belongs in the note", "Gives an example of a good reason", "Mentions that the alarm may come again"]
+lastVerified: 2026-12-22
+sources:
+  - { id: s1, title: "Severity levels of GuardDuty findings", url: "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_findings-severity.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["four levels and what they mean"] }
+  - { id: s2, title: "Remediating potentially compromised AWS credentials", url: "https://docs.aws.amazon.com/guardduty/latest/ug/compromised-creds.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["kinds of keys", "questions to the user"] }
+  - { id: s3, title: "Remediating a potentially compromised Amazon EC2 instance", url: "https://docs.aws.amazon.com/guardduty/latest/ug/compromised-ec2.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["isolation", "open connections stay open"] }
+  - { id: s4, title: "GuardDuty IAM finding types", url: "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_finding-types-iam.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["credentials used outside of AWS", "known false alarm"] }
+  - { id: s5, title: "GuardDuty EC2 finding types", url: "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_finding-types-ec2.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["target or actor", "assume compromise if unexpected"] }
+  - { id: s6, title: "Suppression rules in GuardDuty", url: "https://docs.aws.amazon.com/guardduty/latest/ug/findings_suppression-rule.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["what happens with suppressed findings"] }
+status: published
+---
+
+## The task in plain words
+
+<Simple>
+
+A smoke detector goes off. You do not run around with a fire extinguisher, and you do not take out the battery. You look: is it toast or a fire? And while you look, somebody already has the phone in hand.
+
+</Simple>
+
+**Triage** means to sort quickly: what is urgent, what can wait, what is a false alarm. A cloud service such as GuardDuty reads your logs and reports things that look like an attack. It does not know your company. You do.
+
+**This playbook starts when** a finding lands in your queue.
+
+## Task card
+
+<Simple>
+
+You only look. Somebody else pulls the plug, together with you.
+
+</Simple>
+
+| | |
+|---|---|
+| For | Cloud security, SOC, on-call engineers |
+| Level | Intern-ready |
+| Time | 15 minutes for a first answer, 2 hours in total |
+| Risk | Read-only. Containment is a separate decision |
+| Tools | Amazon GuardDuty, CloudTrail, AWS CLI |
+
+Microsoft Defender for Cloud and Google Security Command Center use other names. The questions are the same.
+
+## Before you start
+
+<Simple>
+
+Start a note with the time. Everything that you see goes in there.
+
+</Simple>
+
+1. **Open a note** and write the current time in UTC.
+2. **Who is on call today?** Have the number ready, before you need it.
+3. **Is there an announced test or a planned change?** Look in the calendar.
+4. **Does the account belong to a client?** Then use the contact that the contract names.
+
+## The map
+
+<Simple>
+
+Read. Ask who and where. Compare with normal. Then decide: fire, toast or not sure.
+
+</Simple>
+
+<Diagram name="map" title="Decision map" />
+
+## Steps
+
+<Simple>
+
+Five questions: what, who, from where, what else, and is it normal?
+
+</Simple>
+
+### First answer
+
+<Step id="read-finding" title="1. Read the finding properly" time="5 min">
+
+**Do:** get the whole finding and not only the title.
+
+<Evidence caption="AWS CLI, read-only">
+
+```bash
+DET=$(aws guardduty list-detectors --query 'DetectorIds[0]' --output text)
+aws guardduty list-findings --detector-id "$DET" \
+  --finding-criteria '{"Criterion":{"severity":{"Gte":7},"service.archived":{"Eq":["false"]}}}' \
+  --sort-criteria '{"AttributeName":"severity","OrderBy":"DESC"}'
+aws guardduty get-findings --detector-id "$DET" --finding-ids "$FINDING_ID" \
+  --query 'Findings[0].{Type:Type,Severity:Severity,First:Service.EventFirstSeen,Last:Service.EventLastSeen,Count:Service.Count,Role:Service.ResourceRole,Resource:Resource}'
+```
+
+</Evidence>
+
+**How to read the severity** [s1]:
+
+| Level | Value | What AWS says about it |
+|---|---|---|
+| Critical | 9.0 to 10.0 | An attack in several steps may be running |
+| High | 7.0 to 8.9 | The resource is compromised and in use for something unauthorised |
+| Medium | 4.0 to 6.9 | Unusual behaviour that may be a compromise |
+| Low | 1.0 to 3.9 | An attempt that did not succeed |
+
+**One important field:** `ResourceRole`. It says if your machine was the target or the actor [s5]. "Somebody tried to get into our server" and "our server attacks others" are two different days.
+
+**Check:** you can say in one sentence what happened, to which resource, and when.
+
+</Step>
+
+<Step id="heads-up" title="2. High or critical: give a short warning" time="2 min">
+
+**Do:** tell the person on call that you are looking at it. Two sentences are enough. You do not need the answer yet.
+
+**Example:** High finding on server web-3 since 09:42 UTC. I am checking it. I call you again in 15 minutes.
+
+**Why so early:** if it is real, the other person has already opened the laptop.
+
+**Check:** the person has answered. A message without an answer is not a warning.
+
+</Step>
+
+<Step id="find-owner" title="3. Who owns it, and what does it do?" time="10 min">
+
+**Do:** look at the tags, and ask the owner. For a login finding, ask three questions that AWS suggests: did you do this action, at this time, from this address [s2]?
+
+<Evidence caption="AWS CLI, read-only">
+
+```bash
+aws ec2 describe-instances --instance-ids i-0123456789abcdef0 \
+  --query 'Reservations[].Instances[].{Tags:Tags,Role:IamInstanceProfile.Arn,Launched:LaunchTime,PublicIp:PublicIpAddress,Groups:SecurityGroups[].GroupId}'
+```
+
+</Evidence>
+
+**Ask on a channel that the thief cannot read.** If the login of a person is in question, use the phone.
+
+**Check:** you know the owner, the purpose and whether the owner expects this behaviour. "The owner does not answer" is a result too. Then act as if it was not expected.
+
+</Step>
+
+### Look deeper
+
+<Step id="compare-normal" title="4. What else did it do?" time="30 min">
+
+**Do:** look at the hour before and after the finding.
+
+<Evidence caption="AWS CLI, read-only. All actions with one access key">
+
+```bash
+aws cloudtrail lookup-events \
+  --lookup-attributes AttributeKey=AccessKeyId,AttributeValue=ASIAIOSFODNN7EXAMPLE \
+  --start-time 2026-12-22T08:00:00Z --end-time 2026-12-22T12:00:00Z \
+  --query 'Events[].[EventTime,EventSource,EventName,Username]' --output table
+```
+
+</Evidence>
+
+**Key names help you.** A key that starts with `AKIA` lives long and belongs to a user. A key that starts with `ASIA` is temporary, and mostly belongs to a role [s2].
+
+**Signs of a real attack:**
+
+- First `GetCallerIdentity`, then many `List` and `Describe` calls in all directions.
+- New users, new keys or new roles.
+- Logs or detectors are switched off.
+- Activity in a region that you never use.
+
+**Check:** you have a short list: time, action, address, result.
+
+</Step>
+
+<Step id="decide-verdict" title="5. Decide and say how sure you are" time="10 min">
+
+**Do:** choose one of four answers.
+
+| Answer | Meaning | Next |
+|---|---|---|
+| Real | Somebody unauthorised did something | Escalate now |
+| Not sure | You cannot explain it | Escalate now, and say what is missing |
+| Real, but allowed | A test or a new job of ours | Note who confirmed it |
+| False alarm | The service misunderstood normal behaviour | Note the reason, think about a rule |
+
+**The rule behind it:** AWS advises to assume a compromise if the activity is unexpected [s5]. So "not sure" goes up and not into the drawer.
+
+**An example of a false alarm:** GuardDuty reports server credentials that are used outside of AWS. Sometimes the traffic of the server just leaves through the company's own internet connection [s4]. Let the network team confirm the address. Do not guess.
+
+**Check:** another person could read your note and come to the same answer.
+
+</Step>
+
+### Hand over
+
+<Step id="hand-over" title="6. Hand over, and keep the evidence" time="15 min">
+
+**Do:** for "real" and "not sure", call the person on call. Then send the note.
+
+**Say it in this order:** what, where, since when, how sure, what you need.
+
+<Evidence caption="A good first message">
+
+```text
+High finding since 09:42 UTC: credentials of server web-3 (account shop-prod) are used
+from an address outside of AWS. The owner does not know the address. The role can read
+the bucket shop-exports. I am 80 percent sure that it is real.
+I need: a decision to isolate web-3 and to end the sessions of its role.
+```
+
+</Evidence>
+
+**Before anybody isolates or stops a server:**
+
+- Save the finding as a file, and take a snapshot of the disk if you may.
+- Do not switch it off without a decision. What is in memory is lost then.
+- A new security group blocks new connections only. Existing connections stay open [s3].
+
+**Check:** a named person has taken over, and you wrote down the time.
+
+</Step>
+
+<Step id="close-honestly" title="7. Close it honestly" time="10 min">
+
+**Do:** write the reason, and who confirmed it. Then archive.
+
+**Think twice about a rule that hides findings.** Suppressed findings are not sent to other tools such as your ticket system [s6]. So make the rule as narrow as possible: one finding type, one resource, one address. Add an owner and a date for the next check.
+
+**Check:** the note answers this question: why were we sure?
+
+</Step>
+
+## Branches
+
+<Simple>
+
+If you cannot explain it, somebody more experienced should look at it. That is good work and not a failure.
+
+</Simple>
+
+- **Is the severity high or critical?**
+  - *Yes:* tell the person on call within 15 minutes, even without a full answer.
+  - *No:* finish the triage first.
+- **Can the owner explain it?**
+  - *Yes, and it can be checked:* note it and close.
+  - *No, or no answer:* treat it as real.
+- **Are there too many findings?**
+  - *Yes:* sort by severity, then by how important the resource is. Say openly what you will not look at today.
+
+## Stop and escalate if
+
+<Simple>
+
+These signs are fire. Do not check the toaster first.
+
+</Simple>
+
+- The credentials of a server are used from an unknown address.
+- Somebody switched off logs or detectors.
+- New administrators or keys appear.
+- The same address appears in several accounts.
+- Your own machine attacks others.
+
+## Done means
+
+<Simple>
+
+Someone who was not there can understand what you decided and why.
+
+</Simple>
+
+- [ ] The note has times in UTC, resource, owner, actions and addresses.
+- [ ] There is one of the four answers, and a reason that can be checked.
+- [ ] For real and unsure findings, a named person has taken over.
+- [ ] The evidence is saved in a place where the attacker cannot reach it.
+- [ ] A rule that hides findings has a narrow filter, an owner and a date.
+
+## Deliverable
+
+<Simple>
+
+A triage note. Ten lines are enough.
+
+</Simple>
+
+**Template**
+
+```text
+Finding:     <type>, severity <n>, account <name>
+Resource:    <what>, owner <team>, purpose <one sentence>
+Time:        first <UTC>, last <UTC>, triage started <UTC>
+What I saw:  <3 facts, each with its source>
+Answer:      <real / not sure / real but allowed / false alarm>, how sure: <percent>
+Because:     <reason>, confirmed by <who>
+Next:        <who does what until when>
+```
+
+**Filled-in example (fictional)**
+
+```text
+Finding:     UnauthorizedAccess:IAMUser/InstanceCredentialExfiltration.OutsideAWS, severity 8, account shop-prod
+Resource:    server web-3, owner shop team, shows the product pages
+Time:        first 09:42, last 10:05, triage started 10:11
+What I saw:  1. Address 198.51.100.7 is not ours (network team).
+             2. The role listed all buckets at 09:43 (CloudTrail).
+             3. It read 12 files from shop-exports (data events).
+Answer:      real, how sure: 90 percent
+Because:     nobody expected it, and the actions do not fit the job of the server
+Next:        person on call isolates web-3 and ends the sessions, 10:25
+```
+
+## Common mistakes
+
+<Simple>
+
+The most expensive words in this job are "that is probably nothing".
+
+</Simple>
+
+- **Closing without a reason.** The next person starts from zero.
+- **Reading the title only.** Target and actor are easy to mix up.
+- **Asking the owner by chat** when the owner's login is in question.
+- **Switching off the server** in the first shock. The memory is gone then.
+- **Waiting for certainty.** Escalate with 60 percent, and say that it is 60 percent.
+- **Hiding a whole finding type** because one server is noisy.
+
+## Real breaches where this would have helped
+
+<Simple>
+
+Good triage is dull on 99 days. On day 100 it saves weeks.
+
+</Simple>
+
+- [CircleCI (2023)](/cases/circleci-2023/): the virus scanner on an employee's laptop did not detect the malware. A hint from a customer started the investigation. Such a hint is a finding too.
+- [Cloudflare (2023)](/cases/cloudflare-thanksgiving-2023/): an alarm fired when a service account became an administrator. The team switched the account off 35 minutes later.

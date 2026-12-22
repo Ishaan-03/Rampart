@@ -1,0 +1,31 @@
+id: cs2-triage-threat-finding
+nodes:
+  - { id: read, type: step, step: read-finding }
+  - { id: high, type: decision, label: "High or critical?" }
+  - { id: heads-up, type: step, step: heads-up }
+  - { id: owner, type: step, step: find-owner }
+  - { id: deeper, type: step, step: compare-normal }
+  - { id: verdict, type: step, step: decide-verdict }
+  - { id: answer, type: decision, label: "What is your answer?" }
+  - { id: hand, type: step, step: hand-over }
+  - { id: incident, type: stop, label: "The person on call takes over" }
+  - { id: close, type: step, step: close-honestly }
+  - { id: done, type: done }
+edges:
+  - { from: read, to: high }
+  - { from: high, to: heads-up, when: "yes" }
+  - { from: high, to: owner, when: "no" }
+  - { from: heads-up, to: owner }
+  - { from: owner, to: deeper }
+  - { from: deeper, to: verdict }
+  - { from: verdict, to: answer }
+  - { from: answer, to: hand, when: "real, or not sure" }
+  - { from: answer, to: close, when: "allowed, or false alarm" }
+  - { from: hand, to: incident }
+  - { from: close, to: done }
+drill:
+  wrong_moves:
+    - { at: read, move: "Archive the finding, because the same type came last week", feedback: "Same type does not mean same reason. Look at resource, time and address." }
+    - { at: owner, move: "Ask the owner in the chat of the account in question", feedback: "If the login was stolen, the thief answers you. Use the phone." }
+    - { at: hand, move: "Stop the server at once to be safe", feedback: "The memory is lost, and with it the best evidence. Let the person on call decide." }
+    - { at: close, move: "Hide the finding type for all accounts", feedback: "Then the next real one is invisible. One type, one resource, one address, one date." }

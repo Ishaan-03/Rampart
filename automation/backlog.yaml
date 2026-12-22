@@ -54,7 +54,7 @@ units:
   - { id: corbeil-essonnes-2022, kind: case, title: "Corbeil-Essonnes hospital (2022): ransomware in a hospital", relevance: 3, evidence: 3, recency: 1, uniqueness: 4, launch: false, status: queued }
   # Playbooks: frequency = how often interns get it, interview = how often it is asked, links = how many cases it connects to.
   - { id: CS1, kind: playbook, title: "Day-one security baseline review of an AWS account", frequency: 5, interview: 5, links: 5, launch: true, status: queued }
-  - { id: CS2, kind: playbook, title: "Triage a threat-detection finding", frequency: 5, interview: 5, links: 3, launch: true, status: queued }
+  - { id: CS2, kind: playbook, title: "Triage a threat-detection finding", frequency: 5, interview: 5, links: 3, launch: true, status: done }
   - { id: CS3, kind: playbook, title: "Respond to a leaked cloud access key", frequency: 5, interview: 5, links: 5, launch: true, status: done }
   - { id: CS4, kind: playbook, title: "Investigate and close a publicly exposed storage bucket", frequency: 5, interview: 5, links: 4, launch: true, status: done }
   - { id: CS5, kind: playbook, title: "Right-size an over-permissive IAM role", frequency: 5, interview: 5, links: 5, launch: true, status: done }
