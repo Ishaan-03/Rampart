@@ -290,7 +290,7 @@ The best alarm here is a quiet one: the password was right, but the second key w
 
 ### Detection 1: right password, failed second factor
 
-**Idea.** A stranger who knows the password will fail at the hardware key. Each such event can mean that a password is stolen, so look at every one. Cloudflare found its three stolen logins by comparing the people who got a message with the login attempts [s2].
+**Idea.** A stranger who knows the password will fail at the hardware key. Each such event can mean that a password is stolen, so look at every one. An empty result is not an all-clear: somebody who gives up at the question for the key may leave no failed attempt. Cloudflare found its three stolen logins by comparing the people who got a message with the login attempts [s2].
 
 **Data source.** The log of your identity provider.
 
@@ -391,7 +391,7 @@ One company wrote apologies to its customers. The other described how its keys h
 
 - Twilio: 209 of more than 270,000 customers and 93 of about 75 million Authy users were affected. Twilio found no evidence that passwords, tokens or API keys of customers were taken [s1].
 - Cloudflare: no systems were compromised [s2].
-- BleepingComputer reported at least 130 targeted organisations [s4] and close to 1,000 stolen logins [s5]. The security firm Group-IB described the campaign first [s5].
+- BleepingComputer reported a campaign against at least 130 organisations [s4]. It also reported close to 1,000 stolen logins, in an article that refers to the security firm Group-IB [s5].
 - Twilio gave FIDO2 keys to all employees and shortened the lifetime of tokens [s1].
 
 ## What we don't know

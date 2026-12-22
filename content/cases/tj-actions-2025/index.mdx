@@ -1,6 +1,6 @@
 ---
 title: "tj-actions/changed-files (2025): why Actions are pinned to a commit SHA"
-summary: "Somebody moved the version labels of a popular GitHub Action to a bad commit. Pipelines that trusted the label ran the new code and printed their secrets in the build log. Pipelines that had fixed the exact commit were safe."
+summary: "Somebody moved the version labels of a popular GitHub Action to a bad commit. Pipelines that trusted the label ran the new code and printed their secrets in the build log. Pipelines that had fixed an earlier, clean commit were safe."
 org: "tj-actions and reviewdog (open source)"
 sector: tech
 region: global
@@ -204,11 +204,11 @@ All times are UTC.
 
 </Timeline>
 
-**A conflict in the sources.** StepSecurity puts the start at about 16:00 UTC [s3], Unit 42 at 16:57 [s2]. CISA advises to check a wider window: from 12 March, 00:00 to 15 March, 12:00 UTC [s1]. When you investigate, take the widest one.
+**A conflict in the sources.** StepSecurity puts the start at about 16:00 UTC [s3], Unit 42 at 16:57 [s2]. CISA advises to check a wider window: from 12 March, 00:00 to 15 March, 12:00 UTC [s1]. When you investigate, start with the earliest time and end with the latest: 12 March, 00:00 [s1] to 15 March, 14:00 [s3].
 
 **Dwell time.** More than three months from the first stolen token to the discovery. **Who found it:** researchers at a security company, not the owners.
 
-**What slowed people down.** The label of every old version was moved too, so "we use an old version" did not help [s3]. And many teams did not know that they used this Action through another one.
+**What slowed people down.** The label of every old version was moved too, so "we use an old version" did not help [s3]. Rampart infers that some teams did not know that they used it through another Action.
 
 ## Root cause analysis
 
@@ -312,6 +312,8 @@ org:YOUR-ORG path:.github/workflows "reviewdog/action-setup"
 
 **False positives.** Workflows that exist but never ran in the window. Keep them on the list and mark them.
 
+**What it misses.** An Action that uses this one inside. The search shows only what your own files name. Look into the run logs as well: they list each Action that was downloaded, also the hidden ones.
+
 **Safe test.** Search for an Action that you know you use. If it is missing in the result, your search does not cover everything. Code search reads the default branch only, and other branches can run workflows too.
 
 ### Detection 2: find workflow lines without a fixed commit
@@ -330,7 +332,7 @@ grep -rnE "uses: +['\"]?[^.'\" ][^ ]*@" .github/workflows | grep -vE "@[0-9a-f]{
 
 The search leaves out Actions from your own repository, which start with `./`. If you keep Actions of your own in other folders, search those too.
 
-**False positives.** Repositories that use a workflow lockfile. There a label in the file is fine, because the lockfile holds the commit [s6].
+**False positives.** Actions in a workflow that is already added to a lockfile, because the lockfile holds the commit [s6]. This is not true for a reusable workflow: a lockfile does not fix it [s6]. Pin that one to its full commit yourself.
 
 **Safe test.** Add a line with a label on a test branch and run the command.
 

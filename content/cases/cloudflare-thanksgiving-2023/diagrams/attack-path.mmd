@@ -2,7 +2,7 @@ flowchart TB
   A["Attacker"]:::attacker --> O["1. Okta support files<br/>tokens stolen ⊗"]:::fail
   O --> R["2. Four credentials<br/>not replaced ⊗"]:::fail
   R --> X["3. Okta, dashboard, others<br/>access refused"]:::good
-  R --> M["3. Separate AWS environment<br/>opened, led nowhere"]:::fail
+  R --> M["3. Separate AWS environment<br/>opened, led nowhere ⊗"]:::fail
   subgraph T["Trust boundary: Atlassian server"]
     W["4. Wiki and tickets read<br/>no alert ⊗"]:::fail
     U["5. Fake employee account<br/>no alert ⊗"]:::fail

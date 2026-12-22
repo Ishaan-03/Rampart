@@ -3,9 +3,9 @@ questions:
     question: "People at both companies were fooled. Why did only one company lose data?"
     section: "The story in 60 seconds"
     options:
-      - { text: "Cloudflare's staff was better trained", why: "Three people there typed in their password too." }
+      - { text: "Cloudflare's staff was better trained, so nobody there typed in a password", why: "Three people there typed in their password too." }
       - { text: "Cloudflare's login needed a hardware key that works only on the real site", correct: true, why: "The fake page got the password and nothing else." }
-      - { text: "The attackers were not interested in Cloudflare", why: "They tried to log in with the stolen passwords." }
+      - { text: "The attackers were not interested in Cloudflare and stopped after the messages", why: "They tried to log in with the stolen passwords." }
   - id: realtime
     question: "A one-time code is valid for a short time only. Why did that not help?"
     section: "How the defences failed, layer by layer"
@@ -17,8 +17,8 @@ questions:
     question: "Which event in the login log is the strongest sign of a stolen password?"
     section: "Detection engineering"
     options:
-      - { text: "A wrong password in the morning", why: "This is mostly a sleepy employee." }
-      - { text: "A login from the office network", why: "This is normal." }
+      - { text: "A wrong password early in the morning, followed by the right one", why: "This is mostly a sleepy employee." }
+      - { text: "A login from the office network with a known laptop", why: "This is normal." }
       - { text: "A right password with a failed second factor from a new device", correct: true, why: "Somebody knows the password and does not have the key." }
   - id: supplier-codes
     question: "How did the break-in at Twilio help the attackers at other companies?"
@@ -31,6 +31,6 @@ questions:
     question: "A colleague tells you that they fell for a fake page. What comes first?"
     section: "If you had been on that team"
     options:
-      - { text: "A training course", why: "Perhaps later. Right now the attacker is trying the login." }
-      - { text: "A written warning", why: "Then nobody will tell you next time." }
+      - { text: "Send them to a training course about fake pages", why: "Perhaps later. Right now the attacker is trying the login." }
+      - { text: "Give them a written warning, so that it does not happen again", why: "Then nobody will tell you next time." }
       - { text: "End their sessions and reset the login", correct: true, why: "The attackers act within minutes." }
