@@ -2,8 +2,11 @@ flowchart TB
   P["Employee"] --> K["1. FIDO2 key or passkey<br/>checks the website"]:::good
   subgraph I["Trust boundary: identity provider"]
     K --> N["2. Unknown device or<br/>network: refuse"]:::good
-    N --> E["5. Alert: password right,<br/>second factor failed"]:::good
-    E --> X["6. One button ends<br/>all sessions"]:::good
+    K -.-> E["5. Alert: password right,<br/>second factor failed"]:::good
+    E -.-> X["6. One button ends<br/>all sessions"]:::good
   end
   N --> A["3. Internal tool shows<br/>one customer at a time"]:::good
-  A --> H["4. One-time codes<br/>are hidden"]:::good
+  subgraph M["Trust boundary: message supplier"]
+    H["4. One-time codes<br/>are hidden"]:::good
+  end
+  A ~~~ H

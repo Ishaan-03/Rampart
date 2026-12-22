@@ -11,7 +11,7 @@ role: [iam, cloud-security, devsecops]
 theme: [identity, supply-chain, saas-oauth]
 concept: [identity.human-sso, identity.session-revocation, secrets.store, logging.audit-trail, network.private-access]
 attack: [T1078, T1213.001, T1136, T1098, T1213.003]
-defend: [D3-CRO, D3-CR, D3-CCSA, D3-UAP, D3-DAM, D3-RAPA, D3-NI]
+defend: [D3-AI, D3-CR, D3-CCSA, D3-CS, D3-UAP, D3-DAM, D3-RAPA, D3-NI]
 csf: [GV, ID, PR, DE, RS]
 confidence: confirmed
 layers:
@@ -56,7 +56,7 @@ status: published
 A building manager hears that a locksmith lost copies of the building's keys. The manager changes thousands of locks in a few weeks. Four doors are skipped, because "nobody uses those". A burglar tries every old key and finds the four.
 
 - In October 2023, files were stolen from Okta, the company that handles Cloudflare's logins.
-- Cloudflare replaced thousands of credentials, but missed one token and three service accounts.
+- Cloudflare replaced thousands of credentials, but missed one token and three service accounts. A service account is a login for a program, not for a person.
 - In November an intruder used them to read the internal wiki, the ticket system and some source code.
 - Strong walls around the rest kept customer systems out of reach. An alert on a holiday ended it.
 
@@ -77,9 +77,9 @@ Cloudflare describes the parts that were touched, but not its whole internal des
 <Diagram name="before" title="The estate before the breach" inferred>
 
 1. Employees log in through Okta with hard security keys, then pass Cloudflare's own access gateway.
-2. Service accounts let outside tools, such as Moveworks and Smartsheet, reach internal systems.
+2. Service accounts and service tokens let programs reach internal systems. Two of them belong to outside tools, Moveworks and Smartsheet. A service token is a long secret text that a program shows instead of logging in.
 3. The Atlassian group holds the wiki (Confluence), the tickets (Jira) and the source code (Bitbucket).
-4. A separate AWS environment runs the Cloudflare Apps marketplace.
+4. A separate AWS environment runs the Cloudflare Apps marketplace. It has its own service account.
 5. The global network and all customer data sit in another zone.
 6. Logs and automatic alerts go to the security operations team.
 
@@ -92,7 +92,7 @@ Cloudflare describes the parts that were touched, but not its whole internal des
 | Service accounts and tokens | Let outside tools work with internal systems | A plan to replace all of them after the Okta breach [s1] | <Confidence level="confirmed" /> |
 | Atlassian server | Wiki, tickets and source code | Self-hosted, behind the gateway [s1] | <Confidence level="confirmed" /> |
 | AWS environment for the marketplace | Runs one product | Separated, with no path to customer data [s1] | <Confidence level="confirmed" /> |
-| Console server in São Paulo | Manages a data centre that was not in use yet | An access list that was not enforced [s1] | <Confidence level="confirmed" /> |
+| Console server in São Paulo | Manages a data centre that was not in use yet | An access list, which says who may connect. It was not enforced [s1] | <Confidence level="confirmed" /> |
 | Credential list | Says which keys exist and who uses them | Four entries were wrongly seen as unused [s1] | <Confidence level="inferred" /> |
 
 ## The weak spots
@@ -106,12 +106,12 @@ The walls were good. The key list was not. And one of the forgotten keys was a m
 | Weak spot | Type | Why it was there | Standard it breaks | Confidence |
 |---|---|---|---|---|
 | One token and three service accounts stayed valid after a known leak [s1] | Process | People believed they were unused [s1] | AWS SEC02-BP05: audit and rotate credentials [s5] | <Confidence level="confirmed" /> |
-| An outside tool's account had administrator rights in Jira [s1] | Identity | Integrations are often set up with broad rights, so that they just work | NIST CSF PR.AA-05: least privilege [s4] | <Confidence level="inferred" /> |
+| An outside tool's account had administrator rights in Jira [s1] | Identity | Integrations are often set up with broad rights, so that they just work | NIST CSF PR.AA-05: least privilege [s4] | <Confidence level="confirmed" /> |
 | Service tokens could pass the gateway alone [s1] | Identity | A program cannot touch a security key | NIST CSF PR.AA-03: services are authenticated [s4] | <Confidence level="inferred" /> |
-| Secrets and sensitive notes lay in tickets, wiki pages and code [s1] | Data | People write down what they need for work | NIST CSF PR.DS-01: protect data at rest [s4] | <Confidence level="confirmed" /> |
+| Some source code held secrets [s1]. Tickets and uploaded files may have held more | Data | People write down what they need for work | NIST CSF PR.DS-01: protect data at rest [s4] | <Confidence level="confirmed" /> |
 | An access list for a new data centre was not enforced [s1] | Configuration | The site was not in production yet | NIST CSF PR.IR-01: protect networks from unauthorised access [s4] | <Confidence level="confirmed" /> |
 
-For the first row, the reason comes from Cloudflare. For the other rows, the reason is Rampart's reading.
+The last column rates the weak spot itself, not the reason. For the first row, the reason comes from Cloudflare. For the other rows, the reason is Rampart's reading. Cloudflare confirms secrets in code. For tickets and uploaded files it only says that it searched them [s1].
 
 ## How the defences failed, layer by layer
 
@@ -125,10 +125,10 @@ Watch how the burglar moves: many doors, mostly closed. The story is the four th
 
 1. Files with login tokens were stolen from Okta's support system.
 2. One token and three service accounts were not replaced.
-3. The intruder tried Okta, the dashboard and other systems, and was refused.
-4. The token and one service account opened the wiki and the tickets.
+3. The intruder tried Okta, the dashboard and other systems, and was refused. One separate AWS environment let them in, but it led nowhere.
+4. The Moveworks token and the Smartsheet account opened the wiki and the tickets.
 5. The intruder created a new account that looked like an employee.
-6. The administrator rights let the intruder install a remote control tool and reach the source code.
+6. The Smartsheet account's administrator rights let the intruder install a remote control tool. The Bitbucket account opened the source code.
 7. Joining an administrator group set off the alert that ended it.
 
 </Diagram>
@@ -142,7 +142,7 @@ Watch how the burglar moves: many doors, mostly closed. The story is the four th
 
 ### Step 2: four credentials are not replaced (T1078)
 
-- **What happened:** the leaked credentials were all meant to be replaced. One service token and three service accounts were not [s1].
+- **What happened:** the leaked credentials were all meant to be replaced. Four were not [s1]. A Moveworks service token gave remote access to the Atlassian system. A Smartsheet service account had administrator rights in Jira. A Bitbucket service account opened the source code. The fourth belonged to a separate AWS environment [s1].
 - **Defence that should have stopped it:** a full rotation with a check at the end.
 - **Outcome:** <Outcome value="failed" />. They were believed to be unused, and that was wrong [s1].
 - **Evidence that would exist:** "last used" dates. A credential that is really unused has none in recent weeks.
@@ -170,9 +170,9 @@ Watch how the burglar moves: many doors, mostly closed. The story is the four th
 
 ### Step 6: remote control and source code (T1213.003)
 
-- **What happened:** on 22 November the intruder used the administrator rights in Jira to install a remote control framework on the Atlassian server [s1]. They looked at 120 code repositories and packed 76 of them for download [s1]. They also tried to reach a console server in São Paulo and failed [s1].
-- **Defence that should have stopped it:** least privilege for the Smartsheet account.
-- **Outcome:** <Outcome value="failed" /> for the server, <Outcome value="held" /> for the way into the network.
+- **What happened:** on 22 November the intruder used the Smartsheet account's rights in Jira to install a remote control framework on the Atlassian server [s1]. The Bitbucket service account opened the source code. They looked at 120 code repositories and packed 76 of them for download [s1]. They also tried to reach a console server in São Paulo and failed [s1].
+- **Defence that should have stopped it:** least privilege for the Smartsheet account, and a new password for the Bitbucket account after the leak.
+- **Outcome:** <Outcome value="failed" /> for the server and the source code, <Outcome value="held" /> for the way into the network.
 - **Evidence that would exist:** a new plugin script, an unknown outbound connection from the server, and many archive actions in Bitbucket.
 
 ### What held
@@ -229,7 +229,8 @@ The missed keys were the last domino. The first one was a list that could not an
 
 **Technical factors**
 
-- One of the service accounts had administrator rights in Jira, which was enough to run code on the server [s1].
+- The Smartsheet account had administrator rights in Jira, which was enough to run code on the server [s1].
+- The Bitbucket service account could open the source code [s1].
 - The service token alone was enough to pass the gateway [s1].
 
 **Process factors**
@@ -239,13 +240,13 @@ The missed keys were the last domino. The first one was a list that could not an
 
 **Organisational factors**
 
-- The credentials belonged to tools of outside suppliers. Such keys often have no clear owner. Cloudflare says plainly that Atlassian, AWS, Moveworks and Smartsheet made no mistake here [s1].
+- At least two of the four belonged to tools of outside suppliers, Moveworks and Smartsheet [s1]. Rampart infers that such keys often have no clear owner. Cloudflare says plainly that Atlassian, AWS, Moveworks and Smartsheet made no mistake here [s1].
 
 <GoDeeper title="The five whys">
 
-1. **Why was source code read?** The intruder had administrator rights on the Atlassian server [s1].
-2. **Why did they have those rights?** They used a service account of a connected tool that had them [s1].
-3. **Why did that account still work?** It was not replaced after the October leak [s1].
+1. **Why was source code read?** The intruder could log in to the source code system [s1].
+2. **Why could they log in?** They held the credential of a Bitbucket service account [s1].
+3. **Why did that credential still work?** It was not replaced after the October leak [s1].
 4. **Why was it not replaced?** It was believed to be unused [s1].
 5. **Why could nobody see that it was in use?** Rampart infers that the inventory did not show the last use and the owner of each service account.
 
@@ -280,10 +281,10 @@ Give each robot its own small key, write the owner's name on it, and let it expi
 |---|---|---|---|---|---|---|
 | Switch off everything that "nobody uses" | Process | Four forgotten credentials | D3-CR | PR | Small | Quick win |
 | Compare leaked and replaced lists, with a second person | Process | Four forgotten credentials | D3-CCSA | RS | Small | Quick win |
-| Service account inventory with owner and last use [s5] | Process | Four forgotten credentials | D3-CRO | ID | Medium | First 30 days |
+| Service account inventory with owner and last use [s5] | Process | Four forgotten credentials | D3-AI | ID | Medium | First 30 days |
 | Remove administrator rights from integrations | Identity | Jira administrator account | D3-UAP | PR | Medium | First 30 days |
 | Tie service tokens to known addresses | Identity | Token passes the gateway alone | D3-NI | PR | Medium | First 30 days |
-| Look for secrets in tickets, wiki and code [s1] | Data | Secrets in documents | D3-CRO | PR | Medium | Structural |
+| Look for secrets in tickets, wiki and code [s1] | Data | Secrets in code | D3-CS | PR | Medium | Structural |
 | Alert on unusual actions by service accounts | Detection | Late alert | D3-RAPA | DE | Medium | First 30 days |
 
 Cloudflare searched tickets and code for secrets, deleted uploaded HAR files and kept working on credential management after the first phase [s1]. The other rows are Rampart practice.
@@ -306,9 +307,11 @@ Robots are boring. They do the same thing from the same place every day. That ma
 
 ### Detection 1: a service account gets administrator rights
 
-**Idea.** This is the alert that worked for Cloudflare. A new administrator is rare, and a service account that becomes one is rarer.
+**Idea.** A new administrator is rare, and a service account that becomes one is rarer. An alert of this kind ended the intrusion at Cloudflare [s1].
 
-**Data source.** The audit log of the identity provider. The event names below come from a public Sigma rule for Okta [s6]. Cloudflare's own alert was about an Atlassian group.
+**Data source.** The audit log of the identity provider. The event names below come from a public Sigma rule for Okta [s6].
+
+**Limit.** The rule sees new administrator roles in Okta, and nothing else. Cloudflare's alert was about a group in Atlassian [s1]. So write a second rule for each tool with its own administrators, on the event "added to an administrator group".
 
 <Evidence caption="Sigma rule, example, adapt to your log schema">
 

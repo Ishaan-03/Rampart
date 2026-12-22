@@ -18,8 +18,8 @@ questions:
     section: "Steps"
     options:
       - { text: "A new phone registered as second factor", correct: true, why: "That is why you check factors and devices before you give the account back." }
-      - { text: "An old mail in the archive", why: "It gives no access." }
-      - { text: "A changed profile picture", why: "Strange, but no way in." }
+      - { text: "A new password that the colleague set on the real page", why: "The thief does not know it. That is a good change." }
+      - { text: "A session that you have already ended", why: "It is closed. Check that the tools closed it too." }
   - id: app-sessions
     question: "You ended all sessions in Okta. What is still open?"
     section: "Steps"

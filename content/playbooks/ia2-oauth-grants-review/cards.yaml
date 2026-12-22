@@ -4,4 +4,4 @@ cards:
   - { id: three-facts, front: "Which three facts do you add for each app?", back: "Who made it, who owns it here, when it was last used.", section: "Steps" }
   - { id: off-first, front: "Why switch off before you delete?", back: "You can undo it in minutes if somebody needs the app.", section: "Common mistakes" }
   - { id: fifteen-days, front: "How long does Microsoft suggest to wait between soft delete and final delete?", back: "15 days.", section: "Steps" }
-  - { id: ask-form, front: "What belongs with a ban on new apps?", back: "A quick way to ask for one.", section: "Steps" }
+  - { id: ask-form, front: "What belongs with a limit on new apps?", back: "A quick way to ask for one.", section: "Steps" }

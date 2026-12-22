@@ -2,12 +2,15 @@ flowchart TB
   A["Attacker"]:::attacker --> O["1. Okta support files<br/>tokens stolen ⊗"]:::fail
   O --> R["2. Four credentials<br/>not replaced ⊗"]:::fail
   R --> X["3. Okta, dashboard, others<br/>access refused"]:::good
+  R --> M["3. Separate AWS environment<br/>opened, led nowhere"]:::fail
   subgraph T["Trust boundary: Atlassian server"]
     W["4. Wiki and tickets read<br/>no alert ⊗"]:::fail
     U["5. Fake employee account<br/>no alert ⊗"]:::fail
-    S["6. Remote control tool,<br/>source code read ⊗"]:::fail
+    S["6. Remote control tool ⊗<br/>through Jira admin rights"]:::fail
+    B["6. Source code read ⊗<br/>through Bitbucket account"]:::fail
     W --> U --> S
   end
   R --> W
+  R --> B
   S --> D["São Paulo console,<br/>global network: blocked"]:::good
   S --> L["7. Joins administrator group<br/>alert in 2 minutes"]:::good

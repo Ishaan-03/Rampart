@@ -3,7 +3,7 @@ flowchart TB
   L --> S["2. Session cookie copied<br/>2FA bypassed ⊗"]:::fail
   S --> T["3. Production token created<br/>no second check ⊗"]:::fail
   subgraph P["Trust boundary: production"]
-    D[("4. Customer secrets read<br/>no alert ⊗")]:::fail
+    D[("4. Customer secrets read<br/>no alert reported ⊗")]:::fail
     K["5. Encryption keys taken<br/>from a running process ⊗"]:::fail
     D --- K
   end

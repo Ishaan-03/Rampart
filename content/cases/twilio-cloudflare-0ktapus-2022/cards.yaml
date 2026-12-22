@@ -1,5 +1,5 @@
 cards:
-  - { id: origin-binding, front: "Why does a FIDO2 key stop a fake login page?", back: "It checks the web address and answers only to the real one.", section: "The fixed design" }
+  - { id: origin-binding, front: "Why does a FIDO2 key stop a fake login page?", back: "It checks the web address and answers only to the real one.", section: "How the defences failed, layer by layer" }
   - { id: mfa-ranking, front: "Which second factor is at the bottom of CISA's ranking?", back: "Codes by text message or voice.", section: "How the defences failed, layer by layer" }
   - { id: aitm, front: "What does a real-time phishing page do with your code?", back: "It passes it to the attacker, who uses it on the real site at once.", section: "How the defences failed, layer by layer" }
   - { id: sso, front: "What is SSO?", back: "Single sign-on: one login for all tools.", section: "The estate before the breach" }

@@ -33,6 +33,8 @@ sources:
   - { id: s6, title: "Vulnerable Dependency Management Cheat Sheet", url: "https://github.com/OWASP/CheatSheetSeries/blob/master/cheatsheets/Vulnerable_Dependency_Management_Cheat_Sheet.md", publisher: OWASP, tier: primary-doc, opened: 2026-12-22, supports: ["who accepts a risk", "what to do without a fix"] }
   - { id: s7, title: "Vulnerability management", url: "https://www.ncsc.gov.uk/guidance/vulnerability-management", publisher: NCSC UK, tier: T1, opened: 2026-12-22, supports: ["update by default", "senior risk decision"] }
   - { id: s8, title: "npm audit", url: "https://github.com/npm/cli/blob/latest/docs/lib/content/commands/npm-audit.md", publisher: npm, tier: primary-doc, opened: 2026-12-22, supports: ["dry run", "what fix does"] }
+  - { id: s9, title: "Vulnrichment, CISA's enrichment of CVE records", url: "https://github.com/cisagov/vulnrichment", publisher: CISA, tier: T1, opened: 2026-12-22, supports: ["Automatable and Technical Impact for each CVE"] }
+  - { id: s10, title: "Configuring Dependabot malware alerts", url: "https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/secure-your-dependencies/configure-malware-alerts", publisher: GitHub, tier: primary-doc, opened: 2026-12-22, supports: ["malware alerts have their own switch"] }
 status: published
 ---
 
@@ -107,8 +109,10 @@ Export, clean, ask, group, fix, explain, automate.
 
 ```bash
 gh api --paginate "repos/OWNER/REPO/dependabot/alerts?state=open&per_page=100" \
-  --jq '.[] | [.security_vulnerability.severity, .dependency.scope,
+  --jq '.[] | [.number, .security_advisory.classification,
+        .security_vulnerability.severity, .dependency.scope,
         .dependency.relationship, .dependency.package.name,
+        .dependency.manifest_path, .security_advisory.ghsa_id,
         .security_advisory.cve_id, .security_advisory.epss.percentage,
         .security_vulnerability.first_patched_version.identifier] | @csv' > alerts.csv
 ```
@@ -117,7 +121,7 @@ gh api --paginate "repos/OWNER/REPO/dependabot/alerts?state=open&per_page=100" \
 
 **Why:** on the web page you see one alert at a time. In a table you see that 40 alerts belong to one package.
 
-**What you get:** severity, scope (runtime or development), direct or indirect, package, CVE, EPSS and the first fixed version [s5]. **EPSS** is an estimate of how likely it is that a weakness will be attacked.
+**What you get, column by column:** alert number, general or malware, severity, runtime or development, direct or indirect, package, file, advisory number, CVE, EPSS and the first fixed version [s5]. **EPSS** is an estimate of how likely it is that a weakness will be attacked.
 
 **Check:** the number of lines matches the number on the web page.
 
@@ -127,13 +131,15 @@ gh api --paginate "repos/OWNER/REPO/dependabot/alerts?state=open&per_page=100" \
 
 **Do:** mark these groups in your table.
 
-- **Development only.** Packages that run in tests or builds and never in production. GitHub has a ready rule that closes low-impact alerts of this kind. It is on by default for public repositories [s4].
+- **Development only.** Packages that run in tests or builds and never in production. GitHub has a ready rule that closes some low-impact alerts of this kind for npm packages. It is on by default for public repositories [s4].
 - **The same package many times.** Count it once.
-- **Not a weakness but poison.** An alert for malware means that the package itself is bad. Stop here and use [the compromised dependency playbook](/playbooks/ds4-compromised-dependency/).
+- **Not a weakness but poison.** The second column says `malware`. That means that the package itself is bad. Stop here and use [the compromised dependency playbook](/playbooks/ds4-compromised-dependency/).
 
 **Why:** this step often shrinks the list a lot, and it needs no deep knowledge.
 
-**Pitfall:** development packages are lower risk, and not zero. They run in the pipeline, next to your secrets. Keep them in the normal update plan.
+**Pitfall 1:** malware alerts have their own switch in the repository's security settings [s10]. If it is off, an empty malware group proves nothing. Ask an administrator to switch it on.
+
+**Pitfall 2:** development packages are lower risk, and not zero. They run in the pipeline, next to your secrets. Keep them in the normal update plan.
 
 **Check:** each alert is in one group: runtime, development or malware.
 
@@ -153,12 +159,38 @@ You must answer the first one yourself. CISA publishes answers to the other thre
 <Evidence caption="Shell, read-only. Which of your CVEs are in the KEV catalog?">
 
 ```bash
-curl -s https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json |
+curl -fsS https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json |
   jq -r '.vulnerabilities[].cveID' | sort > kev.txt
-grep -oE 'CVE-[0-9]{4}-[0-9]+' alerts.csv | sort -u | comm -12 - kev.txt
+wc -l < kev.txt
+grep -oE 'CVE-[0-9]{4}-[0-9]+' alerts.csv | sort -u > my-cves.txt
+comm -12 my-cves.txt kev.txt
 ```
 
 </Evidence>
+
+The first number must be well above 1,000. If it is 0, the download failed, and an empty answer means nothing.
+
+<Evidence caption="Shell, read-only. CISA's answers to questions 3 and 4">
+
+```bash
+while read -r cve; do
+  year=$(echo "$cve" | cut -d- -f2); number=$(echo "$cve" | cut -d- -f3)
+  url="https://raw.githubusercontent.com/cisagov/vulnrichment/develop/$year/${number%???}xxx/$cve.json"
+  if record=$(curl -fsS "$url"); then
+    echo "$record" | jq -r '[.cveMetadata.cveId,
+      (.. | objects | select(has("Automatable")) | .Automatable),
+      (.. | objects | select(has("Technical Impact")) | .["Technical Impact"])] | @tsv'
+  else
+    echo "$cve: no answer from CISA"
+  fi
+done < my-cves.txt
+```
+
+</Evidence>
+
+Each line shows the CVE, then `yes` or `no` for "can be automated", then `total` or `partial` for control [s9].
+
+**Pitfall:** an alert without a CVE number is in neither list. Find it by its advisory number, and answer the questions by hand.
 
 **Check:** each package has four answers. "I do not know" counts as the worse answer.
 
@@ -189,40 +221,41 @@ For three of these cases CISA also asks for a check whether somebody already bro
 
 **Do:** one pull request for each package, most urgent first. Look at the plan before you change anything.
 
-<Evidence caption="npm. The first command changes nothing">
+<Evidence caption="npm. The first two commands change nothing">
 
 ```bash
-npm audit fix --dry-run --json > plan.json
-npm explain PACKAGE-NAME
-npm install PACKAGE-NAME@FIXED-VERSION
+npm ls WEAK-PACKAGE --all --package-lock-only
+npm install DIRECT-PACKAGE@NEW-VERSION --dry-run
+npm install DIRECT-PACKAGE@NEW-VERSION
+npm ls WEAK-PACKAGE --all
 npm test
 ```
 
 </Evidence>
 
-**Why:** `npm audit fix` runs a full installation [s8]. The dry run shows what it would touch.
+**Which name goes where?** The first command shows the weak package and the package of yours that pulls it in. Update that direct one. OWASP advises this, because forcing a new version deep inside often breaks things [s6]. If you use the weak package directly, both names are the same.
 
-**If the package came in through another one:** update the direct package. OWASP advises this, because forcing a new version deep inside often breaks things [s6].
+**Why not simply `npm audit fix`?** It runs a full installation and can touch many packages at once [s8]. That makes a big pull request that nobody can review.
 
-**Check:** tests pass, the alert closes by itself, and the service works after the release.
+**Check:** the second `npm ls` shows only the fixed version. Tests pass, the alert closes by itself, and the service works after the release.
 
 **Pitfall:** `npm audit fix --force` can install new major versions. Do not use it on a shared branch.
 
 <Rollback>
 
-Revert the pull request and install from the old lock file with `npm ci`. Then write down what broke. The alert is open again, so it needs a new date.
+Revert the pull request, run `npm ci`, test, and release again. Otherwise the running service keeps the new version. Then write down what broke. The alert is open again, so it needs a new date.
 
 </Rollback>
 
 </Step>
 
-<Step id="no-fix" title="6. Decide about the ones without a fix" time="1 hour">
+<Step id="no-fix" title="6. Decide about the ones without a fix" time="1 hour" changesState>
 
 **Do:** choose one of these, in this order.
 
 1. **Remove the package.** Perhaps nobody uses it.
 2. **Replace it** with one that is still maintained.
-3. **Block the way.** Switch off the feature, or take the service off the internet. CISA notes that this changes the answer to the first question and with it the time limit [s1].
+3. **Block the way.** Switch off the feature, or take the service off the internet. Agree on it with the owner of the service first, and write down the old setting. CISA notes that this changes the answer to the first question and with it the time limit [s1].
 4. **Accept the risk,** in writing, with an end date and a signature.
 
 **Why the signature:** the NCSC calls the choice not to update a senior-level risk decision [s7]. It is not yours to take alone.
@@ -230,6 +263,12 @@ Revert the pull request and install from the old lock file with `npm ci`. Then w
 **About reachability:** some tools show if your code calls the weak function at all. This helps with sorting. GitHub warns that it is a separate signal and no proof in either direction [s3].
 
 **Check:** no open alert is without a date or a signed reason.
+
+<Rollback>
+
+Put the switch or the network rule back to the setting that you wrote down. The old time limit counts again from that moment.
+
+</Rollback>
 
 </Step>
 
@@ -251,16 +290,22 @@ Reopen the alert on its page. Nothing is lost.
 
 </Step>
 
-<Step id="routine" title="8. Make it a routine" time="1 hour">
+<Step id="routine" title="8. Make it a routine" time="1 hour" changesState>
 
 **Do:**
 
-- Let Dependabot open pull requests for security updates.
+- Let Dependabot open pull requests for security updates. An administrator switches this on in the security settings.
 - Update by default. The NCSC puts this first in its principles, automatic where possible [s7].
 - Reserve one hour per week, with a name next to it.
 - Compare your list with the KEV catalog each day. A new entry can shorten a time limit [s1].
 
 **Check:** in four weeks the number of alerts past their date is zero.
+
+<Rollback>
+
+Too many pull requests? Switch security updates off again in the same settings, and close the open ones. Your list stays.
+
+</Rollback>
 
 </Step>
 

@@ -32,6 +32,11 @@ sources:
   - { id: s5, title: "The mechanics of a sophisticated phishing scam and how we stopped it", url: "https://blog.cloudflare.com/2022-07-sms-phishing-attacks/", publisher: Cloudflare, tier: T1, published: 2022-08-09, supports: ["order of the response", "no blame"] }
   - { id: s6, title: "Detecting Scatter Swine: Insights into a Relentless Phishing Campaign", url: "https://sec.okta.com/articles/scatterswine", publisher: Okta, tier: T1, published: 2022-08-25, supports: ["signs of a stolen login", "query"] }
   - { id: s7, title: "Implementing Phishing-Resistant MFA", url: "https://www.cisa.gov/sites/default/files/publications/fact-sheet-implementing-phishing-resistant-mfa-508c.pdf", publisher: CISA, tier: T1, opened: 2026-12-22, supports: ["which second factor to use next"] }
+  - { id: s8, title: "End active sessions for your workforce users", url: "https://docs.aws.amazon.com/singlesignon/latest/userguide/end-active-sessions.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["role sessions stay open"] }
+  - { id: s9, title: "Revoke user access", url: "https://docs.aws.amazon.com/singlesignon/latest/userguide/revoke-user-permissions.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["deny policy for at least 12 hours"] }
+  - { id: s10, title: "Microsoft Entra audit log activity reference", url: "https://github.com/MicrosoftDocs/entra-docs/blob/main/docs/identity/monitoring-health/reference-audit-activities.md", publisher: Microsoft, tier: primary-doc, opened: 2026-12-22, supports: ["names of audit events"] }
+  - { id: s11, title: "What are Microsoft Entra sign-in logs?", url: "https://github.com/MicrosoftDocs/entra-docs/blob/main/docs/identity/monitoring-health/concept-sign-ins.md", publisher: Microsoft, tier: primary-doc, opened: 2026-12-22, supports: ["where the sign-in logs are"] }
+  - { id: s12, title: "Viewing recent management events with the AWS CLI", url: "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events-cli.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["90 days, one region, management events"] }
 status: published
 ---
 
@@ -63,7 +68,7 @@ Lock first, investigate second. The colleague loses an hour of work. The thief l
 | Risk | Changes production. A real person cannot work for a while |
 | Tools | Okta or Microsoft Entra ID, their logs, CloudTrail |
 
-The steps show Okta and Microsoft Entra ID. Google Workspace and others follow the same order.
+The commands show Okta. For Microsoft Entra ID you get the commands to lock an account and end sessions, and the names of the log entries to look for. Google Workspace and others follow the same order. The order is Rampart practice.
 
 ## Before you start
 
@@ -121,7 +126,9 @@ actor.alternateId eq "colleague@example.com"
 
 **Careful with one event:** `user.session.start` records an attempt. By itself it does not prove that somebody got in [s3].
 
-**Check:** you can say yes, no or not sure. "Not sure" counts as yes.
+**In Entra:** open **Entra ID**, **Monitoring & health**, **Sign-in logs**, and filter by the user [s11].
+
+**Check:** you can say yes, no or not sure. Rampart practice: "not sure" counts as yes.
 
 </Step>
 
@@ -151,13 +158,25 @@ Update-MgUser -UserId $User.Id -AccountEnabled:$false
 
 **Why suspend and not only a new password:** you do not know yet what else the thief has. In Okta a suspended user keeps their groups and apps, so nothing is lost [s2].
 
-**Dry run:** read the user's name on the screen aloud before you press enter. Two people can have similar names.
+**Is the account copied from your own Active Directory?** Then disable it there too, and reset the password there twice. Microsoft asks for both [s1]. Call the team that runs the directory.
 
-**Check:** the status is suspended or disabled.
+**Dry run:** first look up the user and read the name aloud. Two people can have similar names. In Entra, that is the first line above. In Okta:
+
+<Evidence caption="Okta API, read-only. Shows the ID, the name and the status">
+
+```bash
+curl -s -H "Authorization: SSWS $OKTA_TOKEN" \
+  "https://example.okta.com/api/v1/users/colleague@example.com" |
+  jq -r '[.id, .profile.firstName, .profile.lastName, .status] | @tsv'
+```
+
+</Evidence>
+
+**Check:** run the lookup again. The status is `SUSPENDED`, or in Entra `AccountEnabled` is false.
 
 <Rollback>
 
-Okta: unsuspend the user. Entra: set `AccountEnabled` to true. Do it only after step 6.
+Okta: unsuspend the user. Entra: set `AccountEnabled` to true. Do it only during step 6, with the colleague next to you or on video.
 
 </Rollback>
 
@@ -188,6 +207,8 @@ Revoke-MgUserSignInSession -UserId $User.Id
 
 **So also:** log the user out inside mail, chat, code hosting, cloud and customer tools.
 
+**In AWS:** ending the session of the person does not end the roles that they have already opened [s8]. Those can live for up to 12 hours. AWS describes the way out: a deny rule for this user, which stays in place for at least 12 hours [s9]. Ask the cloud team to set it.
+
 **Check:** the log shows `user.session.clear`. In each important tool the list of active sessions is empty.
 
 <Rollback>
@@ -204,13 +225,29 @@ Not needed. The colleague logs in again after step 6.
 
 **Do:** compare the account with yesterday. Look for these things:
 
-| Look for | Why |
-|---|---|
-| New second factor or new device | The thief can come back with it |
-| New mail rule that forwards or hides mail | They read along, and the colleague does not see warnings |
-| New app with access to mail or files | It works without any login |
-| New API token or access key | It works without any login |
-| New group or admin role | More power than before |
+| Look for | Why | Okta log event [s3] | Entra audit log entry [s10] |
+|---|---|---|---|
+| New second factor | The thief can come back with it | `user.mfa.factor.activate` | User registered security info |
+| New device | The same | `device.enrollment.create` | Register device |
+| New mail rule that forwards or hides mail | They read along, and the colleague sees no warnings | Not in this log. Ask the mail administrator | Not in this log. Ask the mail administrator |
+| New app with access to mail or files | It works without any login | Look in the mail and file system | Consent to application |
+| New API token | It works without any login | `system.api_token.create` | Look in each tool, step 5 |
+| New group or admin role | More power than before | `group.user_membership.add`, `user.account.privilege.grant` | Add member to group, Add member to role |
+
+For an app with access, [the playbook for app permissions](/playbooks/ia2-oauth-grants-review/) shows how to list its rights.
+
+<Evidence caption="Okta System Log query, read-only. USER_ID comes from step 2">
+
+```text
+(actor.id eq "USER_ID" or target.id eq "USER_ID")
+  and (eventType eq "user.mfa.factor.activate"
+    or eventType eq "device.enrollment.create"
+    or eventType eq "system.api_token.create"
+    or eventType eq "group.user_membership.add"
+    or eventType eq "user.account.privilege.grant")
+```
+
+</Evidence>
 
 <Evidence caption="Okta API, read-only. Lists the second factors of the user">
 
@@ -222,7 +259,7 @@ curl -s -H "Authorization: SSWS $OKTA_TOKEN" \
 
 </Evidence>
 
-**Evidence to save:** export the log of the user from two weeks before until now. Logs are kept for a limited time only.
+**Evidence to save:** export the log of the user from two weeks before until now (Rampart practice). Logs are kept for a limited time only.
 
 **Check:** each new thing since the first strange login has an explanation from the colleague, or it is on your list for removal.
 
@@ -245,14 +282,20 @@ This event tells you that Okta sent the user to an app. It does not confirm that
 <Evidence caption="AWS CLI, read-only. What did this person do in the cloud?">
 
 ```bash
-aws cloudtrail lookup-events --region eu-west-3 \
-  --lookup-attributes AttributeKey=Username,AttributeValue=colleague@example.com \
-  --start-time 2026-12-20T00:00:00Z --max-items 200
+for region in $(aws ec2 describe-regions --query 'Regions[].RegionName' --output text); do
+  echo "== $region"
+  aws cloudtrail lookup-events --region "$region" \
+    --lookup-attributes AttributeKey=Username,AttributeValue=colleague@example.com \
+    --start-time 2026-12-20T00:00:00Z --output text \
+    --query 'Events[].[EventTime,EventSource,EventName]'
+done
 ```
 
 </Evidence>
 
-**Order:** cloud console, code hosting, customer data, mail, the rest.
+Set the start time to one day before the first strange login. Run it in each AWS account that the person can open. The answer covers management events of the last 90 days only [s12]. It does not show who read a file in storage.
+
+**Order (Rampart practice):** cloud console, code hosting, customer data, mail, the rest.
 
 **Check:** for each tool you can say: not opened, opened and only read, or opened and changed.
 
@@ -264,18 +307,33 @@ aws cloudtrail lookup-events --region eu-west-3 \
 
 **Do:** in this order.
 
-1. Remove all second factors and devices, and not only the new one.
-2. Remove mail rules, apps, tokens and keys from step 4.
-3. Set a new password.
-4. Meet the colleague, or call them on video. Check that it is really them.
+1. Remove the mail rules, apps, tokens, keys and roles from step 4. The account is still locked.
+2. Meet the colleague, or call them on video. Check that it is really them.
+3. Unlock the account. A locked user cannot sign in [s2], so the next points need this.
+4. At once, set a new password, remove **all** second factors and devices, and end all sessions again.
 5. Set up a new second factor together. A FIDO2 key or a passkey is best, because a fake page cannot use it [s7].
-6. Unlock the account.
+6. Look at the log for ten minutes. Only the known device may appear.
+
+Do points 3 to 5 without a break. In between, the old password could still work.
+
+**Dry run:** go through this order once with a test user. Some companies have set up Okta or Entra so that a point needs other rights.
 
 <Evidence caption="Okta API. Removes all second factors of the user">
 
 ```bash
 curl -s -X POST -H "Authorization: SSWS $OKTA_TOKEN" \
   "https://example.okta.com/api/v1/users/USER_ID/lifecycle/reset_factors"
+```
+
+</Evidence>
+
+<Evidence caption="Microsoft Entra ID, PowerShell. The first line lists the devices, the second disables them">
+
+```powershell
+Get-MgUserRegisteredDevice -UserId $User.Id -All
+Get-MgUserRegisteredDevice -UserId $User.Id -All | ForEach-Object {
+  Update-MgDevice -DeviceId $_.Id -AccountEnabled:$false
+}
 ```
 
 </Evidence>
@@ -288,7 +346,7 @@ curl -s -X POST -H "Authorization: SSWS $OKTA_TOKEN" \
 
 <Rollback>
 
-If the colleague is locked out for longer than planned, give them a temporary login with few rights. Do not bring back the old second factor.
+Something looks strange in point 6? Lock the account again as in step 2. If the colleague is locked out for longer than planned, give them a temporary login with few rights. A device that was disabled by mistake can be enabled again. Do not bring back the old second factor.
 
 </Rollback>
 
@@ -303,6 +361,18 @@ If the colleague is locked out for longer than planned, give them a temporary lo
 - The same address or device in other accounts.
 - Other people who got the same message. Ask in the chat, in a friendly way.
 - Logins with the right password and a failed second factor.
+
+<Evidence caption="Okta System Log queries, read-only. Set the dates yourself, the page starts with a short period">
+
+```text
+client.ipAddress eq "ADDRESS-OF-THE-THIEF"
+
+eventType eq "user.authentication.auth_via_mfa" and outcome.result eq "FAILURE"
+```
+
+</Evidence>
+
+In Entra, use the filters "IP address" and "Status" in the sign-in logs.
 
 Cloudflare did this in 2022. It compared the people who got the message with the login attempts, and so found three stolen passwords [s5]. It did not punish anyone [s5].
 
@@ -410,7 +480,7 @@ A new password feels good. It closes the door behind the thief, who is already i
 
 <Simple>
 
-In all three cases, the thief had a login that still worked.
+In all three cases, a password, a session or a key got into the wrong hands.
 
 </Simple>
 
