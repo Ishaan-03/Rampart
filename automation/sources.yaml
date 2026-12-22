@@ -23,5 +23,6 @@ sources:
   - { id: elastic-security-labs, name: Elastic Security Labs, tier: T3, type: rss, feed: "https://www.elastic.co/security-labs/rss/feed.xml", homepage: "https://www.elastic.co", lang: en, licence: link and summary only, verified: "2026-12-22" }
   - { id: talos, name: Cisco Talos, tier: T3, type: rss, feed: "https://blog.talosintelligence.com/rss/", homepage: "https://blog.talosintelligence.com", lang: en, licence: link and summary only, verified: "2026-12-22" }
   - { id: stepsecurity, name: StepSecurity, tier: T3, type: rss, feed: "https://www.stepsecurity.io/blog/rss.xml", homepage: "https://www.stepsecurity.io", lang: en, licence: link and summary only, verified: "2026-12-22" }
-  # Not on the list yet: Microsoft MSRC (its blog feed now returns a web page), Google Threat Intelligence (feed host
-  # not reachable when this was written), GitHub security advisories (an API, not a feed) and Reuters (no public feed).
+  - { id: google-threat-intel, name: Google Threat Intelligence (Mandiant), tier: T3, type: rss, feed: "https://cloudblog.withgoogle.com/topics/threat-intelligence/rss/", homepage: "https://cloud.google.com", lang: en, licence: link and summary only, verified: "2026-12-22" }
+  # Not on the list yet: Microsoft MSRC (its blog feed now returns a web page), GitHub security advisories (an API,
+  # not a feed) and Reuters (no public feed).

@@ -2,7 +2,7 @@
 # A subdomain of a listed domain is allowed too.
 regulators-and-government:
   [cisa.gov, nist.gov, ssi.gouv.fr, cyber.gouv.fr, cnil.fr, legifrance.gouv.fr, gouv.fr, europa.eu, ncsc.gov.uk,
-   parliament.uk, sec.gov, ftc.gov, justice.gov, occ.gov, occ.treas.gov, congress.gov, house.gov, senate.gov, courtlistener.com]
+   parliament.uk, sec.gov, ftc.gov, justice.gov, occ.gov, occ.treas.gov, congress.gov, house.gov, senate.gov, uscourts.gov, courtlistener.com]
 standards:
   [mitre.org, owasp.org, slsa.dev, cisecurity.org, first.org, sre.google, ietf.org, openid.net, fidoalliance.org]
 official-docs:
@@ -12,6 +12,10 @@ official-docs:
 company-statements:
   [circleci.com, blog.cloudflare.com, capitalone.com, lastpass.com, okta.com, snowflake.com, salesloft.com, twilio.com,
    asyncapi.com, aquasec.com, francetravail.org]
+# Press that a case study may cite for facts that no official page gives, such as arrests and court dates.
+# They are not sources for the Wire: that list is in automation/sources.yaml.
+press-for-case-studies:
+  [cyberscoop.com, lemondeinformatique.fr]
 # Standards and official docs that are published as files on GitHub. Listed by owner, because anyone can publish on github.com.
 github-owners:
   [github.com/OWASP, github.com/github, github.com/okta, github.com/cisagov, github.com/Snowflake-Labs, github.com/slsa-framework, github.com/mitre-attack, github.com/MicrosoftDocs, github.com/Azure, github.com/hashicorp, github.com/kubernetes, github.com/SigmaHQ, github.com/gitleaks, github.com/zizmorcore, github.com/npm, github.com/aquasecurity, github.com/bridgecrewio, github.com/advisories]

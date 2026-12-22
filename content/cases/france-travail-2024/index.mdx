@@ -57,6 +57,8 @@ sources:
   - { id: s9, title: "Security: manage access rights (in French)", url: "https://www.cnil.fr/fr/securite-gerer-les-habilitations", publisher: CNIL, tier: T1, published: 2024-03-13, supports: ["least privilege", "yearly review"] }
   - { id: s10, title: "CNIL publishes a recommendation on logging (in French)", url: "https://www.cnil.fr/fr/la-cnil-publie-une-recommandation-relative-aux-mesures-de-journalisation", publisher: CNIL, tier: T1, published: 2021-11-18, supports: ["what to log", "six months to one year", "automatic analysis"] }
   - { id: s11, title: "The NIST Cybersecurity Framework (CSF) 2.0", url: "https://csrc.nist.gov/pubs/cswp/29/the-nist-cybersecurity-framework-csf-20/final", publisher: NIST, tier: primary-doc, published: 2024-02-26, supports: ["standards broken by each weak spot"] }
+  - { id: s12, title: "Cyberattack on France Travail: three people arrested (in French)", url: "https://www.lemondeinformatique.fr/cybersecurite-conformite/2024-03-19-cyberattaque-sur-france-travail-3-personnes-interpellees", publisher: Le Monde Informatique, tier: T2, published: 2024-03-19, supports: ["arrests", "statement of the prosecutor"] }
+  - { id: s13, title: "The France Travail hack: the origins of the problem (in French)", url: "https://www.lemondeinformatique.fr/cybersecurite-conformite/2024-04-18-piratage-de-france-travail-aux-origines-du-mal", publisher: Le Monde Informatique, tier: T2, published: 2024-04-18, supports: ["the law of December 2023", "criticism of the unions", "smaller number of copied accounts"] }
 status: published
 ---
 
@@ -196,6 +198,7 @@ Four weeks in secret, one week to the public, and two and a half years to the la
 - **2024-03-05** The attack ends [s5, s7].
 - **2024-03-08** France Travail informs the regulator [s3].
 - **2024-03-13** It informs the public and files a complaint. The Paris prosecutor opens an inquiry [s4].
+- **2024-03-17** Three people in their early twenties are arrested as suspects [s12].
 - **2024-04-02** A union criticises missing protection in an e-mail [s6].
 - **2026-01-22** The regulator decides on a fine of 5 million euros and gives four orders [s1, s2].
 - **2026-09-23** The regulator closes the order, because the measures are in place [s2].
@@ -228,6 +231,7 @@ Somebody fell for a trick. But a system that shows 43 million records to each ad
 **Organisational factors**
 
 - Two organisations shared one system. Who pays for the protection, and who checks it? Our sources do not say how this was settled.
+- Le Monde Informatique sees haste as the origin of the problem: a law of December 2023 asks these organisations to share data [s13]. A union tells the paper that the data could not be separated before the partners got in [s13]. France Travail and the ministry did not answer the paper's questions [s13].
 
 <GoDeeper title="The five whys">
 
@@ -486,7 +490,7 @@ The official story is clear about the weak points, and short about the attack it
 
 - **How exactly did the trick work?** The reset by the help desk comes from press reports. The regulator's summary only says social engineering [s1, s6].
 - **How many accounts were used in the end?** France Travail confirmed two in March 2024 and was checking more [s5].
-- **What did the attackers take away?** The regulator says that the data of all these people was accessed [s1]. The summary does not say how much of it was copied, or where it is now.
+- **What did the attackers take away?** The regulator says that the data of all these people was accessed [s1]. The summary does not say how much of it was copied, or where it is now. The press quotes a much smaller number, 1 to 1.5 million accounts [s13]. We found no official confirmation of it.
 - **Were stolen passwords from infected computers involved?** LeMagIT mentions traces of such data for staff of both organisations. It does not prove a link [s5].
-- **Who was it?** The sources that we could open name nobody for this attack.
-- **What does the full decision say?** We read the official summaries. The full text on Légifrance was not reachable for our tools.
+- **Who was it?** The Paris prosecutor asked for three suspects to be held, and opened an investigation for illegal access, theft of data, fraud and money laundering [s12]. A suspect is not a culprit. We found no report of a verdict.
+- **What does the full decision say?** We read the official summaries. The full text is on Légifrance, which does not let our tools in.

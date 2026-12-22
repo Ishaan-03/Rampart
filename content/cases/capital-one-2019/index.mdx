@@ -59,6 +59,8 @@ sources:
   - { id: s12, title: "AWS global condition context keys", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_condition-keys.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["refuse credentials from version 1", "limit the network"] }
   - { id: s13, title: "Logging data events with CloudTrail", url: "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/logging-data-events-with-cloudtrail.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["reads of files are not logged by default"] }
   - { id: s14, title: "The NIST Cybersecurity Framework (CSF) 2.0", url: "https://csrc.nist.gov/pubs/cswp/29/the-nist-cybersecurity-framework-csf-20/final", publisher: NIST, tier: primary-doc, published: 2024-02-26, supports: ["standards broken by each weak spot"] }
+  - { id: s15, title: "Opinion in case No. 22-30179, filed 17 March 2025", url: "https://cdn.ca9.uscourts.gov/datastore/opinions/2025/03/17/22-30179.pdf", publisher: "US Court of Appeals, Ninth Circuit", tier: T1, published: 2025-03-17, supports: ["number of victims", "former employer", "verdict", "sentence set aside"] }
+  - { id: s16, title: "Court reimposes original sentence for Capital One hacker", url: "https://cyberscoop.com/court-reimposes-original-sentence-for-capital-one-hacker/", publisher: CyberScoop, tier: T2, published: 2025-11-05, supports: ["new sentence", "money to pay back"] }
 status: published
 ---
 
@@ -194,6 +196,7 @@ Two days to steal it, four months of silence, two days to confirm it.
 
 - **2015** Around this year, the bank moves its systems to the cloud. The regulator later says that the risk assessment was not effective [s5].
 - **2019-03-22** The attacker gets in and copies data on this day and the next one [s1].
+- **2019-06** The attacker writes private messages about the stolen data to a security professional [s15].
 - **2019-07-17** An outsider reports the leak by e-mail [s1, s3].
 - **2019-07-19** The bank confirms the theft [s1].
 - **2019-07-29** The FBI arrests a suspect. The bank informs the public [s3].
@@ -201,7 +204,9 @@ Two days to steal it, four months of silence, two days to confirm it.
 - **2020-08-06** The regulator OCC orders a penalty of 80 million dollars [s4].
 - **2021-01-27** The bank finds about 4,700 more affected social security numbers [s1].
 - **2022-02-07** A court gives preliminary approval to a settlement with customers [s1].
-- **2025-03** An appeals court reverses the sentence of 2022 as too lenient [s8].
+- **2022-06** A jury finds the attacker guilty on seven counts [s15].
+- **2025-03-17** An appeals court sets the sentence aside as too mild [s8, s15].
+- **2025-11-05** The press reports the new decision: again no time in prison beyond the days already served [s16].
 
 </Timeline>
 
@@ -452,8 +457,9 @@ The theft took two days. The bill came for years.
 - **Data.** Names, addresses, dates of birth and income from card applications. About 140,000 US social security numbers and 80,000 bank account numbers were among them. In Canada, about 1 million social insurance numbers were affected [s1].
 - **Penalty.** 80 million dollars, and a long list of ordered improvements [s4, s6].
 - **Customers.** A settlement of a class action, with preliminary approval in February 2022 [s1].
-- **Other victims.** Prosecutors spoke of data from more than 30 companies [s7]. The same mistake was in many places.
-- **The court.** In 2022, the sentence was time served and five years of probation. An appeals court reversed it in March 2025 [s8].
+- **Other victims.** The appeals court counts credentials from at least 200 organisations, and stolen data from at least 30 of them [s15]. With some of these credentials, the attacker also mined cryptocurrency at the cost of the victims [s15]. The same kind of mistake was in many places.
+- **The attacker.** A former engineer of AWS, who had left more than two years before [s15]. The way in was open to anybody on the internet, so Rampart does not count this as an inside job.
+- **The court.** In 2022, the sentence was about 100 days already served and five years of probation. In March 2025, the appeals court called this unreasonable [s15]. The first court then decided almost the same again: five years under supervision, three of them at home, and 40.7 million dollars to pay back [s16].
 - **A small comfort.** The bank writes that the government believes the data was recovered, and sees no evidence of fraud with it [s1].
 
 ## What we don't know
@@ -467,5 +473,5 @@ The bank said little about the technical side. The best description comes from a
 - **Which setting of the firewall was wrong?** Our sources do not show it, and we do not need it for the lesson.
 - **Was there an alert in March 2019?** The regulator says that alerts were not handled effectively. It does not say if one of them belonged to this theft [s5].
 - **Why did the firewall have such a wide role?** The report calls the reason unknown [s2].
-- **Who sent the tip?** The bank speaks of an external security researcher and gives no name [s1].
-- **How did the new sentence end?** Our sources stop at the decision of the appeals court [s8].
+- **What happened between the first message and the tip?** The appeals court puts the messages in June [s15], and the bank got the tip on 17 July [s1]. Our sources do not explain these weeks.
+- **Is the court case over?** We found no report about another appeal after the new decision.

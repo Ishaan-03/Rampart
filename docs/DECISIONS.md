@@ -111,3 +111,13 @@ One short entry per decision: context, choice, reason.
 - Context: the spec wants glossary terms linked on first use. The reviewers found the same unexplained words on many pages, and links written by hand would be forgotten.
 - Choice: each entry in `data/glossary.yaml` lists the words that belong to it (`match`). The build links the first use on each page, with the definition as its title. Headings, code and existing links stay as they are. 39 terms were added.
 - Reason: new pages get the links without extra work, and a wrong definition is corrected in one place.
+
+## 2026-12-22: Two more press sites for case studies
+- Context: official pages do not report arrests or the end of a court case. Capital One and France Travail had open questions there.
+- Choice: CyberScoop and Le Monde Informatique may be cited in case studies, in the group `press-for-case-studies` of `data/citation-domains.yaml`. They are not sources for the Wire.
+- Reason: both name their own official source for these facts. Where the original can be opened, such as the opinion of the appeals court, the page cites the original.
+
+## 2026-12-22: Searches must not give a false all-clear
+- Context: the second review found commands that stop after 50 or 100 results, skip regions or hide an error. Their answer then looks clean.
+- Choice: each search in a page covers everything, or says what it leaves out. "Not checked" is shown as its own result.
+- Reason: a beginner trusts an empty list.

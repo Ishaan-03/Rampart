@@ -1,5 +1,5 @@
 # The same idea in three clouds (docs/SPEC.md, appendix E). Every linked page was opened on 2026-12-22.
-# Azure pages were read in Microsoft's public docs repositories on GitHub.
+# Azure pages were read on learn.microsoft.com or in Microsoft's public docs repositories on GitHub.
 # An empty list means the official page has not been checked yet. The site shows "not checked yet".
 - id: identity.workload-role
   name: "Identity for a workload"
@@ -68,14 +68,14 @@
   name: "Built-in threat detection"
   plain: "A managed service that reads the logs and warns about behaviour that looks like an attack."
   aws: [{ name: "GuardDuty", url: "https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html" }]
-  azure: []
+  azure: [{ name: "Microsoft Defender for Cloud: security alerts", url: "https://learn.microsoft.com/en-us/azure/defender-for-cloud/alerts-overview" }]
   gcp: [{ name: "Event Threat Detection", url: "https://docs.cloud.google.com/security-command-center/docs/concepts-event-threat-detection-overview" }]
   watchOut: "A finding helps only if somebody is paid to read it."
 - id: posture.cspm
   name: "Checks for risky settings"
   plain: "Compares every resource with a list of good settings and reports what is off."
   aws: [{ name: "Security Hub CSPM", url: "https://docs.aws.amazon.com/securityhub/latest/userguide/what-is-securityhub.html" }]
-  azure: []
+  azure: [{ name: "Microsoft Defender for Cloud: posture management", url: "https://learn.microsoft.com/en-us/azure/defender-for-cloud/concept-cloud-security-posture-management" }]
   gcp: [{ name: "Security Command Center", url: "https://docs.cloud.google.com/security-command-center/docs/security-command-center-overview" }]
   watchOut: "It finds settings, not intruders. Pair it with threat detection."
 - id: config.inventory
@@ -96,21 +96,21 @@
   name: "Managed encryption keys"
   plain: "A service that keeps the keys and encrypts for you, so the key itself never has to leave it."
   aws: [{ name: "AWS KMS", url: "https://docs.aws.amazon.com/kms/latest/developerguide/overview.html" }]
-  azure: []
+  azure: [{ name: "Azure Key Vault: keys", url: "https://learn.microsoft.com/en-us/azure/key-vault/keys/about-keys" }]
   gcp: [{ name: "Cloud KMS", url: "https://docs.cloud.google.com/kms/docs/key-management-service" }]
   watchOut: "Whoever may use the key can read the data. Review key permissions as carefully as data permissions."
 - id: secrets.store
   name: "Safe for passwords and tokens"
   plain: "Programs ask for a secret when they need it, and every request is logged."
   aws: [{ name: "Secrets Manager", url: "https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html" }, { name: "Parameter Store", url: "https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html" }]
-  azure: []
+  azure: [{ name: "Azure Key Vault: secrets", url: "https://learn.microsoft.com/en-us/azure/key-vault/general/overview" }]
   gcp: [{ name: "Secret Manager", url: "https://docs.cloud.google.com/secret-manager/docs/overview" }]
   watchOut: "Moving a secret does not make it safe again. If it was ever in code, replace it too."
 - id: compute.metadata
   name: "Local address that hands out credentials"
   plain: "A server can ask a local address about itself, and gets the credentials of its role there."
   aws: [{ name: "Instance Metadata Service (IMDSv2)", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-instance-metadata-service.html" }]
-  azure: []
+  azure: [{ name: "Azure Instance Metadata Service", url: "https://learn.microsoft.com/en-us/azure/virtual-machines/instance-metadata-service" }]
   gcp: [{ name: "Compute Engine metadata server", url: "https://docs.cloud.google.com/compute/docs/metadata/overview" }]
   watchOut: "On AWS, set every instance to accept only IMDSv2. By default both versions can work."
 - id: network.firewall
@@ -131,7 +131,7 @@
   name: "Scan of container images"
   plain: "Looks inside an image for packages with known flaws."
   aws: [{ name: "Amazon ECR enhanced scanning", url: "https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-scanning-enhanced.html" }]
-  azure: []
+  azure: [{ name: "Microsoft Defender for Containers", url: "https://learn.microsoft.com/en-us/azure/defender-for-cloud/agentless-vulnerability-assessment-azure" }]
   gcp: [{ name: "Artifact Analysis", url: "https://docs.cloud.google.com/artifact-analysis/docs/artifact-analysis" }]
   watchOut: "An image that was clean last month may not be today. Scan again, not only on push."
 - id: supply.signing
@@ -145,7 +145,7 @@
   name: "Managed Kubernetes"
   plain: "The provider runs the control part of the cluster. You still secure what runs in it."
   aws: [{ name: "Amazon EKS", url: "https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html" }]
-  azure: []
+  azure: [{ name: "Azure Kubernetes Service (AKS)", url: "https://learn.microsoft.com/en-us/azure/aks/what-is-aks" }]
   gcp: [{ name: "Google Kubernetes Engine", url: "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/kubernetes-engine-overview" }]
   watchOut: "Managed does not mean hardened. Workload permissions and network rules are yours."
 - id: backup.immutable
