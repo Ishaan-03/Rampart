@@ -12,7 +12,8 @@ const [command, dir = "issues"] = process.argv.slice(2);
 if (command === "links") {
   const text = globSync("{content/**/*.{md,mdx,yaml},data/*.yaml,automation/sources.yaml}").map((f) => readFileSync(f, "utf8")).join("\n");
   const urls = new Set((text.match(/https:\/\/[^\s"'<>)\]}`]+/g) ?? []).map((u) => u.replace(/[.,;:]+$/, "")));
-  console.log([...urls].sort().join("\n"));
+  // An address with a shell variable in it is part of a command and not a link.
+  console.log([...urls].filter((u) => !u.includes("$")).sort().join("\n"));
 } else if (command === "sample") {
   const pages = globSync("content/{cases,playbooks}/*/index.mdx").map((p) => p.replaceAll("\\", "/"));
   const picked = pages.map((p) => [Math.random(), p] as const).sort((a, b) => a[0] - b[0]).slice(0, 3).map(([, p]) => p);

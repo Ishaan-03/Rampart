@@ -1,5 +1,6 @@
-# Weekly link check. A site that blocks bots is not a dead link.
-accept = ["100..=103", "200..=299", "401", "403", "405", "429", "503"]
+# Weekly link check. A site that blocks bots is not a dead link, and neither is a server with a bad night (5xx).
+# A page that is gone answers 404 or 410, and a site that is gone does not answer at all. Both are reported.
+accept = ["100..=103", "200..=299", "401", "403", "405", "429", "500..=599"]
 max_retries = 2
 timeout = 25
 max_concurrency = 16
