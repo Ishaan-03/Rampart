@@ -1,0 +1,50 @@
+/* One source for all three themes. scripts/render-diagrams.ts reads this file too. */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f141a;
+  --surface: #161d26;
+  --surface-2: #1d2631;
+  --border: #2c3845;
+  --text: #dce3ea;
+  --muted: #9aa8b6;
+  --accent: #6ca6d9;
+  --link: #8cc0ec;
+  --confirmed: #5fbf8f;
+  --reported: #e0b25a;
+  --failed: #ee8a7e;
+  --inferred: #b0a3e6;
+  --grid: #18212b;
+}
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f7f6f2;
+  --surface: #ffffff;
+  --surface-2: #efede6;
+  --border: #d5d1c6;
+  --text: #1b232c;
+  --muted: #52606d;
+  --accent: #1f5f99;
+  --link: #1f5f99;
+  --confirmed: #1e7a4f;
+  --reported: #8a5a00;
+  --failed: #b23a2e;
+  --inferred: #5b4ba8;
+  --grid: #eceae2;
+}
+[data-theme="night"] {
+  color-scheme: dark;
+  --bg: #14110d;
+  --surface: #1c1813;
+  --surface-2: #262019;
+  --border: #3a3127;
+  --text: #e6dccb;
+  --muted: #b3a58f;
+  --accent: #e0a458;
+  --link: #e8b676;
+  --confirmed: #8cc79a;
+  --reported: #e8c06a;
+  --failed: #f0957f;
+  --inferred: #c4b0e0;
+  --grid: #1d1913;
+}

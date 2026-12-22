@@ -1,0 +1,17 @@
+node_modules/
+.next/
+out/
+.velite/
+.vercel/
+.lighthouseci/
+test-results/
+playwright-report/
+screenshots/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+.DS_Store

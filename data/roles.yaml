@@ -1,0 +1,5 @@
+- { id: cloud-security, name: Cloud security, track: CS, main: true }
+- { id: devsecops, name: DevSecOps, track: DS, main: true }
+- { id: iam, name: IAM, track: IA, main: true }
+- { id: cloud-platform, name: "Cloud platform (DevOps, SRE, platform)", track: CP, main: true }
+- { id: consulting, name: Consulting, track: CO, main: false }

@@ -1,0 +1,31 @@
+theme:
+  - { id: supply-chain, name: Supply chain }
+  - { id: identity, name: Identity }
+  - { id: misconfiguration, name: Misconfiguration }
+  - { id: ci-cd, name: CI/CD }
+  - { id: saas-oauth, name: SaaS and OAuth }
+  - { id: kubernetes, name: Kubernetes }
+  - { id: ransomware-resilience, name: Ransomware resilience }
+  - { id: edge-devices, name: Edge devices }
+  - { id: ai-workloads, name: AI workloads }
+  - { id: data-exposure, name: Data exposure }
+  - { id: insider, name: Insider }
+sector:
+  - { id: finance, name: Finance }
+  - { id: health, name: Health }
+  - { id: public-sector, name: Public sector }
+  - { id: tech, name: Tech }
+  - { id: retail, name: Retail }
+  - { id: telecom, name: Telecom }
+region:
+  - { id: france, name: France }
+  - { id: eu, name: EU }
+  - { id: us, name: US }
+  - { id: global, name: Global }
+csf:
+  - { id: GV, name: Govern }
+  - { id: ID, name: Identify }
+  - { id: PR, name: Protect }
+  - { id: DE, name: Detect }
+  - { id: RS, name: Respond }
+  - { id: RC, name: Recover }
