@@ -1,0 +1,10 @@
+flowchart TB
+  V["1. Anyone<br/>opens a pull request"] --> P["2. Preview pipeline<br/>has access to secrets"]
+  subgraph G["Trust boundary: AsyncAPI on GitHub"]
+    P -.- T["3. Token of asyncapi-bot<br/>used by the pipeline"]:::inferred
+    T --> B["4. Release branches"]
+    T --> S["Other repositories"]
+    B --> R["5. Release pipeline<br/>trusted publishing"]
+  end
+  R -->|"with provenance"| N["npm registry"]
+  N --> U["6. Other projects"]

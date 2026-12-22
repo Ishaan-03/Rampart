@@ -1,0 +1,7 @@
+cards:
+  - { id: seal, front: "What does provenance prove about a package?", back: "Where and how it was built. Not that the content is good.", section: "Lessons as principles" }
+  - { id: stop-token, front: "A pipeline may have leaked a token. What comes first?", back: "Stop the token. Investigate after that.", section: "Detection and response timeline" }
+  - { id: import-vs-install, front: "Two moments when a bad package can start its code?", back: "At installation, through a script, or later when a program imports it.", section: "How the defences failed, layer by layer" }
+  - { id: admin-exception, front: "What is wrong with branch rules that skip administrators?", back: "A stolen administrator token skips them too.", section: "The weak spots" }
+  - { id: known-fix, front: "How long did the known fix wait before the attack?", back: "58 days, from 17 May to 14 July 2026.", section: "The weak spots" }
+  - { id: cover-noise, front: "Many silly pull requests appear at once. What do you check?", back: "What ran in the pipelines, because the noise may hide one real attack.", section: "How the defences failed, layer by layer" }

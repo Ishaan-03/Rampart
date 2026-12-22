@@ -1,0 +1,9 @@
+flowchart TB
+  V["Anyone<br/>opens a pull request"] --> P["1. Preview job<br/>without secrets"]:::good
+  subgraph G["Trust boundary: project on GitHub"]
+    K["2. Small app<br/>one repository only"]:::good --> B["3. Release branch<br/>review for everyone"]:::good
+    B --> R["4. Pipeline prepares<br/>the release"]:::good
+  end
+  R --> H["4. Maintainer approves<br/>with a second factor"]:::good
+  H --> N["npm registry"]
+  N --> U["5. Users wait some days<br/>and use a lock file"]:::good

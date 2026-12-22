@@ -15,7 +15,7 @@ attack: [T1195.001, T1195.002, T1552, T1078.004]
 defend: [D3-SWI, D3-CRO, D3-SU, D3-CCSA]
 csf: [ID, DE, RS, RC]
 detours: [bigger-than-the-task, one-hour-deadline, missing-logs, conflicting-instructions]
-cases: [tj-actions-2025]
+cases: [tj-actions-2025, asyncapi-2026]
 interview:
   question: "You read that a popular npm package was poisoned this morning. What do you do?"
   answer: "I start with four questions. Do we use it, also through another package? Which exact version did we have, and was it one of the bad ones? Did that code really run, and where: a laptop, a pipeline or production? And what could it read there? While I look, I ask the platform team to stop new builds that would pull it. If the bad version ran, I treat every secret on that machine as stolen and replace those first, starting with production. Then I rebuild from a known good version on clean machines. I save the logs before anything is deleted. At the end I write down which versions we had and since when, because customers will ask."
@@ -386,3 +386,4 @@ The attack is short. The clean-up is long, unless you know what you run.
 </Simple>
 
 - [tj-actions (2025)](/cases/tj-actions-2025/): a popular Action printed secrets into build logs. CISA asked users to find affected projects, find exposed secrets and replace them at once [s1].
+- [AsyncAPI (2026)](/cases/asyncapi-2026/): five bad package versions with a valid proof of origin. Users who only blocked install scripts were not protected, because the code ran at import [s3].

@@ -1,0 +1,411 @@
+---
+title: "AsyncAPI (2026): valid provenance on a poisoned package"
+summary: "A pipeline ran a stranger's code and lost the key of a robot account. With it, somebody pushed bad code and let the project's own release pipeline publish it. The packages carried a perfectly valid proof of origin."
+org: AsyncAPI Initiative
+sector: tech
+region: global
+incident: { firstAccess: 2026-07-14, detected: 2026-07-14, disclosed: 2026-07-14 }
+discoveredBy: internal
+platforms: [GitHub Actions, npm, GitHub]
+role: [devsecops, cloud-security, iam]
+theme: [supply-chain, ci-cd, identity]
+concept: [supply.signing, identity.ci-federation, secrets.store, logging.audit-trail]
+attack: [T1677, T1552, T1078.004, T1195.002, T1204.005]
+defend: [D3-CTS, D3-UAP, D3-CR, D3-SWI, D3-OTF]
+csf: [GV, PR, DE, RS]
+confidence: mostly-confirmed
+layers:
+  - { layer: process, outcome: failed, why: "The weakness was known and a fix was waiting, unmerged, for 58 days.", sources: [s1, s2] }
+  - { layer: identity, outcome: failed, why: "One robot account could write to repositories in the whole organisation.", sources: [s1] }
+  - { layer: supplier, outcome: bypassed, why: "Trusted publishing worked as designed. It proves where a package was built, and the bad code was built there.", sources: [s1, s3] }
+  - { layer: detection, outcome: held, why: "Maintainers saw the flood of pull requests within 24 minutes and found the real attack inside it.", sources: [s1] }
+  - { layer: response, outcome: held, why: "All bad versions were gone from npm about four hours after the first publication.", sources: [s1] }
+rewind:
+  - situation: "It is May 2026. A contributor sends you a fix for a pipeline that runs strangers' code next to secrets. Your list has 40 other open pull requests. What do you do?"
+    choices: ["Review it in order, when its turn comes", "Switch the risky pipeline off today and review the fix this week", "Ask the contributor to add more tests first"]
+    best: 1
+    feedback: "Switching off a preview pipeline costs some comfort. Leaving it on kept the door open for 58 days, and the attacker used exactly this one."
+  - situation: "It is 14 July, 05:28 UTC. Dozens of silly pull requests appear, from new accounts. What do you suspect first?"
+    choices: ["Spam, so block the accounts and go back to sleep", "A noise that may hide something, so look at what ran in the pipelines", "A popular project, so be happy about new contributors"]
+    best: 1
+    feedback: "The flood was a cover. One pull request among 37 carried the attack. The maintainers found it because they looked at the pipeline runs and not only at the accounts."
+explainBack:
+  prompt: "Explain to a colleague how a package can be signed, have valid provenance, and still be poisoned."
+  reference: "Provenance is like a stamp that says: this parcel left our factory, on this day, from this machine. It does not say what somebody put into the parcel. Here the attacker had the key of a robot account and put bad code into the real repository. The real pipeline then built it and stamped it. So the stamp was true, and the content was bad. You still need a check on who may change the code and a human who approves each release."
+  rubric: ["Says that provenance proves origin, not content", "Says that the bad code went into the real repository", "Says that the real pipeline built and published it", "Names a missing check, such as review or release approval"]
+interview:
+  - "What does package provenance prove, and what does it not prove?"
+  - "How would you protect a release pipeline that uses trusted publishing?"
+playbooks: [ds3-harden-github-actions, ds4-compromised-dependency]
+lastVerified: 2026-12-22
+sources:
+  - { id: s1, title: "Miasma Supply Chain Attack on AsyncAPI via Compromised CI/CD Pipelines", url: "https://www.asyncapi.com/blog/miasma-supply-chain-attck", publisher: AsyncAPI, tier: T1, published: 2026-07-21, supports: ["root cause", "timeline", "lessons"] }
+  - { id: s2, title: "M-Red-Team: AsyncAPI Supply Chain Compromise via GitHub Actions", url: "https://www.wiz.io/blog/m-red-team-asyncapi-supply-chain-compromise-via-github-actions", publisher: Wiz, tier: T3, published: 2026-07-14, supports: ["pull request flood", "unmerged fix", "downloads per week"] }
+  - { id: s3, title: "Unpacking the AsyncAPI npm supply chain compromise and import-time payload delivery", url: "https://www.microsoft.com/en-us/security/blog/2026/07/15/unpacking-asyncapi-npm-supply-chain-compromise-import-time-payload-delivery/", publisher: Microsoft, tier: T3, published: 2026-07-15, supports: ["runs at import", "valid provenance", "limits of the evidence"] }
+  - { id: s4, title: "Compromised AsyncAPI npm packages: inside a CI supply-chain attack", url: "https://securitylabs.datadoghq.com/articles/compromised-asyncapi-npm-packages/", publisher: Datadog Security Labs, tier: T3, published: 2026-07-14, supports: ["affected versions", "what the code does"] }
+  - { id: s5, title: "Generating provenance statements", url: "https://github.com/npm/documentation/blob/main/content/packages-and-modules/securing-your-code/generating-provenance-statements.mdx", publisher: npm, tier: primary-doc, opened: 2026-12-22, supports: ["what provenance does not guarantee"] }
+  - { id: s6, title: "Trusted publishing for npm packages", url: "https://github.com/npm/documentation/blob/main/content/packages-and-modules/securing-your-code/trusted-publishers.mdx", publisher: npm, tier: primary-doc, opened: 2026-12-22, supports: ["stage-only publishing", "approval by a person"] }
+  - { id: s7, title: "Securely using pull_request_target", url: "https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target", publisher: GitHub, tier: primary-doc, opened: 2026-12-22, supports: ["the risky trigger", "default policy"] }
+  - { id: s8, title: "Deployments and environments", url: "https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments", publisher: GitHub, tier: primary-doc, opened: 2026-12-22, supports: ["required reviewers"] }
+  - { id: s9, title: "CICD-SEC-4: Poisoned Pipeline Execution", url: "https://github.com/OWASP/www-project-top-10-ci-cd-security-risks/blob/main/CICD-SEC-04-Poisoned-Pipeline-Execution.md", publisher: OWASP, tier: primary-doc, opened: 2026-12-22, supports: ["standard for the weak spots"] }
+  - { id: s10, title: "The NIST Cybersecurity Framework (CSF) 2.0", url: "https://csrc.nist.gov/pubs/cswp/29/the-nist-cybersecurity-framework-csf-20/final", publisher: NIST, tier: primary-doc, published: 2024-02-26, supports: ["standards broken by each weak spot"] }
+status: published
+---
+
+## The story in 60 seconds
+
+<Simple>
+
+A chocolate factory puts a golden seal on each box. The seal proves that the box left this factory. One night, somebody with a stolen staff badge walks in and changes the recipe. In the morning, the machines make the boxes and seal them, as always. Every seal is real. Every box is bad.
+
+- AsyncAPI is an open source project. Its packages are downloaded about three million times a week.
+- On 14 July 2026 an attacker used a weak pipeline to steal the badge of a robot account.
+- The project's own release pipeline then published five bad versions, with valid proof of origin.
+- The versions were online for about four hours.
+
+</Simple>
+
+This case matters because the project had done a modern thing. It had removed its stored npm keys and moved to trusted publishing. That step was right. It just protects against a different attack.
+
+## The estate before the breach
+
+<Simple>
+
+Picture the factory: a door for visitors, a robot that carries things between the halls, and a sealing machine at the end.
+
+</Simple>
+
+The project is public, and the maintainers published a detailed report. Only one part of the drawing is inferred.
+
+<Diagram name="before" title="The estate before the breach" inferred>
+
+1. Anyone can open a pull request in the generator repository.
+2. A preview pipeline builds the documentation of each pull request. It has access to secrets.
+3. A robot account, asyncapi-bot, does routine work in many repositories. Its token is among those secrets.
+4. A push to a release branch starts the release pipeline.
+5. The release pipeline shows npm a short-lived identity token and publishes with provenance.
+6. Other projects download the packages from npm.
+
+</Diagram>
+
+| Component | Job | Controls in place | Confidence |
+|---|---|---|---|
+| Preview pipeline | Shows how a change in the documentation looks | None between outside code and secrets [s1] | <Confidence level="confirmed" /> |
+| Robot account | Automation in many repositories | A long-lived token with write access across the organisation [s1] | <Confidence level="confirmed" /> |
+| Release branches | Start the publication | Branch rules that did not apply to administrators [s1] | <Confidence level="confirmed" /> |
+| Trusted publishing | Lets the pipeline publish without a stored key | Checks repository and workflow, not the content [s1, s6] | <Confidence level="confirmed" /> |
+| Approval of releases | A person confirms each release | Not in place [s1] | <Confidence level="confirmed" /> |
+| Secret in the preview pipeline | The robot's token | How exactly it was read is not proven [s3] | <Confidence level="inferred" /> |
+
+## The weak spots
+
+<Simple>
+
+The visitors' door led straight into the room where the badges hang. Somebody had written a note about it. The note was still in the inbox.
+
+</Simple>
+
+| Weak spot | Type | Why it was there | Standard it breaks | Confidence |
+|---|---|---|---|---|
+| A pipeline ran code from strangers with access to secrets [s1, s2] | Configuration | A preview of each change is handy for reviewers | OWASP CICD-SEC-4: poisoned pipeline execution [s9] | <Confidence level="confirmed" /> |
+| A known fix waited for 58 days [s1, s2] | Process | Few maintainers, a long list of open work | NIST CSF ID.RA-06: risk responses are chosen, tracked and communicated [s10] | <Confidence level="confirmed" /> |
+| One robot account could write almost everywhere [s1] | Identity | One account for everything is easy to run | NIST CSF PR.AA-05: least privilege [s10] | <Confidence level="confirmed" /> |
+| Branch rules did not bind administrators [s1] | Configuration | Exceptions for administrators are a common setting | NIST CSF PR.AA-05: least privilege [s10] | <Confidence level="confirmed" /> |
+| No person approved a release [s1] | Design | Full automation was the goal | NIST CSF PR.PS-06: secure development practices [s10] | <Confidence level="confirmed" /> |
+
+The reasons in the third column are Rampart's reading. The weak spots themselves come from the maintainers' report.
+
+## How the defences failed, layer by layer
+
+<Simple>
+
+Follow the badge: from the visitors' door to the recipe, and from the recipe to the golden seal.
+
+</Simple>
+
+<Diagram name="attack-path" title="The path through the defences">
+
+1. A flood of 37 pull requests hides one real attack.
+2. The preview pipeline runs the stranger's code next to the secrets.
+3. The robot's token is stolen and used to push bad code to a release branch.
+4. The release pipeline builds the bad code and publishes it with valid provenance.
+5. The same token opens a second repository, and two more versions follow.
+6. The bad code runs as soon as another program imports the package.
+7. Maintainers see the flood, find the real attack and get the versions removed.
+
+</Diagram>
+
+### Step 1: noise as a cover
+
+- **What happened:** from 05:04 UTC, new accounts opened many pull requests [s1]. Wiz counted 37 [s2]. One of them, at 05:08, carried the attack [s1].
+- **Defence that should have seen it:** the maintainers, and limits for new accounts.
+- **Outcome:** <Outcome value="held" />. The flood itself was noticed at 05:28 [s1]. The noise did its job for a while, because the theft was over by then.
+- **Evidence that would exist:** a list of pull requests from accounts that are only days old.
+
+### Step 2: outside code meets secrets (T1677, T1552)
+
+- **What happened:** the preview pipeline used the trigger `pull_request_target`, downloaded the stranger's code and processed it [s1, s3]. The run took place at about 05:11, and by 05:16 the credentials of the robot account were gone, according to the maintainers [s1, s3].
+- **Defence that should have stopped it:** a split between the job that builds outside code and the job that holds secrets.
+- **Outcome:** <Outcome value="absent" />. A contributor had shown the problem on 29 April and proposed such a split on 17 May. It was still open [s2].
+- **Evidence that would exist:** the run log of the preview pipeline, with the number of the pull request.
+
+### Step 3: the robot opens the release branch (T1078.004)
+
+- **What happened:** at 06:58 the attacker pushed bad code directly to the branch `next`, as asyncapi-bot [s1, s2].
+- **Defence that should have stopped it:** branch rules that also bind administrators, and a review of each change.
+- **Outcome:** <Outcome value="bypassed" />. The rules did not cover this account [s1].
+- **Evidence that would exist:** a push without a pull request, by an account that normally does small routine changes.
+
+### Step 4: the real pipeline seals the bad package (T1195.002)
+
+- **What happened:** the push started the release pipeline. At 07:10 it published three bad versions [s1]. Two more came from a second repository at 08:06 and 08:30 [s1, s3]. All five had valid provenance [s3].
+- **Defence that people expected to stop it:** provenance.
+- **Outcome:** <Outcome value="bypassed" />. npm's own documentation says that provenance does not guarantee that a package is free of malicious code [s5]. It gives a link to the source and the build, so that people can check them [s5].
+- **Evidence that would exist:** the provenance itself. It points to the exact bad commit. That is where it becomes useful in an investigation.
+
+### Step 5: the victims run it (T1204.005)
+
+- **What happened:** the bad code ran when a program imported the package, not when it was installed [s1, s3]. So the common advice to block install scripts did not help [s3].
+- **Defence that should have stopped it:** lock files, a waiting time for new versions, and limits on outbound traffic.
+- **Outcome:** different for each user. The sources do not say how many were hit.
+- **Evidence that would exist:** a hidden Node.js process and a download from a file-sharing network [s3, s4].
+
+### What held
+
+- **People who looked twice.** At 05:51 the maintainers understood that the flood was a front. At 06:09 they had found the real pull request [s1].
+- **Contacts at npm.** The maintainers reported the versions directly, and npm removed them [s1].
+- **The provenance record.** It let researchers trace each package back to the commit within hours [s3, s4].
+
+## Detection and response timeline
+
+<Simple>
+
+Twelve minutes for the theft. Four hours to clean the shelves. The team was awake and still too late, because the badge was already gone.
+
+</Simple>
+
+All times are UTC on 14 July 2026, unless a date is given.
+
+<Timeline>
+
+- **2026-04-29** A contributor shows that the preview pipeline can be abused [s2].
+- **2026-05-17** The contributor proposes a fix [s2].
+- **05:04** The flood of pull requests starts [s1].
+- **05:08** The pull request with the attack is opened [s1].
+- **05:16** The robot's credentials are stolen, according to the maintainers [s1].
+- **05:28** Maintainers notice the flood [s1].
+- **05:51** They see that the flood hides a supply chain attack [s1].
+- **06:09** They find the pull request [s1].
+- **06:58** Bad code is pushed to a release branch [s1].
+- **07:10** Three bad package versions are published [s1].
+- **07:50** An outside researcher warns that bad packages are live [s1].
+- **07:51** The attacker moves to a second repository [s1].
+- **07:55** The maintainers ask npm to remove the packages [s1].
+- **08:30** The last bad version is published [s1, s3].
+- **08:40** The robot account loses its rights, and its tokens are replaced [s1].
+- **11:18** All five versions are gone from npm [s1].
+- **2026-07-21** The maintainers publish their report [s1].
+
+</Timeline>
+
+**The gap to look at.** The team found the malicious pull request at 06:09. The robot's token was replaced at 08:40. In these two and a half hours, all five versions were published. Rampart infers that an immediate stop of the token at 06:09 would have prevented them.
+
+**Dwell time.** About six hours from start to end. **Who found it:** the maintainers saw the attack, and an outside researcher saw the live packages.
+
+## Root cause analysis
+
+<Simple>
+
+The seal was fine. The recipe book was open to anyone with a robot's badge, and the badge hung next to the visitors' door.
+
+</Simple>
+
+**Proximate cause.** A stolen robot token was used to push bad code to a branch that publishes by itself [s1].
+
+**Technical factors**
+
+- A pipeline ran unreviewed code in a job that had secrets [s1].
+- Rules for release branches had an exception for administrators [s1].
+- The release had no gate. The report says that OIDC checks where a request comes from, not whether the code is good [s1].
+
+**Process factors**
+
+- A known problem in a critical pipeline had no deadline [s1].
+- There was no step "when a pipeline may have leaked, first stop the token". This is Rampart's reading of the timeline.
+
+**Organisational factors**
+
+- A global robot account was used across the organisation [s1].
+- The project runs on volunteers' time. Rampart infers that this made the backlog longer.
+
+<GoDeeper title="The five whys">
+
+1. **Why did users get bad code?** The project's own pipeline published it [s1].
+2. **Why did the pipeline publish it?** A push to a release branch is enough to start it [s1].
+3. **Why could the attacker push?** They had the token of a robot with write access, and the branch rules did not bind it [s1].
+4. **Why did they have the token?** A preview pipeline ran a stranger's code next to it [s1].
+5. **Why was that still possible?** The fix was known and waited 58 days without a deadline [s1, s2].
+
+</GoDeeper>
+
+**What was not the cause**
+
+- **A stolen npm password.** There was none to steal. The project had moved to trusted publishing [s1].
+- **A flaw in npm or in the signature.** The attestations were correct [s3].
+- **A sleeping team.** The first reaction came within half an hour [s1].
+
+## The fixed design
+
+<Simple>
+
+Keep visitors away from the badges. Give each robot one small badge. And let a person look at the recipe before the machine seals the box.
+
+</Simple>
+
+<Diagram name="after" title="The better design">
+
+1. Outside code is built in a job without secrets.
+2. Each robot is an app with rights in one repository only.
+3. Release branches accept only reviewed changes, also from administrators.
+4. The pipeline can only prepare a release. A maintainer approves it with a second factor.
+5. Users wait some days before they take a new version, and they install from a lock file.
+
+</Diagram>
+
+| Fix | Layer | Weak spot it closes | D3FEND | CSF | Effort | When |
+|---|---|---|---|---|---|---|
+| No secrets in jobs that build outside code [s1, s7] | Data | Preview pipeline | D3-CTS | PR | Small | Quick win |
+| Deadline for fixes in critical pipelines [s1] | Process | 58 days of waiting | D3-SWI | GV | Small | Quick win |
+| Small apps per repository instead of one global token [s1] | Identity | Global robot account | D3-UAP | PR | Medium | First 30 days |
+| Branch rules for administrators too [s1] | Identity | Exception in the rules | D3-UAP | PR | Small | Quick win |
+| Approval by a person before a release goes out [s6, s8] | Process | No release gate | D3-UAP | PR | Small | First 30 days |
+| Stop the token first when a leak is possible | Response | Two and a half hours of delay | D3-CR | RS | Small | Quick win |
+
+The first, second, third and fourth rows are changes that the maintainers announced [s1]. npm now offers a mode where the pipeline can only stage a package, and a maintainer must approve it with 2FA [s6].
+
+**Signing and provenance stay useful.** Know the names, and know what they prove:
+
+<Equivalents concept="supply.signing" />
+
+## Detection engineering
+
+<Simple>
+
+The golden seal tells you where a box comes from. So ask a second question: did we expect a box today?
+
+</Simple>
+
+### Detection 1: a push to a release branch without a pull request
+
+**Idea.** In most teams every change to a release branch comes through a pull request. A direct push is an exception, and an exception by a robot is worth a call.
+
+**Data source.** The Git history on GitHub, or webhook events for pushes.
+
+<Evidence caption="Shell, read-only. Lists recent commits on a branch that have no pull request">
+
+```bash
+gh api "repos/OWNER/REPO/commits?sha=main&per_page=30" --jq '.[].sha' |
+while read -r sha; do
+  n=$(gh api "repos/OWNER/REPO/commits/$sha/pulls" --jq 'length')
+  [ "$n" -eq 0 ] && echo "no pull request: $sha"
+done
+```
+
+</Evidence>
+
+**False positives.** Release robots that raise a version number. List them by name and check that they change only the files you expect.
+
+**Safe test.** Push a small change directly to a test branch and point the script at it.
+
+### Detection 2: a package version that nobody announced
+
+**Idea.** If you publish packages, compare the registry with your own list of releases. A version that nobody on the team approved is an incident.
+
+**Data source.** The public registry.
+
+<Evidence caption="npm, read-only">
+
+```bash
+npm view @your-scope/your-package time --json
+```
+
+</Evidence>
+
+**False positives.** Automatic pre-releases. Decide if you really need them.
+
+**Safe test.** Publish a test version in a test scope and see if your check reports it.
+
+### Detection 3: do we have one of the bad versions?
+
+**Idea.** For users of the packages, the first question is always the same: is it in one of our lock files, now or during the window?
+
+**Data source.** The lock files in Git, with their history.
+
+<Evidence caption="Shell, read-only. Versions from the maintainers' report">
+
+```bash
+npm ls @asyncapi/specs @asyncapi/generator --all --package-lock-only
+git log --since=2026-07-14 --until=2026-07-15 --oneline -- package-lock.json
+```
+
+</Evidence>
+
+The bad versions were `@asyncapi/generator` 3.3.1, `@asyncapi/generator-helpers` 1.1.1, `@asyncapi/generator-components` 0.7.1, and `@asyncapi/specs` 6.11.2 and 6.11.2-alpha.1 [s1].
+
+**False positives.** None for an exact version. But a machine without a lock file can have had it too.
+
+**Safe test.** Run the first command with a package that you know you use.
+
+## If you had been on that team
+
+<Simple>
+
+The most useful person that morning would have been the one who says: stop the token first, talk later.
+
+</Simple>
+
+- **DevSecOps.** Own the pipelines that touch outside code. [Harden GitHub Actions](/playbooks/ds3-harden-github-actions/) starts with exactly this risk.
+- **IAM.** Own the robots. Each one gets a purpose, one repository and an owner.
+- **On call.** Write one rule on the wall: possible leak means the token dies now. The investigation can wait ten minutes.
+- **Users of the package.** Follow [the compromised dependency playbook](/playbooks/ds4-compromised-dependency/). Remember that this code ran at import.
+- **Consulting.** Ask clients: who can publish your software, and does a person have to say yes?
+
+## Lessons as principles
+
+<Simple>
+
+If you remember one line: a seal proves the sender and says nothing about the content.
+
+</Simple>
+
+1. Provenance answers "where from?". You still have to ask "who changed it?" and "who approved it?".
+2. A security fix for a critical pipeline needs a date, not a place in a queue.
+3. Rules with an exception for administrators protect you from everyone except the thief who becomes one.
+4. When a token may be stolen, stop it first.
+5. Noise can be a cover. Look at what ran, not only at who wrote.
+
+## Consequences
+
+<Simple>
+
+Short, loud and expensive for many people who had never heard of the project.
+
+</Simple>
+
+- Five bad versions of four packages were published. The packages together have about three million downloads a week [s2, s4]. This number says how big the audience is, not how many were hit.
+- The maintainers rate the incident as critical [s1].
+- When the report came out, some clean-up work in the repositories was still open [s1].
+- The project will stop using global tokens and will bind administrators to the branch rules [s1].
+
+## What we don't know
+
+<Simple>
+
+The team was open about a lot. Some gaps remain, and the experts do not agree on everything.
+
+</Simple>
+
+- **How exactly the token was read.** The maintainers say that it was taken in the preview pipeline [s1]. Microsoft notes that the public logs do not prove how the credential was obtained [s3].
+- **How many systems ran the bad code.** No source gives a number.
+- **Who did it.** Wiz makes no definite attribution [s2]. The code uses the name "Miasma", but the maintainers see little connection to the older family with that name [s1].
+- **Whether secrets were stolen from users.** Datadog describes the code as a credential stealer [s4]. Microsoft found that the credential module was switched off in this build [s3]. If it ran on your machine, assume the worse case.

@@ -1,0 +1,36 @@
+questions:
+  - id: provenance-meaning
+    question: "The bad packages had valid provenance. What did it prove?"
+    section: "How the defences failed, layer by layer"
+    options:
+      - { text: "That the code had been reviewed by a maintainer", why: "Provenance says nothing about reviews." }
+      - { text: "That the project's own pipeline built them from its own repository", correct: true, why: "That was true. The bad code was in the repository." }
+      - { text: "That npm had scanned the packages for bad code", why: "npm says that provenance gives no such guarantee." }
+  - id: flood
+    question: "Why did the attacker open dozens of silly pull requests?"
+    section: "How the defences failed, layer by layer"
+    options:
+      - { text: "To hide the one that carried the attack", correct: true, why: "Noise keeps people busy and fills the logs." }
+      - { text: "To make the project more popular", why: "They used throwaway accounts and closed them again." }
+      - { text: "To slow down the npm registry", why: "Pull requests do not reach the registry." }
+  - id: scripts-blocked
+    question: "A user had blocked install scripts. Why did that not help?"
+    section: "How the defences failed, layer by layer"
+    options:
+      - { text: "The setting works only on Windows", why: "It works everywhere, but against another kind of attack." }
+      - { text: "The attacker switched the setting off", why: "There was no need to." }
+      - { text: "The code ran at import, not at installation", correct: true, why: "Any program that loaded the package started it." }
+  - id: first-action
+    question: "At 06:09 the team found the malicious pull request. What was the most urgent action?"
+    section: "Detection and response timeline"
+    options:
+      - { text: "Stop the token that the pipeline could read", correct: true, why: "The bad versions came later, and all of them used that token." }
+      - { text: "Write a public report", why: "Important, but it stops nothing in the next hour." }
+      - { text: "Block the accounts that opened the pull requests", why: "The attacker no longer needed them." }
+  - id: release-gate
+    question: "Which change stops this attack even when a robot's token is stolen?"
+    section: "The fixed design"
+    options:
+      - { text: "A stronger signature on each package", why: "The signature was not broken. A stronger one would seal the same bad code." }
+      - { text: "A person must approve each release with a second factor", correct: true, why: "A stolen robot token cannot give that approval." }
+      - { text: "A shorter name for the release branch", why: "Names do not protect anything." }

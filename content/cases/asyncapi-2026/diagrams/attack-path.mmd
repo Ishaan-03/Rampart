@@ -1,0 +1,10 @@
+flowchart TB
+  A["Attacker"]:::attacker --> F["1. Flood of pull requests<br/>hides one attack"]:::attacker
+  F --> P["2. Preview pipeline runs it<br/>next to secrets ⊗"]:::fail
+  P --> B["3. Robot token pushes<br/>to a release branch ⊗"]:::fail
+  B --> R["4. Real pipeline publishes<br/>valid provenance ⊗"]:::fail
+  B --> S["5. Second repository<br/>same token ⊗"]:::fail
+  S --> R
+  R --> U["6. Code runs at import<br/>on users' machines ⊗"]:::fail
+  F -.-> M["7. Maintainers see the flood<br/>and find the attack"]:::good
+  M --> X["Versions removed<br/>after four hours"]:::good

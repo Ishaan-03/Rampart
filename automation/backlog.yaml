@@ -10,7 +10,7 @@ units:
   - { id: tj-actions-2025, kind: case, title: "tj-actions/changed-files (2025): why Actions are pinned to a commit SHA", relevance: 5, evidence: 5, recency: 4, uniqueness: 5, launch: true, status: done }
   - { id: salesloft-drift-2025, kind: case, title: "Salesloft Drift (2025): stolen OAuth tokens opened Salesforce data", relevance: 5, evidence: 5, recency: 4, uniqueness: 5, launch: true, status: queued }
   - { id: teampcp-2026, kind: case, title: "TeamPCP campaign (2026): a wave through developer tools", relevance: 5, evidence: 3, recency: 5, uniqueness: 4, launch: true, status: queued }
-  - { id: asyncapi-2026, kind: case, title: "AsyncAPI (2026): valid provenance on a poisoned package", relevance: 5, evidence: 4, recency: 5, uniqueness: 5, launch: true, status: queued }
+  - { id: asyncapi-2026, kind: case, title: "AsyncAPI (2026): valid provenance on a poisoned package", relevance: 5, evidence: 4, recency: 5, uniqueness: 5, launch: true, status: done }
   - { id: france-travail-2024, kind: case, title: "France Travail (2024): partner accounts and a CNIL sanction", relevance: 4, evidence: 4, recency: 3, uniqueness: 5, launch: true, status: queued }
   - { id: twilio-cloudflare-0ktapus-2022, kind: case, title: "Twilio and Cloudflare (2022): the same phishing, two outcomes", relevance: 5, evidence: 5, recency: 1, uniqueness: 5, launch: true, status: queued }
   - { id: uber-2022, kind: case, title: "Uber (2022): MFA fatigue and credentials in a script", relevance: 5, evidence: 3, recency: 1, uniqueness: 4, launch: false, status: queued }

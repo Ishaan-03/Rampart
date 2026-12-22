@@ -19,11 +19,15 @@ export const svgPath = (d: Pick<DiagramSource, "kind" | "slug" | "name">, theme:
 const esc = (s: string) => s.replace(/"/g, "&quot;");
 const human = (id: string) => id.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
 
-export function graphToMermaid(g: Graph): string {
+/** Titles of the <Step> blocks, so that a box on the map says the same as the step. */
+export const stepTitles = (mdx: string): Record<string, string> =>
+  Object.fromEntries([...mdx.matchAll(/<Step id="([^"]+)" title="([^"]+)"/g)].map((m) => [m[1], m[2]]));
+
+export function graphToMermaid(g: Graph, titles: Record<string, string> = {}): string {
   const id = (n: string) => `n_${n.replace(/-/g, "_")}`;
   const lines = ["flowchart TD"];
   for (const n of g.nodes) {
-    const label = esc(n.label ?? (n.type === "done" ? "Done" : human(n.step ?? n.id)));
+    const label = esc(n.label ?? (n.type === "done" ? "Done" : titles[n.step ?? ""] ?? human(n.step ?? n.id)));
     const shape = { step: `["${label}"]`, decision: `{"${label}"}`, stop: `[["${label}"]]:::fail`, done: `(["${label}"]):::good` }[n.type];
     lines.push(`  ${id(n.id)}${shape}`);
   }
@@ -45,7 +49,10 @@ export function findDiagrams(root = "content"): DiagramSource[] {
           out.push({ kind, slug, name: f.slice(0, -4), code: readFileSync(path.join(folder, f), "utf8") });
       const graphFile = path.join(base, "graph.yaml");
       if (kind === "playbooks" && existsSync(graphFile))
-        out.push({ kind, slug, name: "map", code: graphToMermaid(graph.parse(parse(readFileSync(graphFile, "utf8")))) });
+        out.push({
+          kind, slug, name: "map",
+          code: graphToMermaid(graph.parse(parse(readFileSync(graphFile, "utf8"))), stepTitles(readFileSync(path.join(base, "index.mdx"), "utf8"))),
+        });
     }
   return out;
 }
