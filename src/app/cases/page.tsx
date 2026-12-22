@@ -14,7 +14,11 @@ export default function Index() {
   );
 }
 
-const toItem = (c: (typeof cases)[number]) => ({
-  slug: c.slug, title: c.title, summary: c.summary, note: `${c.org} · ${c.incident.disclosed.slice(0, 4)}`,
-  facets: { Role: c.role, Theme: c.theme, Platform: c.platforms, "ATT&CK": c.attack, Year: [c.incident.disclosed.slice(0, 4)], Sector: [c.sector], Confidence: [c.confidence] },
+type Case = (typeof cases)[number];
+/** The year in the address, as in the title. A breach of 2023 can become public in 2024. */
+const year = (c: Case) => c.slug.match(/-(\d{4})$/)?.[1] ?? c.incident.disclosed.slice(0, 4);
+
+const toItem = (c: Case) => ({
+  slug: c.slug, title: c.title, summary: c.summary, note: `${c.org} · ${year(c)}`,
+  facets: { Role: c.role, Theme: c.theme, Platform: c.platforms, "ATT&CK": c.attack, Year: [year(c)], Sector: [c.sector], Confidence: [c.confidence] },
 });
