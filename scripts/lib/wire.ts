@@ -1,4 +1,5 @@
 import type { FeedItem } from "./feeds";
+import { domainAllowed } from "./rules";
 
 const STOP = new Set("a an and are as at by for from has have in into is it its new of on or over says that the to via was were will with after".split(" "));
 const words = (t: string) => new Set(t.toLowerCase().match(/[a-z0-9][a-z0-9.-]+/g)?.filter((w) => !STOP.has(w)) ?? []);
@@ -49,6 +50,15 @@ export function judge(reports: Report[], claim?: { byAttacker: boolean }): Verdi
   if (reports.some((r) => r.tier === "T3" && r.ownFindings)) return { publish: true, trust: "research" };
   return { publish: false, reason: press.length ? "one press original so far" : "no source that may publish alone" };
 }
+
+/** What headline mode may publish: official, relevant, and only links that the validator accepts. One bad link must not cost the whole day. */
+export const headlines = <T extends Pick<FeedItem, "tier" | "url"> & { relevance: number }>(items: T[], domains: string[], max = 8): T[] =>
+  items.filter((i) => i.tier === "T1" && i.relevance >= 5 && domainAllowed(i.url, domains)).slice(0, max);
+/** Some feeds use a bare number as the title. Say whose number it is, and keep it short. */
+export const headline = (title: string, source: string) => {
+  const full = /^[A-Z]+(-\d+)+$/.test(title.trim()) ? `${title.trim()}: new notice in the ${source}` : title.trim();
+  return full.length > 110 ? `${full.slice(0, 107)}...` : full;
+};
 
 export interface Queued { url: string; title: string; firstQueued: string }
 const HOLD_HOURS = 72;

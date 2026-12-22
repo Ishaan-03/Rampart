@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { canonicalUrl, kevDiff, parseFeed, plain, type FeedSource } from "../../scripts/lib/feeds";
-import { judge, matchStory, outsideFence, relevance, sweepQueue, type Report } from "../../scripts/lib/wire";
+import { headline, headlines, judge, matchStory, outsideFence, relevance, sweepQueue, type Report } from "../../scripts/lib/wire";
 
 const source: FeedSource = { id: "x", name: "X", tier: "T1", type: "rss", feed: "https://x.gov/f", homepage: "https://x.gov", lang: "en", licence: "", verified: "2026-01-01" };
 
@@ -71,4 +71,20 @@ it("the path fence catches anything outside the allowed folders", () => {
   expect(outsideFence(["content/wire/2026/03/01-a.md", "automation/state/run-log.jsonl"], "wire")).toEqual([]);
   expect(outsideFence([".github/workflows/ci.yml", "content/wire/../../package.json", "content/wirefoo/a.md"], "wire")).toHaveLength(3);
   expect(outsideFence(["automation/backlog.yaml.bak"], "content")).toHaveLength(1);
+});
+
+describe("headline mode", () => {
+  const item = (url: string, relevance = 6, tier: "T1" | "T2" = "T1") => ({ url, relevance, tier });
+  const domains = ["cisa.gov", "github.com/kubernetes"];
+  it("drops a link that the validator would reject and keeps the rest", () =>
+    expect(headlines([item("https://github.com/someone/x"), item("https://www.cisa.gov/a"), item("https://github.com/kubernetes/kubernetes/issues/1")], domains).map((i) => i.url))
+      .toEqual(["https://www.cisa.gov/a", "https://github.com/kubernetes/kubernetes/issues/1"]));
+  it("publishes only official and relevant items, and stops at the maximum", () =>
+    expect(headlines([item("https://cisa.gov/1", 4), item("https://cisa.gov/2", 9, "T2"), item("https://cisa.gov/3"), item("https://cisa.gov/4"), item("https://cisa.gov/5")], domains, 2).map((i) => i.url))
+      .toEqual(["https://cisa.gov/3", "https://cisa.gov/4"]));
+  it("explains a title that is only a number", () => {
+    expect(headline("CVE-2026-1", "Kubernetes CVE feed")).toBe("CVE-2026-1: new notice in the Kubernetes CVE feed");
+    expect(headline("Issue with CVE-2026-1 ", "X")).toBe("Issue with CVE-2026-1");
+    expect(headline("a".repeat(200), "X")).toHaveLength(110);
+  });
 });

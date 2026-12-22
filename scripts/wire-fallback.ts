@@ -4,13 +4,15 @@ import path from "node:path";
 import { parse, stringify } from "yaml";
 import type { FeedItem, FeedSource } from "./lib/feeds";
 import { logRun, readState, writeState } from "./lib/state";
+import { loadRefs } from "./lib/validate-site";
+import { headline, headlines } from "./lib/wire";
 
 const start = new Date();
 const { sources } = parse(readFileSync("automation/sources.yaml", "utf8")) as { sources: FeedSource[] };
 const inbox = readState<{ items: (FeedItem & { relevance: number; kev: boolean })[] }>("inbox.json", { items: [] });
 const seen = readState<Record<string, string>>("seen-items.json", {});
 let written = 0;
-for (const item of inbox.items.filter((i) => i.tier === "T1" && i.relevance >= 5).slice(0, 8)) {
+for (const item of headlines(inbox.items, loadRefs().domains)) {
   const source = sources.find((s) => s.id === item.source);
   if (!source) continue;
   const slug = item.title.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 70).replace(/-$/, "");
@@ -18,7 +20,7 @@ for (const item of inbox.items.filter((i) => i.tier === "T1" && i.relevance >= 5
   const file = path.join("content/wire", y, m, `${d}-${slug}.md`);
   if (!slug || existsSync(file)) continue;
   const data = {
-    title: item.title.length > 110 ? `${item.title.slice(0, 107)}...` : item.title,
+    title: headline(item.title, source.name),
     firstSeen: start.toISOString(), published: item.published, trust: "summary-pending", stage: "developing", relevance: item.relevance,
     role: ["cloud-security"], theme: ["misconfiguration"], concept: ["posture.cspm"], cves: item.cves, kev: item.kev,
     summary: `${source.name} published this notice. The summary is pending, so follow the official link for details.`,
