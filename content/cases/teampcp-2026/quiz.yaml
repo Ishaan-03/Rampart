@@ -1,0 +1,36 @@
+questions:
+  - id: slow-rotation
+    question: "Why was it a problem that the keys were replaced over several days?"
+    section: "How the defences failed, layer by layer"
+    options:
+      - { text: "New keys are weaker in the first days", why: "A key is equally strong from its first minute." }
+      - { text: "An old key that still works can be used to read the new ones", correct: true, why: "Then the thief simply stays inside." }
+      - { text: "Users were annoyed by the many changes", why: "True perhaps, but it is not the security problem." }
+  - id: rotation-order
+    question: "Which order is right after a theft of secrets?"
+    section: "The fixed design"
+    options:
+      - { text: "Stop access, replace all keys together, open again", correct: true, why: "During the change nobody can read the new keys." }
+      - { text: "Create new keys, tell everyone, stop the old ones next week", why: "The thief has a week to copy the new keys." }
+      - { text: "Replace only the keys that show strange use", why: "A quiet thief shows no strange use." }
+  - id: green-log
+    question: "The scan ended with a green check mark, although the scanner was poisoned. Why?"
+    section: "How the defences failed, layer by layer"
+    options:
+      - { text: "The check mark is always green", why: "A failed job is red. This job did not fail." }
+      - { text: "GitHub had already removed the bad code", why: "It was active for hours." }
+      - { text: "The bad code stole secrets first and then ran the real scan", correct: true, why: "A normal result keeps everybody calm." }
+  - id: scanner-secrets
+    question: "Which change protects your cloud keys even if your scanner is poisoned?"
+    section: "The fixed design"
+    options:
+      - { text: "Run two scanners from different makers", why: "Now two tools can steal your keys." }
+      - { text: "Run the scanner in a job that has no secrets", correct: true, why: "It cannot take what it cannot see." }
+      - { text: "Run the scanner only at night", why: "The keys are there at night too." }
+  - id: locked-release
+    question: "Trivy-action 0.35.0 stayed clean while 76 other labels were moved. Why?"
+    section: "How the defences failed, layer by layer"
+    options:
+      - { text: "It was published as an immutable release, so its label was locked", correct: true, why: "GitHub does not let anyone move such a label." }
+      - { text: "Nobody used this version", why: "Use does not protect a label." }
+      - { text: "The attackers forgot it", why: "The advisory names the lock as the reason." }

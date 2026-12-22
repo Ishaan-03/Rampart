@@ -71,6 +71,8 @@ describe("case study rules", () => {
     ["concept", (p) => { p.data.concept[0] = "made.up"; }],
     ["cross-link", (p) => { p.data.playbooks = ["one", "ghost"]; }],
     ["diagram-missing", (p) => { p.sections[6]!.body = p.sections[6]!.body.replace(/<Diagram.*/, ""); }],
+    ["label", (p) => { p.sections[1]!.body += ' <Confidence level="mostly-confirmed" />'; }],
+    ["label", (p) => { p.sections[3]!.body += ' <Outcome value="broken" />'; }],
     ["word-count", (p) => { p.sections.forEach((s) => { s.body = "\n<Simple>x</Simple> [s1]\n"; }); }],
     ["banned-link", (p) => { p.sections[0]!.body += " https://github.com/someone/cve-2024-1-exploit"; }],
     ["banned-link", (p) => { p.sections[0]!.body += " https://www.exploit-db.com/x"; }],

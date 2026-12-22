@@ -1,0 +1,7 @@
+cards:
+  - { id: atomic, front: "What is an atomic key rotation?", back: "All keys are replaced in one step, while nobody can read them.", section: "Root cause analysis" }
+  - { id: contain-first, front: "What comes before new keys?", back: "Stopping all access that could read them.", section: "Lessons as principles" }
+  - { id: key-list, front: "What do you need before you can rotate fast?", back: "A list of all secrets, each with an owner.", section: "The fixed design" }
+  - { id: immutable, front: "What does an immutable release on GitHub lock?", back: "The label and the files. Neither can be changed.", section: "The fixed design" }
+  - { id: scanner-job, front: "Which secrets does a scanner job need?", back: "Usually none. Give it its own job.", section: "The fixed design" }
+  - { id: honest-job, front: "What does a green build prove?", back: "That the job ended. Not that the job was honest.", section: "Lessons as principles" }

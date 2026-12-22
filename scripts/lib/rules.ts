@@ -110,6 +110,17 @@ function checkSections(page: Page, expected: string[]): Issue[] {
     .map((s) => ({ level: "error", rule: "simple-first", message: `"${s.title}" does not open with <Simple>` }));
 }
 
+/** Labels the page components can draw. A value outside this list would break the build of that page. */
+export const LABELS = {
+  Confidence: ["confirmed", "reported", "disputed", "inferred"],
+  Outcome: ["held", "failed", "absent", "bypassed", "not-monitored"],
+} as const;
+
+const checkLabels = (page: Page): Issue[] =>
+  [...withoutCode(page.body).matchAll(/<(Confidence|Outcome)\s+(?:level|value)="([^"]*)"/g)]
+    .filter((m) => !(LABELS[m[1] as keyof typeof LABELS] as readonly string[]).includes(m[2] ?? ""))
+    .map((m) => ({ level: "error", rule: "label", message: `<${m[1]}> has no "${m[2]}"` }));
+
 function checkWords(page: Page, [min, max]: readonly [number, number]): Issue[] {
   const n = countWords(page.body);
   return n >= min && n <= max ? [] : [{ level: "error", rule: "word-count", message: `${n} words, expected ${min} to ${max}` }];
@@ -138,7 +149,7 @@ export function checkCase(page: Page, refs: Refs): Issue[] {
       .map((n): Issue => ({ level: "error", rule: "diagram-missing", message: `no <Diagram name="${n}">` })),
     ...checkSources(page.body, d.sources, refs), ...checkTags(d, refs),
     ...missingLinks(d.playbooks, refs.playbooks, "playbook"),
-    ...checkWords(page, WORDS.case), ...bannedPatterns(page.body), ...styleLint(page.body),
+    ...checkWords(page, WORDS.case), ...checkLabels(page), ...bannedPatterns(page.body), ...styleLint(page.body),
   ];
 }
 
@@ -153,7 +164,7 @@ export function checkPlaybook(page: Page, refs: Refs): Issue[] {
     ...checkSections(page, PLAYBOOK_SECTIONS), ...risky,
     ...checkSources(page.body, d.sources, refs), ...checkTags(d, refs),
     ...missingLinks(d.cases, refs.cases, "case study"), ...missingLinks(d.detours, refs.detours, "detour"),
-    ...checkWords(page, WORDS.playbook), ...bannedPatterns(page.body), ...styleLint(page.body),
+    ...checkWords(page, WORDS.playbook), ...checkLabels(page), ...bannedPatterns(page.body), ...styleLint(page.body),
   ];
 }
 

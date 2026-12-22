@@ -1,0 +1,7 @@
+cards:
+  - { id: four-q, front: "Which four questions sort a vulnerability?", back: "Exposed? Used in attacks? Can it be automated? Full or partial control?", section: "Steps" }
+  - { id: kev, front: "What is the KEV catalog?", back: "CISA's list of weaknesses that have been used in real attacks.", section: "Task card" }
+  - { id: epss, front: "What does EPSS estimate?", back: "How likely it is that a weakness will be attacked.", section: "Steps" }
+  - { id: score, front: "What does a severity score not know?", back: "Your system: who can reach it, and what it holds.", section: "Common mistakes" }
+  - { id: unknown, front: "You cannot answer one of the four questions. What do you assume?", back: "The worse answer.", section: "Steps" }
+  - { id: accept, front: "Who may accept the risk of not fixing?", back: "A senior person, in writing and with an end date.", section: "Before you start" }

@@ -1,0 +1,33 @@
+id: ds5-dependency-alert-triage
+nodes:
+  - { id: list, type: step, step: export }
+  - { id: clean, type: step, step: noise }
+  - { id: malware, type: decision, label: "Is it a malware alert?" }
+  - { id: poison, type: stop, label: "Follow the playbook for a compromised dependency" }
+  - { id: ask, type: step, step: four-questions }
+  - { id: date, type: step, step: deadline }
+  - { id: fixable, type: decision, label: "Is there a fixed version?" }
+  - { id: update, type: step, step: fix-groups }
+  - { id: decide, type: step, step: no-fix }
+  - { id: close, type: step, step: close-honestly }
+  - { id: weekly, type: step, step: routine }
+  - { id: done, type: done }
+edges:
+  - { from: list, to: clean }
+  - { from: clean, to: malware }
+  - { from: malware, to: poison, when: "yes" }
+  - { from: malware, to: ask, when: "no" }
+  - { from: ask, to: date }
+  - { from: date, to: fixable }
+  - { from: fixable, to: update, when: "yes" }
+  - { from: fixable, to: decide, when: "no" }
+  - { from: update, to: close }
+  - { from: decide, to: close }
+  - { from: close, to: weekly }
+  - { from: weekly, to: done }
+drill:
+  wrong_moves:
+    - { at: list, move: "Open the first alert and start to fix it", feedback: "You do not know yet if it matters. Export the list, then sort." }
+    - { at: ask, move: "Sort by severity score and work from the top", feedback: "The score does not know your system. Ask first if strangers can reach the service and if attackers use the weakness." }
+    - { at: update, move: "Run npm audit fix --force on the main branch", feedback: "It may install new major versions and break the product. One package, one pull request, with tests." }
+    - { at: decide, move: "Dismiss the alert, because there is no fix", feedback: "The weakness is still there. Remove, replace or block it, or get a signature with an end date." }

@@ -1,0 +1,370 @@
+---
+code: DS5
+title: "Triage the first flood of dependency alerts"
+summary: "You switch on alerts for vulnerable packages and get hundreds. Sort them with four questions, fix the dangerous ones this week, and give the rest a date or a written reason."
+trigger: "Dependabot or another scanner is switched on, and the list has more alerts than the team can read."
+difficulty: intern-ready
+timeBox: "One day for the sorting, then one hour per week"
+risk: changes-production
+tools: [Dependabot alerts, GitHub CLI, npm, CISA KEV catalog]
+access: ["Read access to the alerts of the repository", "Right to open pull requests", "A contact in each team that owns code", "A person who may accept a risk"]
+role: [devsecops, cloud-security, consulting]
+theme: [supply-chain, misconfiguration]
+concept: [posture.cspm, registry.image-scan, config.inventory]
+attack: [T1195.001, T1190]
+defend: [D3-SU, D3-SWI, D3-AVE]
+csf: [ID, PR]
+detours: [too-many-alerts, no-owner, no-permission, your-change-broke-it]
+cases: [teampcp-2026]
+interview:
+  question: "Dependabot shows 400 alerts in a repository. What do you do on day one?"
+  answer: "I don't start at the top of the list. I first remove what is not real: packages that are only used for development, and duplicates of the same package. For the rest I ask four questions. Can the internet reach this service? Is the weakness already used in attacks, so is it in the CISA catalog? Can an attack be automated? And would the attacker get full control or only a part? That gives me a small group for this week, a group for this month and a group for normal updates. One update often closes many alerts, so I group them by package. For everything that we do not fix, somebody with the right to accept risk signs a reason with an end date."
+explainBack:
+  prompt: "A developer says: this alert is critical, score 9.8, so we stop everything. Explain how you decide if that is right."
+  reference: "The score says how bad the weakness could be in general. It does not know our system. I check if the package runs in production, if the internet can reach it, and if attackers already use this weakness. A 9.8 in a tool that only runs on a laptop during tests can wait. A 7.5 in our public login service that is already being attacked cannot."
+  rubric: ["Says that the score does not know your system", "Asks if the service can be reached from outside", "Asks if the weakness is already used in attacks", "Gives an example where a lower score is more urgent"]
+lastVerified: 2026-12-22
+sources:
+  - { id: s1, title: "BOD 26-04: Prioritizing Security Updates Based on Risk", url: "https://www.cisa.gov/news-events/directives/bod-26-04-prioritizing-security-updates-based-risk", publisher: CISA, tier: T1, published: 2026-06-10, supports: ["four questions", "time limits"] }
+  - { id: s2, title: "Reducing the Significant Risk of Known Exploited Vulnerabilities", url: "https://www.cisa.gov/known-exploited-vulnerabilities", publisher: CISA, tier: T1, opened: 2026-12-22, supports: ["what the KEV catalog is", "advice for all organisations"] }
+  - { id: s3, title: "Prioritizing Dependabot alerts using metrics", url: "https://docs.github.com/en/code-security/tutorials/manage-security-alerts/prioritizing-dependabot-alerts-using-metrics", publisher: GitHub, tier: primary-doc, opened: 2026-12-22, supports: ["filters", "reachability and its limits"] }
+  - { id: s4, title: "Dependabot auto-triage rules", url: "https://docs.github.com/en/code-security/concepts/supply-chain-security/dependabot-auto-triage-rules", publisher: GitHub, tier: primary-doc, opened: 2026-12-22, supports: ["automatic dismissal", "automatic reopening"] }
+  - { id: s5, title: "REST API description: Dependabot alerts", url: "https://github.com/github/rest-api-description/blob/main/descriptions/api.github.com/api.github.com.json", publisher: GitHub, tier: primary-doc, opened: 2026-12-22, supports: ["fields of an alert", "reasons for dismissal"] }
+  - { id: s6, title: "Vulnerable Dependency Management Cheat Sheet", url: "https://github.com/OWASP/CheatSheetSeries/blob/master/cheatsheets/Vulnerable_Dependency_Management_Cheat_Sheet.md", publisher: OWASP, tier: primary-doc, opened: 2026-12-22, supports: ["who accepts a risk", "what to do without a fix"] }
+  - { id: s7, title: "Vulnerability management", url: "https://www.ncsc.gov.uk/guidance/vulnerability-management", publisher: NCSC UK, tier: T1, opened: 2026-12-22, supports: ["update by default", "senior risk decision"] }
+  - { id: s8, title: "npm audit", url: "https://github.com/npm/cli/blob/latest/docs/lib/content/commands/npm-audit.md", publisher: npm, tier: primary-doc, opened: 2026-12-22, supports: ["dry run", "what fix does"] }
+status: published
+---
+
+## The task in plain words
+
+<Simple>
+
+A doctor in an emergency room does not treat patients in the order in which they arrive. They ask some quick questions: is this person breathing, are they bleeding? Then everyone gets a colour. Red goes in now, green can wait. Nobody is sent home without a word.
+
+</Simple>
+
+Your code uses many packages written by others. When somebody finds a weakness in one of them, a scanner raises an alert. On the first day you get years of alerts at once. The task is to put them in order, and not to fix all of them.
+
+**This playbook starts when** alerts are on, and the list is longer than your day.
+
+## Task card
+
+<Simple>
+
+One good day of sorting saves months of guilt about a red number.
+
+</Simple>
+
+| | |
+|---|---|
+| For | DevSecOps, cloud security, consulting |
+| Level | An intern can do it. A person with the right to accept risk signs the exceptions |
+| Time | One day for the sorting, then one hour per week |
+| Risk | Changes production when updates go live |
+| Tools | Dependabot alerts, GitHub CLI, npm, the KEV catalog |
+
+A **CVE** is a public number for one known weakness. The **KEV catalog** is CISA's list of weaknesses that have been used in real attacks [s2].
+
+## Before you start
+
+<Simple>
+
+Find out who owns the code. An alert without an owner will still be there next year.
+
+</Simple>
+
+1. Which repository matters most? Start with one, and not with all.
+2. Does our company already have time limits for fixes? They win over the table below.
+3. Who may accept a risk? OWASP says that this is a decision for the chief risk officer or the chief information security officer [s6].
+4. Are there good automatic tests? They decide how fast you can update.
+
+Write down the number of open alerts before you begin. You will want to show the difference.
+
+## The map
+
+<Simple>
+
+First throw out the noise, then ask four questions, then fix in groups.
+
+</Simple>
+
+<Diagram name="map" title="Decision map" />
+
+## Steps
+
+<Simple>
+
+Export, clean, ask, group, fix, explain, automate.
+
+</Simple>
+
+<Step id="export" title="1. Export the list" time="20 min">
+
+**Do:** save all open alerts in a table that you can sort.
+
+<Evidence caption="GitHub CLI, read-only">
+
+```bash
+gh api --paginate "repos/OWNER/REPO/dependabot/alerts?state=open&per_page=100" \
+  --jq '.[] | [.security_vulnerability.severity, .dependency.scope,
+        .dependency.relationship, .dependency.package.name,
+        .security_advisory.cve_id, .security_advisory.epss.percentage,
+        .security_vulnerability.first_patched_version.identifier] | @csv' > alerts.csv
+```
+
+</Evidence>
+
+**Why:** on the web page you see one alert at a time. In a table you see that 40 alerts belong to one package.
+
+**What you get:** severity, scope (runtime or development), direct or indirect, package, CVE, EPSS and the first fixed version [s5]. **EPSS** is an estimate of how likely it is that a weakness will be attacked.
+
+**Check:** the number of lines matches the number on the web page.
+
+</Step>
+
+<Step id="noise" title="2. Separate the noise" time="45 min">
+
+**Do:** mark these groups in your table.
+
+- **Development only.** Packages that run in tests or builds and never in production. GitHub has a ready rule that closes low-impact alerts of this kind. It is on by default for public repositories [s4].
+- **The same package many times.** Count it once.
+- **Not a weakness but poison.** An alert for malware means that the package itself is bad. Stop here and use [the compromised dependency playbook](/playbooks/ds4-compromised-dependency/).
+
+**Why:** this step often shrinks the list a lot, and it needs no deep knowledge.
+
+**Pitfall:** development packages are lower risk, and not zero. They run in the pipeline, next to your secrets. Keep them in the normal update plan.
+
+**Check:** each alert is in one group: runtime, development or malware.
+
+</Step>
+
+<Step id="four-questions" title="3. Ask the four questions" time="2 hours">
+
+**Do:** answer these questions for each runtime package. They come from a directive that CISA issued in June 2026 for US federal agencies [s1].
+
+1. **Exposed?** Can strangers on the internet reach the service that uses it?
+2. **Used in attacks?** Is the CVE in the KEV catalog?
+3. **Can it be automated?** Could an attacker do all steps with a script?
+4. **How much control?** Would the attacker get full control, or only a part?
+
+You must answer the first one yourself. CISA publishes answers to the other three for each CVE number [s1].
+
+<Evidence caption="Shell, read-only. Which of your CVEs are in the KEV catalog?">
+
+```bash
+curl -s https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json |
+  jq -r '.vulnerabilities[].cveID' | sort > kev.txt
+grep -oE 'CVE-[0-9]{4}-[0-9]+' alerts.csv | sort -u | comm -12 - kev.txt
+```
+
+</Evidence>
+
+**Check:** each package has four answers. "I do not know" counts as the worse answer.
+
+</Step>
+
+<Step id="deadline" title="4. Give each one a date" time="30 min">
+
+**Do:** read the time limit from this table. It is a short form of CISA's table, in calendar days [s1].
+
+| Exposed? | In the KEV? | Then |
+|---|---|---|
+| Yes | Yes | **3 days.** Only if the attack cannot be automated and gives partial control: 14 days |
+| Yes | No | **3 days** if it can be automated and gives full control. **14 days** if one of the two is true. **60 days** if neither is true |
+| No | Yes | **14 days.** If it can be automated and gives full control: 3 days |
+| No | No | **60 days** if it can be automated. If not, fix it with the next upgrade |
+
+For three of these cases CISA also asks for a check whether somebody already broke in. All three are in the KEV catalog and give full control. The service is exposed, or the attack can be automated [s1].
+
+**Why:** the table looks at your situation. A severity score alone does not.
+
+**Remember:** the directive binds US federal agencies only. CISA recommends the KEV catalog to everyone [s2]. Using the time limits as a starting point is Rampart practice. The rules of your company come first.
+
+**Check:** each package has a date. The three-day group is short enough to start today.
+
+</Step>
+
+<Step id="fix-groups" title="5. Fix in groups" time="half a day" changesState>
+
+**Do:** one pull request for each package, most urgent first. Look at the plan before you change anything.
+
+<Evidence caption="npm. The first command changes nothing">
+
+```bash
+npm audit fix --dry-run --json > plan.json
+npm explain PACKAGE-NAME
+npm install PACKAGE-NAME@FIXED-VERSION
+npm test
+```
+
+</Evidence>
+
+**Why:** `npm audit fix` runs a full installation [s8]. The dry run shows what it would touch.
+
+**If the package came in through another one:** update the direct package. OWASP advises this, because forcing a new version deep inside often breaks things [s6].
+
+**Check:** tests pass, the alert closes by itself, and the service works after the release.
+
+**Pitfall:** `npm audit fix --force` can install new major versions. Do not use it on a shared branch.
+
+<Rollback>
+
+Revert the pull request and install from the old lock file with `npm ci`. Then write down what broke. The alert is open again, so it needs a new date.
+
+</Rollback>
+
+</Step>
+
+<Step id="no-fix" title="6. Decide about the ones without a fix" time="1 hour">
+
+**Do:** choose one of these, in this order.
+
+1. **Remove the package.** Perhaps nobody uses it.
+2. **Replace it** with one that is still maintained.
+3. **Block the way.** Switch off the feature, or take the service off the internet. CISA notes that this changes the answer to the first question and with it the time limit [s1].
+4. **Accept the risk,** in writing, with an end date and a signature.
+
+**Why the signature:** the NCSC calls the choice not to update a senior-level risk decision [s7]. It is not yours to take alone.
+
+**About reachability:** some tools show if your code calls the weak function at all. This helps with sorting. GitHub warns that it is a separate signal and no proof in either direction [s3].
+
+**Check:** no open alert is without a date or a signed reason.
+
+</Step>
+
+<Step id="close-honestly" title="7. Close alerts honestly" time="30 min" changesState>
+
+**Do:** dismiss only what you have decided on, and always write a comment. GitHub offers five reasons: a fix has started, inaccurate, no bandwidth, not used, tolerable risk [s5].
+
+**Why:** in a year somebody will ask why this was closed. The comment is the answer.
+
+**Dry run:** list what you plan to close, and let a colleague read it first.
+
+**Check:** each comment has a reason, a name and an end date.
+
+<Rollback>
+
+Reopen the alert on its page. Nothing is lost.
+
+</Rollback>
+
+</Step>
+
+<Step id="routine" title="8. Make it a routine" time="1 hour">
+
+**Do:**
+
+- Let Dependabot open pull requests for security updates.
+- Update by default. The NCSC puts this first in its principles, automatic where possible [s7].
+- Reserve one hour per week, with a name next to it.
+- Compare your list with the KEV catalog each day. A new entry can shorten a time limit [s1].
+
+**Check:** in four weeks the number of alerts past their date is zero.
+
+</Step>
+
+## Branches
+
+<Simple>
+
+One kind of alert is a fire and not a patient: the poisoned package.
+
+</Simple>
+
+- **Is it malware?**
+  - *Yes:* stop sorting. Follow [the compromised dependency playbook](/playbooks/ds4-compromised-dependency/).
+  - *No:* ask the four questions.
+- **Is there a fixed version?**
+  - *Yes:* update, test, release.
+  - *No:* remove, replace, block or accept in writing.
+- **Did the update break something?**
+  - *Yes:* roll back, set a new date, and block the way until then.
+  - *No:* close the group and take the next one.
+
+## Stop and escalate if
+
+<Simple>
+
+If the patient is already bleeding, call the surgeon.
+
+</Simple>
+
+- A weakness is in the KEV catalog and your exposed service had it for some time. Ask for a check for signs of a break-in.
+- An alert is about malware.
+- Nobody owns the service.
+- The team wants to accept a three-day risk "for now", without a signature.
+- The fix needs a new major version of the main framework.
+
+## Done means
+
+<Simple>
+
+Every alert has a date, a fix or a signature.
+
+</Simple>
+
+- [ ] The list is exported, and each alert is runtime, development or malware.
+- [ ] The four questions are answered for each runtime package.
+- [ ] The three-day group is fixed or blocked.
+- [ ] The others have a date and an owner.
+- [ ] Each dismissal has a comment.
+- [ ] One hour per week is in somebody's calendar.
+
+## Deliverable
+
+<Simple>
+
+One page that a manager can read in two minutes.
+
+</Simple>
+
+**Template**
+
+```text
+Repository:         <name>
+Before / after:     <n> alerts, <n> packages  ->  <n> alerts
+Fix within 3 days:  <package, reason, owner, date>
+Fix within 14 days: <n> packages, owner <team>
+Fix within 60 days: <n> packages, in the normal update plan
+Accepted:           <package>, until <date>, signed by <role>
+Next review:        <date>, by <name>
+```
+
+**Filled-in example (fictional)**
+
+```text
+Repository:         web-shop
+Before / after:     412 alerts, 57 packages  ->  38 alerts
+Fix within 3 days:  "tiny-upload" in the public API. In the KEV catalog.
+                    Owner: shop team. Fixed on 2026-12-15.
+Fix within 14 days: 6 packages, owner: shop team
+Fix within 60 days: 19 packages, in the normal update plan
+Accepted:           "old-pdf" until 2027-02-28. Not reachable from outside,
+                    replacement planned. Signed by the CISO.
+Next review:        2026-12-22, by the DevSecOps team
+```
+
+## Common mistakes
+
+<Simple>
+
+The most common one is to start with alert number one.
+
+</Simple>
+
+- **Sorting by score only.** The score does not know if anyone can reach your service.
+- **Closing alerts to make the number smaller.** The weakness does not read your dashboard.
+- **Updating everything in one pull request.** When it breaks, nobody knows why.
+- **Forgetting the indirect packages.** You did not choose them, but you run them.
+- **Doing it once.** New alerts arrive every week.
+
+## Real breaches where this would have helped
+
+<Simple>
+
+This playbook is about weak packages. Poisoned packages are a sister problem, and it is easy to mix them up.
+
+</Simple>
+
+- [TeamPCP (2026)](/cases/teampcp-2026/): a scanner that looks for weak packages was itself poisoned. Keep both questions apart: "is it weak?" and "is it bad?". And never run the scanner next to your secrets.

@@ -1,0 +1,412 @@
+---
+title: "TeamPCP (2026): the key change that left one door open"
+summary: "The makers of a popular security scanner were robbed, and they changed their keys over several days. One key still worked long enough to steal the new ones. Three weeks later the scanner itself became the weapon, and other tools followed."
+org: "Aqua Security (Trivy) and other tool makers"
+sector: tech
+region: global
+incident: { detected: 2026-03-19, disclosed: 2026-03-19 }
+discoveredBy: internal
+platforms: [GitHub Actions, GitHub, Docker Hub, npm, PyPI]
+role: [devsecops, cloud-security, iam, consulting]
+theme: [supply-chain, ci-cd, identity]
+concept: [secrets.store, identity.session-revocation, supply.signing, identity.workload-role]
+attack: [T1195.001, T1195.002, T1078, T1552, T1567.001]
+defend: [D3-CR, D3-CRO, D3-UAP, D3-TL, D3-OTF, D3-SWI]
+csf: [GV, PR, DE, RS, RC]
+confidence: mostly-confirmed
+layers:
+  - { layer: response, outcome: failed, why: "After the first break-in, keys were replaced over several days and not all at once.", sources: [s1] }
+  - { layer: identity, outcome: failed, why: "One robot account could write to the scanner and to several other projects.", sources: [s2] }
+  - { layer: supplier, outcome: failed, why: "76 of 77 version labels of the scanner's Action were moved to bad code.", sources: [s1, s3] }
+  - { layer: process, outcome: held, why: "Releases that were locked against changes, and users who had pinned a safe commit, were not affected.", sources: [s1] }
+  - { layer: detection, outcome: not-monitored, why: "For users, the scan still finished with a normal result, so the log looked healthy.", sources: [s3, s4] }
+rewind:
+  - situation: "It is 1 March 2026. Somebody stole a key from your project. You have about 30 other keys in the same place. How do you replace them?"
+    choices: ["One team after another, over the week, so that nothing breaks", "First stop everything that can read keys, then replace all keys in one go", "Only the stolen one, because the others were not used"]
+    best: 1
+    feedback: "While one old key still works, the thief can use it to read the new ones. That is what the maintainers think happened here. Stop access first, then replace everything, then open again."
+  - situation: "Your pipeline runs a security scanner in every build. It has access to all secrets of the job. A colleague says: it is a security tool, so it is safe. What do you answer?"
+    choices: ["True, security companies check their own code", "Any tool in the pipeline gets only the secrets it needs, and a scanner needs none", "Then we should stop scanning"]
+    best: 1
+    feedback: "A scanner reads files. It rarely needs a cloud key. Run it in its own job without secrets, and a poisoned scanner finds nothing to steal."
+explainBack:
+  prompt: "Explain to a project manager why all keys must be replaced at once, even if it costs an evening without service."
+  reference: "Think of a flat with five doors. The thief has one key. If we change the locks one per day, the thief walks in through a door that is still old and copies the new keys from the hook in the hall. So we lock everyone out for one evening, change all five locks, and only then hand out new keys. One evening is cheaper than a second break-in."
+  rubric: ["Says that one old key is enough to read the new ones", "Says to stop access first", "Says to replace all in one go", "Weighs the short stop against a second incident"]
+interview:
+  - "You must replace 40 secrets after a break-in. In which order do you work, and why?"
+  - "Should a security scanner in a pipeline have access to deployment secrets?"
+playbooks: [ds3-harden-github-actions, ds4-compromised-dependency, cs3-leaked-access-key]
+lastVerified: 2026-12-22
+sources:
+  - { id: s1, title: "Trivy ecosystem supply chain was briefly compromised (GHSA-69fq-xp46-6x23)", url: "https://github.com/aquasecurity/trivy/security/advisories/GHSA-69fq-xp46-6x23", publisher: Aqua Security, tier: T1, opened: 2026-12-22, supports: ["root cause", "exposure window", "who was not affected"] }
+  - { id: s2, title: "Trivy Compromised: Everything You Need to Know about the Latest Supply Chain Attack", url: "https://www.wiz.io/blog/trivy-compromised-teampcp-supply-chain-attack", publisher: Wiz, tier: T3, published: 2026-03-20, supports: ["robot account", "other projects", "continued access"] }
+  - { id: s3, title: "Guidance for detecting, investigating, and defending against the Trivy supply chain compromise", url: "https://www.microsoft.com/en-us/security/blog/2026/03/24/detecting-investigating-defending-against-trivy-supply-chain-compromise/", publisher: Microsoft, tier: T3, published: 2026-03-24, supports: ["normal looking scans", "later waves", "advice"] }
+  - { id: s4, title: "From Trivy to Broad OSS Compromise: TeamPCP Hits Docker Hub, VS Code, PyPI", url: "https://www.securityweek.com/from-trivy-to-broad-oss-compromise-teampcp-hits-docker-hub-vs-code-pypi/", publisher: SecurityWeek, tier: T2, published: 2026-03-25, supports: ["five days to remove the attackers", "size of the campaign"] }
+  - { id: s5, title: "KICS GitHub Action Compromised: TeamPCP Strikes Again in Supply Chain Attack", url: "https://www.wiz.io/blog/teampcp-attack-kics-github-action", publisher: Wiz, tier: T3, published: 2026-03-23, supports: ["second scanner", "LiteLLM times"] }
+  - { id: s6, title: "GitHub Confirms Hack Impacting 3,800 Internal Repositories", url: "https://www.securityweek.com/github-confirms-hack-impacting-3800-internal-repositories/", publisher: SecurityWeek, tier: T2, published: 2026-05-20, supports: ["GitHub's statement"] }
+  - { id: s7, title: "Immutable releases", url: "https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases", publisher: GitHub, tier: primary-doc, opened: 2026-12-22, supports: ["labels that cannot move"] }
+  - { id: s8, title: "CICD-SEC-6: Insufficient Credential Hygiene", url: "https://github.com/OWASP/www-project-top-10-ci-cd-security-risks/blob/main/CICD-SEC-06-Insufficient-Credential-Hygiene.md", publisher: OWASP, tier: primary-doc, opened: 2026-12-22, supports: ["standard for the weak spots"] }
+  - { id: s9, title: "CICD-SEC-2: Inadequate Identity and Access Management", url: "https://github.com/OWASP/www-project-top-10-ci-cd-security-risks/blob/main/CICD-SEC-02-Inadequate-Identity-And-Access-Management.md", publisher: OWASP, tier: primary-doc, opened: 2026-12-22, supports: ["standard for the weak spots"] }
+  - { id: s10, title: "The NIST Cybersecurity Framework (CSF) 2.0", url: "https://csrc.nist.gov/pubs/cswp/29/the-nist-cybersecurity-framework-csf-20/final", publisher: NIST, tier: primary-doc, published: 2024-02-26, supports: ["standards broken by each weak spot"] }
+status: published
+---
+
+## The story in 60 seconds
+
+<Simple>
+
+A locksmith is robbed. They change their locks, one each day. The thief still has the key to the last old door, walks in, and takes the new keys from the table. Three weeks later the thief comes back as the locksmith, and customers open their doors to them.
+
+- Trivy is a free scanner that looks for weaknesses in software. Many pipelines run it.
+- In late February 2026 somebody stole access to the project. The team replaced the keys, but not all at the same time.
+- On 19 March the attackers used access they had kept. They put code that steals secrets into Trivy and its Actions.
+- In the days after, other tools were hit in the same way: KICS, LiteLLM and later Bitwarden's command line tool.
+
+</Simple>
+
+The group calls itself TeamPCP. This case uses that name because Microsoft, Wiz and the press use it for the same campaign [s2, s3, s4].
+
+## The estate before the breach
+
+<Simple>
+
+Think of a workshop with one master key. It opens the front door, the storeroom and the delivery van.
+
+</Simple>
+
+Aqua Security published a detailed advisory. It explains the releases well, and the internal accounts only in part.
+
+<Diagram name="before" title="The estate before the breach" inferred>
+
+1. Maintainers and robots push code to the Trivy repositories on GitHub.
+2. A robot account has write access to several of these repositories.
+3. A pushed version label starts the release pipeline.
+4. The pipeline publishes to GitHub, to container registries and to package servers.
+5. Two small Actions, trivy-action and setup-trivy, bring Trivy into other people's pipelines.
+6. Those pipelines often hold cloud keys and other secrets.
+
+</Diagram>
+
+| Component | Job | Controls in place | Confidence |
+|---|---|---|---|
+| Trivy repositories | Source code of the scanner and its Actions | Locked releases since 3 and 4 March, for new versions only [s1] | <Confidence level="confirmed" /> |
+| Robot account | Automation across projects | Write access to several repositories [s2] | <Confidence level="confirmed" /> |
+| Release pipeline | Builds and publishes on a new label | A validation step, which the attacker switched off [s1] | <Confidence level="confirmed" /> |
+| Docker Hub account | Publishes images | A separate credential, also stolen [s1] | <Confidence level="confirmed" /> |
+| Users' pipelines | Run the scanner in each build | Different for each user | <Confidence level="inferred" /> |
+
+## The weak spots
+
+<Simple>
+
+The first robbery was not the biggest problem. The slow change of locks was.
+
+</Simple>
+
+| Weak spot | Type | Why it was there | Standard it breaks | Confidence |
+|---|---|---|---|---|
+| Keys were replaced one after the other, not together [s1] | Process | A full stop hurts users, so teams go step by step | NIST CSF RS.MI-02: incidents are eradicated [s10] | <Confidence level="confirmed" /> |
+| A robot account with rights in many projects [s2] | Identity | One account is easy to manage | OWASP CICD-SEC-2: too many permissions [s9] | <Confidence level="confirmed" /> |
+| Old version labels could be moved [s1, s3] | Configuration | Git allows it by default | NIST CSF PR.PS-01: configuration management [s10] | <Confidence level="confirmed" /> |
+| Long-lived publishing credentials [s1, s2] | Identity | Registries accept them, and pipelines need them | OWASP CICD-SEC-6: weak handling of credentials [s8] | <Confidence level="confirmed" /> |
+| Users ran a scanner next to their secrets [s3] | Design | One job for everything is simple | NIST CSF PR.AA-05: least privilege [s10] | <Confidence level="reported" /> |
+
+The reasons in the third column are Rampart's reading.
+
+## How the defences failed, layer by layer
+
+<Simple>
+
+Follow one old key. It opens a door, finds the new keys, and ends up in thousands of other houses.
+
+</Simple>
+
+<Diagram name="attack-path" title="The path through the defences">
+
+1. In late February, access to the project is stolen.
+2. Keys are replaced over several days. One old key still works and may have been used to read the new ones.
+3. On 19 March, kept access is used to publish a bad version and to move old labels.
+4. Users' pipelines run the bad scanner. It copies secrets and then does a normal scan.
+5. On 22 March, bad images appear on Docker Hub, with another stolen credential.
+6. The same group hits KICS, LiteLLM and, later, Bitwarden's command line tool.
+7. Locked releases, pinned commits and builds from source stay clean.
+
+</Diagram>
+
+### Step 1: the first theft and the slow repair (T1078)
+
+- **What happened:** the first incident began in late February and was made public on 1 March. The team replaced credentials, but not in one step [s1]. Aqua writes that the attacker could have used a token that was still valid to take the new secrets during those days [s1].
+- **Defence that should have stopped it:** a complete stop of all access before new keys are created.
+- **Outcome:** <Outcome value="failed" />. The attackers kept access [s2].
+- **Evidence that would exist:** use of an old key after the start of the rotation. Reads of the secret store by an account that had no reason to do so.
+
+### Step 2: a release with a hidden passenger (T1195.002)
+
+- **What happened:** at about 17:43 UTC on 19 March, a label for version 0.69.4 was pushed. It started the real release pipeline [s1, s2]. The bad code was fetched during the build, so it never appeared in the main branch [s1].
+- **Defence that should have stopped it:** a person who approves releases, and a validation step that cannot be switched off by the same change.
+- **Outcome:** <Outcome value="bypassed" />. The attacker's commit switched the validation off [s1].
+- **Evidence that would exist:** a commit that changes the release settings, and a build that contacts an unknown address.
+
+### Step 3: old labels, new content (T1195.001)
+
+- **What happened:** the attackers moved 76 of 77 labels of trivy-action and all 7 labels of setup-trivy to bad commits [s1, s3]. Names and dates looked the same as before [s4].
+- **Defence that should have stopped it:** labels that cannot move, or users who pin a commit SHA.
+- **Outcome:** mixed. The one label that was protected by a locked release was not affected [s1]. For the others the control was <Outcome value="absent" />.
+- **Evidence that would exist:** the same label with another commit SHA than yesterday.
+
+### Step 4: a scan that looks normal (T1552)
+
+- **What happened:** the bad scanner collected secrets from the build machine and sent them away, encrypted. Then it ran the real scan [s1, s3]. The pipeline ended with the expected result [s3].
+- **Defence that should have stopped it:** a scanner job without secrets, and a list of allowed addresses for build machines.
+- **Outcome:** <Outcome value="absent" /> for most users, as far as the reports show.
+- **Evidence that would exist:** outbound traffic to an address that no build had used before. In some cases, a new public repository named `tpcp-docs` in the victim's own account [s1]. That was the plan B for the stolen data (T1567.001).
+
+### Step 5: still inside
+
+- **What happened:** on 22 March bad images 0.69.5 and 0.69.6 appeared on Docker Hub. They were pushed with a separate stolen credential [s1]. Wiz also saw internal Aqua repositories made public [s2].
+- **Defence that should have stopped it:** the clean-up that had started three days before.
+- **Outcome:** <Outcome value="failed" />. SecurityWeek reports that it took five days to remove the attackers completely [s4].
+- **Evidence that would exist:** an image version in the registry that has no matching release on GitHub. Aqua confirms that no such release existed [s1].
+
+### Step 6: the wave
+
+- **KICS, 23 March.** Another security scanner. All 35 labels of its Action were moved between 12:58 and 16:50 UTC [s5].
+- **LiteLLM, 24 March.** Two bad versions of this Python library were online for about three hours [s5].
+- **Bitwarden's command line tool, April.** Microsoft reports a bad version with the same goal [s3].
+- **GitHub, May.** GitHub confirmed that about 3,800 of its internal repositories were taken after an employee installed a poisoned editor extension. TeamPCP had claimed the theft [s6].
+
+### What held
+
+- **Locked releases.** Trivy 0.69.3 and trivy-action 0.35.0 were published after the team had switched on immutable releases. Both stayed clean [s1].
+- **Pinned commits.** Users who had pinned a safe commit SHA were not affected [s1].
+- **Building from source.** The official Homebrew version builds Trivy itself and was not affected [s1].
+
+## Detection and response timeline
+
+<Simple>
+
+The release was gone after three hours. The thief was gone after five days. The second number is the one that counts.
+
+</Simple>
+
+Times are in UTC.
+
+<Timeline>
+
+- **Late February 2026** The first attack on the project begins [s1].
+- **2026-03-01** The first incident is made public, and keys are replaced over several days [s1].
+- **2026-03-03** Locked releases are switched on for Trivy, one day later for trivy-action [s1].
+- **2026-03-19, 17:43** Labels are moved, and the bad release is started [s1].
+- **2026-03-19, 18:22** Version 0.69.4 is public [s1].
+- **2026-03-19, about 21:42** The bad version is removed, after about three hours [s1].
+- **2026-03-20, about 05:40** The labels of trivy-action are clean again, after about twelve hours [s1].
+- **2026-03-22, 15:43** Bad images appear on Docker Hub. They are online for about ten hours [s1].
+- **2026-03-23** KICS is hit [s5].
+- **2026-03-24** LiteLLM is hit [s5].
+- **2026-05-20** GitHub confirms the theft of internal repositories [s6].
+
+</Timeline>
+
+**Dwell time.** About three weeks between the first incident and the big attack. **Who found it:** Microsoft writes that the Trivy team identified the compromise on the same day [s3]. **What went well:** the locked releases, and an advisory with exact times. **What slowed them down:** nobody could say with certainty which keys the attackers still had. This last point is Rampart's reading.
+
+## Root cause analysis
+
+<Simple>
+
+They did change the locks. They just left the thief inside while they did it.
+
+</Simple>
+
+**Proximate cause.** Access that survived the first clean-up was used to publish bad code [s1, s2].
+
+**Technical factors**
+
+- Version labels could be moved by anyone with write access [s3].
+- One robot account reached several projects [s2].
+- The release settings could be changed in the same commit that started the release [s1].
+
+**Process factors**
+
+- The rotation was not atomic. That is Aqua's own word for "not all at the same moment" [s1].
+- The publishing credential for Docker Hub was found late. Rampart infers this from the attack of 22 March.
+
+**Organisational factors**
+
+- Popular free tools sit in thousands of pipelines. Their small teams carry a risk that belongs to everyone. This is Rampart's reading.
+
+<GoDeeper title="The five whys">
+
+1. **Why did users lose secrets?** Their pipeline ran a poisoned scanner [s1].
+2. **Why was the scanner poisoned?** The attackers could publish and could move labels [s1].
+3. **Why could they still do that in March?** They had kept access after the first incident [s1, s2].
+4. **Why did access survive?** New keys were created while an old one still worked [s1].
+5. **Why was it done step by step?** The sources do not say. Rampart infers that nobody wanted to stop the project, and that no complete list of keys was at hand.
+
+</GoDeeper>
+
+**What was not the cause**
+
+- **A weakness in Trivy's code.** The bad code was never in the main branch [s1].
+- **Careless users.** Pointing at a version label was normal practice. It is also what this attack abuses.
+
+## The fixed design
+
+<Simple>
+
+Change all locks in one evening. Glue the labels to the jars. And never let the scanner into the room with the keys.
+
+</Simple>
+
+<Diagram name="after" title="The better design">
+
+1. A list of all secrets exists before the incident, with an owner for each.
+2. After a theft, all access is stopped first. Then all keys are replaced in one go.
+3. Releases are locked, so labels cannot move.
+4. A person approves each release.
+5. Users pin the commit SHA and run the scanner in a job without secrets.
+6. Build machines may talk only to known addresses.
+
+</Diagram>
+
+| Fix | Layer | Weak spot it closes | D3FEND | CSF | Effort | When |
+|---|---|---|---|---|---|---|
+| Stop all access first, then replace every key together [s1] | Response | Slow rotation | D3-CR | RS | Medium | Quick win |
+| Keep a list of secrets with owners | Process | Forgotten credentials | D3-CRO | GV | Medium | First 30 days |
+| Switch on immutable releases [s7] | Supplier | Movable labels | D3-SWI | PR | Small | Quick win |
+| Pin third-party Actions to a commit SHA [s1, s3] | Process | Movable labels, on the user's side | D3-SWI | PR | Small | Quick win |
+| Run scanners in a job without secrets [s3] | Data | Scanner next to secrets | D3-UAP | PR | Small | Quick win |
+| One robot per project [s9] | Identity | Robot with many rights | D3-UAP | PR | Medium | First 30 days |
+| Allow only known addresses for build machines | Network | Silent data theft | D3-OTF | PR, DE | Large | Strategic |
+
+An immutable release on GitHub locks the label to one commit. The label cannot be moved, and it cannot be deleted while the release exists [s7].
+
+**Where secrets should live, by platform:**
+
+<Equivalents concept="secrets.store" />
+
+## Detection engineering
+
+<Simple>
+
+Three questions: did a label move, is there a repository that nobody made, and is an old key still knocking?
+
+</Simple>
+
+### Detection 1: a version label that points somewhere new
+
+**Idea.** A published label should never change. Save the list once, compare it each day, and each difference is worth a look.
+
+**Data source.** The public Git labels of the Actions you use.
+
+<Evidence caption="Shell, read-only. Compare today's labels with yesterday's list">
+
+```bash
+git ls-remote --tags https://github.com/aquasecurity/trivy-action | sort > tags-today.txt
+diff tags-yesterday.txt tags-today.txt
+```
+
+</Evidence>
+
+**False positives.** New labels, and short labels such as `v1`, which move by design. That is a reason not to rely on them.
+
+**Safe test.** Move a label in a test repository of your own and run the comparison.
+
+### Detection 2: a repository that nobody created
+
+**Idea.** If sending the data failed, the bad code could create a public repository in the victim's account. Aqua's advisory names it `tpcp-docs` [s1].
+
+**Data source.** The list of repositories in your organisation.
+
+<Evidence caption="GitHub CLI, read-only. The name comes from Aqua's advisory">
+
+```bash
+gh api "orgs/YOUR-ORG/repos?sort=created&per_page=20" \
+  --jq '.[] | "\(.created_at) \(.visibility) \(.name)"'
+gh api repos/YOUR-ORG/tpcp-docs --jq '.created_at'
+```
+
+</Evidence>
+
+A "not found" for the second command is good news. It is no proof that nothing was stolen, because this was only the plan B.
+
+**False positives.** For the first command, normal new projects. Ask the owner.
+
+**Safe test.** Create a small public test repository and see if your daily check reports it.
+
+### Detection 3: an old key that still works
+
+**Idea.** After a rotation, check two things. No old key is active, and nobody tries to use one.
+
+**Data source.** Your cloud account. The example uses AWS.
+
+<Evidence caption="AWS CLI, read-only">
+
+```bash
+aws iam list-access-keys --user-name ci-deploy \
+  --query 'AccessKeyMetadata[].[AccessKeyId,Status,CreateDate]' --output table
+aws iam get-access-key-last-used --access-key-id AKIAIOSFODNN7EXAMPLE
+```
+
+</Evidence>
+
+Every active key must be younger than the moment when you stopped the access.
+
+**False positives.** A forgotten internal job that still tries the old key. This is a useful find, because now you know who depends on it.
+
+**Safe test.** Switch off a test key, use it once and look for the refused call in the logs.
+
+## If you had been on that team
+
+<Simple>
+
+After a break-in, one person should ask the same boring question every hour: which keys are left?
+
+</Simple>
+
+- **Incident lead.** Write the list of keys first. Then stop access, replace all, and only then open again. [The leaked key playbook](/playbooks/cs3-leaked-access-key/) shows the order for one key. Here you do it for all.
+- **DevSecOps at a user.** Put scanners in their own job. [Harden GitHub Actions](/playbooks/ds3-harden-github-actions/) shows how.
+- **On call at a user.** Find out if the bad version ran, with [the compromised dependency playbook](/playbooks/ds4-compromised-dependency/).
+- **IAM.** Each robot gets one project. If a robot falls, one project falls.
+- **Consulting.** Ask clients for their list of secrets. If it takes a week to write, they could not have done a fast rotation.
+
+## Lessons as principles
+
+<Simple>
+
+If you remember one line: a rotation that takes a week gives the thief a week.
+
+</Simple>
+
+1. Contain first, then replace, and replace everything together.
+2. You can only replace the keys that you know about. Keep the list before you need it.
+3. Security tools are software too. Give them as few rights as any other tool.
+4. A green check mark in the log proves that the job ended. It does not prove that the job was honest.
+5. A label that can move will be moved one day.
+
+## Consequences
+
+<Simple>
+
+One incomplete clean-up, and the damage travelled to people who had never heard of the first incident.
+
+</Simple>
+
+- SecurityWeek cites the SANS Institute with more than 10,000 affected pipeline definitions in the Trivy case [s4].
+- The incident got the number CVE-2026-33634 [s4].
+- Aqua asked every affected user to treat all secrets in reach of the pipeline as exposed, and to replace them at once [s1].
+- At GitHub, critical secrets were replaced, the most powerful ones first [s6].
+
+## What we don't know
+
+<Simple>
+
+The timeline of the releases is precise. The timeline of the thieves is not.
+
+</Simple>
+
+- **Which key survived.** Aqua says that the attacker "could have" used a valid token to read new secrets [s1]. That is an explanation and not a proof. SecurityWeek cites a research project that names a certain service account [s4].
+- **How many labels exactly.** Aqua and Microsoft count 76 of 77 moved labels [s1, s3], Wiz counts 75 of 76 [s2].
+- **How LiteLLM was entered.** Our sources give likely explanations, and no confirmed one [s4].
+- **How many secrets were stolen and used.** There is no reliable total.
+- **Details of the GitHub case.** GitHub named neither the extension nor the data on the device in its first statements [s6].

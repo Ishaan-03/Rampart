@@ -1,0 +1,11 @@
+flowchart TB
+  L["1. List of all secrets<br/>with owners"]:::good --> C["2. Stop access, then<br/>replace all keys together"]:::good
+  subgraph G["Trust boundary: tool maker"]
+    C --> R["3. Locked releases<br/>labels cannot move"]:::good
+    R --> H["4. A person approves<br/>each release"]:::good
+  end
+  H --> U["5. User pins the commit"]:::good
+  subgraph V["Trust boundary: user's pipeline"]
+    U --> J["5. Scanner job<br/>without secrets"]:::good
+    J --> N["6. Only known<br/>addresses allowed"]:::good
+  end

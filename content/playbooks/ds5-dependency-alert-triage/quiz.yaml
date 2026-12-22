@@ -1,0 +1,36 @@
+questions:
+  - id: first-question
+    question: "Two alerts: A has score 9.8 in a test tool. B has score 7.5 in your public login service and is in the KEV catalog. Which comes first?"
+    section: "Steps"
+    options:
+      - { text: "A, because the score is higher", why: "Nobody outside can reach a test tool on a laptop." }
+      - { text: "B, because it is exposed and already used in attacks", correct: true, why: "Your situation decides, and not the score alone." }
+      - { text: "Both on the same day, to be fair", why: "Alerts do not need fairness. They need an order." }
+  - id: kev-meaning
+    question: "What does it mean when a CVE is in the KEV catalog?"
+    section: "Task card"
+    options:
+      - { text: "It has been used in real attacks", correct: true, why: "CISA adds a weakness only with reliable evidence of that." }
+      - { text: "It has the highest possible score", why: "The score plays no role for the list." }
+      - { text: "There is no fix for it", why: "A clear action to take is one of the conditions for the list." }
+  - id: no-fix
+    question: "There is no fixed version, and the service is public. What is a good first move?"
+    section: "Steps"
+    options:
+      - { text: "Dismiss the alert as tolerable risk", why: "That is a decision for a senior person, in writing." }
+      - { text: "Wait for the maintainers", why: "Until then the door is open." }
+      - { text: "Remove the package or block the way to it", correct: true, why: "Taking the service off the internet also changes the time limit." }
+  - id: indirect
+    question: "The weak package came in through another package. What do you update?"
+    section: "Steps"
+    options:
+      - { text: "The direct package that pulls it in", correct: true, why: "OWASP advises this, because it breaks less." }
+      - { text: "Only the lock file, by hand", why: "The next installation may undo it, and the tests may break." }
+      - { text: "Nothing, because it is not your package", why: "You did not choose it, but you run it." }
+  - id: dismissal
+    question: "What belongs in the comment when you dismiss an alert?"
+    section: "Steps"
+    options:
+      - { text: "The word 'done'", why: "In a year nobody will know what that meant." }
+      - { text: "A reason, a name and an end date", correct: true, why: "Then somebody can check later if the reason still holds." }
+      - { text: "A link to the severity score", why: "The alert already shows the score." }

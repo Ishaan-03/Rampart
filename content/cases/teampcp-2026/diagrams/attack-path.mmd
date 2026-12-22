@@ -1,0 +1,9 @@
+flowchart TB
+  A["Attacker"]:::attacker --> T["1. Access stolen<br/>late February ⊗"]:::fail
+  T --> K["2. Keys replaced slowly<br/>one old key still works ⊗"]:::fail
+  K --> P["3. Bad release,<br/>old labels moved ⊗"]:::fail
+  P --> U["4. Users' pipelines<br/>lose their secrets ⊗"]:::fail
+  K --> D["5. Bad images<br/>on Docker Hub ⊗"]:::fail
+  D --> U
+  U -.-> W["6. KICS, LiteLLM,<br/>Bitwarden CLI hit ⊗"]:::fail
+  P --> S["7. Locked releases and<br/>pinned commits stay clean"]:::good

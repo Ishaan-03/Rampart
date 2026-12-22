@@ -15,7 +15,7 @@ attack: [T1677, T1195.001, T1528, T1552]
 defend: [D3-TL, D3-UAP, D3-CTS, D3-SWI]
 csf: [GV, ID, PR]
 detours: [your-change-broke-it, no-permission, no-owner]
-cases: [tj-actions-2025, asyncapi-2026, circleci-2023]
+cases: [tj-actions-2025, asyncapi-2026, teampcp-2026, circleci-2023]
 interview:
   question: "How do you secure a GitHub Actions workflow? Give me your top five."
   answer: "First, I look at what triggers it. A workflow that runs a stranger's code must not have secrets. Second, I set the token to read-only and add rights per job. Third, I fix the version of each third-party Action, with a full commit SHA or a workflow lockfile, and let Dependabot propose updates. Fourth, I remove stored cloud keys and use OIDC, limited to this repository and branch. Fifth, I never paste a pull request title or branch name straight into a shell script. A tool such as zizmor finds most of this in a minute, and then I check the risky ones by hand."
@@ -434,4 +434,6 @@ Two different doors, the same room: the pipeline and its keys.
 </Simple>
 
 - [tj-actions (2025)](/cases/tj-actions-2025/): version labels were moved to bad code. Fixing the commit made the attack pass by [s10]. The first theft in the chain used a workflow that ran outside code next to a token [s10].
+- [AsyncAPI (2026)](/cases/asyncapi-2026/): a preview workflow ran outside code next to a robot's token. The fix had been waiting for 58 days.
+- [TeamPCP (2026)](/cases/teampcp-2026/): a security scanner in the pipeline read the secrets around it. A job without secrets has nothing to steal.
 - [CircleCI (2023)](/cases/circleci-2023/): keys stored at the provider had to be replaced by every customer. OIDC leaves no cloud key to store.
