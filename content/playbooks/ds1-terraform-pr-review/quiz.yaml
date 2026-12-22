@@ -1,0 +1,36 @@
+questions:
+  - id: plan-not-code
+    question: "Why do you read the plan and not only the code?"
+    section: "Steps"
+    options:
+      - { text: "The plan shows what will really be added, changed and deleted", correct: true, why: "A small line of code can have a large effect." }
+      - { text: "The plan is shorter", why: "Often it is longer." }
+      - { text: "The code is secret", why: "You are a reviewer, so you may read it." }
+  - id: replace-word
+    question: "The plan says that a database will be replaced. What does it mean?"
+    section: "Steps"
+    options:
+      - { text: "It gets an update", why: "An update is a different action." }
+      - { text: "The old one is deleted, and a new empty one is built", correct: true, why: "Ask for the owner and the backup before anybody runs it." }
+      - { text: "It moves to another server and keeps its data", why: "Terraform does not move the data." }
+  - id: secret-default
+    question: "There is a password in the code. The author deletes the line in a new commit. Is it solved?"
+    section: "Steps"
+    options:
+      - { text: "Yes, the line is gone", why: "The history of Git still has it." }
+      - { text: "Yes, if the pull request was private", why: "All people with access can still read it." }
+      - { text: "No, replace the password, because it may be in the history, the plan and the state", correct: true, why: "Only a new password makes the old copies worthless." }
+  - id: stranger-plan
+    question: "A stranger proposes a change to your public project. What do you avoid?"
+    section: "Before you start"
+    options:
+      - { text: "Reading the code in the browser", why: "Reading is safe." }
+      - { text: "Running a plan with your real cloud access", correct: true, why: "A plan can start programs, and they would have your rights." }
+      - { text: "Asking a question", why: "Questions are welcome." }
+  - id: comment-kind
+    question: "Which comment is the most helpful one?"
+    section: "Steps"
+    options:
+      - { text: "This is insecure!", why: "The author does not know what to do now." }
+      - { text: "Please read the security guideline", why: "Which part, and why?" }
+      - { text: "Must: this opens the database to everybody. Suggestion: allow only the web servers", correct: true, why: "Risk, reason and a way out." }

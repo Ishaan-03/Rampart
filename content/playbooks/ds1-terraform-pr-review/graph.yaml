@@ -1,0 +1,32 @@
+id: ds1-terraform-pr-review
+nodes:
+  - { id: plan, type: step, step: read-plan }
+  - { id: understand, type: decision, label: "Does the plan match the description?" }
+  - { id: ask, type: stop, label: "Ask the author first" }
+  - { id: deletes, type: step, step: find-deletes }
+  - { id: patterns, type: step, step: five-patterns }
+  - { id: scanner, type: step, step: run-scanner }
+  - { id: foreign, type: step, step: foreign-code }
+  - { id: comments, type: step, step: write-comments }
+  - { id: must, type: decision, label: "Any must?" }
+  - { id: changes, type: stop, label: "Ask for changes and offer help" }
+  - { id: same, type: step, step: same-plan }
+  - { id: done, type: done, label: "Approve" }
+edges:
+  - { from: plan, to: understand }
+  - { from: understand, to: ask, when: "no" }
+  - { from: understand, to: deletes, when: "yes" }
+  - { from: deletes, to: patterns }
+  - { from: patterns, to: scanner }
+  - { from: scanner, to: foreign }
+  - { from: foreign, to: comments }
+  - { from: comments, to: must }
+  - { from: must, to: changes, when: "yes" }
+  - { from: must, to: same, when: "no" }
+  - { from: same, to: done }
+drill:
+  wrong_moves:
+    - { at: plan, move: "Read only the changed code lines, because the plan is long", feedback: "The plan shows what really happens. Filter it to the changes, then it is short." }
+    - { at: patterns, move: "Start with names, spaces and order of the lines", feedback: "Tools do that. Look for rights, doors, encryption, logs and secrets." }
+    - { at: scanner, move: "Block the pull request because of 40 old findings", feedback: "They are not from this change. Put them into their own ticket." }
+    - { at: same, move: "Approve the plan from yesterday, although there are new commits", feedback: "The plan changed with them. Read the newest one." }

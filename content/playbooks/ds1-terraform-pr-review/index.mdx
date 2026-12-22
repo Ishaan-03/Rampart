@@ -1,0 +1,345 @@
+---
+code: DS1
+title: "Review a Terraform pull request for security"
+summary: "A colleague changes the cloud with code, and you are the reviewer. Find out in 30 minutes what will really change, look for five risky patterns, and write comments that people like to read."
+trigger: "Somebody asks you to review a pull request with Terraform files."
+difficulty: intern-ready
+timeBox: "30 minutes for a normal change"
+risk: read-only
+tools: [Terraform, Trivy or Checkov, jq]
+access: ["Read access to the repository", "The plan from the pipeline", "Nobody needs cloud administrator rights for a review"]
+role: [devsecops, cloud-security, cloud-platform]
+theme: [misconfiguration, ci-cd]
+concept: [posture.cspm, identity.workload-role, storage.public-access, network.firewall]
+attack: [T1078.004, T1530, T1195.002]
+defend: [D3-UAP, D3-RAPA, D3-NTF]
+csf: [ID, PR]
+detours: [one-hour-deadline, production-or-freeze, conflicting-instructions, no-owner]
+cases: [asyncapi-2026, tj-actions-2025, salesloft-drift-2025]
+interview:
+  question: "How do you review a Terraform pull request for security?"
+  answer: "I read the description first: what should change, and why? Then I read the plan and not only the code, because the plan shows what will really happen. I look for deletions and replacements first, because they can cause an outage or lose data. After that I look for five patterns: rights that are too wide, doors to the internet, missing encryption, logs that get smaller, and secrets in the code. A scanner helps me with the known patterns, but it does not know our purpose, so I read each finding. I also check new modules and providers, because they are code from strangers. My comments say what the risk is and offer a line that fixes it. I block only what is really dangerous, and I say clearly what is only a wish. In the end the plan that runs must be the plan that I read."
+explainBack:
+  prompt: "A colleague says: the scanner is green, so why do you still read the plan? Explain it."
+  reference: "The scanner knows general rules. For example, it sees a storage that is open to everybody. It does not know that this database belongs to payroll and that the test network should never reach it. It also does not know that a new name will delete the old database and build an empty one. The plan shows that. So the scanner finds the known mistakes, and I look if the change makes sense."
+  rubric: ["Says that a scanner knows rules and not the purpose", "Gives an example that a scanner misses", "Mentions deletion or replacement", "Values the scanner as a help"]
+lastVerified: 2026-12-22
+sources:
+  - { id: s1, title: "terraform plan command", url: "https://github.com/hashicorp/web-unified-docs/blob/main/content/terraform/v1.14.x/docs/cli/commands/plan.mdx", publisher: HashiCorp, tier: primary-doc, opened: 2026-12-22, supports: ["saved plan and speculative plan", "effect can differ later"] }
+  - { id: s2, title: "Terraform JSON output format", url: "https://github.com/hashicorp/web-unified-docs/blob/main/content/terraform/v1.14.x/docs/internals/json-format.mdx", publisher: HashiCorp, tier: primary-doc, opened: 2026-12-22, supports: ["list of actions, replace contains delete"] }
+  - { id: s3, title: "Manage sensitive data in your configuration", url: "https://github.com/hashicorp/web-unified-docs/blob/main/content/terraform/v1.14.x/docs/language/manage-sensitive-data/index.mdx", publisher: HashiCorp, tier: primary-doc, opened: 2026-12-22, supports: ["secrets end up in state and plan files"] }
+  - { id: s4, title: "Dependency lock file", url: "https://github.com/hashicorp/web-unified-docs/blob/main/content/terraform/v1.14.x/docs/language/files/dependency-lock.mdx", publisher: HashiCorp, tier: primary-doc, opened: 2026-12-22, supports: ["checksums of providers", "review of changes in the file"] }
+  - { id: s5, title: "Trivy: misconfiguration scanning", url: "https://github.com/aquasecurity/trivy/blob/main/docs/guide/scanner/misconfiguration/index.md", publisher: Aqua Security, tier: primary-doc, opened: 2026-12-22, supports: ["scan of a folder with configuration files"] }
+  - { id: s6, title: "external data source", url: "https://github.com/hashicorp/terraform-provider-external/blob/main/docs/data-sources/external.md", publisher: HashiCorp, tier: primary-doc, opened: 2026-12-22, supports: ["a data source can run a program"] }
+status: published
+---
+
+## The task in plain words
+
+<Simple>
+
+A neighbour wants to rebuild the shared house, and you look at the drawing first. You do not check the colour of the walls. You ask: does somebody remove a wall that holds the roof? Is there a new door to the street? And who gets a key?
+
+</Simple>
+
+**Terraform** describes the cloud in text files. A tool reads them and builds servers, networks and rights. A **pull request** is a proposal for a change. A second person reads it before it becomes real. That is you.
+
+**This playbook starts when** somebody asks you for a review.
+
+## Task card
+
+<Simple>
+
+You read, you ask, you suggest. The pipeline builds.
+
+</Simple>
+
+| | |
+|---|---|
+| For | DevSecOps, cloud security, platform teams |
+| Level | Intern-ready |
+| Time | 30 minutes for a normal change |
+| Risk | Read-only |
+| Tools | Terraform plan, Trivy or Checkov, jq |
+
+## Before you start
+
+<Simple>
+
+Know the purpose before you look for mistakes.
+
+</Simple>
+
+1. **Read the description.** What should be different afterwards? If it is missing, ask for one sentence.
+2. **Which environment?** Test and production need a different level of care.
+3. **Who wrote it?** For a stranger's proposal in a public project, do not run a plan with real access. A plan can start programs on your machine, for example through an `external` data source [s6].
+4. **Is there a plan from the pipeline?** You need it. The code alone is not enough.
+
+## The map
+
+<Simple>
+
+Purpose, plan, deletions, five patterns, strangers' code, kind comments.
+
+</Simple>
+
+<Diagram name="map" title="Decision map" />
+
+## Steps
+
+<Simple>
+
+Read what will happen, and not only what is written.
+
+</Simple>
+
+### Understand the change
+
+<Step id="read-plan" title="1. Read the plan" time="10 min">
+
+**Do:** open the plan from the pipeline. If you have it as a file, make it short.
+
+<Evidence caption="Terraform and jq. Reads a saved plan and lists only what changes">
+
+```bash
+terraform show -json tfplan > plan.json
+jq -r '.resource_changes[] | select(.change.actions != ["no-op"])
+  | "\(.change.actions | join("+"))\t\(.address)"' plan.json | sort
+rm plan.json
+```
+
+</Evidence>
+
+**Why you delete the file:** plan files can hold secrets as readable text [s3]. Do not attach them to a ticket.
+
+**Compare with the description.** Three changes promised and eleven in the plan? Ask.
+
+**Check:** you can say in one sentence what will be different.
+
+</Step>
+
+<Step id="find-deletes" title="2. Look for deletions first" time="5 min">
+
+**Do:** filter for everything that will be deleted.
+
+<Evidence caption="jq. A replacement also contains a deletion">
+
+```bash
+terraform show -json tfplan | jq -r '.resource_changes[]
+  | select(.change.actions | index("delete"))
+  | "\(.change.actions | join("+"))\t\(.type)\t\(.name)"'
+```
+
+</Evidence>
+
+**Watch the word "replace".** Terraform deletes the old thing and builds a new one. In the data this is "delete" together with "create" [s2]. A new name for a database can mean an empty database.
+
+**Check:** for each deletion of a database, a storage or a key, a human has said "yes, I want this" and knows where the backup is.
+
+</Step>
+
+### Look for risk
+
+<Step id="five-patterns" title="3. Five risky patterns" time="10 min">
+
+**Do:** read the changed lines with these five questions.
+
+| Question | What it looks like | Better |
+|---|---|---|
+| Too many rights? | `Action = "*"`, `AdministratorAccess` | Exact actions, exact resources |
+| New door to the street? | `0.0.0.0/0`, `publicly_accessible = true` | A known network, or a service in front |
+| Is data readable? | Encryption off, old key removed | Encryption on, key with an owner |
+| Fewer eyes? | Logs shortened, a detector removed | Keep it, or explain why |
+| A secret in the text? | A password as a default value | Read it from the secret store |
+
+**About secrets:** a password in the code ends up in the state file and in the plan too [s3]. So deleting the line later does not help. Then start [the leaked key playbook](/playbooks/cs3-leaked-access-key/) or [the scan for old leaks](/playbooks/ds2-secret-scanning/).
+
+**Look at the small lines too.** The most dangerous change of the year can be one line in a file with the name `network.tf`.
+
+**Check:** you have an answer for all five questions, even if the answer is "not touched".
+
+</Step>
+
+<Step id="run-scanner" title="4. Let a scanner look too" time="5 min">
+
+**Do:** use the result from the pipeline, or start the scanner on your copy. Trivy looks for known mistakes in a folder of configuration files [s5].
+
+<Evidence caption="Trivy or Checkov, both free. They only read files">
+
+```bash
+trivy config --severity HIGH,CRITICAL ./infra
+checkov --directory ./infra --compact
+```
+
+</Evidence>
+
+**Judge each finding.** Is it new in this pull request, or was it there before? Old findings go into their own ticket. Do not make your colleague pay for them.
+
+**An exception in the code?** It needs a reason and a date. Trivy can read an end date in the comment, for example `#trivy:ignore:<rule>:exp:2027-01-31`. An exception without a reason is a question for the author.
+
+**Check:** each new high finding is fixed or explained.
+
+</Step>
+
+<Step id="foreign-code" title="5. Code from strangers" time="5 min">
+
+**Do:** look for new modules and providers. They are programs that run with your rights.
+
+**Three questions:**
+
+1. Who publishes it? Is it the maker of the cloud, or somebody unknown?
+2. Is the version fixed? A module from Git should point to a commit ID and not to a branch.
+3. Did the file `.terraform.lock.hcl` change? It holds the versions and checksums of the providers. A change belongs into the review [s4].
+
+**Check:** each new source is known and fixed.
+
+</Step>
+
+### Answer
+
+<Step id="write-comments" title="6. Write comments that help" time="10 min">
+
+**Do:** sort your comments into three kinds, and write the kind in front.
+
+- **Must:** dangerous. I cannot approve it like this.
+- **Should:** better now, or in a ticket with a date.
+- **Idea:** a wish. You decide.
+
+**A good comment has three parts:** risk, reason, suggestion.
+
+<Evidence caption="Example of a comment (fictional)">
+
+```text
+Must: this rule opens port 5432 to the whole internet.
+The customer database would then be one weak password away from everybody.
+Suggestion: allow only the security group of the web servers:
+  source_security_group_id = aws_security_group.web.id
+Do you need access from outside for another reason? Then let us talk.
+```
+
+</Evidence>
+
+**Say what is good.** One honest sentence costs nothing.
+
+**Check:** the author knows exactly what is needed for your approval.
+
+</Step>
+
+<Step id="same-plan" title="7. Is the plan still the same?" time="5 min">
+
+**Do:** before you approve, look at the newest plan. New commits change the plan.
+
+**Why:** the plan in a pull request is a forecast. Other changes in the meantime can lead to a different result [s1]. Good pipelines save the plan as a file and apply exactly this file. Then nothing new can slip in.
+
+**After the merge:** look if the run was green, and if the thing works.
+
+**Check:** you approved the newest version, and the pipeline runs what you read.
+
+</Step>
+
+## Branches
+
+<Simple>
+
+Data and doors get a second look. Colours do not.
+
+</Simple>
+
+- **Does the plan delete data?**
+  - *Yes:* ask the owner of the data, and check the backup.
+  - *No:* go on.
+- **Did you find a "must"?**
+  - *Yes:* ask for a change, and offer help.
+  - *No:* approve, and leave ideas as ideas.
+- **Is somebody in a hurry?**
+  - *Yes:* check only steps 1, 2 and 3 now. Agree on a date for the rest, in writing.
+  - *No:* finish the list.
+
+## Stop and escalate if
+
+<Simple>
+
+If you do not understand it, do not sign it.
+
+</Simple>
+
+- You do not understand what a change does, and the author cannot explain it.
+- The change gives somebody administrator rights or weakens the logs.
+- The change touches the pipeline itself or the place of the state file.
+- There is a real secret in the code.
+- Somebody asks you to approve without reading.
+
+## Done means
+
+<Simple>
+
+You would explain this change to your manager without fear.
+
+</Simple>
+
+- [ ] The plan was read, in its newest version.
+- [ ] Each deletion is wanted and has a backup.
+- [ ] All five questions have an answer.
+- [ ] New modules and providers are known and fixed.
+- [ ] Each "must" is solved, each "should" has a ticket.
+- [ ] The run after the merge was green.
+
+## Deliverable
+
+<Simple>
+
+A short review comment that a person can read in one minute.
+
+</Simple>
+
+**Template**
+
+```text
+What changes:  <one sentence from the plan>
+Deletes:       <nothing, or: what, and who agreed>
+Rights / doors / encryption / logs / secrets: <ok or comment, for each>
+New modules:   <none, or: source and fixed version>
+Must:          <list or none>
+Should:        <list with tickets>
+Decision:      <approved / changes needed>, plan from <commit>
+```
+
+**Filled-in example (fictional)**
+
+```text
+What changes:  A new queue and a role for the mail service (4 added, 1 changed).
+Deletes:       nothing
+Rights:        Must: the role may use all queues. Please limit it to mail-prod.
+Doors:         ok. Encryption: ok. Logs: not touched. Secrets: none
+New modules:   none
+Must:          1 (see above)
+Should:        A tag with the owner, ticket SHOP-88
+Decision:      changes needed, plan from commit 4f2a91c
+```
+
+## Common mistakes
+
+<Simple>
+
+A review is a conversation and not an exam.
+
+</Simple>
+
+- **Reading the code only.** The surprise is in the plan.
+- **Twenty comments about style,** and the open door stays unseen.
+- **Approving because the author is senior.** Senior people get tired too.
+- **Approving first, and looking later.**
+- **Running a stranger's code** with your own cloud access, just to see the plan.
+- **Saying "this is wrong"** without saying why and what would be right.
+
+## Real breaches where this would have helped
+
+<Simple>
+
+One line in a configuration can be enough. A second pair of eyes is cheap.
+
+</Simple>
+
+- [AsyncAPI (2026)](/cases/asyncapi-2026/): a risky setting in a build file opened the way to the release keys. A fix was proposed weeks before, and it was not merged.
+- [tj-actions (2025)](/cases/tj-actions-2025/): thousands of projects used code from a stranger through a label that could move. Fixed versions stop this.
+- [Salesloft Drift (2025)](/cases/salesloft-drift-2025/): the attacker found cloud keys in text. A review is the best moment to keep them out.

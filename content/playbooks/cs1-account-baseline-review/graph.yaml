@@ -1,0 +1,30 @@
+id: cs1-account-baseline-review
+nodes:
+  - { id: root, type: step, step: root-user }
+  - { id: people, type: step, step: people-keys }
+  - { id: logs, type: step, step: logs-running }
+  - { id: doors, type: step, step: open-doors }
+  - { id: alarms, type: step, step: alarms-read }
+  - { id: attack, type: decision, label: "Any signs of an attack?" }
+  - { id: escalate, type: stop, label: "Stop the review. Call the person on call" }
+  - { id: three, type: step, step: three-first }
+  - { id: many, type: decision, label: "More accounts?" }
+  - { id: scale, type: stop, label: "Use Security Hub for the rest" }
+  - { id: done, type: done }
+edges:
+  - { from: root, to: people }
+  - { from: people, to: logs }
+  - { from: logs, to: doors }
+  - { from: doors, to: alarms }
+  - { from: alarms, to: attack }
+  - { from: attack, to: escalate, when: "yes" }
+  - { from: attack, to: three, when: "no" }
+  - { from: three, to: many }
+  - { from: many, to: scale, when: "yes" }
+  - { from: many, to: done, when: "no" }
+drill:
+  wrong_moves:
+    - { at: root, move: "Log in as the root user to look around", feedback: "Use a reading role. A login of the root user should be a rare event that rings an alarm." }
+    - { at: doors, move: "Delete the open firewall rule right away", feedback: "You are here to read. Perhaps a partner needs it tonight. Put it on the list and call the owner." }
+    - { at: alarms, move: "Note that GuardDuty is on, and go home", feedback: "On is not enough. Ask who read the last finding." }
+    - { at: three, move: "Send the full export of the scanner to the owner", feedback: "Nobody reads 200 lines. Name three things, with owner and date." }

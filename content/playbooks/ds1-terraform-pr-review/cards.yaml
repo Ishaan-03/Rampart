@@ -1,0 +1,7 @@
+cards:
+  - { id: five-questions, front: "Which five questions do you ask for each change?", back: "Rights, doors, encryption, logs, secrets.", section: "Steps" }
+  - { id: replace-delete, front: "What is hidden in the word replace?", back: "A deletion.", section: "Steps" }
+  - { id: plan-secret, front: "Why do you not attach a plan file to a ticket?", back: "It can hold secrets as readable text.", section: "Steps" }
+  - { id: lock-file, front: "What does .terraform.lock.hcl hold?", back: "Versions and checksums of the providers.", section: "Steps" }
+  - { id: three-kinds, front: "Which three kinds of comments are there?", back: "Must, should, idea (Rampart practice).", section: "Steps" }
+  - { id: newest-plan, front: "Which plan do you approve?", back: "The newest one, and the pipeline should run exactly this one.", section: "Steps" }

@@ -1,0 +1,371 @@
+---
+code: CS1
+title: "Review the security baseline of an AWS account on day one"
+summary: "You are new, and somebody gives you an AWS account. In half a day, find out if the most important locks are closed: root user, logins, logs, public doors and alarms. Read only, and end with a short list that people act on."
+trigger: "A new job, a new client, a takeover or a yearly check. Somebody asks: is this account safe?"
+difficulty: intern-ready
+timeBox: "Half a day per account"
+risk: read-only
+tools: [AWS CLI, AWS Security Hub, IAM credential report]
+access: ["A role with the AWS managed policy SecurityAudit or ViewOnlyAccess", "The name of the account owner", "For a client: written permission and scope"]
+role: [cloud-security, consulting, cloud-platform]
+theme: [misconfiguration, identity]
+concept: [posture.cspm, logging.audit-trail, identity.mfa, detect.threat]
+attack: [T1078.004, T1685.002, T1530]
+defend: [D3-MFA, D3-CRO, D3-NTF]
+csf: [GV, ID, PR, DE]
+detours: [client-environment, no-permission, many-accounts, no-owner, one-hour-deadline]
+cases: [snowflake-customers-2024, circleci-2023, teampcp-2026]
+interview:
+  question: "You get read access to an AWS account that you have never seen. What do you check first, and why in this order?"
+  answer: "I start with the things that make all other controls worthless. First the root user: does it have MFA, and does it have access keys, which it should not? Second, the people and keys: who can log in without a second factor, and which old keys still work? Third, the logs: is there a CloudTrail trail for all regions, and is it really writing? Without logs I cannot answer any question after an attack. Fourth, open doors: public buckets and remote access that is open to the whole internet. Fifth, alarms: is GuardDuty on, and does somebody read the findings? I change nothing. At the end I give the owner three things to fix this week, and a longer list for later. A list of 200 findings without an order helps nobody."
+explainBack:
+  prompt: "The owner of the account asks: why do you look at logs before you look at the servers? Explain it."
+  reference: "Imagine a shop with a camera. If a window is open, we can close it today. But if the camera was off, we will never know who already came in. Logs are the camera of the account. They must run before something happens, because nobody can switch them on for yesterday. That is why I check them on the first morning, and the servers after that."
+  rubric: ["Uses a picture that a non-technical person knows", "Says that logs cannot be created later", "Explains the order", "Does not blame the owner"]
+lastVerified: 2026-12-22
+sources:
+  - { id: s1, title: "CIS AWS Foundations Benchmark in Security Hub", url: "https://docs.aws.amazon.com/securityhub/latest/userguide/cis-aws-foundations-benchmark.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["list of checks in version 5.0.0"] }
+  - { id: s2, title: "Root user best practices for your AWS account", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/root-user-best-practices.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["MFA, no access keys, group address"] }
+  - { id: s3, title: "Generate credential reports for your AWS account", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_getting-report.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["what the report shows and what is missing"] }
+  - { id: s4, title: "Security best practices in AWS CloudTrail", url: "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/best-practices-security.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["trail for all regions", "separate bucket", "proof that logs are unchanged"] }
+  - { id: s5, title: "Blocking public access to your Amazon S3 storage", url: "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["block for the whole account"] }
+  - { id: s6, title: "Update the alternate contacts for your AWS account", url: "https://docs.aws.amazon.com/accounts/latest/reference/manage-acct-update-contact-alternate.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["security contact"] }
+status: published
+---
+
+## The task in plain words
+
+<Simple>
+
+You get the keys to a house that you have never seen. Before you paint the walls, you walk around once. Is the front door locked? Who else has a key? Does the camera work? Are windows open? Then you tell the owner the three most urgent things.
+
+</Simple>
+
+A **baseline** is the minimum that each account should have. There is a public list for AWS: the CIS AWS Foundations Benchmark. AWS Security Hub can check version 5.0.0 of it [s1]. This playbook takes the part that you can check by hand in half a day.
+
+**This playbook starts when** somebody asks if an account is safe, or when you take one over.
+
+## Task card
+
+<Simple>
+
+You walk around and take notes. You do not repair anything today.
+
+</Simple>
+
+| | |
+|---|---|
+| For | Cloud security, consulting, platform teams |
+| Level | Intern-ready |
+| Time | Half a day per account |
+| Risk | Read-only |
+| Tools | AWS CLI, Security Hub, IAM credential report |
+
+## Before you start
+
+<Simple>
+
+Ask for permission first, and for read access only.
+
+</Simple>
+
+1. **Do you have permission in writing?** For a client you need the account number, the dates and the scope on paper.
+2. **Do you have a reading role only?** If you get administrator rights, ask for less. It protects you too.
+3. **Who owns the account,** and who decides about changes?
+4. **What is it for?** A test account and an account with patient data need different answers.
+
+<Evidence caption="AWS CLI, read-only. Am I in the right account?">
+
+```bash
+aws sts get-caller-identity
+aws account get-contact-information
+aws ec2 describe-regions --query 'Regions[].RegionName' --output text
+```
+
+</Evidence>
+
+## The map
+
+<Simple>
+
+Main key, other keys, camera, windows, alarm. Then three sentences for the owner.
+
+</Simple>
+
+<Diagram name="map" title="Decision map" />
+
+## Steps
+
+<Simple>
+
+Start with the things that would make all other locks useless.
+
+</Simple>
+
+### Identity
+
+<Step id="root-user" title="1. The root user" time="15 min">
+
+**Do:** the root user can do everything in the account. Check that it has a second factor and no access keys. AWS advises both [s2].
+
+<Evidence caption="AWS CLI, read-only">
+
+```bash
+aws iam get-account-summary \
+  --query 'SummaryMap.{RootMFA:AccountMFAEnabled, RootKeys:AccountAccessKeysPresent, Users:Users}'
+aws account get-alternate-contact --alternate-contact-type SECURITY
+```
+
+</Evidence>
+
+**How to read it:** `RootMFA` should be 1. `RootKeys` should be 0. If the account belongs to an organisation, the login of the root user may be removed completely. Then 0 for MFA is fine. Ask.
+
+**Ask the owner:** which mailbox does the root user have? It should be a group address, so that a message arrives during holidays too [s2]. The same is true for the security contact [s6].
+
+**Check:** two numbers and one mailbox are in your notes.
+
+</Step>
+
+<Step id="people-keys" title="2. People and old keys" time="45 min">
+
+**Do:** get the credential report. It lists all IAM users, with password, second factor and keys.
+
+<Evidence caption="AWS CLI, read-only. The first command only creates the report">
+
+```bash
+aws iam generate-credential-report
+aws iam get-credential-report --query Content --output text | base64 -d > report.csv
+# Login with a password, but without a second factor:
+awk -F, 'NR==1{for(i=1;i<=NF;i++)c[$i]=i} NR>1 && $c["password_enabled"]=="true" && $c["mfa_active"]=="false"{print $1}' report.csv
+# Active keys, with the date of the last change and the last use:
+awk -F, 'NR==1{for(i=1;i<=NF;i++)c[$i]=i} NR>1 && $c["access_key_1_active"]=="true"{print $1,$c["access_key_1_last_rotated"],$c["access_key_1_last_used_date"]}' report.csv
+```
+
+</Evidence>
+
+**Compare with the benchmark** [s1]:
+
+- Each user with a password has a second factor.
+- Keys are not older than 90 days.
+- Logins and keys that nobody used for 45 days are removed.
+
+**Two gaps:** the report shows only the first two keys of a user. It does not show special passwords, for example for code repositories [s3].
+
+**Then count the administrators.** Who has the policy `AdministratorAccess`?
+
+```bash
+aws iam list-entities-for-policy --policy-arn arn:aws:iam::aws:policy/AdministratorAccess
+```
+
+**Check:** you have three lists: no second factor, old keys, administrators.
+
+</Step>
+
+### Evidence
+
+<Step id="logs-running" title="3. Do the logs run?" time="30 min">
+
+**Do:** find a trail that covers all regions, and check that it is writing right now.
+
+<Evidence caption="AWS CLI, read-only">
+
+```bash
+aws cloudtrail describe-trails \
+  --query 'trailList[].{Name:Name,AllRegions:IsMultiRegionTrail,Org:IsOrganizationTrail,Proof:LogFileValidationEnabled,Bucket:S3BucketName}'
+aws cloudtrail get-trail-status --name main-trail \
+  --query '{Logging:IsLogging,Last:LatestDeliveryTime,Error:LatestDeliveryError}'
+```
+
+</Evidence>
+
+**Good looks like this** [s4]: one trail for all regions, proof against changes switched on, and the logs in a separate bucket that few people can reach.
+
+**A trap:** a trail can exist and be stopped. That is why the second command matters.
+
+**Check:** the last delivery is less than one hour old (Rampart practice).
+
+</Step>
+
+### Open doors
+
+<Step id="open-doors" title="4. Doors to the internet" time="45 min">
+
+**Do:** look for three doors: storage, remote access and databases.
+
+<Evidence caption="AWS CLI, read-only. Repeat the last two commands for each region in use">
+
+```bash
+aws s3control get-public-access-block --account-id 111122223333
+aws ec2 describe-security-groups --region eu-west-3 \
+  --filters Name=ip-permission.cidr,Values=0.0.0.0/0 \
+  --query 'SecurityGroups[].{Id:GroupId,Name:GroupName,Ports:IpPermissions[].[FromPort,ToPort]}'
+aws rds describe-db-instances --region eu-west-3 \
+  --query 'DBInstances[?PubliclyAccessible==`true`].[DBInstanceIdentifier,Engine]' --output table
+```
+
+</Evidence>
+
+**How to read it:** port 443 of a website may be open. The ports 22 and 3389 for remote access should not be open to everybody. The benchmark checks these, and public databases too [s1].
+
+**For storage,** the block should be on for the whole account [s5]. If you find an open bucket, go to [the public bucket playbook](/playbooks/cs4-public-storage-bucket/).
+
+**Check:** each open door has a reason, or it is on your list.
+
+</Step>
+
+### Alarms
+
+<Step id="alarms-read" title="5. Does somebody hear the alarm?" time="30 min">
+
+**Do:** check if detection is on, and if somebody reads it.
+
+<Evidence caption="AWS CLI, read-only. Per region">
+
+```bash
+aws guardduty list-detectors --region eu-west-3
+aws guardduty list-findings --region eu-west-3 --detector-id "$DET" \
+  --finding-criteria '{"Criterion":{"severity":{"Gte":7},"service.archived":{"Eq":["false"]}}}'
+aws accessanalyzer list-analyzers --region eu-west-3 --query 'analyzers[].[name,type,status]'
+```
+
+</Evidence>
+
+**The more important question is for a human:** who looked at the last finding, and when? An alarm that rings in an empty room is not an alarm.
+
+**Old high findings are open?** Stop the review. Start [the triage playbook](/playbooks/cs2-triage-threat-finding/).
+
+**Check:** you know the name of the person who reads the findings.
+
+</Step>
+
+### Tell people
+
+<Step id="three-first" title="6. Three things first" time="1 hour">
+
+**Do:** sort your notes by two questions. How bad would it be? How easy is the fix?
+
+**The order that Rampart uses (Rampart practice):**
+
+1. Signs of an attack. Today, by phone.
+2. Root user without a second factor, or with keys.
+3. Logs are off or incomplete.
+4. Doors that are open to the internet without a reason.
+5. Administrators without a second factor.
+6. Old keys and all the rest.
+
+**Write for the owner,** not for yourself. One sentence for the risk, one for the fix, one for the effort.
+
+**Check:** the owner can repeat the three things without looking at the paper.
+
+</Step>
+
+## Branches
+
+<Simple>
+
+If you find a burglar, stop counting windows.
+
+</Simple>
+
+- **Are there signs of an attack?**
+  - *Yes:* stop, and call the person on call.
+  - *No:* go on.
+- **Do you have more than one account?**
+  - *Yes:* do one by hand. Then use Security Hub for the rest and compare.
+  - *No:* finish the list.
+- **Does the owner want you to fix it at once?**
+  - *Yes:* agree on a new task with change rights. Do not mix it with the review.
+  - *No:* agree on a date for the next look.
+
+## Stop and escalate if
+
+<Simple>
+
+Some things cannot wait for your report.
+
+</Simple>
+
+- The root user was used in the last days, and nobody knows why.
+- The root user has access keys that were used recently.
+- Somebody stopped the logs.
+- A high finding is older than a day, and nobody looked at it.
+- You can see data that you should not see, for example of another client.
+
+## Done means
+
+<Simple>
+
+The owner knows what to do on Monday morning.
+
+</Simple>
+
+- [ ] Root user, people, logs, doors and alarms are checked in all regions in use.
+- [ ] Each point says: fine, not fine or not checked, with the reason.
+- [ ] The first three things have an owner and a date.
+- [ ] The file with user names is deleted or stored safely.
+- [ ] Your access is removed, if you were a guest.
+
+## Deliverable
+
+<Simple>
+
+One page on top, the details behind it.
+
+</Simple>
+
+**Template**
+
+```text
+Account:       <name, number>, purpose, owner
+Reviewed:      <date>, by <role>, read-only
+In one line:   <the most honest sentence that you can write>
+First three:   1. <risk> -> <fix>, effort <hours>, owner, date
+               2. ...
+               3. ...
+Fine already:  <2 to 4 points>
+Not checked:   <what and why>
+Details:       <table: check, result, evidence>
+```
+
+**Filled-in example (fictional)**
+
+```text
+Account:       shop-prod, 111122223333, web shop, platform team
+Reviewed:      2026-12-22, cloud security intern, read-only
+In one line:   The doors are mostly closed, but nobody would notice a burglar.
+First three:   1. The log trail covers 1 region -> cover all regions, 1 hour, platform, 2026-12-23
+               2. 2 administrators have no second factor -> switch it on, 30 min, both, today
+               3. Port 22 is open to everybody on 1 server -> remove the rule, 1 hour, shop team, 2027-01-05
+Fine already:  Root user has a second factor and no keys. Public storage is blocked.
+Not checked:   Content of the databases. Not in scope.
+Details:       see table
+```
+
+## Common mistakes
+
+<Simple>
+
+A long list is easy. A short list is work.
+
+</Simple>
+
+- **Handing over 200 findings** from a tool without an order.
+- **Asking only the tool.** The owner knows why the strange account exists. Ask before you write.
+- **Checking one region.** Attackers like the regions that you never open.
+- **Believing a green tile.** Ask when the last log file arrived.
+- **Fixing on the way.** Then nobody can say what the state was, and you may break something.
+- **Forgetting the good points.** People listen better if you saw their work too.
+- **Keeping the report file.** It lists all users and old keys. It is a present for a thief.
+
+## Real breaches where this would have helped
+
+<Simple>
+
+Big incidents often start with small, boring gaps that a walk around the house would show.
+
+</Simple>
+
+- [Snowflake customers (2024)](/cases/snowflake-customers-2024/): logins without a second factor, and passwords that were years old. Step 2 looks for exactly this.
+- [CircleCI (2023)](/cases/circleci-2023/): customers had to know quickly which keys they had and where these were used. A list from a quiet day helps on the bad day.
+- [TeamPCP (2026)](/cases/teampcp-2026/): a token that survived a clean-up may have kept the door open. A complete list of keys makes the next clean-up complete.

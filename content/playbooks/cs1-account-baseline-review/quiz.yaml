@@ -1,0 +1,36 @@
+questions:
+  - id: why-logs-early
+    question: "Why do you check the logs on the first morning?"
+    section: "Steps"
+    options:
+      - { text: "Nobody can switch them on for the past", correct: true, why: "Each day without logs is a day that you can never investigate." }
+      - { text: "They are the cheapest check", why: "Cost is not the reason." }
+      - { text: "They fix open doors", why: "Logs only show what happened." }
+  - id: root-keys
+    question: "The number for access keys of the root user is 1. What does it mean?"
+    section: "Steps"
+    options:
+      - { text: "Everything is fine", why: "For keys, 0 is the good number." }
+      - { text: "The root user has an access key, and it should have none", correct: true, why: "This key can do everything, and AWS advises against it." }
+      - { text: "One user is an administrator", why: "This number is only about the root user." }
+  - id: trail-exists
+    question: "A trail for all regions exists. What do you check next?"
+    section: "Steps"
+    options:
+      - { text: "The colour of the status in the console", why: "Look at the facts behind it." }
+      - { text: "Nothing, it exists", why: "A trail can be stopped." }
+      - { text: "If it is running, and when the last file arrived", correct: true, why: "Only a running trail helps you later." }
+  - id: fix-at-once
+    question: "During the review you see port 22 open to the whole internet. What do you do?"
+    section: "Branches"
+    options:
+      - { text: "Close it at once with your own rights", why: "You should have reading rights only, and somebody may depend on it." }
+      - { text: "Note it, tell the owner today and agree on a date", correct: true, why: "The review stays read-only, and the door still closes quickly." }
+      - { text: "Write it on page 14 of the report", why: "Then it stays open for weeks." }
+  - id: best-report
+    question: "Which report helps the owner most?"
+    section: "Deliverable"
+    options:
+      - { text: "Three first steps, with risk, effort, owner and date", correct: true, why: "This can start on Monday." }
+      - { text: "All 200 findings, sorted by name", why: "Nobody knows where to begin." }
+      - { text: "One sentence: the account is safe", why: "You cannot promise this, and nobody can check it." }
