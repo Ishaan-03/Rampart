@@ -77,10 +77,10 @@ One short entry per decision: context, choice, reason.
 - Choice: push to `$GITHUB_REF_NAME`.
 - Reason: works before and after the owner renames the default branch. A run started by hand on another branch cannot change the live site.
 
-## 2026-12-22: Three major updates are held back
-- Context: Dependabot proposed TypeScript 7, `ts-fsrs` 6 and `@types/node` 26.
-- Choice: ignore major versions of these three. Minor and patch updates still arrive.
-- Reason: `eslint-config-next` does not accept TypeScript 7 yet, `ts-fsrs` 6 needs Node 24, and the types should match the Node 22 that CI uses.
+## 2026-12-22: Four major updates are held back
+- Context: Dependabot proposed TypeScript 7, `ts-fsrs` 6, `@types/node` 26 and ESLint 10.
+- Choice: ignore major versions of these four. Minor and patch updates still arrive.
+- Reason: `eslint-config-next` does not accept TypeScript 7 yet, `ts-fsrs` 6 needs Node 24, and the types should match the Node 22 that CI uses. Two plugins inside `eslint-config-next` do not list ESLint 10 as supported yet.
 
 ## 2026-12-22: An unchecked cloud name is shown as unchecked
 - Context: `learn.microsoft.com` was not reachable while the equivalents table was written. Most Azure pages could be read in Microsoft's public docs repositories, some could not.
