@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+# Each checkout names the branch. Without that, a run that waited or took long works on the version from when it was started.
 concurrency:
   group: publish
   cancel-in-progress: false
@@ -17,6 +18,7 @@ jobs:
       issues: write # list pages that use retired techniques
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 # zizmor: ignore[artipacked] this job pushes the commit
+        with: { ref: "${{ github.ref }}" }
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 22 }
       - run: npm ci
@@ -39,4 +41,4 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data automation/state
           git commit -m "Monthly ATT&CK and D3FEND check"
-          git push origin "HEAD:$GITHUB_REF_NAME"
+          scripts/push.sh "$GITHUB_REF_NAME"

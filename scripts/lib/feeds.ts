@@ -32,8 +32,25 @@ export function canonicalUrl(raw: string): string | undefined {
   }
 }
 
-/** Reads RSS 2.0, RSS 1.0 and Atom. Items without a title, a web link or a real date are dropped. */
+/** Long enough for a whole security notice. The inbox keeps less of the items that nobody will write about. */
+const MAX_TEXT = 6000;
+/** Reads JSON Feed. Kubernetes publishes the full text of each notice only there. */
+function parseJsonFeed(body: string, source: FeedSource): FeedItem[] {
+  const { items = [] } = JSON.parse(body) as { items?: Record<string, unknown>[] };
+  return items.flatMap((e) => {
+    const url = canonicalUrl(plain(textOf(e.url)));
+    const title = plain(textOf(e.title ?? e.id));
+    const date = new Date(textOf(e.date_published));
+    if (!url || !title || Number.isNaN(date.getTime())) return [];
+    // This field is text and not HTML. Cleaning it like HTML would eat "versions < 1.2 and > 1.0".
+    const text = [e.summary, e.content_text].map(textOf).filter(Boolean).join(". ").replace(/\s+/g, " ").slice(0, MAX_TEXT);
+    return [{ source: source.id, tier: source.tier, title, url, published: date.toISOString(), text, cves: findCves(`${title} ${text}`) }];
+  });
+}
+
+/** Reads RSS 2.0, RSS 1.0, Atom and JSON Feed. Items without a title, a web link or a real date are dropped. */
 export function parseFeed(body: string, source: FeedSource): FeedItem[] {
+  if (source.type === "json") return parseJsonFeed(body, source);
   type Entry = Record<string, unknown> & { link?: string | Record<string, unknown> | (string | Record<string, unknown>)[] };
   const doc = xml.parse(body) as { rss?: { channel?: { item?: Entry | Entry[] } }; "rdf:RDF"?: { item?: Entry | Entry[] }; feed?: { entry?: Entry | Entry[] } };
   const entries = [...list(doc.rss?.channel?.item), ...list(doc["rdf:RDF"]?.item), ...list(doc.feed?.entry)];
@@ -46,7 +63,7 @@ export function parseFeed(body: string, source: FeedSource): FeedItem[] {
     const title = plain(textOf(e.title));
     const date = new Date(textOf(e.pubDate ?? e["dc:date"] ?? e.published ?? e.updated));
     if (!url || !title || Number.isNaN(date.getTime())) continue;
-    const text = plain(textOf(e["content:encoded"] ?? e.description ?? e.summary ?? e.content)).slice(0, 1500);
+    const text = plain(textOf(e["content:encoded"] ?? e.description ?? e.summary ?? e.content)).slice(0, MAX_TEXT);
     out.push({ source: source.id, tier: source.tier, title, url, published: date.toISOString(), text, cves: findCves(`${title} ${text}`) });
   }
   return out;

@@ -16,6 +16,13 @@ describe("parseFeed", () => {
   });
   it("reads a feed with a single Atom entry", () =>
     expect(parseFeed(`<feed><entry><title>One</title><link rel="self" href="https://x.gov/self"/><link href="https://x.gov/one"/><updated>2026-03-03T10:00:00Z</updated></entry></feed>`, source)[0]?.url).toBe("https://x.gov/one"));
+  it("reads JSON Feed with the full notice", () => {
+    const body = JSON.stringify({ items: [
+      { id: "CVE-2026-1234", url: "https://github.com/a/b/issues/1", summary: "Short", content_text: "Affected: < 1.2.3\nFixed: > 1.2.2", date_published: "2026-12-19T00:01:09Z" },
+      { id: "no link", date_published: "2026-12-19T00:01:09Z" },
+    ] });
+    expect(parseFeed(body, { ...source, type: "json" })).toMatchObject([{ title: "CVE-2026-1234", url: "https://github.com/a/b/issues/1", text: "Short. Affected: < 1.2.3 Fixed: > 1.2.2", cves: ["CVE-2026-1234"] }]);
+  });
   it("does not expand entities declared by the feed", () =>
     expect(parseFeed(`<!DOCTYPE r [<!ENTITY a "boom">]><rss><channel><item><title>T &a;</title><link>https://x.gov/a</link><pubDate>2026-03-03</pubDate></item></channel></rss>`, source)[0]?.title).not.toContain("boom"));
   it("drops script content", () => expect(plain("a<script>evil()</script>b")).toBe("a b"));

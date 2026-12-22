@@ -23,6 +23,9 @@ runs:
         github_token: ${{ inputs.github-token }}
         claude_args: ${{ steps.setup.outputs.writer }}
         prompt: Read automation/prompts/writer.md and do that job.
+    - if: steps.writer.outcome != 'skipped'
+      shell: bash
+      run: npx tsx scripts/refusals.ts "$RUNNER_TEMP/claude-execution-output.json"
     - id: check
       if: steps.writer.outcome == 'success'
       shell: bash
@@ -48,6 +51,22 @@ runs:
         github_token: ${{ inputs.github-token }}
         claude_args: ${{ steps.setup.outputs.reviewer }}
         prompt: Read automation/prompts/reviewer.md and do that job.
+    - id: written
+      if: steps.reviewer.outcome == 'success'
+      shell: bash
+      run: |
+        npx tsx scripts/refusals.ts "$RUNNER_TEMP/claude-execution-output.json"
+        echo "yes=$([ -f automation/state/review.json ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+    # A review that nobody wrote down is not a review. One more session is cheaper than a wasted fix round.
+    - id: again
+      if: steps.written.outputs.yes == 'false'
+      continue-on-error: true
+      uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
+      with:
+        claude_code_oauth_token: ${{ inputs.token }}
+        github_token: ${{ inputs.github-token }}
+        claude_args: ${{ steps.setup.outputs.reviewer }}
+        prompt: Read automation/prompts/reviewer.md and do that job. An earlier session ended without the file automation/state/review.json, so its work is lost. Write that file with the Write tool as soon as you have checked the first claims, and update it at the end.
     - id: gate
       shell: bash
       env:
@@ -59,8 +78,8 @@ runs:
           printf 'finished=false\npass=false\nwhy=the writer stopped early\n' >> "$GITHUB_OUTPUT"
         elif [ "$CHECK" != true ]; then
           printf 'finished=true\npass=false\nwhy=the validator or the build failed\n' >> "$GITHUB_OUTPUT"
-        elif [ "$REVIEWER" != success ]; then
-          printf 'finished=false\npass=false\nwhy=the reviewer stopped early\n' >> "$GITHUB_OUTPUT"
+        elif [ "$REVIEWER" != success ] || [ ! -f automation/state/review.json ]; then
+          printf 'finished=false\npass=false\nwhy=the reviewer stopped early or left no review\n' >> "$GITHUB_OUTPUT"
         else
           # The reviewer may write its verdict and nothing else.
           changed=$(git diff --name-only "$(cat "$RUNNER_TEMP/draft-tree")"; git ls-files --others --exclude-standard)

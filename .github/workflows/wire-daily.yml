@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+# Each checkout names the branch. Without that, a run that waited or took long works on the version from when it was started.
 concurrency:
   group: publish
   cancel-in-progress: false
@@ -17,7 +18,7 @@ jobs:
       valid: ${{ steps.check.outcome }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: { persist-credentials: false }
+        with: { ref: "${{ github.ref }}", persist-credentials: false }
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 22, cache: npm }
       - run: npm ci
@@ -28,7 +29,9 @@ jobs:
         env:
           TOKEN_SET: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
         run: |
+          rm -f automation/state/last-run.json
           {
+            echo "at=$(date -u +%FT%TZ)"
             echo "claude=$([ "$(cat automation/MODE)" = actions ] && [ "$TOKEN_SET" = true ] && echo yes || echo no)"
             echo "args=$(npx tsx scripts/claude-args.ts wire)"
           } >> "$GITHUB_OUTPUT"
@@ -50,6 +53,20 @@ jobs:
           git clean -fdq content
           npm run wire:fetch
           npm run wire:fallback
+      - name: Log the run
+        if: steps.claude.outcome == 'success'
+        env:
+          AT: ${{ steps.setup.outputs.at }}
+        run: |
+          # The writer ends with this file. Without it, the session stopped halfway.
+          if items=$(jq -e '.items | numbers' automation/state/last-run.json); then
+            npx tsx scripts/log-run.ts wire-daily "$AT" ok "$items"
+          else
+            npx tsx scripts/log-run.ts wire-daily "$AT" degraded 0 "the writer stopped before the end"
+          fi
+      - name: What Claude was not allowed to do
+        if: steps.claude.outcome != 'skipped'
+        run: npx tsx scripts/refusals.ts "$RUNNER_TEMP/claude-execution-output.json"
       - name: Path guard
         run: npm run guard wire
       - name: Validate and build
@@ -79,6 +96,7 @@ jobs:
       issues: write # report a failed validation
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 # zizmor: ignore[artipacked] this job pushes the commit
+        with: { ref: "${{ github.ref }}" }
       - name: Commit the checked items, or park them on a branch
         env:
           GH_TOKEN: ${{ github.token }}
@@ -97,7 +115,7 @@ jobs:
           [ "$VALID" = success ] || git switch -c "wire/failed-$day"
           git apply --index "$RUNNER_TEMP/wire.patch"
           git commit -m "Wire: $day"
-          if [ "$VALID" = success ]; then git push origin "HEAD:$GITHUB_REF_NAME"; else
+          if [ "$VALID" = success ]; then scripts/push.sh "$GITHUB_REF_NAME"; else
             git push --force origin "HEAD:wire/failed-$day"
             gh issue create --title "Wire failed validation on $day" --body "Nothing reached the site. The output is on branch wire/failed-$day, with the messages in automation/state/validator-output.txt. Run: $RUN_URL"
           fi

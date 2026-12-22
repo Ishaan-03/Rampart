@@ -1,6 +1,5 @@
 ---
-title: Issues with Loom for AWS - Authorization, resource group isolation and
-  cross-site scripting issues
+title: "Loom for AWS has five flaws, and upgrading alone is not enough"
 firstSeen: 2026-12-22T20:45:26.772Z
 published: 2026-12-17T22:42:32.000Z
 trust: official

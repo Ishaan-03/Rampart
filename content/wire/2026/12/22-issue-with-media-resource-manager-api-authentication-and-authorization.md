@@ -1,6 +1,5 @@
 ---
-title: Issue with Media Resource Manager - API authentication and authorization
-  issues (CVE-2026-151562, CVE-2026-...
+title: "Media Resource Manager: a forged token could give administrator access"
 firstSeen: 2026-12-22T20:45:26.772Z
 published: 2026-12-15T21:24:53.000Z
 trust: official

@@ -4,5 +4,9 @@ Open the sources for at least 10 claims and compare them with the text. Fetched 
 
 Blocking whatever the score: an invented fact or source, offensive how-to, copied text, an unlabelled guess, a broken template. If you could not open a source, say so. Do not count that claim as checked.
 
-Do not edit the draft. Write only automation/state/review.json:
+Do not edit the draft. Write only automation/state/review.json, with the Write tool. The review counts only if this file exists, so write a first version early and update it at the end. You have no command line.
+
+If the unit has two pages, review both and write one file. Its score is the lower of the two. For each finding, name the page.
+
+The file:
 {"unit": "id", "score": 0, "blocking": [], "fixes": [], "checked_claims": [{"claim": "", "source": "s1", "result": "supported | contradicted | not found"}]}

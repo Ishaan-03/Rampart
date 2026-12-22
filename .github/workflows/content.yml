@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+# Each checkout names the branch. Without that, a run that waited or took long works on the version from when it was started.
 concurrency:
   group: publish
   cancel-in-progress: false
@@ -19,7 +20,7 @@ jobs:
       why: ${{ steps.finish.outputs.why }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: { persist-credentials: false, fetch-depth: 0 }
+        with: { ref: "${{ github.ref }}", persist-credentials: false, fetch-depth: 0 }
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 22, cache: npm }
       - run: npm ci
@@ -95,6 +96,7 @@ jobs:
       issues: write # report a blocked unit
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 # zizmor: ignore[artipacked] this job pushes the commit
+        with: { ref: "${{ github.ref }}" }
       - name: Commit the unit, or park its draft
         env:
           GH_TOKEN: ${{ github.token }}
@@ -115,12 +117,12 @@ jobs:
           if [ "$RESULT" = pass ]; then
             git apply --index "$RUNNER_TEMP/draft.patch"
             git commit -m "Publish $UNIT"
-            git push origin "HEAD:$GITHUB_REF_NAME"
+            scripts/push.sh "$GITHUB_REF_NAME"
             git push origin --delete "draft/$UNIT" 2>/dev/null || true
             exit 0
           fi
           git commit -m "Content run: $UNIT $RESULT"
-          git push origin "HEAD:$GITHUB_REF_NAME"
+          scripts/push.sh "$GITHUB_REF_NAME"
           [ -s "$RUNNER_TEMP/draft.patch" ] || exit 0
           git switch -c "draft/$UNIT"
           git apply --index "$RUNNER_TEMP/draft.patch"

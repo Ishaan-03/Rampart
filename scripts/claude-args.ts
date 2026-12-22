@@ -23,4 +23,6 @@ const JOBS = {
 };
 const j = JOBS[job];
 if (!j) throw new Error(`Unknown job "${job}"`);
-console.log(`--model ${j.model} --max-turns ${j.turns} --permission-mode dontAsk --allowedTools "${[...new Set(j.tools)].join(",")}"`);
+// Without a command to run, the tool is taken away. Otherwise a session tries it, is refused, and may give up on its real job.
+const none = j.tools.some((t) => t.startsWith("Bash")) ? "" : ' --disallowedTools "Bash"';
+console.log(`--model ${j.model} --max-turns ${j.turns} --permission-mode dontAsk --allowedTools "${[...new Set(j.tools)].join(",")}"${none}`);

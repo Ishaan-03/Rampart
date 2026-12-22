@@ -126,3 +126,8 @@ One short entry per decision: context, choice, reason.
 - Context: on the live site the search index was missing. Pagefind writes it after `next build`, and Vercel's Next.js mode did not pick it up. The tests could not see this, because they check the folder itself.
 - Choice: `vercel.json` sets the framework to "Other" and the output to `out`. The weekly maintenance job asks the live site for its main pages and the search index.
 - Reason: what goes online is now exactly what the tests check.
+
+## 2026-12-22: What the first real runs with Claude taught us
+- Context: the first content run could not save its result, because the branch had moved on while it was writing. Two of its three reviews left no file. The first news run kept feed headlines as titles, could not open GitHub for two Kubernetes notices, and was missing in the run log.
+- Choice: each job checks out the newest version of the branch, and `scripts/push.sh` puts its commit on top of newer work. A review without a file is repeated once and never counts. Jobs without a command line no longer see that tool. Kubernetes notices come from the JSON feed with their full text, and headlines without a summary wait in `automation/state/pending.json` with the publisher's text.
+- Reason: a result that took twenty minutes must not get lost, and a missing review must not cost a fix round.

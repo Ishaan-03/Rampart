@@ -1,6 +1,5 @@
 ---
-title: Issue with AWS Lambda Deploy GitHub Action - Credential disclosure issues
-  in deployment package creation (C...
+title: "AWS Lambda Deploy action could leak credentials through the deployment package"
 firstSeen: 2026-12-22T20:45:26.772Z
 published: 2026-12-18T22:21:48.000Z
 trust: official
