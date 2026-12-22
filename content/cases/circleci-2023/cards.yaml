@@ -1,0 +1,7 @@
+cards:
+  - { id: session-cookie, front: "Why can a stolen session cookie beat 2FA?", back: "2FA is checked at login. The cookie is the proof that the login already happened.", section: "How the defences failed, layer by layer" }
+  - { id: step-up, front: "What is step-up authentication?", back: "A fresh proof of identity in front of a dangerous action, even when you are already logged in.", section: "The fixed design" }
+  - { id: at-rest-limit, front: "What does encryption at rest not protect against?", back: "Someone who is inside the running system that decrypts the data.", section: "How the defences failed, layer by layer" }
+  - { id: rotate-at-source, front: "Where do you rotate a leaked key?", back: "In the system it opens. Deleting your copy does not kill the key.", section: "Consequences" }
+  - { id: ci-oidc, front: "How does a pipeline reach the cloud without a stored key?", back: "It shows a signed OIDC token and gets temporary access for that job.", section: "The fixed design" }
+  - { id: dwell-circleci, front: "CircleCI: how long from the infected laptop to the first alert, and who raised it?", back: "13 days. A customer raised it.", section: "Detection and response timeline" }

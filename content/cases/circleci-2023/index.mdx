@@ -1,0 +1,422 @@
+---
+title: "CircleCI (2023): a stolen session cookie and rotating every secret"
+summary: "Malware on one engineer's laptop stole a login session that had already passed 2FA. It led to customer secrets, and to a rush to replace every secret stored on the platform."
+org: CircleCI
+sector: tech
+region: global
+incident: { firstAccess: 2022-12-16, detected: 2022-12-29, disclosed: 2023-01-04 }
+discoveredBy: third-party
+platforms: [CI/CD SaaS, GitHub, AWS]
+role: [devsecops, iam, cloud-security]
+theme: [ci-cd, identity, supply-chain]
+concept: [identity.session-revocation, identity.ci-federation, identity.mfa, secrets.store, logging.audit-trail]
+attack: [T1539, T1550.004, T1078, T1213.006, T1552]
+defend: [D3-CRO, D3-CR, D3-MFA, D3-ST, D3-UAP, D3-UGLPA]
+csf: [GV, PR, DE, RS]
+confidence: mostly-confirmed
+layers:
+  - { layer: identity, outcome: bypassed, why: "2FA protected the login. The thief copied the session that came after the login.", sources: [s1] }
+  - { layer: detection, outcome: failed, why: "The antivirus on the laptop did not see the malware. The first alert came from a customer.", sources: [s1] }
+  - { layer: data, outcome: bypassed, why: "Secrets were encrypted at rest, but the keys could be taken from a running process.", sources: [s1] }
+  - { layer: logging, outcome: held, why: "The company's authentication and tracing logs were good enough to rebuild the whole path.", sources: [s1] }
+  - { layer: response, outcome: held, why: "Access was cut, hosts were replaced and tokens were rotated for customers within days.", sources: [s1, s2] }
+rewind:
+  - situation: "It is 29 December. One customer reports strange activity on a GitHub token that your platform holds for them. Nobody else has complained."
+    choices: ["Help this customer replace the token, then close the ticket", "Treat it as a possible sign of a wider breach and look at who can read stored tokens", "Wait for a second customer before you spend time on it"]
+    best: 1
+    feedback: "You hold tokens for every customer. If one leaked from your side, the others may have too. CircleCI widened its investigation and began to rotate all GitHub OAuth tokens two days later."
+  - situation: "You know that one engineer's laptop was infected and that a login session was stolen. What do you do first?"
+    choices: ["Reset the engineer's password", "Wipe the laptop", "End every open session and token of that person, then cut their production access"]
+    best: 2
+    feedback: "A stolen session keeps working after a password reset or a clean laptop, unless you end it on the server side. CircleCI shut down all access of that account."
+explainBack:
+  prompt: "A friend says: they had 2FA, so how could anybody get in? Explain it in five sentences or fewer."
+  reference: "2FA is checked when you log in. After that, the site gives your browser a session cookie so that it does not ask again. Malware on the laptop copied that cookie, so the thief did not need to log in at all. The engineer could create production access tokens, and that opened the databases with customer secrets. The fix is to trust sessions less: tie them to the device, keep them short, and ask for a new proof before production access."
+  rubric: ["Says that 2FA happens at login only", "Names the session cookie or token", "Links the engineer's rights to the customer secrets", "Gives one fix that would still work when a cookie is stolen"]
+interview:
+  - "How would you limit the damage when a session cookie is stolen from a laptop?"
+  - "Your CI provider tells you to rotate every secret today. How do you organise that?"
+playbooks: [cs3-leaked-access-key, ds2-secret-scanning]
+lastVerified: 2026-12-22
+sources:
+  - { id: s1, title: "CircleCI Jan 4, 2023 security incident report", url: "https://circleci.com/blog/jan-4-2023-incident-report/", publisher: CircleCI, tier: T1, published: 2023-01-12, supports: ["entry path", "timeline", "data taken", "response", "lessons"] }
+  - { id: s2, title: "CircleCI security alert: Rotate any secrets stored in CircleCI", url: "https://circleci.com/blog/january-4-2023-security-alert/", publisher: CircleCI, tier: T1, published: 2023-01-04, supports: ["customer instructions", "rotation status", "AWS notifications"] }
+  - { id: s3, title: "Using OpenID Connect tokens in jobs", url: "https://circleci.com/docs/guides/permissions-authentication/openid-connect-tokens/", publisher: CircleCI, tier: primary-doc, opened: 2026-12-22, supports: ["OIDC instead of stored keys"] }
+  - { id: s4, title: "The NIST Cybersecurity Framework (CSF) 2.0", url: "https://csrc.nist.gov/pubs/cswp/29/the-nist-cybersecurity-framework-csf-20/final", publisher: NIST, tier: primary-doc, published: 2024-02-26, supports: ["standards broken by each weak spot"] }
+  - { id: s5, title: "SEC02-BP02 Use temporary credentials", url: "https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/sec_identities_unique.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["temporary credentials"] }
+  - { id: s6, title: "Session Management Cheat Sheet", url: "https://github.com/OWASP/CheatSheetSeries/blob/master/cheatsheets/Session_Management_Cheat_Sheet.md", publisher: OWASP, tier: primary-doc, opened: 2026-12-22, supports: ["what a session token is worth"] }
+  - { id: s7, title: "Example CloudTrail log queries", url: "https://docs.aws.amazon.com/athena/latest/ug/query-examples-cloudtrail-logs.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["query fields"] }
+status: published
+---
+
+## The story in 60 seconds
+
+<Simple>
+
+Think of a concert. You show your ticket and your ID at the gate, and you get a wristband. A thief who copies the wristband walks in without a ticket.
+
+- Malware on one CircleCI engineer's laptop copied such a wristband: a login session that had already passed 2FA.
+- That engineer was allowed to create keys to production. The thief used this to reach databases with customer secrets.
+- A customer noticed first. CircleCI then replaced tokens for everybody and told all customers to replace their own secrets.
+
+</Simple>
+
+CircleCI runs build pipelines for other companies. To build and ship software, a pipeline needs keys to code, cloud accounts and servers. So a CI provider is a building full of other people's keys. That is why this case matters to every team that uses one.
+
+## The estate before the breach
+
+<Simple>
+
+Picture a locksmith who keeps a spare key for every client in one strong cabinet. The cabinet is locked. Some of the staff can ask for the cabinet key, because their job needs it.
+
+</Simple>
+
+CircleCI has not published its internal architecture. The drawing below is Rampart's reconstruction from the incident report. Dashed boxes are inferred.
+
+<Diagram name="before" title="The estate before the breach" inferred>
+
+1. An engineer's laptop, with antivirus, opens company tools through single sign-on with 2FA.
+2. Single sign-on gives the browser a session cookie.
+3. With that session, the engineer can create access tokens for production.
+4. Production holds databases and stores with customer environment variables, tokens and keys, encrypted at rest.
+5. A running process holds the encryption keys, because it must read the secrets to run builds.
+6. Pipelines use those secrets to reach the customers' GitHub, Bitbucket and cloud accounts.
+
+</Diagram>
+
+| Component | Job | Controls in place | Confidence |
+|---|---|---|---|
+| Engineer's laptop | Daily work | Antivirus and device management [s1] | <Confidence level="confirmed" /> |
+| Single sign-on (SSO) | One login for company tools | 2FA at login [s1] | <Confidence level="confirmed" /> |
+| Production access tokens | Let some staff work in production | Only staff with the right could create them [s1] | <Confidence level="confirmed" /> |
+| Customer secret stores | Keep environment variables, tokens and keys | Encryption at rest [s1] | <Confidence level="confirmed" /> |
+| Process that holds the keys | Decrypts secrets for builds | Not described in public | <Confidence level="inferred" /> |
+| Logs | Authentication, network, monitoring and system logs | Good enough to rebuild the attack [s1] | <Confidence level="confirmed" /> |
+
+The customers are part of this estate too. They stored keys and tokens for their other systems on the platform [s1]. CircleCI already offered a safer way, where a job gets a short-lived token through [OpenID Connect](/glossary/#oidc) [s1, s3].
+
+## The weak spots
+
+<Simple>
+
+No single wall was missing. The problem was how much one wristband could open, and how long the keys in the cabinet stayed valid.
+
+</Simple>
+
+| Weak spot | Type | Why it was there | Standard it breaks | Confidence |
+|---|---|---|---|---|
+| A session, once created, was trusted from another place too [s1] | Identity | Checking 2FA only at login is the normal set-up | NIST CSF PR.AA-03: users are authenticated [s4] | <Confidence level="confirmed" /> |
+| One engineer's normal rights included the power to create production tokens [s1] | Identity | Part of regular duties, so nobody saw it as an exception | NIST CSF PR.AA-05: least privilege [s4] | <Confidence level="confirmed" /> |
+| Encryption keys were within reach of whoever got into production [s1] | Design | The platform has to read secrets to run builds | NIST CSF PR.DS-10: protect data in use [s4] | <Confidence level="confirmed" /> |
+| Antivirus was the main eye on the laptop, and it saw nothing [s1] | Configuration | Antivirus looks for known bad files | NIST CSF DE.CM-09: monitor hardware and software [s4] | <Confidence level="reported" /> |
+| Customer tokens and keys lived for a long time [s1] | Process | Rotation breaks things, so everyone delays it | AWS SEC02-BP02: use temporary credentials [s5] | <Confidence level="inferred" /> |
+
+The last row is Rampart's reading. CircleCI's plan after the incident was to rotate OAuth tokens on a schedule, to add expiry dates, and to make its own permissions short-lived [s1]. You only plan that when it was not there before.
+
+## How the defences failed, layer by layer
+
+<Simple>
+
+Follow the wristband. At each door, ask two questions: who should have stopped it, and who should have seen it?
+
+</Simple>
+
+<Diagram name="attack-path" title="The path through the defences">
+
+1. Malware ran on the engineer's laptop. The antivirus did not detect it.
+2. The malware copied a session cookie that had already passed 2FA.
+3. The attacker used the session from another place and created production access.
+4. The attacker read databases with customer secrets.
+5. The attacker took encryption keys from a running process.
+6. Customer tokens could now be used outside CircleCI.
+
+</Diagram>
+
+### Step 1: malware on the laptop, 16 December 2022
+
+- **What happened:** the laptop was compromised by malware [s1]. The report does not say how it got there.
+- **Defence that should have seen it:** antivirus and device management.
+- **Outcome:** <Outcome value="failed" />. The antivirus software did not detect it [s1].
+- **Evidence that would exist:** new application bundles, and a process that reads the browser's cookie files.
+
+### Step 2: the session is stolen (T1539)
+
+- **What happened:** the malware took a valid session that was backed by 2FA [s1].
+- **Defence that should have stopped it:** 2FA at login.
+- **Outcome:** <Outcome value="bypassed" />. The session exists because the login already succeeded. OWASP says a session token is, for a while, worth as much as the strongest login method behind it [s6].
+- **Evidence that would exist:** the same session, first from the engineer's network and then from somewhere else.
+
+### Step 3: the session is used from another place (T1550.004, T1078)
+
+- **What happened:** the attacker posed as the engineer from a remote location and gained access to part of the production systems [s1]. CircleCI has reason to believe there was reconnaissance on 19 December [s1].
+- **Defence that should have stopped it:** a second check before production access, and a limit on who can create production tokens.
+- **Outcome:** <Outcome value="absent" /> for the second check. CircleCI added step-up authentication for production afterwards [s1].
+- **Evidence that would exist:** a token creation by a known employee, from a data centre or VPN network. The company listed VPN and hosting providers among the attacker's networks [s1].
+
+### Step 4: customer secrets are copied (T1213.006)
+
+- **What happened:** on 22 December the attacker took data from some databases and stores. It included customer environment variables, tokens and keys [s1].
+- **Defence that should have seen it:** alerts on unusual reads or on large exports.
+- **Outcome:** <Outcome value="not-monitored" />. The logs were there for the investigation, but no internal alert is mentioned. The first warning came from a customer a week later [s1]. This outcome is Rampart's reading.
+- **Evidence that would exist:** database audit logs and outbound traffic volume.
+
+### Step 5: the encryption is opened (T1552)
+
+- **What happened:** all the data was encrypted at rest, but the attacker extracted encryption keys from a running process [s1].
+- **Defence that should have stopped it:** encryption at rest.
+- **Outcome:** <Outcome value="bypassed" />. Encryption at rest protects a stolen disk. It does not stop somebody who stands inside the system that decrypts.
+- **Evidence that would exist:** access to the process memory on a production host.
+
+### What held
+
+Two layers did their job. The authentication, security and tracing tools let the company rebuild the path and find its scope [s1]. The response also had real force: the company cut almost everybody out of production while it worked [s1].
+
+## Detection and response timeline
+
+<Simple>
+
+The thief was quick: six days from the first infected laptop to the copied data. The first alarm rang after the thief had left.
+
+</Simple>
+
+All times are UTC, as in the company's report.
+
+<Timeline>
+
+- **2022-12-16** The engineer's laptop is compromised [s1].
+- **2022-12-19** Reconnaissance in the production systems, as far as the company can tell [s1].
+- **2022-12-22** Data is taken. This is the last record of unauthorised activity in production [s1].
+- **2022-12-29** A customer reports suspicious GitHub OAuth activity [s1].
+- **2022-12-30** CircleCI learns that this customer's GitHub OAuth token was compromised [s1].
+- **2022-12-31, 04:00** The company starts to rotate all GitHub OAuth tokens for its customers [s1].
+- **2023-01-04, 16:35** All access for the affected employee is shut down. The scope and the entry path are now known [s1].
+- **2023-01-04, 18:30** Production access is removed for nearly all employees [s1].
+- **2023-01-04, 22:30** All production hosts that may have been exposed are replaced [s1].
+- **2023-01-05, 02:30** Customers are told to rotate every secret stored in CircleCI [s1].
+- **2023-01-05, 03:26** All project API tokens are revoked [s1].
+- **2023-01-06** Personal API tokens created before 5 January are revoked. Bitbucket tokens are rotated with Atlassian [s1].
+- **2023-01-07, 07:30** The rotation of GitHub OAuth tokens is complete [s1].
+- **2023-01-12** AWS has finished warning customers whose AWS keys may be affected [s1].
+
+</Timeline>
+
+**Dwell time.** 13 days passed between the infected laptop and the first alert. It took six more days to cut the stolen access. **Who found it:** a customer.
+
+**What went well.** The company did not stop at the one customer who complained. It worked with GitHub, Atlassian and AWS, so that tokens could be replaced or flagged at the source [s1]. It opened audit logs to customers on free plans, and it published a script that lists stored secrets [s1].
+
+**What slowed them.** The GitHub rotation took a week, partly because of API rate limits [s1]. The advice also changed. On 4 January customers were asked to check their logs from 21 December [s2]. The later report moved that date back to 16 December [s1].
+
+## Root cause analysis
+
+<Simple>
+
+The last thing that broke was a laptop. The deeper reason is that one copied wristband was enough to reach everybody's keys.
+
+</Simple>
+
+**Proximate cause.** Malware stole a valid session from an engineer's laptop, and that session could be used to create production access [s1].
+
+**Technical factors**
+
+- The session worked from another machine and another network [s1].
+- Production access did not ask for a fresh proof of identity [s1].
+- Whoever controlled a production host could reach the encryption keys [s1].
+
+**Process factors**
+
+- Tokens held for customers were not rotated on a schedule. That came later [s1].
+- Unusual production access did not lead to an internal alert, as far as the public report shows [s1].
+
+**Organisational factors**
+
+- Safer features existed, such as OIDC and IP ranges, but the company says it had to make them easier to adopt [s1].
+
+<GoDeeper title="The five whys">
+
+1. **Why were customer secrets exposed?** The attacker could read the databases and had the keys to decrypt them [s1].
+2. **Why could the attacker read them?** They had production access tokens, created with an engineer's rights [s1].
+3. **Why could they create those tokens?** The stolen session was accepted without a new check [s1].
+4. **Why was a stolen session enough?** Trust was decided once, at login, and then carried along by a cookie [s1].
+5. **Why did that expose so many customers?** Long-lived secrets of many customers sat in one place. Rampart infers this from the advice to rotate everything [s2].
+
+</GoDeeper>
+
+**What was not the cause**
+
+- **Missing 2FA.** The account had it. It was bypassed, because the theft came after the login [s1].
+- **Missing encryption.** The data was encrypted at rest [s1].
+- **One careless person.** The company wrote that "a security incident is a systems failure" [s1]. That is the right way to read it.
+
+## The fixed design
+
+<Simple>
+
+Give the wristband a photo, let it expire quickly, and ask for ID again at the door of the key room. And keep fewer keys in the room.
+
+</Simple>
+
+<Diagram name="after" title="The better design">
+
+1. The session is tied to the engineer's managed device and expires soon.
+2. A step-up check with a security key guards production access, and the access ends by itself.
+3. An alert fires when production access starts from an unknown network.
+4. Pipelines get short-lived cloud access through OIDC, so fewer long-lived keys are stored.
+5. The keys that must be stored are rotated on a schedule, and an inventory says who owns each one.
+
+</Diagram>
+
+| Fix | Layer | Weak spot it closes | D3FEND | CSF | Effort | When |
+|---|---|---|---|---|---|---|
+| Step-up authentication before production [s1] | Identity | Session trusted everywhere | D3-MFA | PR | Medium | First 30 days |
+| Short sessions, tied to a managed device | Identity | Session trusted everywhere | D3-ST | PR | Medium | First 30 days |
+| Just-in-time production access that expires [s1] | Identity | Standing right to create tokens | D3-UAP | PR | Large | Structural |
+| Alert on production access from a new network [s1] | Detection | Laptop was the only eye | D3-UGLPA | DE | Small | First 30 days |
+| OIDC instead of stored cloud keys [s3] | Data | Long-lived customer keys | D3-CR | PR | Medium | Structural |
+| Rotation on a schedule, with an inventory [s1] | Process | Long-lived customer keys | D3-CRO | PR | Medium | Structural |
+
+The rows with a source are changes that CircleCI announced or offers. The others are Rampart practice.
+
+**For the customers of any CI provider**, the best fix is to have nothing worth stealing in the provider's store:
+
+<Equivalents concept="identity.ci-federation" />
+
+**When a session is stolen**, you need to know where the "end all sessions" button is before the bad day:
+
+<Equivalents concept="identity.session-revocation" />
+
+**For the secrets that remain**, use a store that logs each read:
+
+<Equivalents concept="secrets.store" />
+
+## Detection engineering
+
+<Simple>
+
+A stolen wristband still shows up twice: once at the door it came from, and once at a door where its owner has never been. Look for the second one.
+
+</Simple>
+
+### Detection 1: company access through an anonymous proxy
+
+**Idea.** Staff rarely reach company tools through an anonymising proxy. A stolen session often does, because the thief hides their address.
+
+**Data source.** The identity provider's log. The example uses Okta's system log. CircleCI did not name its provider.
+
+<Evidence caption="Sigma rule, example, adapt to your log schema">
+
+```yaml
+title: Company access through an anonymising proxy
+status: experimental
+description: Any identity provider event from an anonymising proxy. Do not limit it to new logins, because a stolen session creates none.
+logsource:
+  product: okta
+  service: okta
+detection:
+  selection:
+    securityContext.isProxy: 'true'
+  condition: selection
+falsepositives:
+  - Staff who use a private VPN
+level: medium
+```
+
+</Evidence>
+
+**False positives.** People on a private VPN, and some mobile networks. Start with staff who have production rights.
+
+**Safe test.** In a free developer tenant, log in with your own test user through a VPN. Check that the event appears.
+
+### Detection 2: a pipeline key used outside the pipeline
+
+**Idea.** A key that belongs to your CI provider should only be used from your CI provider's addresses. Any other source means that somebody took the key out.
+
+**Data source.** CloudTrail, read with Athena. The field names match the table in the AWS documentation [s7].
+
+<Evidence caption="Athena SQL, example, adapt to your log schema">
+
+```sql
+SELECT eventtime, eventname, sourceipaddress, useragent, errorcode
+FROM cloudtrail_logs
+WHERE useridentity.accesskeyid = 'AKIAIOSFODNN7EXAMPLE'
+  AND eventtime >= '2022-12-16T00:00:00Z'
+  AND NOT regexp_like(sourceipaddress, '^(192\.0\.2\.|198\.51\.100\.)')
+ORDER BY eventtime
+LIMIT 100;
+```
+
+</Evidence>
+
+Replace the two example ranges with the published ranges of your provider. The key above is the example key from the AWS documentation.
+
+**False positives.** Someone who tests a deploy from their own laptop with the pipeline's key. That is worth a talk too.
+
+**Safe test.** In your own sandbox account, call `aws sts get-caller-identity` with a test key from your laptop. The query should list it.
+
+### Detection 3: source code downloaded as an archive
+
+**Idea.** CircleCI asked customers to look for unexpected `repo.download_zip` events in the GitHub audit log [s1].
+
+<Evidence caption="GitHub organisation audit log search, example">
+
+```text
+action:repo.download_zip created:>=2022-12-16
+```
+
+</Evidence>
+
+**False positives.** Developers who click "Download ZIP". Look for an actor or an hour that does not fit.
+
+## If you had been on that team
+
+<Simple>
+
+Everybody holds one piece of this. Nobody needed to be a genius. Somebody had to own each door.
+
+</Simple>
+
+- **IAM.** Own the length and the binding of sessions. Know who can create production tokens, and ask every quarter if they still need to.
+- **DevSecOps.** Own the secrets that pipelines use. Keep the list, move cloud access to OIDC, and practise a full rotation. Start with [adding secret scanning and cleaning up old leaks](/playbooks/ds2-secret-scanning/).
+- **Cloud security.** Own the alert on keys used from the wrong place. When a supplier says "rotate", follow [the leaked key playbook](/playbooks/cs3-leaked-access-key/) for each key.
+- **Cloud platform.** Own the speed of replacing hosts. CircleCI could replace all exposed production hosts in one evening [s1].
+- **Consulting.** Ask every client one question: if your CI provider calls tonight, can you list the secrets it holds?
+
+## Lessons as principles
+
+<Simple>
+
+If you remember one line: a login check protects the login, and nothing after it.
+
+</Simple>
+
+1. A session is a credential. Protect it, limit it and be ready to end it.
+2. Put a fresh check in front of the most dangerous doors, even for people who are already inside.
+3. Encryption at rest does not help against someone who is inside the running system.
+4. The safest secret is the one you never stored.
+5. Practise rotation before you need it. The first time should not be the night of an incident.
+
+## Consequences
+
+<Simple>
+
+A large part of the work fell on the customers. All of them were asked to change their locks at the same time.
+
+</Simple>
+
+- CircleCI told all customers to rotate every secret stored on the platform, and to review their logs [s2].
+- When the report came out, fewer than five customers had told the company about unauthorised access to other systems as a result [s1].
+- AWS sent emails to customers whose keys may have been affected. The email did not mean that an account had been entered [s2].
+- The sources opened for this page mention no fine and no regulator decision.
+
+## What we don't know
+
+<Simple>
+
+A good report still leaves gaps. It is better to say so than to guess.
+
+</Simple>
+
+- **How the malware got on the laptop.** The report does not say [s1].
+- **How many customers had data copied.** The report asks everyone to assume that their secrets were accessed [s1].
+- **How many of those secrets were used.** CircleCI says it cannot know, because the use happens in other companies' systems [s1].
+- **Who did it.** The report speaks only of an unauthorised third party [s1].
+- **Whether an internal alert was missed.** The report names the customer's warning as the start and does not discuss alerts [s1].

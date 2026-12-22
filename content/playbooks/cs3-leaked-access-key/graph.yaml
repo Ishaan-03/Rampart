@@ -1,0 +1,39 @@
+id: cs3-leaked-access-key
+nodes:
+  - { id: record, type: step, step: record-leak }
+  - { id: use, type: step, step: check-use }
+  - { id: misused, type: decision, label: "Any call you cannot explain?" }
+  - { id: block, type: step, step: block-identity }
+  - { id: hunt, type: step, step: hunt-leftovers }
+  - { id: leftovers, type: decision, label: "Did the intruder create or change anything?" }
+  - { id: handover, type: stop, label: "Hand over to the incident team" }
+  - { id: needed, type: decision, label: "Does a running system need this key?" }
+  - { id: replace, type: step, step: replace-key }
+  - { id: deactivate, type: step, step: deactivate-key }
+  - { id: delete, type: step, step: delete-key }
+  - { id: clean, type: step, step: clean-source }
+  - { id: report, type: step, step: write-report }
+  - { id: done, type: done }
+edges:
+  - { from: record, to: use }
+  - { from: use, to: misused }
+  - { from: misused, to: block, when: "yes" }
+  - { from: misused, to: needed, when: "no" }
+  - { from: block, to: hunt }
+  - { from: hunt, to: leftovers }
+  - { from: leftovers, to: handover, when: "yes" }
+  - { from: leftovers, to: replace, when: "no" }
+  - { from: needed, to: replace, when: "yes" }
+  - { from: needed, to: deactivate, when: "no, or nobody knows" }
+  - { from: replace, to: deactivate }
+  - { from: deactivate, to: delete }
+  - { from: delete, to: clean }
+  - { from: clean, to: report }
+  - { from: report, to: done }
+drill:
+  wrong_moves:
+    - { at: record, move: "Delete the file with the key and close the ticket", feedback: "The key still works, and copies may exist. Only the provider can make it useless." }
+    - { at: use, move: "Try the key from your own laptop to see if it still works", feedback: "Now your address is in the logs next to the intruder's. Look at the last used date instead." }
+    - { at: block, move: "Only set the key to inactive and go to lunch", feedback: "Temporary credentials made with the key may still work. A deny policy on the user stops them as well." }
+    - { at: replace, move: "Delete the old key first, then see what breaks", feedback: "A deleted key cannot come back. Give the program new access first, then set the old key to inactive." }
+    - { at: deactivate, move: "Delete the key at once to save a step", feedback: "Inactive can be undone. Wait for one full cycle, with nightly jobs, before you delete." }

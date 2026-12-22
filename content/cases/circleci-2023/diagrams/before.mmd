@@ -1,0 +1,16 @@
+flowchart TB
+  L["1. Engineer's laptop<br/>antivirus, device management"] --> S["2. Single sign-on<br/>2FA at login"]
+  S --> T["3. Production access token"]
+  subgraph P["Trust boundary: production"]
+    D[("4. Databases and stores<br/>customer secrets, encrypted at rest")]
+    K["5. Running process<br/>holds the encryption keys"]:::inferred
+    K --> D
+  end
+  T --> K
+  T --> D
+  subgraph C["Trust boundary: customers"]
+    G["6. GitHub, Bitbucket<br/>and cloud accounts"]
+  end
+  K --> G
+  S -.-> O["Authentication and system logs"]
+  P -.-> O

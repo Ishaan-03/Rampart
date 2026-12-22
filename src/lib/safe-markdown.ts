@@ -2,7 +2,7 @@ import type { Nodes, Root } from "mdast";
 import { visit } from "unist-util-visit";
 
 /** The only components a page may use. Anything else in the text is a mistake or an attack. */
-const COMPONENTS = new Set(["Simple", "GoDeeper", "Diagram", "Evidence", "Step", "Rollback", "Equivalents", "Confidence", "Outcome", "Cite"]);
+const COMPONENTS = new Set(["Simple", "GoDeeper", "Diagram", "Evidence", "Step", "Rollback", "Equivalents", "Confidence", "Outcome", "Timeline", "Cite"]);
 type Mdx = { type: string; name?: string | null; attributes?: { type: string; value?: unknown }[] };
 
 function problem(node: Nodes | Mdx): string | undefined {

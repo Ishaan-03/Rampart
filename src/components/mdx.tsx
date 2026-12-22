@@ -66,6 +66,11 @@ export function Step({ id, title, time, changesState, children }: Children & { i
   );
 }
 
+/** Wraps a Markdown list of dated rows and draws it as a line with dots. It stays a plain list for screen readers. */
+export function Timeline({ children }: Children) {
+  return <div className="timeline">{children}</div>;
+}
+
 export function Rollback({ children }: Children) {
   return <div className="border-l-4 border-reported pl-4"><p className="font-semibold">Rollback</p>{children}</div>;
 }
@@ -100,5 +105,5 @@ export const Table = (props: React.ComponentProps<"table">) => (
 export function Mdx({ code, kind, slug }: { code: string; kind: "cases" | "playbooks"; slug: string }) {
   const Content = new Function(code)({ ...runtime }).default as React.ComponentType<{ components: Record<string, unknown> }>;
   const PageDiagram = (p: Omit<React.ComponentProps<typeof Diagram>, "kind" | "slug">) => <Diagram kind={kind} slug={slug} {...p} />;
-  return <Content components={{ a: A, pre: Pre, table: Table, Simple, GoDeeper, Cite, Evidence, Step, Rollback, Equivalents, Confidence, Outcome, Diagram: PageDiagram }} />;
+  return <Content components={{ a: A, pre: Pre, table: Table, Simple, GoDeeper, Cite, Evidence, Step, Rollback, Timeline, Equivalents, Confidence, Outcome, Diagram: PageDiagram }} />;
 }

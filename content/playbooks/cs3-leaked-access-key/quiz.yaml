@@ -1,0 +1,36 @@
+questions:
+  - id: first-thing
+    question: "A key was public for 20 minutes and the commit is already deleted. How do you treat the key?"
+    section: "The task in plain words"
+    options:
+      - { text: "As safe, because 20 minutes is too short for anyone to notice", why: "Automated scanners can find a public secret within minutes." }
+      - { text: "As compromised, because a copy may already exist", correct: true, why: "GitHub's advice is to consider any leaked secret compromised at once." }
+      - { text: "As safe, because the commit is no longer in the repository", why: "Deleting a commit does not delete the copies that others made." }
+  - id: deny-policy
+    question: "The key was misused. Why do you also attach a deny policy to the user?"
+    section: "Steps"
+    options:
+      - { text: "Temporary credentials made with the key may still work", correct: true, why: "They stay valid until they expire, but permissions are checked at each request." }
+      - { text: "An inactive key can still log in to the console", why: "Access keys are not used for the console login." }
+      - { text: "CloudTrail records nothing without a deny policy", why: "CloudTrail records management events either way." }
+  - id: log-limits
+    question: "Your CloudTrail lookup shows nothing strange. S3 data events were off. What do you write about file access?"
+    section: "Steps"
+    options:
+      - { text: "Nobody read any file in the bucket", why: "You cannot know that. The log that would show it was not switched on." }
+      - { text: "All files in the bucket were read", why: "That is a guess in the other direction." }
+      - { text: "Unknown, because reads were not logged", correct: true, why: "State the gap. Never fill it with a guess." }
+  - id: safe-order
+    question: "Production uses the key and there is no sign of misuse. Which order avoids an outage?"
+    section: "Steps"
+    options:
+      - { text: "Delete the key, create a new one, update the program", why: "The program is down from the first step on." }
+      - { text: "New access, switch the program, set the key to inactive, delete later", correct: true, why: "Each step can be undone until the last one." }
+      - { text: "Set the key to inactive, wait for errors, then update the program", why: "You learn who needs it by breaking it." }
+  - id: ticket-content
+    question: "What may you put in the ticket?"
+    section: "Common mistakes"
+    options:
+      - { text: "The key ID, but never the secret part", correct: true, why: "The ID is enough to search the logs. The secret part would leak a second time." }
+      - { text: "Both parts, because the ticket is internal", why: "Many people and tools can read a ticket." }
+      - { text: "Neither, so that nobody can link the ticket to a key", why: "Then nobody can check your work." }

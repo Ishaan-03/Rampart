@@ -1,0 +1,34 @@
+id: ds2-secret-scanning
+nodes:
+  - { id: pilot, type: step, step: pick-pilot }
+  - { id: scan, type: step, step: scan-history }
+  - { id: sort, type: step, step: triage }
+  - { id: live, type: decision, label: "Does the secret still work?" }
+  - { id: rotate-it, type: step, step: rotate }
+  - { id: abused, type: decision, label: "Do the logs show use nobody can explain?" }
+  - { id: incident, type: stop, label: "Start the incident process" }
+  - { id: gate, type: step, step: block-new }
+  - { id: freeze, type: step, step: baseline }
+  - { id: history, type: step, step: history-question }
+  - { id: summary, type: step, step: report }
+  - { id: done, type: done }
+edges:
+  - { from: pilot, to: scan }
+  - { from: scan, to: sort }
+  - { from: sort, to: live }
+  - { from: live, to: rotate-it, when: "yes" }
+  - { from: live, to: gate, when: "no, close it with a reason" }
+  - { from: rotate-it, to: abused }
+  - { from: abused, to: incident, when: "yes" }
+  - { from: abused, to: gate, when: "no" }
+  - { from: gate, to: freeze }
+  - { from: freeze, to: history }
+  - { from: history, to: summary }
+  - { from: summary, to: done }
+drill:
+  wrong_moves:
+    - { at: scan, move: "Scan only the files in the current version", feedback: "Git keeps every version. A secret that was deleted last year is still in the history." }
+    - { at: sort, move: "Log in with each secret to see if it works", feedback: "You may not have permission, and you leave traces that look like an intruder. Ask the owner or the provider." }
+    - { at: rotate-it, move: "Delete the line from the code and close the finding", feedback: "The secret still opens its door. Replace it at the provider first." }
+    - { at: gate, move: "Block all pushes in all repositories today", feedback: "Noise and anger will get the gate removed. Start with a pilot in report-only mode." }
+    - { at: history, move: "Rewrite the history of every repository at once", feedback: "That breaks open work and does not reach old copies. A replaced secret in the history is harmless." }

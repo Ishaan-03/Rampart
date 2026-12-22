@@ -1,0 +1,36 @@
+questions:
+  - id: why-2fa-failed
+    question: "The engineer's account had 2FA. Why did that not stop the attacker?"
+    section: "How the defences failed, layer by layer"
+    options:
+      - { text: "The attacker guessed the second factor after many attempts", why: "Nothing in the report points to guessing. The second factor was never asked again." }
+      - { text: "The attacker copied a session that had already passed 2FA", correct: true, why: "The check happens at login. A copied session skips the login." }
+      - { text: "2FA was switched off for engineers with production access", why: "The report says the stolen session was backed by 2FA." }
+  - id: first-alarm
+    question: "Who raised the first alarm?"
+    section: "Detection and response timeline"
+    options:
+      - { text: "The antivirus software on the engineer's laptop", why: "The report says it did not detect the malware." }
+      - { text: "GitHub, which blocked the stolen token by itself", why: "GitHub helped with the investigation, after the alarm." }
+      - { text: "A customer who saw strange GitHub OAuth activity", correct: true, why: "The customer's report on 29 December started the review." }
+  - id: encryption-at-rest
+    question: "The secrets were encrypted at rest. Why were they still at risk?"
+    section: "How the defences failed, layer by layer"
+    options:
+      - { text: "The attacker took the encryption keys from a running process", correct: true, why: "Encryption at rest does not help against someone inside the system that decrypts." }
+      - { text: "The encryption method was old and could be broken", why: "The report does not say that, and it was not needed." }
+      - { text: "The keys were published in a code repository by mistake", why: "That did not happen here." }
+  - id: rotate-where
+    question: "You remove a cloud key from your CI provider's settings after the alert. Is that enough?"
+    section: "Consequences"
+    options:
+      - { text: "Yes, because the provider can no longer read the key", why: "A copy may already be outside. The key still works." }
+      - { text: "No, you must replace the key in the system it opens", correct: true, why: "CircleCI said to rotate at the source. Only then is the old key dead." }
+      - { text: "Yes, if you also change your CircleCI password", why: "Your password has nothing to do with the copied key." }
+  - id: best-structural-fix
+    question: "Which change would leave the least to steal from a CI provider?"
+    section: "The fixed design"
+    options:
+      - { text: "A longer password for each pipeline user", why: "The attacker did not need any pipeline user's password." }
+      - { text: "Encrypting the stored cloud keys a second time", why: "The provider must still be able to read them, so an insider position is still enough." }
+      - { text: "OIDC, so that each job gets its own short-lived access", correct: true, why: "There is no long-lived cloud key to store, so there is none to copy." }

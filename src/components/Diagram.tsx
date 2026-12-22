@@ -16,7 +16,7 @@ export function Diagram(props: { kind: "cases" | "playbooks"; slug: string; name
       </div>
       <figcaption className="mt-3 text-base text-muted">
         {title}
-        {inferred && " Dashed parts are inferred by Rampart, not confirmed by a source."}
+        {inferred && ". Dashed parts are inferred by Rampart, not confirmed by a source."}
       </figcaption>
       {children && (
         <details className="mt-2 text-base">

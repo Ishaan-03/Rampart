@@ -1,0 +1,441 @@
+---
+code: CS3
+title: "Respond to a leaked cloud access key"
+summary: "A key that opens your cloud account is somewhere it should not be. Find out what it opens, check if somebody used it, switch it off without breaking production, and leave the place safer."
+trigger: "Secret scanning, a colleague or your cloud provider reports an exposed access key."
+difficulty: needs-support
+timeBox: "First hour to contain, one day to finish"
+risk: changes-production
+tools: [AWS CLI, CloudTrail, GitHub]
+access: ["Read access to IAM and CloudTrail", "Permission to change IAM users, or a person on call who has it"]
+role: [cloud-security, devsecops, iam]
+theme: [identity, data-exposure]
+concept: [identity.workload-role, identity.session-revocation, secrets.store, logging.audit-trail]
+attack: [T1552.001, T1078.004, T1098.001]
+defend: [D3-CR, D3-CRO, D3-DAM]
+csf: [DE, RS, RC]
+detours: [no-permission, missing-logs, bigger-than-the-task, no-owner]
+cases: [circleci-2023]
+interview:
+  question: "An AWS key of ours was pushed to a public repository an hour ago. Tell me how you would handle it."
+  answer: "I treat the key as stolen from the first minute. I write down where it was and since when, then I find the account and the user it belongs to and what that user may do. In CloudTrail I look for calls made with that key ID that nobody can explain. If I find one, I call the incident contact, block the user and look for things the intruder created. If I find none, I give the workload a better way in, a role or a new key, then set the old key to inactive and watch for errors. Only when nothing breaks do I delete it. Taking the key out of the code is the last step, because a copy may already exist. I finish with a short report and one change that prevents the next leak."
+explainBack:
+  prompt: "A colleague says: I deleted the file with the key, so we are fine. Explain why that is not enough."
+  reference: "Deleting the file changes your copy, not the key. The key still opens the account, and it is still in the Git history and maybe on somebody's machine. You have to switch the key off at AWS, check in CloudTrail if somebody used it, and give the program another way in."
+  rubric: ["Says that the key itself still works", "Mentions the Git history or existing copies", "Names switching the key off at the provider", "Names checking the logs for use"]
+lastVerified: 2026-12-22
+sources:
+  - { id: s1, title: "Update access keys", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/id-credentials-access-keys-update.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["order of replacing a key"] }
+  - { id: s2, title: "Disabling permissions for temporary security credentials", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp_control-access_disable-perms.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["temporary credentials stay valid", "deny-all policy"] }
+  - { id: s3, title: "Viewing recent management events with the AWS CLI", url: "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events-cli.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["how to search by key", "limits of the search"] }
+  - { id: s4, title: "SP 800-61 Rev. 3, Incident Response Recommendations and Considerations for Cybersecurity Risk Management", url: "https://csrc.nist.gov/pubs/sp/800/61/r3/final", publisher: NIST, tier: primary-doc, opened: 2026-12-22, supports: ["phases of the response"] }
+  - { id: s5, title: "Remediating a leaked secret in your repository", url: "https://docs.github.com/en/code-security/tutorials/remediate-leaked-secrets/remediating-a-leaked-secret", publisher: GitHub, tier: primary-doc, opened: 2026-12-22, supports: ["treat as compromised", "speed of misuse", "revoke first"] }
+  - { id: s6, title: "AWSCompromisedKeyQuarantineV3", url: "https://docs.aws.amazon.com/aws-managed-policy/latest/reference/AWSCompromisedKeyQuarantineV3.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["what AWS blocks by itself"] }
+  - { id: s7, title: "Contain, AWS Security Incident Response User Guide", url: "https://docs.aws.amazon.com/security-ir/latest/userguide/contain.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["reversible containment", "decision criteria"] }
+  - { id: s8, title: "Handle compromised Google Cloud credentials", url: "https://docs.cloud.google.com/docs/security/compromised-credentials", publisher: Google Cloud, tier: primary-doc, opened: 2026-12-22, supports: ["Google Cloud steps"] }
+  - { id: s9, title: "CircleCI Jan 4, 2023 security incident report", url: "https://circleci.com/blog/jan-4-2023-incident-report/", publisher: CircleCI, tier: T1, published: 2023-01-12, supports: ["real example"] }
+status: published
+---
+
+## The task in plain words
+
+<Simple>
+
+You lost a house key in the street, with your address on it. Painting over the address does not help. You change the lock, check if somebody was inside, and then ask how the key got lost.
+
+</Simple>
+
+An access key is a name and a password for programs. Whoever has it can act as that user in your cloud account. GitHub's advice is clear: treat any leaked secret as compromised straight away [s5]. Automated scanners can find a public secret within minutes, and misuse can follow within hours [s5].
+
+**This playbook starts when** a secret scanner, a colleague, a customer or AWS itself tells you that a key is exposed.
+
+## Task card
+
+<Simple>
+
+One hour to make it safe. One day to make it tidy. Do them in that order.
+
+</Simple>
+
+| | |
+|---|---|
+| For | Cloud security, DevSecOps, IAM |
+| Level | Needs support. Do it with somebody who may change IAM |
+| Time | First hour to contain, one day to finish |
+| Risk | Changes production from step 3 on |
+| Tools | AWS CLI, CloudTrail, your code host |
+
+## Before you start
+
+<Simple>
+
+Before you cut a wire, ask what it powers and who has to know.
+
+</Simple>
+
+Ask your manager or the incident contact:
+
+1. Which accounts am I allowed to look at, and which may I change?
+2. Who can approve switching off a key that production uses, right now, even at night?
+3. Where do I write my notes? Use one ticket or one incident channel.
+4. Who owns the application that uses this key?
+5. When do we call this an incident? The usual answer is: at the first call that nobody can explain.
+6. What must I not touch?
+
+**Do not test the key yourself** from your own machine to "see if it works". It puts your own address in the logs next to the intruder's.
+
+## The map
+
+<Simple>
+
+There is one big question on this map: did somebody use the key? The answer decides how hard you brake.
+
+</Simple>
+
+<Diagram name="map" title="Decision map" />
+
+## Steps
+
+<Simple>
+
+First look, then lock, then clean. Looking is free. Every step that changes something says so.
+
+</Simple>
+
+The steps follow the usual incident phases: analyse, contain, eradicate, recover and learn [s4].
+
+### Detect and analyse
+
+<Step id="record-leak" title="1. Write down the facts and find the owner" time="10 min">
+
+**Do:** note where the key was seen, since when, and who could see it. Then find the account and the user behind it. Copy only the key ID, which starts with `AKIA`. Never copy the secret part into a ticket.
+
+**Why:** the start date of the leak is the start date of your search in the logs.
+
+<Evidence caption="AWS CLI, read-only">
+
+```bash
+aws sts get-access-key-info --access-key-id AKIAIOSFODNN7EXAMPLE
+aws iam list-access-keys --user-name deploy-bot
+aws iam list-attached-user-policies --user-name deploy-bot
+aws iam list-user-policies --user-name deploy-bot
+aws iam list-groups-for-user --user-name deploy-bot
+```
+
+</Evidence>
+
+The first command tells you which account the key belongs to. The others show the user's keys and rights.
+
+**Evidence to save:** a screenshot or link of the place where the key was found, the key ID, the user, the list of its policies.
+
+**Check:** you can say in one sentence what the key can do at worst.
+
+**Pitfall:** rights can also come from a group. That is why the last command is there.
+
+**Azure and Google Cloud:** in Azure, look up the app registration or the storage account the secret belongs to. In Google Cloud, a key file names its service account, and `gcloud iam service-accounts keys list --iam-account=NAME` shows its keys.
+
+</Step>
+
+<Step id="check-use" title="2. Check if somebody used it" time="20 min">
+
+**Do:** search CloudTrail for the key ID, from the day of the leak until now. Repeat it for each region that you use.
+
+**Why:** this decides everything that follows.
+
+<Evidence caption="AWS CLI, read-only">
+
+```bash
+aws iam get-access-key-last-used --access-key-id AKIAIOSFODNN7EXAMPLE
+aws cloudtrail lookup-events --region eu-west-3 \
+  --lookup-attributes AttributeKey=AccessKeyId,AttributeValue=AKIAIOSFODNN7EXAMPLE \
+  --start-time 2026-12-01T00:00:00Z --max-items 200
+```
+
+</Evidence>
+
+**Read it like this:** list the source addresses, the user agents and the event names. Then show the list to the owner of the application. What the owner cannot explain is suspicious.
+
+**Warning signs:** a new address or country, many `AccessDenied` errors, calls such as `CreateUser`, `CreateAccessKey` or `RunInstances`, or activity in a region you never use.
+
+**Pitfall:** this search covers the last 90 days, one region at a time, and management events only [s3]. Reading a file in S3 is a data event. You see it only if data event logging was on. If it was off, write "unknown", never "no access".
+
+**Evidence to save:** the full output as a file, with the time you ran it.
+
+</Step>
+
+### Contain
+
+<Step id="block-identity" title="3. Block the user now" time="10 min" changesState>
+
+**Do this when** you found a call that nobody can explain. Tell the incident contact first, then block.
+
+**Why:** switching off the key is not always enough. The intruder may have used it to get temporary credentials, and those stay valid until they expire [s2]. Permissions are checked at each request, so a deny on the user stops them too [s2]. AWS's own response service contains a user in the same way: it attaches a deny-all policy and keeps the user for the investigation [s7].
+
+<Evidence caption="AWS CLI, changes state">
+
+```bash
+aws iam attach-user-policy --user-name deploy-bot \
+  --policy-arn arn:aws:iam::aws:policy/AWSDenyAll
+aws iam update-access-key --user-name deploy-bot \
+  --access-key-id AKIAIOSFODNN7EXAMPLE --status Inactive
+```
+
+</Evidence>
+
+**Dry run:** these commands have none. Read the user name aloud to a second person before you press enter.
+
+**Check:** new calls from the user now show `AccessDenied` in CloudTrail. It can take a few minutes for a policy change to work everywhere [s2].
+
+**Pitfall:** AWS may have acted before you. When it sees a public key, it can attach a quarantine policy that denies some risky actions. AWS asks you not to remove that policy before you have followed its instructions [s6]. It does not block everything.
+
+<Rollback>
+
+If you blocked the wrong user, detach the policy and set the key back to active:
+
+```bash
+aws iam detach-user-policy --user-name deploy-bot \
+  --policy-arn arn:aws:iam::aws:policy/AWSDenyAll
+aws iam update-access-key --user-name deploy-bot \
+  --access-key-id AKIAIOSFODNN7EXAMPLE --status Active
+```
+
+</Rollback>
+
+</Step>
+
+### Eradicate
+
+<Step id="hunt-leftovers" title="4. Look for things the intruder left behind" time="30 min">
+
+**Do:** search for new users, keys, roles, login profiles and servers that were created with this key or shortly after its first strange use.
+
+**Why:** an intruder who made a second key does not care that you closed the first one. ATT&CK calls this Additional Cloud Credentials (T1098.001).
+
+<Evidence caption="AWS CLI, read-only">
+
+```bash
+aws cloudtrail lookup-events --region us-east-1 --max-items 100 \
+  --lookup-attributes AttributeKey=EventName,AttributeValue=CreateAccessKey
+aws cloudtrail lookup-events --region us-east-1 --max-items 100 \
+  --lookup-attributes AttributeKey=EventName,AttributeValue=CreateUser
+aws iam generate-credential-report
+```
+
+</Evidence>
+
+IAM is a global service. Its events are recorded in `us-east-1`.
+
+**Check:** each new user, key and role since the leak has an owner who says "that was me".
+
+**Evidence to save:** the list with the owner's answer next to each line.
+
+</Step>
+
+### Recover
+
+<Step id="replace-key" title="5. Give the program a better way in" time="1 to 4 hours" changesState>
+
+**Do:** move the program to a role with temporary credentials. If that cannot be done today, create a second key, put it in a secrets store and plan the move.
+
+**Why:** a role has no long-lived key that can leak again.
+
+**Order that avoids an outage:** new access first, then switch the program, then turn off the old key. AWS describes the same order [s1].
+
+<Equivalents concept="identity.workload-role" />
+
+**Check:** the program works, and "last used" of the old key no longer moves.
+
+**Pitfall:** a user can have two access keys at most. If there are two already, find out who uses the other one.
+
+<Rollback>
+
+Point the program back to the old way in. That is possible only while the old key still exists. This is the reason to delete it last. If the key was misused, do not go back: fix the new access instead.
+
+</Rollback>
+
+</Step>
+
+<Step id="deactivate-key" title="6. Switch the old key off" time="10 min, then wait" changesState>
+
+**Do:** set the key to inactive. Do not delete it yet.
+
+**Why:** inactive can be undone, delete cannot. AWS recommends this order as well [s1].
+
+<Evidence caption="AWS CLI, changes state">
+
+```bash
+aws iam update-access-key --user-name deploy-bot \
+  --access-key-id AKIAIOSFODNN7EXAMPLE --status Inactive
+```
+
+</Evidence>
+
+**Check:** watch the application's errors for one full business cycle. Think of nightly and monthly jobs.
+
+**Azure and Google Cloud:** `az ad sp credential reset --id APP_ID` creates a new password for a service principal. For a Google service account key, use `gcloud iam service-accounts keys disable KEY_ID --iam-account=NAME`. Google also publishes a full guide for compromised credentials [s8].
+
+<Rollback>
+
+Run the same command with `--status Active`. Do it only if the key was never misused and production is down.
+
+</Rollback>
+
+</Step>
+
+<Step id="delete-key" title="7. Delete the key" time="5 min" changesState>
+
+**Do:** when nothing broke, delete it.
+
+<Evidence caption="AWS CLI, changes state and cannot be undone">
+
+```bash
+aws iam delete-access-key --user-name deploy-bot \
+  --access-key-id AKIAIOSFODNN7EXAMPLE
+```
+
+</Evidence>
+
+**Check:** `aws iam list-access-keys --user-name deploy-bot` no longer shows it.
+
+<Rollback>
+
+There is none. A deleted key does not come back. If something still needs access, create a new way in as in step 5.
+
+</Rollback>
+
+</Step>
+
+<Step id="clean-source" title="8. Clean the place where it leaked" time="30 min">
+
+**Do:** take the key out of the code, the ticket or the chat. Then switch on secret scanning and push protection. The [secret scanning playbook](/playbooks/ds2-secret-scanning/) has the details.
+
+**Why now and not first:** removing the text does not stop anyone who already has a copy [s5].
+
+**Check:** a search for the key ID over all repositories finds nothing new.
+
+**Pitfall:** the key stays in the Git history. Once it is dead, that is ugly but not dangerous. Rewriting history breaks other people's copies, so ask first.
+
+</Step>
+
+### Learn
+
+<Step id="write-report" title="9. Write the report and fix the cause" time="1 hour">
+
+**Do:** fill in the template below. Then pick one change that makes the next leak less likely or less harmful, and give it an owner and a date.
+
+**Why:** if a person could paste the key in the wrong place, the next person can too.
+
+**Check:** somebody who was not there understands the report in two minutes.
+
+</Step>
+
+## Branches
+
+<Simple>
+
+Two questions change your path. Answer them with evidence, not with a feeling.
+
+</Simple>
+
+- **Is there any call you cannot explain?**
+  - *Yes:* this is an incident. Block the user first and hunt for leftovers.
+  - *No:* you have a little time. Replace the key in the order that avoids an outage.
+- **Did the intruder create or change anything?**
+  - *Yes:* stop here and hand over to the incident team. Your notes are now evidence.
+  - *No:* go on with the replacement.
+- **Does a running system need this key?**
+  - *Yes:* new access first, then switch off.
+  - *No, or nobody knows:* switch it off and watch. Inactive can be undone.
+
+## Stop and escalate if
+
+<Simple>
+
+Some findings are bigger than one key. Asking for help early is part of the job.
+
+</Simple>
+
+- You see a successful call from an address nobody knows.
+- The key can read personal or customer data. Bring in the privacy contact early.
+- The key belongs to the root user or to an administrator.
+- New users, keys, roles or servers have no owner.
+- Production stops after your change. Roll back first if the key was not misused.
+- You need a permission that you do not have.
+
+## Done means
+
+<Simple>
+
+The door has a new lock, and you know who came through the old one.
+
+</Simple>
+
+- [ ] The old key is deleted, not only removed from the code.
+- [ ] CloudTrail was searched for the whole time of the leak, in every region in use.
+- [ ] Each strange call has an explanation, or an incident number.
+- [ ] No user, key, role or server without an owner is left.
+- [ ] The program uses a role, or a new key from a secrets store.
+- [ ] Secret scanning watches the place where the key leaked.
+- [ ] The report is filed, with one improvement, one owner and one date.
+
+## Deliverable
+
+<Simple>
+
+A good incident note answers four questions: what leaked, was it used, what did we do, what will change?
+
+</Simple>
+
+**Template**
+
+```text
+Title:            Leaked access key <last 4 characters of the key ID>
+Leaked from/to:   <first public time> to <time switched off>, UTC
+Where:            <repository, ticket, chat>
+What it opened:   <account, user, worst thing it could do>
+Was it used:      <yes / no / unknown, with the log source and its limits>
+Actions:          <time - action - person>
+Still open:       <what we do not know>
+Prevention:       <one change, owner, date>
+```
+
+**Filled-in example (fictional)**
+
+```text
+Title:            Leaked access key ...MPLE
+Leaked from/to:   2026-12-08 09:12 to 2026-12-08 10:05, UTC
+Where:            Public repository "demo-site", file config.js
+What it opened:   Test account, user deploy-bot, write access to one bucket
+Was it used:      No unknown calls in CloudTrail management events, 2 regions.
+                  S3 data events were off, so file reads are unknown.
+Actions:          09:40 key found by secret scanning - on-call
+                  09:55 deploy moved to a role - app team
+                  10:05 key set to inactive - on-call
+Still open:       Whether files in the bucket were read
+Prevention:       Push protection for all repositories - DevSecOps - 2026-12-19
+```
+
+## Common mistakes
+
+<Simple>
+
+Most mistakes come from hurry or from hope.
+
+</Simple>
+
+- **Deleting the file and calling it done.** The key still works.
+- **Deleting the key first.** Production breaks and there is no way back. Use inactive.
+- **Checking only your home region.** Intruders like regions that nobody looks at.
+- **Writing "no access" when the logs were off.** Write "unknown" and say why.
+- **Pasting the whole key into the ticket.** Now it has leaked twice.
+- **Forgetting temporary credentials.** They can outlive the key that made them [s2].
+
+## Real breaches where this would have helped
+
+<Simple>
+
+One supplier's bad day can mean a hundred keys to replace at once. Practise with one.
+
+</Simple>
+
+- [CircleCI (2023)](/cases/circleci-2023/): an intruder copied customer secrets from a build platform. Every customer had to replace every key stored there [s9]. Rampart practice: keep a list of your keys, and try this routine on one of them before you need it for all of them.

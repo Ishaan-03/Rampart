@@ -44,7 +44,7 @@ Never commit secrets. Commit small. Stop cleanly at a usage limit and leave `doc
 - Relevance 5 or more publishes, at most 8 a day. No filler. Corrections are dated notes, never silent edits.
 
 ## Components in MDX
-`<Simple>`, `<GoDeeper title>`, `<Diagram name title inferred>` with the text version as a numbered list inside, `<Evidence caption>` around code, `<Step id title time changesState>`, `<Rollback>`, `<Equivalents concept>`, `<Confidence level>`, `<Outcome value>`.
+`<Simple>`, `<GoDeeper title>`, `<Diagram name title inferred>` with the text version as a numbered list inside, `<Evidence caption>` around code, `<Step id title time changesState>`, `<Rollback>`, `<Equivalents concept>`, `<Confidence level>`, `<Outcome value>`, `<Timeline>` around a list of dated rows.
 Diagram classes: `fail` (add ⊗ to the label), `good`, `inferred`, `attacker`.
 
 Style: `docs/STYLE.md`.

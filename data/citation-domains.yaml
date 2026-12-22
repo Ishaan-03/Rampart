@@ -8,6 +8,10 @@ standards:
 official-docs:
   [docs.aws.amazon.com, aws.amazon.com, learn.microsoft.com, microsoft.com, cloud.google.com, docs.github.com,
    github.blog, kubernetes.io, docs.docker.com, hashicorp.com, docs.npmjs.com, sigstore.dev]
+# A company's own statement or postmortem about its own incident.
+company-statements:
+  [circleci.com, blog.cloudflare.com, capitalone.com, lastpass.com, okta.com, snowflake.com, salesloft.com, twilio.com,
+   asyncapi.com, aquasec.com, francetravail.org]
 # Standards and official docs that are published as files on GitHub. Listed by owner, because anyone can publish on github.com.
 github-owners:
-  [github.com/OWASP, github.com/slsa-framework, github.com/mitre-attack, github.com/MicrosoftDocs, github.com/hashicorp, github.com/advisories]
+  [github.com/OWASP, github.com/slsa-framework, github.com/mitre-attack, github.com/MicrosoftDocs, github.com/hashicorp, github.com/SigmaHQ, github.com/gitleaks, github.com/aquasecurity, github.com/advisories]

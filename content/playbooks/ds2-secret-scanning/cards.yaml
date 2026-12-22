@@ -1,0 +1,6 @@
+cards:
+  - { id: two-halves, front: "What are the two halves of a secret scanning project?", back: "Make the old secrets useless, and block new ones at the door.", section: "The task in plain words" }
+  - { id: danger-sort, front: "How do you sort findings?", back: "Does it still work, what does it open, and who can read it?", section: "Steps" }
+  - { id: three-gates, front: "Name three gates against new secrets.", back: "A hook on the laptop, push protection, and a scan in the pipeline.", section: "Steps" }
+  - { id: baseline, front: "What is a baseline for?", back: "It hides findings that were already handled, so new ones stand out. Never hide live secrets in it.", section: "Steps" }
+  - { id: best-secret, front: "What is better than a well-stored pipeline secret?", back: "No secret: short-lived access through OIDC.", section: "Steps" }

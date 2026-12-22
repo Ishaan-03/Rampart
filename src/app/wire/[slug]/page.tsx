@@ -31,7 +31,7 @@ export default async function Story(props: Props) {
       ))}
       {deeper.length > 0 && <><h2>Go deeper</h2><ul>{deeper.map((d) => <li key={d.href}><Link prefetch={false} href={d.href}>{d.title}</Link></li>)}</ul></>}
       <h2>Sources</h2>
-      <ul>{s.sources.map((x) => <li key={x.id}><a href={x.url} rel="noopener">{x.title}</a>, {x.publisher}, {x.published} <TierChip tier={x.tier} /></li>)}</ul>
+      <ul>{s.sources.map((x) => <li key={x.id}><a href={x.url} rel="noopener">{x.title}</a>, {x.publisher}, {x.published ?? `read on ${x.opened}`} <TierChip tier={x.tier} /></li>)}</ul>
       <p className="text-base text-muted">First seen {s.firstSeen.slice(0, 16).replace("T", " ")} UTC.</p>
     </article>
   );

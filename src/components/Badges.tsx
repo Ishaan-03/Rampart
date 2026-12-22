@@ -6,12 +6,12 @@ const CONFIDENCE = {
 } as const;
 
 /** Shape, word and colour together, never colour alone. */
-export function Confidence({ level }: { level: keyof typeof CONFIDENCE }) {
+export function Confidence({ level, text }: { level: keyof typeof CONFIDENCE; text?: string }) {
   const c = CONFIDENCE[level];
   return (
     <span className={`inline-flex items-center gap-1.5 whitespace-nowrap text-[0.9em] font-semibold ${c.color}`}>
       <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">{c.icon}</svg>
-      {c.label}
+      {text ?? c.label}
     </span>
   );
 }

@@ -1,0 +1,393 @@
+---
+code: DS2
+title: "Add secret scanning and clean up old leaks"
+summary: "Find passwords and keys that are already in your code, make them useless, and put a gate in place so that new ones do not get in."
+trigger: "Your manager says: make sure nobody commits secrets again."
+difficulty: intern-ready
+timeBox: "Half a day for the first repository, then one hour for each next one"
+risk: changes-production
+tools: [GitHub secret scanning, Gitleaks, pre-commit]
+access: ["Read access to the repositories", "Admin access to one pilot repository", "A contact for each system that a secret opens"]
+role: [devsecops, cloud-security]
+theme: [ci-cd, data-exposure, supply-chain]
+concept: [secrets.store, identity.ci-federation]
+attack: [T1552.001, T1078]
+defend: [D3-CRO, D3-CR, D3-CS]
+csf: [ID, PR, DE]
+detours: [too-many-alerts, no-owner, tool-unavailable, one-hour-deadline]
+cases: [circleci-2023]
+interview:
+  question: "You switch on secret scanning and get 400 findings. What do you do first?"
+  answer: "I do not start at the top of the list. I sort by one question: does this secret still work, and what does it open? Live production secrets come first, and secrets in public repositories before private ones. For each of those I find the owner, replace the secret at the provider and check the logs for use. Test values and dead keys I close with a written reason. At the same time I switch on push protection, so the list stops growing while I work. Then I give the rest to the teams with a date, and I report two numbers every week: live secrets still open, and new secrets blocked."
+explainBack:
+  prompt: "Explain to a developer why the scanner blocks their push, and why that is good news for them."
+  reference: "The scanner saw something that looks like a real key in your commit. If it had gone through, we would have to replace the key, check the logs and maybe call an incident, because Git keeps every version. Now you only need to move the key to the secrets store and commit again. If it is a false alarm, you can say so and give the reason."
+  rubric: ["Says that Git keeps the history", "Compares the small fix now with the big fix later", "Says where the secret should live", "Mentions a way to report a false alarm"]
+lastVerified: 2026-12-22
+sources:
+  - { id: s1, title: "Secret scanning", url: "https://docs.github.com/en/code-security/concepts/secret-security/secret-scanning", publisher: GitHub, tier: primary-doc, opened: 2026-12-22, supports: ["what is scanned", "partner notification"] }
+  - { id: s2, title: "Push protection", url: "https://docs.github.com/en/code-security/concepts/secret-security/push-protection", publisher: GitHub, tier: primary-doc, opened: 2026-12-22, supports: ["block before the push"] }
+  - { id: s3, title: "Remediating a leaked secret in your repository", url: "https://docs.github.com/en/code-security/tutorials/remediate-leaked-secrets/remediating-a-leaked-secret", publisher: GitHub, tier: primary-doc, opened: 2026-12-22, supports: ["triage order", "revoke first", "price of the feature"] }
+  - { id: s4, title: "Removing sensitive data from a repository", url: "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository", publisher: GitHub, tier: primary-doc, opened: 2026-12-22, supports: ["side effects of rewriting history"] }
+  - { id: s5, title: "Gitleaks README", url: "https://github.com/gitleaks/gitleaks", publisher: Gitleaks, tier: primary-doc, opened: 2026-12-22, supports: ["commands", "baseline", "pre-commit"] }
+  - { id: s6, title: "Secrets Management Cheat Sheet", url: "https://github.com/OWASP/CheatSheetSeries/blob/master/cheatsheets/Secrets_Management_Cheat_Sheet.md", publisher: OWASP, tier: primary-doc, opened: 2026-12-22, supports: ["where secrets should live"] }
+  - { id: s7, title: "CICD-SEC-6: Insufficient Credential Hygiene", url: "https://github.com/OWASP/www-project-top-10-ci-cd-security-risks/blob/main/CICD-SEC-06-Insufficient-Credential-Hygiene.md", publisher: OWASP, tier: primary-doc, opened: 2026-12-22, supports: ["secrets in history", "secrets in logs and images"] }
+  - { id: s8, title: "SEC02-BP03 Store and use secrets securely", url: "https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/sec_identities_secrets.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["secrets store instead of code"] }
+  - { id: s9, title: "CircleCI Jan 4, 2023 security incident report", url: "https://circleci.com/blog/jan-4-2023-incident-report/", publisher: CircleCI, tier: T1, published: 2023-01-12, supports: ["real example"] }
+status: published
+---
+
+## The task in plain words
+
+<Simple>
+
+A kitchen has a leak. First you mop the floor, then you fix the tap. Do both on the same day, or you will mop forever.
+
+</Simple>
+
+Developers sometimes put a password or a key into code, because it is quick. Git keeps every version, so the secret stays there even after somebody deletes the line. This task has two halves: deal with the secrets that are already in, and stop new ones at the door.
+
+**This playbook starts when** your manager asks for it, when an audit asks for proof, or after a leak.
+
+## Task card
+
+<Simple>
+
+Start with one repository. A small success is easier to copy than a big plan.
+
+</Simple>
+
+| | |
+|---|---|
+| For | DevSecOps, cloud security |
+| Level | Intern-ready, with a contact for each secret that must be replaced |
+| Time | Half a day for the pilot, then about one hour per repository |
+| Risk | The scan is read-only. Replacing secrets changes production |
+| Tools | GitHub secret scanning if you have it, or Gitleaks for free |
+
+## Before you start
+
+<Simple>
+
+You will find things that embarrass people. Agree on the rules before you look.
+
+</Simple>
+
+Ask your manager:
+
+1. Which repositories are in scope? Is there written approval to scan them, history included?
+2. Who may see the findings? The report itself is a list of working keys.
+3. Who can replace a secret for each system: cloud, database, payment, e-mail?
+4. What happens when I find a live production secret on a Friday evening?
+5. May I block pushes, or only warn at first?
+6. What does "done" mean: one repository, one team or all of them?
+
+**Never test a secret you find** by logging in with it. Ask the owner, or look at the provider's "last used" information.
+
+## The map
+
+<Simple>
+
+For each finding there is one question that matters most: does this key still open a door?
+
+</Simple>
+
+<Diagram name="map" title="Decision map" />
+
+## Steps
+
+<Simple>
+
+Look, sort, kill, block. In that order.
+
+</Simple>
+
+### Prepare
+
+<Step id="pick-pilot" title="1. Pick a pilot and a safe place for the results" time="30 min">
+
+**Do:** choose one active repository with a friendly team. Agree where the findings go. A private ticket queue with few readers is a good place.
+
+**Why:** a findings report in a shared chat is a second leak.
+
+**Check:** you can name the owner of the repository and the people who may read the report.
+
+**Pitfall:** do not start with the oldest and biggest repository. You will drown.
+
+</Step>
+
+### Understand
+
+<Step id="scan-history" title="2. Scan the whole history" time="30 min">
+
+**Do:** scan all commits, not only the current files. Hide the secret values in the output.
+
+**Why:** OWASP points out that a secret that was pushed once stays in the history, for everyone who can read the repository [s7].
+
+**With GitHub:** switch on secret scanning in the repository's security settings. It scans the full history on all branches [s1]. It is free for public repositories. Private ones need a paid plan [s3].
+
+**With Gitleaks (free, runs on your machine):**
+
+<Evidence caption="Gitleaks 8, read-only">
+
+```bash
+gitleaks git --redact --report-format json --report-path findings.json .
+gitleaks dir --redact .
+```
+
+</Evidence>
+
+The first command reads the Git history. The second reads the files as they are now, including files that Git ignores [s5].
+
+**Evidence to save:** the report, the tool version and the date. Keep the report out of the repository.
+
+**Check:** plant a harmless fake key on a test branch and see if the tool finds it.
+
+**Pitfall:** without `--redact`, the report holds the secrets in clear text.
+
+</Step>
+
+<Step id="triage" title="3. Sort by danger, not by date" time="1 hour">
+
+**Do:** give each finding one of four labels.
+
+| Label | Meaning | What to do |
+|---|---|---|
+| Live and serious | Works, and opens production or customer data | Today, together with the owner |
+| Live and small | Works, but opens a test system | This week |
+| Dead | Already replaced or expired | Close it with the reason |
+| Not a secret | Example value or random text | Close it, and tune the rule |
+
+**Why:** GitHub gives the same advice. High risk means still active, in a public repository, or a production credential [s3].
+
+**How to know if it is live:** some alerts show a validity status. The provider is always the most reliable source [s3]. For an AWS key, `aws iam get-access-key-last-used` helps:
+
+<Evidence caption="AWS CLI, read-only">
+
+```bash
+aws iam get-access-key-last-used --access-key-id AKIAIOSFODNN7EXAMPLE
+```
+
+</Evidence>
+
+**Check:** every "live and serious" finding has a name next to it.
+
+**Pitfall:** "it is only a private repository" is no label. Everyone with read access, each laptop and each build server has a copy.
+
+</Step>
+
+### Act
+
+<Step id="rotate" title="4. Replace every live secret" time="30 min each" changesState>
+
+**Do:** with the owner, create a new secret at the provider, put it in the secrets store, switch the program, then turn off the old one. For cloud keys follow [Respond to a leaked cloud access key](/playbooks/cs3-leaked-access-key/).
+
+**Why:** the most important step is to revoke the secret at the provider. Taking it out of the code is not enough [s3].
+
+**Where secrets should live:** in a service made for that, where each read is logged [s6, s8].
+
+<Equivalents concept="secrets.store" />
+
+**Even better:** no stored secret at all. A pipeline can prove who it is and get access for a few minutes.
+
+<Equivalents concept="identity.ci-federation" />
+
+**Check:** the program works with the new secret, and the old one is refused.
+
+**Evidence to save:** time of the change, who did it, and what the provider's log says about use of the old secret.
+
+<Rollback>
+
+Keep the old secret switched off, not deleted, until one full cycle has passed. If something breaks, switch it back on for a short time, fix the forgotten user and switch it off again. If the secret was misused, never switch it back on.
+
+</Rollback>
+
+</Step>
+
+<Step id="block-new" title="5. Put a gate in front of new secrets" time="1 hour" changesState>
+
+**Do:** add three gates, from early to late.
+
+1. **On the laptop:** a pre-commit hook. It is fast and private, but a developer can skip it.
+2. **At the push:** push protection. GitHub blocks the push before the secret reaches the repository [s2].
+3. **In the pipeline:** a scan of each pull request. It catches what the first two missed.
+
+<Evidence caption=".pre-commit-config.yaml, use the current release number">
+
+```yaml
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.24.2
+    hooks:
+      - id: gitleaks
+```
+
+</Evidence>
+
+<Evidence caption="Pipeline step, example. Compares only the new commits of a pull request">
+
+```bash
+gitleaks git --redact --log-opts="origin/main..HEAD" .
+```
+
+</Evidence>
+
+**Dry run:** let the pipeline step report without failing for one week. Read what it finds, tune it, then make it block.
+
+**Check:** try to push the harmless fake key from step 2. The push must fail with a message that a developer can understand.
+
+**Pitfall:** the ready-made Gitleaks action asks organisations for a licence key. The command line tool does not [s5]. If you use any third-party action, pin it to a full commit SHA.
+
+<Rollback>
+
+Remove the hook file, turn push protection off in the settings, or set the pipeline step back to "report only". Tell the team when you do, because the gate is open again.
+
+</Rollback>
+
+</Step>
+
+<Step id="baseline" title="6. Freeze the old findings in a baseline" time="20 min">
+
+**Do:** save the findings you have already handled as a baseline, so that the tool reports only new ones [s5].
+
+<Evidence caption="Gitleaks 8, read-only">
+
+```bash
+gitleaks git --redact --baseline-path findings.json --report-path new-findings.json .
+```
+
+</Evidence>
+
+**Why:** a tool that shows the same 200 old lines each day gets ignored.
+
+**Check:** a second run shows zero new findings.
+
+**Pitfall:** a baseline is a list of handled items. Never use it to hide live secrets.
+
+</Step>
+
+### Verify and report
+
+<Step id="history-question" title="7. Decide about the Git history" time="30 min">
+
+**Do:** for secrets that are now dead, leave the history alone. For personal data or anything you cannot replace, talk to your manager about a rewrite.
+
+**Why:** GitHub recommends a rewrite only for data that cannot be revoked. It breaks open pull requests, and old copies on other machines stay as they are [s4].
+
+**Check:** the decision and its reason are in the ticket.
+
+</Step>
+
+<Step id="report" title="8. Report and roll out" time="1 hour">
+
+**Do:** write a one-page summary, then repeat steps 2 to 7 for the next repository.
+
+**Two numbers are enough each week:** live secrets still open, and new secrets blocked.
+
+**Check:** the first number goes down every week.
+
+</Step>
+
+## Branches
+
+<Simple>
+
+Not every finding is an emergency, and not every finding is noise. Two questions tell you which.
+
+</Simple>
+
+- **Does the secret still work?**
+  - *Yes:* replace it. Production and public repositories first.
+  - *No:* close it with the reason.
+- **Do the provider's logs show use that nobody can explain?**
+  - *Yes:* stop. This is an incident now. Preserve the logs.
+  - *No:* go on and block new ones.
+
+## Stop and escalate if
+
+<Simple>
+
+You came to tidy up. If you find a burglar, call for help.
+
+</Simple>
+
+- A live secret was used by somebody you cannot identify.
+- The secret opens personal data, payments or health data.
+- The repository is public and the secret has worked for weeks.
+- Nobody knows what the secret opens, and it still works.
+- Someone asks you to close findings without a reason.
+
+## Done means
+
+<Simple>
+
+Old keys open nothing, and new keys do not get in.
+
+</Simple>
+
+- [ ] The full history of each repository in scope was scanned.
+- [ ] No live secret is left, or each one has an owner and a date.
+- [ ] The provider's logs were checked for each live and serious secret.
+- [ ] Push protection or a pipeline gate blocks a test key.
+- [ ] Developers know where secrets belong and how to report a false alarm.
+- [ ] The report is stored where only the right people can read it.
+
+## Deliverable
+
+<Simple>
+
+Your manager wants to know three things: how bad was it, is it over, and will it come back?
+
+</Simple>
+
+**Template**
+
+```text
+Secret scanning, <repository>, <date>
+Scope:        <branches, history since when, tool and version>
+Found:        <total> findings, of which <n> live and serious, <n> live and small
+Fixed:        <n> replaced at the provider, <n> closed with a reason
+Misuse:       <what the logs show, and what they cannot show>
+Gate:         <laptop / push / pipeline>, tested on <date>
+Still open:   <item, owner, date>
+Next:         <next repository, date>
+```
+
+**Filled-in example (fictional)**
+
+```text
+Secret scanning, web-shop, 2026-12-15
+Scope:        All branches, history since 2021, Gitleaks 8
+Found:        37 findings, of which 2 live and serious, 3 live and small
+Fixed:        5 replaced at the provider, 32 closed (28 examples, 4 expired)
+Misuse:       No unknown use of the 2 serious keys in the last 90 days.
+              Older use cannot be checked, the logs do not go back further.
+Gate:         Push protection and pipeline step, tested on 2026-12-15
+Still open:   Old mail password, owner: web team, 2026-12-22
+Next:         mobile-api, 2026-12-17
+```
+
+## Common mistakes
+
+<Simple>
+
+The tool is the easy part. People and order are the hard part.
+
+</Simple>
+
+- **Deleting the line and closing the finding.** The key still works.
+- **Sending the raw report by e-mail.** Now every reader has the keys.
+- **Blocking everyone on day one.** Start with "report only", fix the noise, then block.
+- **Counting findings.** 300 example values matter less than one live database password.
+- **Rewriting history first.** It costs a lot and stops nobody who has a copy.
+- **Forgetting other places.** Secrets also hide in build logs, container images and wikis [s7].
+
+## Real breaches where this would have helped
+
+<Simple>
+
+The fewer keys you leave lying around, the smaller somebody else's bad day becomes for you.
+
+</Simple>
+
+- [CircleCI (2023)](/cases/circleci-2023/): customers had to replace every secret stored on the platform [s9]. Teams needed a list of what was stored, and where each secret was used. The inventory you build here is that list.

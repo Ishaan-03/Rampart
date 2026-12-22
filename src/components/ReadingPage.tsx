@@ -3,7 +3,7 @@ import { attackById, attackUrl, conceptById, defendById, label, minutes } from "
 import { TierChip } from "./Badges";
 import { ReadingTools } from "./ReadingTools";
 
-interface Source { id: string; title: string; url: string; publisher: string; tier: "T1" | "T2" | "T3" | "primary-doc"; published: string }
+interface Source { id: string; title: string; url: string; publisher: string; tier: "T1" | "T2" | "T3" | "primary-doc"; published?: string; opened?: string; supports: string[] }
 interface TocEntry { title: string; url: string }
 export interface Reading {
   slug: string; title: string; summary: string; lastVerified: string;
@@ -51,7 +51,8 @@ export function ReadingPage(props: { page: Reading; kind: "cases" | "playbooks";
         <ol className="list-none pl-0">
           {page.sources.map((s) => (
             <li key={s.id} id={`source-${s.id}`} className="scroll-mt-6">
-              [{s.id.slice(1)}] <a href={s.url} rel="noopener">{s.title}</a>, {s.publisher}, {s.published} <TierChip tier={s.tier} />
+              [{s.id.slice(1)}] <a href={s.url} rel="noopener">{s.title}</a>, {s.publisher}, {s.published ?? `read on ${s.opened}`} <TierChip tier={s.tier} />
+              <span className="block text-base text-muted">Used for: {s.supports.join(", ")}.</span>
             </li>
           ))}
         </ol>

@@ -1,0 +1,36 @@
+questions:
+  - id: history
+    question: "A developer deleted a password from a file last year. Why does the scan still find it?"
+    section: "Steps"
+    options:
+      - { text: "Git keeps every version of the file", correct: true, why: "The old commit is still there for anyone who can read the repository." }
+      - { text: "The scanner keeps a copy of old files", why: "The scanner only reads what is in the repository." }
+      - { text: "The password was typed again by someone else", why: "That can happen, but it is not needed to explain the finding." }
+  - id: sort-order
+    question: "You have 400 findings. Which one do you handle first?"
+    section: "Steps"
+    options:
+      - { text: "The oldest one, because it has been exposed the longest", why: "It may have been dead for years." }
+      - { text: "The first one on the list, to keep a clear order", why: "The list is not sorted by danger." }
+      - { text: "A working production secret in a public repository", correct: true, why: "It is live, it opens something important, and anyone can read it." }
+  - id: redact
+    question: "What does the --redact option of Gitleaks protect you from?"
+    section: "Steps"
+    options:
+      - { text: "A report that contains the secrets in clear text", correct: true, why: "Without it, your report becomes a second leak." }
+      - { text: "Secrets that are pushed by other teams", why: "That is the job of a gate, not of an output option." }
+      - { text: "False alarms caused by example values", why: "You tune those with rules or a baseline." }
+  - id: rewrite
+    question: "When does GitHub recommend to rewrite the Git history?"
+    section: "Steps"
+    options:
+      - { text: "For every secret, as the first step after a finding", why: "Replacing the secret is first, and usually enough." }
+      - { text: "For data that cannot be revoked, such as personal data", correct: true, why: "You can replace a key. You cannot replace somebody's date of birth." }
+      - { text: "Never, because it is technically impossible", why: "It is possible, but it has side effects that need planning." }
+  - id: hook-limit
+    question: "Your team has a pre-commit hook. Why do you still want a check at the push or in the pipeline?"
+    section: "Steps"
+    options:
+      - { text: "Because hooks only work with public repositories", why: "Hooks run on the laptop and do not care about that." }
+      - { text: "Because a hook needs a paid licence", why: "The Gitleaks hook is free." }
+      - { text: "Because a developer can skip a hook or never install it", correct: true, why: "The gate that counts is one that a single person cannot skip by accident." }

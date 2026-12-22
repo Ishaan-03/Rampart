@@ -23,7 +23,7 @@ export default async function CasePage(props: Props) {
   return (
     <ReadingPage
       kind="cases" page={c} eyebrow={`Case study · ${c.org} · ${label(c.sector)}`}
-      meta={<><Confidence level={LEVEL[c.confidence]} /> {label(c.confidence)}. Disclosed {c.incident.disclosed}.</>}
+      meta={<><Confidence level={LEVEL[c.confidence]} text={label(c.confidence)} />. Disclosed {c.incident.disclosed}.</>}
       related={{ title: "The playbooks that would have stopped this", items: playbooks.filter((p) => c.playbooks.includes(p.slug)).map(playbookLink) }}
       mentions={[...playbooks.filter((p) => p.cases.includes(c.slug)).map(playbookLink), ...cases.filter((x) => x.slug !== c.slug && x.body.includes(`/cases/${c.slug}/`)).map(caseLink)]}
     >

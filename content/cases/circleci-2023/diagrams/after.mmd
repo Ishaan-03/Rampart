@@ -1,0 +1,11 @@
+flowchart TB
+  L["Engineer's managed laptop"] --> S["1. Short session<br/>tied to the device"]:::good
+  S --> U["2. Step-up check<br/>with a security key"]:::good
+  U --> J["2. Access that expires"]:::good
+  subgraph P["Trust boundary: production"]
+    D[("5. Fewer stored secrets<br/>inventory and rotation")]:::good
+  end
+  J --> D
+  U -.-> M["3. Alert on a new network"]:::good
+  R["Pipeline job"] --> I["4. OIDC token<br/>valid for minutes"]:::good
+  I --> C["Customer cloud account"]

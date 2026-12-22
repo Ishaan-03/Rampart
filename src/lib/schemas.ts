@@ -27,9 +27,11 @@ export const source = z.object({
   url: z.string().url().startsWith("https://"),
   publisher: z.string().min(1),
   tier: z.enum(["T1", "T2", "T3", "primary-doc"]),
-  published: day,
+  published: day.optional(),
+  /** For living pages without a publication date: the day the writer read them. */
+  opened: day.optional(),
   supports: z.array(z.string()).min(1),
-});
+}).refine((s) => s.published || s.opened, "needs published, or opened for a page without a date");
 
 const tags = {
   role: z.array(z.enum(ROLES)).min(1),
