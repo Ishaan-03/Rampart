@@ -316,6 +316,8 @@ done
 
 </Evidence>
 
+Replace `main` with each branch that publishes. In this case it was one called `next`. The command reads the last 30 commits, so run it at least once a day.
+
 **False positives.** Release robots that raise a version number. List them by name and check that they change only the files you expect.
 
 **Safe test.** Push a small change directly to a test branch and point the script at it.
@@ -350,12 +352,12 @@ Compare each version and time with your own release list. A version that is only
 
 ```bash
 grep -rl "pull_request_target" .github/workflows |
-  xargs -r grep -nE "pull_request_target|ref:|secrets\."
+  xargs -r grep -nHE "pull_request_target|ref:|git fetch|gh pr checkout|secrets\."
 ```
 
 </Evidence>
 
-A file that shows all three needs a person today. Does it download the code of the pull request, and does it run that code? [Harden GitHub Actions](/playbooks/ds3-harden-github-actions/) shows how to split the job.
+A file with this trigger that also downloads code needs a person today. Look for a line with `ref:`, `git fetch` or `gh pr checkout`. It is urgent even without `secrets.`, because the job has the token of the repository anyway [s7]. Does it download the code of the pull request, and does it run that code? [Harden GitHub Actions](/playbooks/ds3-harden-github-actions/) shows how to split the job.
 
 **False positives.** Workflows that only set a label or write a comment, and never download outside code.
 
@@ -372,14 +374,18 @@ A file that shows all three needs a person today. Does it download the code of t
 ```bash
 npm ls @asyncapi/specs @asyncapi/generator @asyncapi/generator-helpers \
   @asyncapi/generator-components --all --package-lock-only
-git log --since=2026-07-14 --until=2026-07-15 --oneline -- package-lock.json
+git log --all --date=iso --format='%h %cd %s' \
+  -G'/(specs-6\.11\.2(-alpha\.1)?|generator-3\.3\.1|generator-helpers-1\.1\.1|generator-components-0\.7\.1)\.tgz' \
+  -- '*package-lock.json'
 ```
 
 </Evidence>
 
 The bad versions were `@asyncapi/generator` 3.3.1, `@asyncapi/generator-helpers` 1.1.1, `@asyncapi/generator-components` 0.7.1, and `@asyncapi/specs` 6.11.2 and 6.11.2-alpha.1 [s1].
 
-The first command reads only npm lock files. With Yarn or pnpm, search `yarn.lock` or `pnpm-lock.yaml` for `@asyncapi/`.
+The first command shows what is there now. The second one lists each commit, on any branch, that brought in or removed a bad version. The search works on the content and not on the date, because dates in Git can mislead.
+
+Both commands read only npm lock files. With Yarn or pnpm, search `yarn.lock` or `pnpm-lock.yaml` for `@asyncapi/`.
 
 **False positives.** None for an exact version. But a machine without a lock file can have had it too.
 

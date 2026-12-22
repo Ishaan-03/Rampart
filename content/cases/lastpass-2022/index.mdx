@@ -56,6 +56,7 @@ sources:
   - { id: s12, title: "Decrypt: example log entries", url: "https://docs.aws.amazon.com/kms/latest/developerguide/ct-decrypt.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["each decryption leaves a log entry"] }
   - { id: s13, title: "Amazon S3 server access log format", url: "https://docs.aws.amazon.com/AmazonS3/latest/userguide/LogFormat.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["bytes sent per request"] }
   - { id: s14, title: "The NIST Cybersecurity Framework (CSF) 2.0", url: "https://csrc.nist.gov/pubs/cswp/29/the-nist-cybersecurity-framework-csf-20/final", publisher: NIST, tier: primary-doc, published: 2024-02-26, supports: ["standards broken by each weak spot"] }
+  - { id: s15, title: "Logging requests with server access logging", url: "https://docs.aws.amazon.com/AmazonS3/latest/userguide/ServerLogs.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["log delivery is best effort and takes hours"] }
 status: published
 ---
 
@@ -316,7 +317,7 @@ This is a checklist for normal people and small teams. It is Rampart practice.
 1. **Do not stop using a password manager.** The UK regulator also still recommends them [s4]. The alternative, one password for everything, is worse.
 2. **Ask: how strong was my master password at the time of the theft?** The thief has the old copy. A new master password does not change this copy.
 3. **Change the passwords inside, in this order:** e-mail first, then bank, then everything with money, then work accounts, then the rest.
-4. **Set up your second factors again,** if the password manager also kept them. In this case, the thief copied the seeds of the company's own authenticator app [s1]. A seed is the secret from which the six-digit codes are made. Companies also replace the secrets of connected systems.
+4. **Set up your second factors again,** if the password manager also kept them. In this case, the stolen data included seeds of the app LastPass Authenticator [s1]. A seed is the secret from which the six-digit codes are made. Companies also replace the secrets of connected systems.
 5. **Secret notes count too.** Recovery codes, keys of cryptocurrency, photos of passports. Researchers found that many robbed people had kept such keys in secure notes [s6]. Move the money to a new wallet.
 6. **Expect better phishing.** The addresses of your websites were readable in this case [s2]. A thief knows at which bank you are.
 7. **Then choose a new, long master password,** and use it nowhere else.
@@ -341,20 +342,20 @@ The table names are examples. The columns come from the AWS logs, with simple na
 
 **Idea.** Compare each reader with the list of planned restores. No restore, no reader.
 
-**Data source.** The access log of the backup storage, and a small table with planned restores. In S3 this log is off until you switch it on for the bucket. It is delivered on a best effort basis, so single requests can be missing [s13].
+**Data source.** The access log of the backup storage, and a small table with planned restores. In S3 this log is off until you switch it on for the bucket. It is delivered on a best effort basis, so single requests can be missing [s15].
 
 <Evidence caption="SQL on storage access logs, read-only">
 
 ```sql
 SELECT a.requester, a.remote_ip,
        count(*) AS files,
-       round(sum(a.bytes_sent) / 1e9, 1) AS gigabytes,
+       round(coalesce(sum(a.bytes_sent), 0) / 1e9, 1) AS gigabytes,
        min(a.event_time) AS first_read
 FROM backup_access_log a
 LEFT JOIN planned_restore r
   ON a.requester = r.requester
  AND a.event_time BETWEEN r.starts_at AND r.ends_at
-WHERE a.operation = 'REST.GET.OBJECT'
+WHERE a.operation IN ('REST.GET.OBJECT', 'REST.COPY.OBJECT_GET')
   AND r.requester IS NULL
 GROUP BY a.requester, a.remote_ip
 ORDER BY gigabytes DESC
@@ -362,9 +363,11 @@ ORDER BY gigabytes DESC
 
 </Evidence>
 
+The second operation is a copy inside S3. That is a read too, and the log names it differently [s13].
+
 **False positives.** The monthly test of a restore. Put it into the table before it starts.
 
-**Safe test.** Read one small test file from the backup storage without a planned restore. The alarm should come within a few hours, because most log entries arrive that late [s13]. If you need it faster, use the data events of CloudTrail. They cost extra.
+**Safe test.** Read one small test file from the backup storage without a planned restore. The alarm should come within a few hours, because most log entries arrive that late [s15]. If you need it faster, use the data events of CloudTrail. They cost extra.
 
 ### Detection 2: a key is used at a strange place
 
@@ -380,13 +383,16 @@ FROM cloudtrail
 WHERE event_source = 'kms.amazonaws.com'
   AND event_name = 'Decrypt'
   AND key_arn = 'arn:aws:kms:eu-west-3:111122223333:key/1234abcd-12ab-34cd-56ef-1234567890ab'
-  AND user_arn NOT LIKE '%:assumed-role/backup-job/%'
-  AND user_arn NOT LIKE '%:assumed-role/restore-job/%'
+  AND (user_arn IS NULL
+       OR (user_arn NOT LIKE 'arn:aws:sts::111122223333:assumed-role/backup-job/%'
+           AND user_arn NOT LIKE 'arn:aws:sts::111122223333:assumed-role/restore-job/%'))
 GROUP BY user_arn, source_ip
 ORDER BY first_use
 ```
 
 </Evidence>
+
+The rule names the account number too. A role with the same name in another account is a stranger.
 
 **False positives.** A new version of the backup job with another role. Change the rule together with the job.
 

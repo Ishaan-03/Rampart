@@ -11,7 +11,7 @@ role: [devsecops, cloud-security, iam, consulting]
 theme: [supply-chain, ci-cd, identity]
 concept: [secrets.store, identity.session-revocation, supply.signing, identity.workload-role]
 attack: [T1195.001, T1195.002, T1078, T1552, T1567.001]
-defend: [D3-CR, D3-CRO, D3-UAP, D3-TL, D3-OTF, D3-SWI]
+defend: [D3-CR, D3-CRO, D3-UAP, D3-TL, D3-OTF]
 csf: [GV, PR, DE, RS, RC]
 confidence: mostly-confirmed
 layers:
@@ -109,7 +109,7 @@ The first robbery was not the biggest problem. The slow change of locks was.
 | Keys were replaced one after the other, not together [s1] | Process | A full stop hurts users, so teams go step by step | NIST CSF RS.MI-02: incidents are eradicated [s10] | <Confidence level="confirmed" /> |
 | A robot account with rights in many projects [s2] | Identity | One account is easy to manage | OWASP CICD-SEC-2: too many permissions [s9] | <Confidence level="confirmed" /> |
 | Old version labels could be moved [s1, s3] | Configuration | Git allows it by default | NIST CSF PR.PS-01: configuration management [s10] | <Confidence level="confirmed" /> |
-| Long-lived publishing credentials [s1, s2] | Identity | Registries accept them, and pipelines need them | OWASP CICD-SEC-6: weak handling of credentials [s8] | <Confidence level="confirmed" /> |
+| Stored publishing credentials [s1, s2] | Identity | Registries accept them, and pipelines need them | OWASP CICD-SEC-6: weak handling of credentials [s8] | <Confidence level="confirmed" /> |
 | Users ran a scanner next to their secrets [s3] | Design | One job for everything is simple | NIST CSF PR.AA-05: least privilege [s10] | <Confidence level="reported" /> |
 
 The reasons in the third column are Rampart's reading.
@@ -160,7 +160,7 @@ Follow one old key. It opens a door, finds the new keys, and ends up in thousand
 - **What happened:** the bad scanner collected secrets from the build machine and sent them away, encrypted. Then it ran the real scan [s1, s3]. The pipeline ended with the expected result [s3].
 - **Defence that should have stopped it:** a scanner job without secrets, and a list of allowed addresses for build machines.
 - **Outcome:** <Outcome value="absent" /> for most users, as far as the reports show.
-- **Evidence that would exist:** outbound traffic to an address that no build had used before. In some cases, a new public repository named `tpcp-docs` in the victim's own account [s1]. That was the plan B for the stolen data (T1567.001).
+- **Evidence that would exist:** outbound traffic to an address that no build had used before. In some cases, a new public repository in the victim's own account, with a name that starts with `tpcp-docs` [s1]. That was the plan B for the stolen data (T1567.001).
 - **On a developer's computer:** outside a pipeline, the bad program also tried to install a small service that keeps running [s2, s3]. Removing Trivy does not remove that service.
 
 ### Step 5: still inside
@@ -172,7 +172,7 @@ Follow one old key. It opens a door, finds the new keys, and ends up in thousand
 
 ### Step 6: the wave
 
-- **npm, from 20 March.** A worm spread through packages with stolen publishing tokens [s2, s4].
+- **npm, in the same days.** A worm spread through packages with stolen publishing tokens [s2, s4].
 - **KICS, 23 March.** Another security scanner. All 35 labels of its Action were moved between 12:58 and 16:50 UTC [s5].
 - **LiteLLM, 24 March.** Two bad versions of this Python library were online for about three hours [s5].
 - **Bitwarden's command line tool, April.** Microsoft reports a bad version with the same goal [s3].
@@ -313,16 +313,22 @@ All values come from the advisory [s1]. The label `latest` was bad in the same h
 <Evidence caption="Shell and GitHub CLI, read-only. First the places, then the runs in the time window">
 
 ```bash
-grep -rnE "aquasecurity/(trivy-action|setup-trivy)|trivy:" .github/workflows
-gh run list --created 2026-03-19..2026-03-23 --limit 200 \
+grep -rniI --exclude-dir=.git --exclude-dir=node_modules "trivy" .
+gh run list --created 2026-03-19..2026-03-23 --limit 1000 \
   --json createdAt,workflowName,url --jq '.[] | [.createdAt, .workflowName, .url] | @tsv'
 ```
 
 </Evidence>
 
+The search is wide on purpose. Trivy can also come from an image without a label, an install script or a package manager. Search shared pipeline templates and your other repositories too.
+
+Open the log of each run that used Trivy. Did you get exactly as many runs as the limit? Then some are missing.
+
+**On a developer's computer, do not start Trivy to ask for its version.** You could start the bad program. Ask the package manager, for example `dpkg-query -W trivy`, `rpm -q trivy` or `brew list --versions trivy`. Then look for the file `~/.config/systemd/user/sysmon.py` that Wiz describes [s2].
+
 **False positives.** Workflows that did not run in these hours. Keep them on the list and mark them.
 
-**Safe test.** Search for an Action that you know you use. On a developer's computer, ask `trivy --version`, and look for the file `~/.config/systemd/user/sysmon.py` that Wiz describes [s2].
+**Safe test.** Search for an Action that you know you use.
 
 ### Detection 2: a version label that points somewhere new
 
@@ -345,22 +351,26 @@ diff tags-yesterday.txt tags-today.txt
 
 ### Detection 3: a repository that nobody created
 
-**Idea.** If sending the data failed, the bad code could create a public repository in the victim's account. Aqua's advisory names it `tpcp-docs` [s1].
+**Idea.** If sending the data failed, the bad code could create a public repository in the victim's account. In Aqua's advisory, its name starts with `tpcp-docs` [s1].
 
 **Data source.** The list of repositories in your organisation, and in the accounts of people whose tokens were in a pipeline.
 
 <Evidence caption="GitHub CLI, read-only. The name comes from Aqua's advisory">
 
 ```bash
+# The newest repositories. Do you know them all?
 gh api "orgs/YOUR-ORG/repos?sort=created&per_page=20" \
-  --jq '.[] | "\(.created_at) \(.visibility) \(.name)"'
-gh api repos/YOUR-ORG/tpcp-docs --jq '.created_at'
-gh api repos/PERSON/tpcp-docs --jq '.created_at'
+  --jq '.[] | "\(.created_at) \(.visibility) \(.full_name)"'
+# All repositories with "tpcp" in the name, for the organisation and for a person:
+for owner in orgs/YOUR-ORG users/PERSON; do
+  gh api --paginate "$owner/repos?per_page=100" \
+    --jq '.[] | select(.name | test("tpcp")) | "\(.created_at) \(.visibility) \(.full_name)"'
+done
 ```
 
 </Evidence>
 
-A "not found" for the last two commands is good news. It is no proof that nothing was stolen, because this was only the plan B.
+No result from the last part is good news. It is no proof that nothing was stolen, because this was only the plan B. Somebody could also have deleted the repository again.
 
 **False positives.** For the first command, normal new projects. Ask the owner.
 
