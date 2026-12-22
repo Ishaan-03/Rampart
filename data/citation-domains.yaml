@@ -1,0 +1,10 @@
+# Domains a page may cite on top of the publishers in automation/sources.yaml.
+# A subdomain of a listed domain is allowed too.
+regulators-and-government:
+  [cisa.gov, nist.gov, ssi.gouv.fr, cyber.gouv.fr, cnil.fr, legifrance.gouv.fr, gouv.fr, europa.eu, ncsc.gov.uk,
+   parliament.uk, sec.gov, ftc.gov, justice.gov, occ.gov, occ.treas.gov, congress.gov, house.gov, senate.gov, courtlistener.com]
+standards:
+  [mitre.org, owasp.org, slsa.dev, cisecurity.org, first.org, sre.google, ietf.org, openid.net, fidoalliance.org]
+official-docs:
+  [docs.aws.amazon.com, aws.amazon.com, learn.microsoft.com, microsoft.com, cloud.google.com, docs.github.com,
+   github.blog, kubernetes.io, docs.docker.com, hashicorp.com, docs.npmjs.com, sigstore.dev]

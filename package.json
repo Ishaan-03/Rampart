@@ -11,13 +11,16 @@
     "dev": "velite && next dev",
     "content": "velite --clean",
     "build": "velite --clean && next build && pagefind --site out",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit --incremental false",
     "lint": "eslint .",
     "test": "vitest run",
-    "test:e2e": "playwright test",
+    "test:e2e": "playwright test --trace off",
     "validate": "tsx scripts/validate.ts",
     "diagrams": "tsx scripts/render-diagrams.ts",
-    "attack-sync": "tsx scripts/attack-sync.ts"
+    "attack-sync": "tsx scripts/attack-sync.ts",
+    "check": "npm run content && npm run typecheck && npm run lint && npm run test && npm run validate",
+    "fixture": "tsx tests/fixtures/make.ts && cd .fixture && tsx ../scripts/render-diagrams.ts",
+    "build:fixture": "npm run fixture && RAMPART_CONTENT=.fixture/content RAMPART_DIAGRAMS=.fixture/public/diagrams velite --clean && RAMPART_CONTENT=.fixture/content RAMPART_DIAGRAMS=.fixture/public/diagrams next build && pagefind --site out"
   },
   "dependencies": {
     "next": "^16.5.3",
@@ -32,6 +35,7 @@
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4.3.5",
+    "@types/mdast": "^4.0.4",
     "@types/node": "^22.20.8",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
@@ -43,6 +47,7 @@
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.16",
     "typescript": "~6.0",
+    "unist-util-visit": "^5.2.0",
     "vitest": "^5.1.2",
     "yaml": "^2.9.1"
   },

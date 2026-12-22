@@ -15,7 +15,9 @@ export const CSF = ["GV", "ID", "PR", "DE", "RS", "RC"] as const;
 export const OUTCOMES = ["held", "failed", "absent", "bypassed", "not-monitored"] as const;
 export const TRUST = ["official", "reported", "research", "disputed", "summary-pending"] as const;
 
-const day = z.coerce.date();
+// Velite stores content as JSON, so dates are ISO strings from the start: 2024-01-31.
+const day = z.coerce.date().transform((d) => d.toISOString().slice(0, 10));
+const instant = z.coerce.date().transform((d) => d.toISOString());
 const slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
 const conceptId = z.string().regex(/^[a-z0-9]+\.[a-z0-9-]+$/);
 
@@ -115,8 +117,8 @@ export const playbook = z.object({
 
 export const wireItem = z.object({
   title: z.string().max(110),
-  firstSeen: day,
-  published: day,
+  firstSeen: instant,
+  published: instant,
   trust: z.enum(TRUST),
   stage: z.enum(["developing", "confirmed"]).default("confirmed"),
   relevance: z.number().min(0).max(10),
