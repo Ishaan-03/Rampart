@@ -101,9 +101,12 @@ export const Table = (props: React.ComponentProps<"table">) => (
   <div className="table-scroll" role="region" aria-label="Table" tabIndex={0}><table {...props} /></div>
 );
 
+/** A checklist is for paper and copies. A disabled form field would only confuse a screen reader. */
+const Box = ({ checked }: React.ComponentProps<"input">) => <span aria-hidden="true">{checked ? "☑" : "☐"} </span>;
+
 /** Velite compiles MDX to a function body at build time. This runs it on the server, never in the browser. */
 export function Mdx({ code, kind, slug }: { code: string; kind: "cases" | "playbooks"; slug: string }) {
   const Content = new Function(code)({ ...runtime }).default as React.ComponentType<{ components: Record<string, unknown> }>;
   const PageDiagram = (p: Omit<React.ComponentProps<typeof Diagram>, "kind" | "slug">) => <Diagram kind={kind} slug={slug} {...p} />;
-  return <Content components={{ a: A, pre: Pre, table: Table, Simple, GoDeeper, Cite, Evidence, Step, Rollback, Timeline, Equivalents, Confidence, Outcome, Diagram: PageDiagram }} />;
+  return <Content components={{ a: A, input: Box, pre: Pre, table: Table, Simple, GoDeeper, Cite, Evidence, Step, Rollback, Timeline, Equivalents, Confidence, Outcome, Diagram: PageDiagram }} />;
 }
