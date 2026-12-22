@@ -1,0 +1,10 @@
+flowchart TB
+  P["1. Partner adviser"] --> L["2. Login with<br/>second factor"]:::good
+  D["3. Help desk calls back<br/>before a reset"]:::good -.-> L
+  subgraph F["Trust boundary: France Travail"]
+    L --> R["4. Only the people<br/>this adviser supports"]:::good
+    R --> Q["5. Daily limit<br/>for each account"]:::good
+    Q --> B["6. Active records"]
+    Q --> J["7. Logs with<br/>an active alarm"]:::good
+    B -. "old records" .-> X["8. Separate archive"]:::good
+  end

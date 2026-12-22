@@ -1,0 +1,7 @@
+flowchart TB
+  A["1. Attacker plays<br/>a real adviser"]:::attacker --> B["2. Adviser accounts<br/>are taken over ⊗"]:::fail
+  B --> C["3. No second<br/>login factor ⊗"]:::fail
+  C --> D["4. Account can see<br/>people of all advisers ⊗"]:::fail
+  D --> E["5. Mass queries in the<br/>evening and at weekends ⊗"]:::fail
+  E --> F["6. Teams notice it<br/>and cut the access"]:::good
+  D --> G["7. Complete files with<br/>health data not reached"]:::good

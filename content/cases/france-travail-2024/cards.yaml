@@ -1,0 +1,8 @@
+cards:
+  - { id: social-eng, front: "What is social engineering?", back: "Using the trust of people instead of a technical flaw.", section: "How the defences failed, layer by layer" }
+  - { id: three-findings, front: "Which three weaknesses did the regulator name?", back: "Weak login of the partner, logs that did not show strange behaviour, rights that were too wide.", section: "The story in 60 seconds" }
+  - { id: least-priv, front: "What does least privilege mean for an adviser?", back: "The adviser sees only the people in his or her care.", section: "The fixed design" }
+  - { id: break-glass-word, front: "What is break glass?", back: "An exception that everybody can use, with a reason and a trace in the log.", section: "The fixed design" }
+  - { id: log-time, front: "How long should access logs be kept, says the French regulator?", back: "In general six months to one year.", section: "Detection engineering" }
+  - { id: call-back, front: "How does a call back stop a fake reset?", back: "The help desk calls the known number, and there sits the real person.", section: "The fixed design" }
+  - { id: measure-date, front: "What does each safety measure in a study need?", back: "A person who is responsible and a date.", section: "Lessons as principles" }

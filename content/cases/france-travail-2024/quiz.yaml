@@ -1,0 +1,43 @@
+questions:
+  - id: why-so-many
+    question: "Why did a few accounts lead to millions of records?"
+    section: "How the defences failed, layer by layer"
+    options:
+      - { text: "The accounts could open people whom the advisers do not support", correct: true, why: "The regulator calls the rights too broad. This made the loot large." }
+      - { text: "The accounts were administrators of the database", why: "They were normal adviser accounts." }
+      - { text: "The database was open on the internet", why: "The attackers used logins and a normal tool." }
+  - id: known-measures
+    question: "What did the regulator weigh when it set the fine?"
+    section: "Root cause analysis"
+    options:
+      - { text: "The organisation had no risk study", why: "It had one, and it was good." }
+      - { text: "Most of the right measures were listed before and not built", correct: true, why: "Knowing a risk and not acting makes the case heavier." }
+      - { text: "The advisers sold their passwords", why: "They were tricked. The sources say nothing about a sale." }
+  - id: help-desk
+    question: "A caller has lost the access code. What is the safest step for the help desk?"
+    section: "The fixed design"
+    options:
+      - { text: "Ask for the date of birth", why: "Such data is easy to find after many leaks." }
+      - { text: "Reset it and send the new code to a new address", why: "This gives the access to whoever is calling." }
+      - { text: "Call back on the number from the directory", correct: true, why: "The attacker does not sit at this phone." }
+  - id: first-signal
+    question: "How was the attack noticed?"
+    section: "Detection and response timeline"
+    options:
+      - { text: "Queries in the evening and at weekends", correct: true, why: "The teams saw a rhythm that did not fit the advisers." }
+      - { text: "A ransom letter", why: "The sources mention none." }
+      - { text: "The data was sold on a forum", why: "France Travail noticed the queries itself." }
+  - id: break-glass
+    question: "An adviser needs a record from another region. What is a good design?"
+    section: "The fixed design"
+    options:
+      - { text: "Refuse it always", why: "This hurts people who moved or need help quickly." }
+      - { text: "Open it, ask for a reason and count such cases", correct: true, why: "The work goes on, and a thief stands out." }
+      - { text: "Open it without a trace", why: "Then nobody sees the difference between help and theft." }
+  - id: daily-limit
+    question: "What is the best thing about a daily limit for record views?"
+    section: "Detection engineering"
+    options:
+      - { text: "It works even if the login was stolen", correct: true, why: "The limit does not care who is behind the account." }
+      - { text: "It makes a second factor unnecessary", why: "Both are needed. They stop different steps." }
+      - { text: "It saves storage", why: "That is not its purpose." }

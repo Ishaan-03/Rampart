@@ -1,0 +1,490 @@
+---
+title: "France Travail (2024): two borrowed badges and 43 million records"
+summary: "Attackers took over accounts of advisers at a partner organisation. The accounts could see far more people than the advisers support. The safety measures were already written down, but not built."
+org: "France Travail"
+sector: public-sector
+region: france
+incident: { firstAccess: 2024-02-06, disclosed: 2024-03-13 }
+discoveredBy: internal
+platforms: [Public service portal, Partner accounts, Large database]
+role: [iam, consulting, cloud-security]
+theme: [identity, data-exposure]
+concept: [identity.mfa, identity.access-analysis, logging.audit-trail, identity.human-sso]
+attack: [T1684.001, T1078, T1213.006]
+defend: [D3-MFA, D3-UAP, D3-JFAPA, D3-UDTA, D3-SPP]
+csf: [GV, ID, PR, DE, RS]
+confidence: mostly-confirmed
+layers:
+  - { layer: identity, outcome: failed, why: "The login for partner advisers was not robust enough, says the regulator.", sources: [s1] }
+  - { layer: supplier, outcome: failed, why: "People outside the organisation had access to its main records, with weaker protection.", sources: [s1, s6] }
+  - { layer: data, outcome: failed, why: "Advisers could open records of people they do not support.", sources: [s1] }
+  - { layer: detection, outcome: failed, why: "The logs were not good enough to see strange behaviour early.", sources: [s1] }
+  - { layer: detection, outcome: held, why: "In the end, teams noticed queries in the evening and at weekends.", sources: [s5] }
+  - { layer: process, outcome: absent, why: "Most of the right measures stood in the risk study and had not been built.", sources: [s1] }
+  - { layer: data, outcome: held, why: "The complete files, which can hold health data, were not reached.", sources: [s1] }
+rewind:
+  - situation: "It is 2022. A partner organisation gets access to your main system. Your risk study says that a second login factor is needed. The project is late, and the partner asks to start without it. What do you do?"
+    choices: ["Start now and add the second factor later, without a date", "Start with a small group and few rights, and set a date with an owner for the second factor", "Cancel the project"]
+    best: 1
+    feedback: "A measure without a date and an owner stays on paper. A small start limits the damage and keeps the pressure. The regulator took into account that the measures were known and not built."
+  - situation: "You work at the help desk. Somebody calls, gives the name of an adviser at a partner and says that the access code is lost. The voice sounds stressed. What do you do?"
+    choices: ["Reset the code, because the person knows the name and the office", "Refuse and hang up", "End the call kindly and call back on the number in the directory of the partner"]
+    best: 2
+    feedback: "A name and an office are easy to find. A call back on a known number takes two minutes and stops the trick. Real advisers understand it, if everybody knows the rule."
+  - situation: "Your log shows that one adviser account opened 9,000 records on a Saturday night. Normal is about 40 a day. What is your first step?"
+    choices: ["Write an e-mail to the account and ask", "Cut the session, then call the person on a known number", "Wait until Monday, because the person may be catching up"]
+    best: 1
+    feedback: "The mailbox may be in the hands of the attacker. Cutting one session costs little. France Travail did both steps: it cut the access and spoke to the advisers."
+explainBack:
+  prompt: "Explain to a friend how two accounts could open the records of 43 million people."
+  reference: "The advisers of a partner had a login for the big system. The login had no second factor, so a trick was enough to get into it. After the login, the system did not ask whether an adviser really supports a person. So each account was a key to all records. Nobody had set an alarm for thousands of queries at night, and it went on for weeks. The measures against this stood in a study, but nobody had built them."
+  rubric: ["Says that partner accounts were taken over by a trick", "Says that the accounts could see too many people", "Mentions the missing second factor or the weak login", "Mentions late detection by logs", "Says that the measures were known before"]
+interview:
+  - "How do you limit what an adviser can see without blocking the work?"
+  - "A partner needs access to your main system. What do you ask before you say yes?"
+  - "Your risk study lists ten measures. How do you make sure that they get built?"
+playbooks: [ia1-account-takeover-sso, cs5-right-size-iam-role, cs2-triage-threat-finding]
+lastVerified: 2026-12-22
+sources:
+  - { id: s1, title: "Data breach: €5 million fine against FRANCE TRAVAIL", url: "https://www.cnil.fr/en/data-breach-5million-fine-france-travail", publisher: CNIL, tier: T1, published: 2026-01-29, supports: ["method", "three failures", "measures known before", "fine"] }
+  - { id: s2, title: "Closing of the order against FRANCE TRAVAIL (in French)", url: "https://www.cnil.fr/fr/cloture-injonction-france-travail", publisher: CNIL, tier: T1, published: 2026-10-08, supports: ["four orders", "measures now in place", "order closed"] }
+  - { id: s3, title: "France Travail: CNIL investigates the data leak and gives advice (in French)", url: "https://www.cnil.fr/fr/france-travail-la-cnil-enquete-sur-la-fuite-de-donnees-et-donne-des-conseils-pour-se-proteger", publisher: CNIL, tier: T1, published: 2024-03-13, supports: ["date of the notification", "data", "advice"] }
+  - { id: s4, title: "France Travail and Cap emploi are victims of a cyberattack (in French)", url: "https://www.francetravail.org/accueil/communiques/2024/france-travail-et-cap-emploi-victimes-dune-cyberattaque.html?type=article", publisher: France Travail, tier: T1, published: 2024-03-13, supports: ["43 million", "20 years", "data", "complaint"] }
+  - { id: s5, title: "Cyberattack on France Travail: the state of play on 14 March 2024 (in French)", url: "https://www.lemagit.fr/actualites/366573679/Cyberattaque-France-Travail-etat-des-lieux-au-14-mars-2024", publisher: LeMagIT, tier: T2, published: 2024-03-14, supports: ["dates of the attack", "two accounts", "evening and weekend queries", "access cut"] }
+  - { id: s6, title: "Cyberattack on France Travail: a union criticises the level of security (in French)", url: "https://www.lemagit.fr/actualites/366580413/Cyberattaque-France-Travail-la-CGT-denonce-des-niveaux-de-securite-insuffisants", publisher: LeMagIT, tier: T2, published: 2024-04-10, supports: ["claims of the union", "help desk reset as reported by Le Parisien"] }
+  - { id: s7, title: "French unemployment agency data breach impacts 43 million people", url: "https://www.bleepingcomputer.com/news/security/french-unemployment-agency-data-breach-impacts-43-million-people/", publisher: BleepingComputer, tier: T2, published: 2024-03-14, supports: ["dates of the attack", "earlier breaches"] }
+  - { id: s8, title: "Massive data breaches in 2024: the main lessons and measures (in French)", url: "https://www.cnil.fr/fr/violations-massives-de-donnees-en-2024-quels-sont-les-principaux-enseignements-et-mesures-prendre", publisher: CNIL, tier: T1, opened: 2026-12-22, supports: ["common pattern", "limits on queries", "deleting or archiving old data"] }
+  - { id: s9, title: "Security: manage access rights (in French)", url: "https://www.cnil.fr/fr/securite-gerer-les-habilitations", publisher: CNIL, tier: T1, published: 2024-03-13, supports: ["least privilege", "yearly review"] }
+  - { id: s10, title: "CNIL publishes a recommendation on logging (in French)", url: "https://www.cnil.fr/fr/la-cnil-publie-une-recommandation-relative-aux-mesures-de-journalisation", publisher: CNIL, tier: T1, published: 2021-11-18, supports: ["what to log", "six months to one year", "automatic analysis"] }
+  - { id: s11, title: "The NIST Cybersecurity Framework (CSF) 2.0", url: "https://csrc.nist.gov/pubs/cswp/29/the-nist-cybersecurity-framework-csf-20/final", publisher: NIST, tier: primary-doc, published: 2024-02-26, supports: ["standards broken by each weak spot"] }
+status: published
+---
+
+## The story in 60 seconds
+
+<Simple>
+
+Think of a big public library with an archive. A partner organisation has its own badges for the door. Somebody tricks two of its people out of their badges. The badge opens not only one shelf, but the whole archive. For four weeks, the thief copies cards in the evening and at the weekend.
+
+- France Travail is the public employment service of France.
+- Cap emploi is a partner. It supports people with disabilities on their way to work.
+- Accounts of Cap emploi advisers were taken over.
+- Records of up to 43 million people may have been copied.
+
+</Simple>
+
+This case has no clever technical trick. That makes it useful for almost every organisation. The regulator found three plain things: a weak login, rights that were too wide, and logs that nobody could use in time [s1].
+
+It also has a rare ending. In 2026, the regulator confirmed that the four ordered measures are in place [s2]. So we can compare before and after.
+
+## The estate before the breach
+
+<Simple>
+
+One big system, two groups of staff. The second group belongs to another organisation, but it uses the same door.
+
+</Simple>
+
+<Diagram name="before" title="Who used the system" inferred>
+
+1. Advisers of the partner Cap emploi need the system for their daily work.
+2. They log in to the shared system of France Travail.
+3. The advisers of France Travail use it too.
+4. A help desk resets lost access.
+5. A tool shows the records to the advisers.
+6. Behind it are the records of up to 43 million people.
+7. Each action can leave an entry in the activity logs.
+
+</Diagram>
+
+| Component | Job | Controls in place | Confidence |
+|---|---|---|---|
+| Partner accounts | Access for Cap emploi advisers | Login that was not robust enough [s1] | <Confidence level="confirmed" /> |
+| Help desk | Resets lost access codes | A check of the caller is not described [s6] | <Confidence level="reported" /> |
+| Tool for advisers | Shows and changes records | Rights defined too widely [s1] | <Confidence level="confirmed" /> |
+| Records | Names, social security numbers, contact data of 20 years [s4] | Complete files were kept apart [s1] | <Confidence level="confirmed" /> |
+| Activity logs | Show who did what | Not enough to see strange behaviour [s1] | <Confidence level="confirmed" /> |
+
+The picture is partly guessed. The regulator describes the weak points and not the whole plan of the system.
+
+**Why 20 years of data?** Old records help to rebuild a career for the pension, and they help against fraud. LeMagIT explains that this has legitimate reasons [s5]. So "delete everything" is not a serious answer here. The better question is who can reach old records, and how fast.
+
+## The weak spots
+
+<Simple>
+
+A simple login, a view of everybody, and no alarm. Each one is common. Together they are a big door.
+
+</Simple>
+
+| Weak spot | Type | Why it was there | Standard it breaks | Confidence |
+|---|---|---|---|---|
+| Login for partner advisers not robust enough [s1] | Identity | A union says that a second factor was advised in 2022 and never built [s6] | NIST CSF PR.AA-03: users are authenticated [s11] | <Confidence level="confirmed" /> |
+| Advisers could see people they do not support [s1] | Access rights | Wide rights are easier to manage | NIST CSF PR.AA-05: least privilege [s11] | <Confidence level="confirmed" /> |
+| Logs did not show strange behaviour in time [s1] | Detection | Logs were written, and not actively watched | NIST CSF DE.CM-03: activity of staff is monitored [s11] | <Confidence level="confirmed" /> |
+| Known measures were not built [s1] | Process | Our sources give no reason | NIST CSF ID.RA-06: risk responses are tracked [s11] | <Confidence level="confirmed" /> |
+| Access at any hour [s5, s6] | Access rights | No time limit for external staff, says the union [s6] | NIST CSF PR.AA-05: access follows a policy [s11] | <Confidence level="reported" /> |
+
+The answers in the third column are Rampart's reading, except where a source is named.
+
+## How the defences failed, layer by layer
+
+<Simple>
+
+Four doors stood in a row. Each one could have stopped the thief or made the loot small.
+
+</Simple>
+
+<Diagram name="attack-path" title="From one trick to 43 million records">
+
+1. The attacker pretends to be a real adviser.
+2. Adviser accounts are taken over.
+3. No second login factor stands in the way.
+4. Each account can see the people of all advisers.
+5. Mass queries run in the evening and at weekends.
+6. Teams notice the queries and cut the access.
+7. The complete files with health data are not reached.
+
+</Diagram>
+
+### Step 1: a trick on people (T1684.001)
+
+- **What happened:** the regulator speaks of social engineering. That means using the trust of people instead of a technical flaw [s1]. Press reports are more precise: somebody asked the help desk for a reset after a "lost" access code [s6]. The regulator's summary does not mention this detail.
+- **Defence that should have stopped it:** a call back on a known number before each reset. For partners, a second person who confirms.
+- **Outcome:** <Outcome value="failed" />
+- **Evidence that would exist:** the ticket at the help desk, and a new login shortly after it.
+
+### Step 2: the login is enough (T1078)
+
+- **What happened:** with the stolen access, the attacker was inside the system of France Travail. France Travail first confirmed two hijacked accounts and was still checking others [s5].
+- **Defence that should have stopped it:** a second factor. The regulator later ordered exactly this for the partner accounts [s2].
+- **Outcome:** <Outcome value="absent" />. A union says that the need had been identified when the partner was connected in 2022 [s6].
+- **Evidence that would exist:** login entries with a new device, a new network and strange hours.
+
+### Step 3: one badge for the whole archive
+
+- **What happened:** the rights were too wide. Advisers could open the data of people whom they did not support [s1].
+- **Defence that should have limited it:** a rule that connects each adviser with the people in his or her care. Everything else needs a reason and leaves a trace.
+- **Outcome:** <Outcome value="failed" />. This turned a problem with a few accounts into a national one.
+- **Evidence that would exist:** queries for people from all regions by one local adviser.
+
+### Step 4: weeks of mass queries (T1213.006)
+
+- **What happened:** the attack lasted from 6 February to 5 March 2024 [s5, s7]. France Travail saw suspicious queries in the evening and at weekends [s5].
+- **Defence that should have limited it:** a daily limit for each account. The regulator recommends limits on the number of queries and on exports [s8].
+- **Outcome:** <Outcome value="failed" />. The regulator says that the logging was not sufficient to detect abnormal behaviour [s1].
+- **Evidence that would exist:** thousands of record views from one account, far above the normal value.
+
+### What held
+
+- **The separation of the complete files.** They can contain health data, and the attackers did not reach them [s1].
+- **Passwords and bank details** of job seekers were not affected [s4].
+- **People who looked.** Teams noticed the strange hours. They cut the access at once and asked the real advisers [s5].
+
+## Detection and response timeline
+
+<Simple>
+
+Four weeks in secret, one week to the public, and two and a half years to the last page of the file.
+
+</Simple>
+
+<Timeline>
+
+- **2022** Cap emploi is connected to the system. A union later says that a second factor was advised at that time [s6].
+- **2024-02-06** The attack begins [s5, s7].
+- **2024-03-05** The attack ends [s5, s7].
+- **2024-03-08** France Travail informs the regulator [s3].
+- **2024-03-13** It informs the public and files a complaint. The Paris prosecutor opens an inquiry [s4].
+- **2024-04-02** A union criticises missing protection in an e-mail [s6].
+- **2026-01-22** The regulator decides on a fine of 5 million euros and gives four orders [s1, s2].
+- **2026-09-23** The regulator closes the order, because the measures are in place [s2].
+
+</Timeline>
+
+**Dwell time.** About four weeks. **Who found it:** the organisation itself. **What went well:** the access was cut quickly after the discovery, and the public was informed within days. **What slowed it down:** the first alarm came from people who saw strange hours. An automatic rule could have reported the first evening.
+
+## Root cause analysis
+
+<Simple>
+
+A person was tricked. But a system that shows 43 million records to each adviser had a problem before that call.
+
+</Simple>
+
+**Proximate cause.** Attackers took over the accounts of partner advisers by social engineering [s1].
+
+**Technical factors**
+
+- The login of the partner was not robust enough [s1].
+- The rights were not limited to the people in care [s1].
+- The logs were not actively watched [s2].
+
+**Process factors**
+
+- Most of the right measures had been listed in the impact studies before the start. They were not built [s1].
+- A reset by the help desk could be reached by a trick, according to press reports [s6].
+
+**Organisational factors**
+
+- Two organisations shared one system. Who pays for the protection, and who checks it? Our sources do not say how this was settled.
+
+<GoDeeper title="The five whys">
+
+1. **Why could 43 million records be copied?** Accounts of advisers could open them [s1].
+2. **Why could these accounts open so many?** Their rights did not depend on the people in care [s1].
+3. **Why were the accounts easy to take?** The login relied on something that a trick can get [s1].
+4. **Why was the login not stronger?** The measure was known, but not in place [s1].
+5. **Why was a known measure not in place?** Our sources give no official answer. A union speaks of a choice by the management [s6]. France Travail did not reply to LeMagIT on this point [s6].
+
+</GoDeeper>
+
+**What was not the cause**
+
+- **An unknown software flaw.** The regulator describes tricks on people and missing measures [s1].
+- **The advisers.** They told France Travail that the queries were not theirs [s5]. A person who gets tricked must not be able to open a whole country.
+- **A lack of knowledge.** The risk was written down.
+
+## The fixed design
+
+<Simple>
+
+The badge opens only your own shelf. It needs a second proof. And somebody looks when a badge works at midnight.
+
+</Simple>
+
+<Diagram name="after" title="A stolen login opens almost nothing">
+
+1. A partner adviser starts the login.
+2. The login asks for a second factor.
+3. The help desk calls back before it resets anything.
+4. The adviser sees only the people in care.
+5. Each account has a daily limit.
+6. The active records are behind this limit.
+7. The logs have an active alarm.
+8. Old records lie in a separate archive.
+
+</Diagram>
+
+| Fix | Layer | Weak spot it closes | D3FEND | CSF | Effort | When |
+|---|---|---|---|---|---|---|
+| Call back before each reset | Process | Trick on the help desk | D3-CH | PR | Small | Quick win |
+| Limit and alarm for record views per day | Detection | Mass queries | D3-UDTA | DE | Small | Quick win |
+| Second factor for all partners [s2] | Identity | Weak login | D3-MFA | PR | Medium | First 30 days |
+| Password rules with a lock after failed attempts [s2] | Identity | Weak login | D3-SPP | PR | Small | First 30 days |
+| Active watch of the logs [s2] | Detection | Late discovery | D3-JFAPA | DE | Medium | 90 days |
+| Access only to people in care [s2] | Data | Rights too wide | D3-UAP | PR | Large | 90 days |
+| Separate archive for old records [s8] | Data | 20 years in one place | D3-UAP | PR | Large | 90 days |
+
+Four of these lines were orders of the regulator. In September 2026 it accepted the proof that they are done [s2]. The other three are Rampart practice, partly based on general advice of the regulator [s8].
+
+<GoDeeper title="How do you limit the view without blocking the work?">
+
+This is the hardest part in real projects. Advisers need speed. People move, change their office and call the wrong number. A hard wall would hurt the service. Four steps help:
+
+1. **Start with the normal case.** Which records does an adviser open in a week? The logs know it. Usually these are people from the own list and a few from the same office.
+2. **Open these without a question.** The daily work stays fast.
+3. **Allow the exception, but with a reason.** The adviser wants a record from outside the list. The system asks for a short reason, opens the record and writes both into the log.
+4. **Count the exceptions.** Three a week are normal. Three hundred are an alarm.
+
+The third step is often called **break glass**, like the small window in front of a fire alarm. Everybody can break it. Nobody does it without being noticed.
+
+The regulator asks for a review of rights at least once a year, together with the people who know the work [s9].
+
+</GoDeeper>
+
+<GoDeeper title="A partner wants access: ten questions before you say yes">
+
+This list is Rampart practice. It fits on one page of a project file.
+
+1. Which tasks does the partner have, in one sentence each?
+2. Which records are needed for them, and which are not?
+3. Who at the partner creates and removes accounts?
+4. How fast does an account end when a person leaves?
+5. Which second factor do they use?
+6. From which devices and networks do they connect?
+7. Who resets a lost access, and how is the caller checked?
+8. At which hours do they work?
+9. Who looks at the logs, and who gets the call at night?
+10. Which open measure from the risk study has no date yet?
+
+The last question matters most here. A measure without a date and a name is a wish.
+
+</GoDeeper>
+
+**The same idea on each platform:**
+
+<Equivalents concept="identity.access-analysis" />
+
+## Detection engineering
+
+<Simple>
+
+A real adviser has a rhythm. Office hours, one region, a few dozen people a day. A thief has no time for this rhythm.
+
+</Simple>
+
+The table names and numbers are examples. Take the normal values from your own logs. All three queries only read.
+
+The regulator recommends that logs record access, creation, change and deletion of personal data. It advises to keep them for six months to one year, and to analyse them automatically [s10].
+
+### Detection 1: too many records in one day
+
+**Idea.** Compare each account with its own past. Ten times more than usual is a question.
+
+**Data source.** The access log of the application: who opened which record, and when.
+
+<Evidence caption="SQL on the application log, read-only">
+
+```sql
+WITH per_day AS (
+  SELECT account, CAST(opened_at AS DATE) AS day,
+         count(DISTINCT record_id) AS records
+  FROM record_views
+  GROUP BY account, CAST(opened_at AS DATE)
+),
+usual AS (
+  SELECT account, median(records) AS normal
+  FROM per_day
+  WHERE day < CURRENT_DATE
+  GROUP BY account
+)
+SELECT p.account, p.records, u.normal
+FROM per_day p
+JOIN usual u ON u.account = p.account
+WHERE p.day = CURRENT_DATE
+  AND p.records > greatest(200, 10 * u.normal)
+ORDER BY p.records DESC
+```
+
+</Evidence>
+
+**False positives.** A mass letter or a move of files at the end of the year. Such work should have its own technical account.
+
+**Safe test.** Open 201 invented records with a test account in the test system.
+
+### Detection 2: people from everywhere
+
+**Idea.** An adviser works for one region. An account that opens records from many regions is not doing this work.
+
+**Data source.** The same log, together with the region of each record.
+
+<Evidence caption="SQL on the application log, read-only">
+
+```sql
+SELECT v.account, a.region AS home_region,
+       count(DISTINCT r.region) AS regions,
+       count(DISTINCT v.record_id) AS records
+FROM record_views v
+JOIN advisers a ON a.account = v.account
+JOIN records r ON r.record_id = v.record_id
+WHERE v.opened_at >= CURRENT_DATE - INTERVAL 1 DAY
+GROUP BY v.account, a.region
+HAVING count(DISTINCT r.region) >= 4
+ORDER BY regions DESC
+```
+
+</Evidence>
+
+**False positives.** National teams. Put them on a short list, with a date for the next review.
+
+**Safe test.** Open one invented record from each of four regions with a test account.
+
+### Detection 3: a reset, then a night shift
+
+**Idea.** A lost code is normal. A lost code and then work at midnight from an unknown device is a pattern.
+
+**Data source.** Tickets or logs of the help desk, and the login log.
+
+<Evidence caption="SQL on help desk and login logs, read-only">
+
+```sql
+SELECT r.account, r.reset_at, l.login_at, l.device_id, l.client_ip
+FROM access_resets r
+JOIN logins l
+  ON l.account = r.account
+ AND l.login_at BETWEEN r.reset_at AND r.reset_at + INTERVAL 7 DAY
+LEFT JOIN known_devices k
+  ON k.account = l.account AND k.device_id = l.device_id
+WHERE k.device_id IS NULL
+  AND (extract(hour FROM l.login_at) NOT BETWEEN 7 AND 19
+       OR extract(isodow FROM l.login_at) >= 6)
+ORDER BY r.reset_at DESC
+```
+
+</Evidence>
+
+**False positives.** A new laptop and a late evening. A short call clears it up. **What to do:** cut the session, call the person on a known number, and look at the records that were opened.
+
+**Safe test.** Reset a test account and log in from a new browser in the evening.
+
+## If you had been on that team
+
+<Simple>
+
+The strongest moment was not in March 2024. It was a meeting two years earlier.
+
+</Simple>
+
+**2022, in the project meeting.** The partner gets access. On the table lies a risk study with a list of measures. Everybody nods. You are the one who asks: who builds this, until when, and what happens if it is not ready? If the answer is silence, you write down the open risk and give it to a person who may decide. That is not an unfriendly act. It protects the team.
+
+**February 2024, Saturday, 22:40.** An adviser account opens record after record. You have a rule that stops an account after 200 records. The thief gets 200 names, and not millions. You call the adviser on Monday, with a calm voice. The person was tricked and needs help, not blame.
+
+<GoDeeper title="An exercise: how much can one account see?">
+
+You need one hour, a test account with normal rights and permission from the owner of the system. Use invented test records only.
+
+1. **Count.** How many records can this account open? Ask the owner of the data and not only the documentation.
+2. **Compare.** How many does a person in this job need in a week?
+3. **Divide.** The first number divided by the second one is your **damage factor**. At a value of 1,000, one stolen account costs a thousand times more than needed.
+4. **Try the limit.** What happens at the 500th record on one day? A stop, an alarm, or nothing?
+5. **Write down one change** that makes the factor ten times smaller.
+
+The damage factor is an invented word of Rampart. It helps to explain the problem to people who do not work with security.
+
+</GoDeeper>
+
+## Lessons as principles
+
+<Simple>
+
+Six sentences that fit on a sticky note.
+
+</Simple>
+
+1. **A partner account is your account.** Protect it like one.
+2. **The login answers who you are. It must not answer what you may see.** These are two questions.
+3. **People get tricked.** Build so that one trick costs little.
+4. **A log that nobody reads is a diary.** Give it an alarm.
+5. **A measure needs a name and a date.** Without them, it only shows later that you knew.
+6. **Old data needs its own door.** Keep it if you must, but not next to the daily work.
+
+## Consequences
+
+<Simple>
+
+For the people, the data stays out there. A name and a social security number cannot be changed like a password.
+
+</Simple>
+
+- **People.** Up to 43 million, registered now or during the last 20 years, or with a candidate account [s4].
+- **Data.** Name, date of birth, social security number, France Travail number, e-mail, postal address and phone number [s4].
+- **Risk.** France Travail and the regulator warned about phishing and stolen identities [s3, s4].
+- **Fine.** 5 million euros. For a public body, the limit for such a failure is 10 million [s1].
+- **Pressure.** 5,000 euros for each day of delay with the ordered measures. The regulator did not have to collect it [s1, s2].
+- **A pattern.** The regulator counted 5,629 reported data breaches in 2024, 20 percent more than one year earlier. Breaches with more than a million people doubled [s8].
+
+## What we don't know
+
+<Simple>
+
+The official story is clear about the weak points, and short about the attack itself.
+
+</Simple>
+
+- **How exactly did the trick work?** The reset by the help desk comes from press reports. The regulator's summary only says social engineering [s1, s6].
+- **How many accounts were used in the end?** France Travail confirmed two in March 2024 and was checking more [s5].
+- **How many records were really copied?** The number of 43 million is the possible maximum [s4].
+- **Were stolen passwords from infected computers involved?** LeMagIT mentions traces of such data for staff of both organisations. It does not prove a link [s5].
+- **Who was it?** Our sources name nobody for this attack.
+- **What does the full decision say?** We read the official summaries. The full text on Légifrance was not reachable for our tools.
