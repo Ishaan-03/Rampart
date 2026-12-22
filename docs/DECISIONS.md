@@ -107,6 +107,7 @@ One short entry per decision: context, choice, reason.
 - Choice: compare `scrollWidth` with `clientWidth`. The fixture has one very long name on purpose.
 - Reason: a test that cannot fail tests nothing.
 
-## Glossary links are set by the build
-- The spec wants glossary terms linked on first use (section 5). Writing those links by hand on 24 pages, and on every new one, would be forgotten.
-- Choice: each entry in `data/glossary.yaml` lists the words that belong to it (`match`). At build time the first use on each page becomes a link with the definition as its title. Headings, code and existing links stay as they are. A link set by hand wins. The glossary has grown to 78 terms, because the reviewers found the same unexplained words on many pages.
+## 2026-12-22: Glossary links are set by the build
+- Context: the spec wants glossary terms linked on first use. The reviewers found the same unexplained words on many pages, and links written by hand would be forgotten.
+- Choice: each entry in `data/glossary.yaml` lists the words that belong to it (`match`). The build links the first use on each page, with the definition as its title. Headings, code and existing links stay as they are. 39 terms were added.
+- Reason: new pages get the links without extra work, and a wrong definition is corrected in one place.
