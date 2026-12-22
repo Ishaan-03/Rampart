@@ -20,7 +20,10 @@
     "attack-sync": "tsx scripts/attack-sync.ts",
     "check": "npm run content && npm run typecheck && npm run lint && npm run test && npm run validate",
     "fixture": "tsx tests/fixtures/make.ts && cd .fixture && tsx ../scripts/render-diagrams.ts",
-    "build:fixture": "npm run fixture && RAMPART_CONTENT=.fixture/content RAMPART_DIAGRAMS=.fixture/public/diagrams velite --clean && RAMPART_CONTENT=.fixture/content RAMPART_DIAGRAMS=.fixture/public/diagrams next build && pagefind --site out"
+    "build:fixture": "npm run fixture && RAMPART_CONTENT=.fixture/content RAMPART_DIAGRAMS=.fixture/public/diagrams velite --clean && RAMPART_CONTENT=.fixture/content RAMPART_DIAGRAMS=.fixture/public/diagrams next build && pagefind --site out",
+    "wire:fetch": "tsx scripts/fetch-feeds.ts",
+    "wire:fallback": "tsx scripts/wire-fallback.ts",
+    "guard": "tsx scripts/path-guard.ts"
   },
   "dependencies": {
     "next": "^16.5.3",

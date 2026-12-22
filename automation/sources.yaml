@@ -1,0 +1,7 @@
+# Trusted source registry (docs/SPEC.md, section 9). Only these publishers can put a story on the Wire.
+# verified: the date a real fetch of the feed last worked. "no" means it is a lead that still needs checking,
+# and the fetcher skips it.
+sources:
+  - { id: cisa-kev, name: CISA Known Exploited Vulnerabilities, tier: T1, type: kev, feed: "https://raw.githubusercontent.com/cisagov/kev-data/develop/known_exploited_vulnerabilities.json", homepage: "https://www.cisa.gov", lang: en, licence: US government work, verified: "2026-12-22" }
+  - { id: cert-fr, name: CERT-FR (ANSSI), tier: T1, type: rss, feed: "https://cert.cyber.gouv.fr/flux-rss/", homepage: "https://cert.cyber.gouv.fr", lang: fr, licence: Etalab 2.0, verified: "no" }
+  - { id: aws-bulletins, name: AWS Security Bulletins, tier: T1, type: rss, feed: "https://aws.amazon.com/security/security-bulletins/rss/feed/", homepage: "https://aws.amazon.com", lang: en, licence: link and summary only, verified: "no" }

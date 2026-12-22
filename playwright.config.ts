@@ -4,6 +4,7 @@ import { launchOptions } from "./scripts/lib/browser";
 export default defineConfig({
   testDir: "tests/e2e",
   fullyParallel: true,
+  workers: "100%",
   timeout: 12_000,
   expect: { timeout: 3_000 },
   forbidOnly: !!process.env.CI,

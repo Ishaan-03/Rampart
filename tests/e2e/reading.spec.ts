@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 const CASE = "/cases/fictional-breach/";
 const PLAYBOOK = "/playbooks/fictional-role-review/";
-const PAGES = ["/", "/cases/", "/playbooks/", CASE, PLAYBOOK];
+const PAGES = ["/", "/cases/", "/playbooks/", CASE, PLAYBOOK, "/wire/", "/explore/", "/explore/theme/identity/", "/equivalents/", "/search/", "/status/", "/about/"];
 /** A missing page also passes many checks, so every visit must be a real one. */
 const visit = async (page: Page, url: string) => expect((await page.goto(url))?.status(), url).toBe(200);
 const setTheme = (theme: string) => `try { localStorage.setItem("theme", "${theme}") } catch {}`;
@@ -72,4 +72,22 @@ test("print uses the light theme without navigation", async ({ page }) => {
   await expect(page.locator("header")).toBeHidden();
   await expect(page.locator('.diagram [data-for="light"]').first()).toBeVisible();
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor)).toBe("rgb(255, 255, 255)");
+});
+
+test("search finds a page and shows its title", async ({ page }) => {
+  await visit(page, "/search/");
+  await page.getByRole("searchbox").fill("hotel master key");
+  await expect(page.getByRole("link", { name: /Fictional breach/ })).toBeVisible();
+});
+
+test("every link on the main pages leads somewhere", async ({ page, request }, info) => {
+  test.skip(info.project.name === "phone", "same links as on desktop");
+  const found = new Set<string>();
+  for (const url of PAGES) {
+    await visit(page, url);
+    for (const href of await page.locator("a[href^='/']").evaluateAll((a) => a.map((x) => (x as HTMLAnchorElement).pathname))) found.add(href);
+  }
+  const broken: string[] = [];
+  for (const href of found) if ((await request.get(href)).status() !== 200) broken.push(href);
+  expect(broken).toEqual([]);
 });

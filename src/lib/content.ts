@@ -11,6 +11,9 @@ export interface CloudName { name: string; url: string }
 export interface Concept { id: string; name: string; plain: string; aws: CloudName[]; azure: CloudName[]; gcp: CloudName[]; watchOut?: string }
 export interface Detour { id: string; title: string; trigger: string; do: string; dont: string; tell: string }
 
+export interface Term { id: string; term: string; definition: string; analogy: string; concept?: string }
+
+export const glossary = yaml<Term>("data/glossary.yaml");
 export const concepts = yaml<Concept>("data/concepts.yaml");
 export const detours = yaml<Detour>("data/detours.yaml");
 export const conceptById = new Map(concepts.map((c) => [c.id, c]));
