@@ -17,3 +17,5 @@ next-env.d.ts
 .DS_Store
 .fixture/
 .lighthouse/
+# Written by `next dev`. The rules of this project are in CLAUDE.md.
+AGENTS.md

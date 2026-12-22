@@ -121,3 +121,8 @@ One short entry per decision: context, choice, reason.
 - Context: the second review found commands that stop after 50 or 100 results, skip regions or hide an error. Their answer then looks clean.
 - Choice: each search in a page covers everything, or says what it leaves out. "Not checked" is shown as its own result.
 - Reason: a beginner trusts an empty list.
+
+## 2026-12-22: Vercel publishes the folder `out` as it is
+- Context: on the live site the search index was missing. Pagefind writes it after `next build`, and Vercel's Next.js mode did not pick it up. The tests could not see this, because they check the folder itself.
+- Choice: `vercel.json` sets the framework to "Other" and the output to `out`. The weekly maintenance job asks the live site for its main pages and the search index.
+- Reason: what goes online is now exactly what the tests check.

@@ -50,6 +50,18 @@ jobs:
         run: |
           off=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows?per_page=100" --jq '.workflows[] | select(.state != "active") | "- \(.name): \(.state)"')
           [ -z "$off" ] || { echo "A scheduled job is switched off"; echo "$off"; printf '\nTurn it back on in the Actions tab.\n'; } > "$RUNNER_TEMP/issues/schedule.md"
+      - name: Is the live site complete?
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          site=$(gh api "repos/$GITHUB_REPOSITORY" --jq '.homepage // ""'); site=${site%/}
+          [ -n "$site" ] || exit 0
+          bad=
+          for p in / /cases/ /playbooks/ /wire/ /drills/ /pagefind/pagefind.js; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 --retry 2 "$site$p" || true)
+            [ "$code" = 200 ] || bad="$bad- $site$p answers $code"$'\n'
+          done
+          [ -z "$bad" ] || { echo "The live site has a problem"; echo "$bad"; printf 'Open Vercel, Deployments, and read the log of the top entry.\n'; } > "$RUNNER_TEMP/issues/site.md"
       - name: Link check
         id: links
         if: steps.setup.outputs.links != '0'

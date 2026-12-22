@@ -4,7 +4,7 @@ Rampart runs itself. This page is for the rare day it asks for help. The `/statu
 
 ## Set up once (owner)
 1. **Claude token.** On your laptop run `claude setup-token`. Save the result as the repository secret `CLAUDE_CODE_OAUTH_TOKEN` (Settings, Secrets and variables, Actions). Never paste it anywhere else.
-2. **Vercel.** In Vercel choose Add New, Project, and import the repository. Keep the detected settings: Next.js, `npm run build`, output `out`.
+2. **Vercel.** In Vercel choose Add New, Project, and import the repository. Keep the detected settings. `vercel.json` in the repository sets the rest.
 3. **Usage credits.** In claude.ai, Settings, Usage, keep extra usage off.
 
 ## What runs when (UTC)
@@ -28,6 +28,7 @@ Rampart runs itself. This page is for the rare day it asks for help. The `/statu
 |---|---|
 | Renew the Claude token | Repeat step 1 above |
 | Actions minutes are running out | Nothing, or set up Fallback B. It switches back by itself next month |
+| The live site has a problem | Open Vercel, Deployments, and read the log of the top entry |
 | Feeds are failing | Nothing for a few days. After that, find the publisher's current feed and update `automation/sources.yaml` |
 | Check a claim on a page | Open the source, correct the page and add a dated note |
 | Content unit did not pass review | Nothing, unless you want to finish the draft yourself |
