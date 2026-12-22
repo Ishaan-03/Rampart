@@ -155,7 +155,8 @@ The first command tells you which account the key belongs to. The second one nam
 for region in $(aws ec2 describe-regions --query 'Regions[].RegionName' --output text); do
   aws cloudtrail lookup-events --region "$region" --output json \
     --lookup-attributes AttributeKey=AccessKeyId,AttributeValue=AKIAIOSFODNN7EXAMPLE \
-    --start-time 2026-12-01T00:00:00Z > "calls-$region.json"
+    --start-time 2026-12-01T00:00:00Z > "calls-$region.json" ||
+    { echo "$region: NOT SEARCHED"; continue; }
   echo "$region: $(grep -c '"EventId"' "calls-$region.json") calls"
 done
 # Did the key open a role? Each line is a second set of credentials:
@@ -163,6 +164,8 @@ grep -ho 'arn:aws:sts::[0-9]*:assumed-role/[^"\\]*' calls-*.json | sort | uniq -
 ```
 
 </Evidence>
+
+**"NOT SEARCHED" means unknown, and not clean.** Perhaps you have no right there, or a rule of the organisation blocks the region.
 
 **Read all of it.** Without a limit, the command collects all pages. If you add `--max-items`, the answer is cut there. A `NextToken` at the end means that there is more [s3].
 
@@ -197,7 +200,7 @@ aws iam update-access-key --user-name deploy-bot \
 
 **Dry run:** these commands have none. Read the user name aloud to a second person before you press enter.
 
-**Check:** `aws iam list-access-keys` shows the key as `Inactive`, and no new successful call appears. Calls with temporary credentials of the user show `AccessDenied`. It can take a few minutes for a policy change to work everywhere [s2].
+**Check:** `aws iam list-access-keys --user-name deploy-bot` shows the key as `Inactive`, and no new successful call appears. Calls with temporary credentials of the user show `AccessDenied`. It can take a few minutes for a policy change to work everywhere [s2].
 
 **Pitfall:** AWS may have acted before you. When it sees a public key, it can attach a quarantine policy that denies some risky actions. AWS asks you not to remove that policy before you have followed its instructions [s6]. It does not block everything.
 

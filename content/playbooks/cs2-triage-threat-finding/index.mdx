@@ -113,11 +113,14 @@ DET=$(aws guardduty list-detectors --query 'DetectorIds[0]' --output text)
 aws guardduty list-findings --detector-id "$DET" \
   --finding-criteria '{"Criterion":{"severity":{"Gte":7},"service.archived":{"Eq":["false"]}}}' \
   --sort-criteria '{"AttributeName":"severity","OrderBy":"DESC"}'
+FINDING_ID="PUT-ONE-ID-FROM-THE-LIST-HERE"
 aws guardduty get-findings --detector-id "$DET" --finding-ids "$FINDING_ID" \
-  --query 'Findings[0].{Type:Type,Severity:Severity,First:Service.EventFirstSeen,Last:Service.EventLastSeen,Count:Service.Count,Role:Service.ResourceRole,Resource:Resource}'
+  --query 'Findings[0].{Type:Type,Severity:Severity,First:Service.EventFirstSeen,Last:Service.EventLastSeen,Count:Service.Count,Role:Service.ResourceRole,Action:Service.Action,Resource:Resource}'
 ```
 
 </Evidence>
+
+The list shows high and critical findings only. Change `7` to `4` to see medium ones too.
 
 **How to read the severity** [s1]:
 
@@ -180,11 +183,18 @@ aws cloudtrail lookup-events \
   --lookup-attributes AttributeKey=AccessKeyId,AttributeValue=ASIAIOSFODNN7EXAMPLE \
   --start-time 2026-12-22T08:00:00Z --end-time 2026-12-22T12:00:00Z \
   --query 'Events[].[EventTime,EventSource,EventName,Username]' --output table
+# The full events, with "sourceIPAddress" and "errorCode":
+aws cloudtrail lookup-events \
+  --lookup-attributes AttributeKey=AccessKeyId,AttributeValue=ASIAIOSFODNN7EXAMPLE \
+  --start-time 2026-12-22T08:00:00Z --end-time 2026-12-22T12:00:00Z \
+  --query 'Events[].CloudTrailEvent' --output text
 ```
 
 </Evidence>
 
-**What you do not see here:** this search covers management actions of the last 90 days, one region at a time [s7]. Repeat it for each region in use. Reading files in a bucket is a data event and is missing. If nobody switched on the log for it, write "unknown".
+The table gives you the overview. The address and the result are only in the full events. An event without `errorCode` went through.
+
+**What you do not see here:** this search covers management actions of the last 90 days, one region at a time [s7]. Repeat it for every region that is switched on. Reading files in a bucket is a data event and is missing. If nobody switched on the log for it, write "unknown".
 
 **Key names help you.** A key that starts with `AKIA` lives long and belongs to a user. A key that starts with `ASIA` is temporary, and mostly belongs to a role [s2].
 

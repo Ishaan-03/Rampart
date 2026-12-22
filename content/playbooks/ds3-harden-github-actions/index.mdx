@@ -187,7 +187,7 @@ The order is Rampart practice.
 
 1. **Close it now.** With your lead's approval, switch the workflow off in the Actions tab, or with the first command below.
 2. **Replace the secrets it could read.** Assume that somebody else saw the door too (Rampart practice).
-3. **Split it in two.** The part that builds outside code uses the trigger `pull_request`. For a fork, it gets a read-only token and no secrets [s4]. A separate workflow does the part that needs rights, and never runs the outside code.
+3. **Split it in two.** The part that builds outside code uses the trigger `pull_request`. For a fork, it gets a read-only token and no secrets [s4]. A separate workflow does the part that needs rights, and never runs the outside code. If it reads files from the first one, it treats them as foreign data, because their content can come from a fork [s4].
 4. **Switch it on again** with the second command.
 
 <Evidence caption="GitHub CLI. Changes state">
@@ -272,7 +272,24 @@ The tool works with github.com and Enterprise Cloud, and not with Enterprise Ser
 
 **Why:** a label can be moved to other code, a commit cannot. The lockfile also refuses a commit that exists only in a fork [s2].
 
-**Then switch on updates.** Let Dependabot propose new versions. Use its `cooldown` setting, so that a brand-new version waits some days before it reaches you [s8]. Security updates are not delayed by it [s8]. One gap stays: Dependabot sends no security alert for an Action that is pinned to a SHA [s1]. Follow the advisories of the Actions that you pin.
+**Then switch on updates.** Let Dependabot propose new versions. Use its `cooldown` setting, so that a brand-new version waits some days before it reaches you [s8]. Security updates are not delayed by it [s8].
+
+<Evidence caption="File .github/dependabot.yml. The numbers are Rampart practice">
+
+```yaml
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+```
+
+</Evidence>
+
+One gap stays: Dependabot sends no security alert for an Action that is pinned to a SHA [s1]. Follow the advisories of the Actions that you pin.
 
 **Check a lockfile** with `gh actions-lock --verify`. It fails when an Action is not covered. The scanner cannot check this for you: its `unpinned-uses` rule skips workflows with a lockfile [s14].
 
@@ -280,7 +297,7 @@ The tool works with github.com and Enterprise Cloud, and not with Enterprise Ser
 
 Read the whole diff in both cases, because the extension also edits the workflow files [s3].
 
-**Pitfall:** a lockfile does not cover reusable workflows from other repositories. Pin those by hand [s2].
+**Pitfall:** a lockfile does not cover reusable workflows from other repositories. Pin those by hand [s2]. Do the same for Docker images.
 
 <Rollback>
 
@@ -364,7 +381,7 @@ Revert the pull request. The change is small and local.
 1. The default token right is read-only.
 2. Only listed Actions may run. There is no trial mode, so first write the list from step 1. With a lockfile, list full SHAs or a wildcard. An entry with a label no longer matches [s3].
 3. A policy asks for a lockfile, or a setting asks for full commit SHAs. The policy can start in **Evaluate** mode, which only shows what it would block [s7]. That mode needs GitHub Enterprise Cloud [s12]. Without it, run `gh actions-lock --verify` in each repository first.
-4. A `CODEOWNERS` line asks for your team's review when a file in `.github/workflows` changes [s1].
+4. A `CODEOWNERS` line asks for your team's review when a file in `.github/workflows` changes [s1]. It only stops a merge together with a branch rule that requires this review.
 5. The scanner runs on each pull request.
 
 **Check:** open a test pull request that adds an Action with a label. With a lockfile, `gh actions-lock --verify` must fail. With pinning by hand, the scanner must complain.

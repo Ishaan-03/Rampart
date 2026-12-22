@@ -39,6 +39,7 @@ sources:
   - { id: s12, title: "package.json, overrides", url: "https://github.com/npm/cli/blob/latest/docs/lib/content/configuring-npm/package-json.md", publisher: npm, tier: primary-doc, opened: 2026-12-22, supports: ["replace the version of an indirect package"] }
   - { id: s13, title: "npm changelog", url: "https://github.com/npm/cli/blob/v11.10.0/CHANGELOG.md", publisher: npm, tier: primary-doc, opened: 2026-12-22, supports: ["min-release-age since 11.10.0"] }
   - { id: s14, title: "Viewing recent management events with the AWS CLI", url: "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events-cli.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["90 days", "one region", "management events only"] }
+  - { id: s15, title: "Reviewing the audit log for your organization", url: "https://docs.github.com/en/organizations/keeping-your-organization-secure/managing-security-settings-for-your-organization/reviewing-the-audit-log-for-your-organization", publisher: GitHub, tier: primary-doc, opened: 2026-12-22, supports: ["gaps in the audit log"] }
 status: published
 ---
 
@@ -132,7 +133,7 @@ The order is Rampart practice: analyse, contain, eradicate, recover and learn. N
 
 ```bash
 npm ls PACKAGE-NAME --all --package-lock-only
-git log --all --date=iso --format='%h %ad %D %s' -- package-lock.json
+git log --all --date=iso --format='%h %cd %D %s' -- '*package-lock.json'
 git show COMMIT:package-lock.json | grep -A2 'node_modules/PACKAGE-NAME"'
 ```
 
@@ -204,7 +205,7 @@ git grep -n "OWNER/ACTION-NAME" \
 3. **Block the version** in your internal mirror, or pin the last good version in the project. For a package that comes in through another one, npm has `overrides` in `package.json` [s12].
 4. **Clear the pipeline caches** that may contain it. Write down first what each cache held, because it is evidence.
 
-**Dry run:** test the pin on a branch first. `npm ci` installs exactly what the lock file says and stops if the files do not match [s6].
+**Dry run:** work on a branch. After the change in `package.json`, update only the lock file with `npm install --package-lock-only --ignore-scripts`, and read the diff. Then `npm ci` installs exactly what the lock file says. It stops if the two files do not match [s6].
 
 **Check:** after a test build on that branch, `npm ls PACKAGE-NAME --all` shows the good version. The machines from point 1 are offline.
 
@@ -255,7 +256,7 @@ for region in $(aws ec2 describe-regions --query 'Regions[].RegionName' --output
   aws cloudtrail lookup-events --region "$region" \
     --lookup-attributes AttributeKey=AccessKeyId,AttributeValue=AKIAIOSFODNN7EXAMPLE \
     --start-time 2026-12-01T00:00:00Z --output text \
-    --query 'Events[].[EventTime,EventSource,EventName]'
+    --query 'Events[].[EventTime,EventSource,EventName]' || echo "NOT SEARCHED"
 done
 ```
 
@@ -264,6 +265,8 @@ done
 **An empty answer is not a "no" either.** This search covers 90 days of management events [s14]. It does not show who read a file in storage. It also does not follow a thief who used the key to get a new, temporary one. For both, use [the leaked key playbook](/playbooks/cs3-leaked-access-key/).
 
 **For other secrets:** read the audit log of your GitHub organisation for a stolen GitHub token, and the version list of your packages for a stolen registry token.
+
+**The GitHub log has gaps.** Without three extra features at enterprise level, GitHub itself speaks of critical visibility gaps [s15]. One of them records requests to the API, another one the addresses. So replace the token even if the log looks clean, and tell the incident lead what you could not see.
 
 **Also check your own releases.** If you publish packages or images, make sure that each release in the window was made by your team. Attackers use one victim to reach the next.
 

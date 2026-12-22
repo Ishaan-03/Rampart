@@ -117,6 +117,8 @@ aws s3control get-public-access-block --account-id 111122223333
 
 An ACL is an old kind of access list. In its answer, the group `AllUsers` means everybody.
 
+**Single files can have their own access list.** None of the four commands shows it. Is `IgnorePublicAcls` not `true`? Then also check the reported file with `aws s3api get-object-acl --bucket example-shop-files --key FILE-NAME`, before you write "false alarm".
+
 **Then check from outside.** Open one known file address in a private browser window, without a login. Then open the address of the bucket without a file name. If you see a list, strangers can read the names too.
 
 **Check:** you can say "everybody can read", "everybody can list the names" or "false alarm".
@@ -132,11 +134,15 @@ An ACL is an old kind of access list. In its answer, the group `AllUsers` means 
 ```bash
 aws s3api get-bucket-tagging --bucket example-shop-files
 aws s3api get-bucket-website --bucket example-shop-files
-aws s3api list-objects-v2 --bucket example-shop-files --max-items 50 \
-  --query 'Contents[].[Key,Size,LastModified]' --output table
+aws s3api list-objects-v2 --bucket example-shop-files \
+  --query 'Contents[].[Key,Size,LastModified]' --output text > names.txt
+wc -l < names.txt
+grep -iE 'backup|export|invoice|customer|\.sql|\.env|\.pem' names.txt
 ```
 
 </Evidence>
+
+**Look through the whole list,** and not only at the first names. One price list can hide among hundreds of pictures. No hit in the search does not prove that all is harmless.
 
 **Warning signs in names (Rampart practice):** backup, export, invoice, customers, `.sql`, `.env`, `.pem`.
 
@@ -237,13 +243,16 @@ Look for `PutBucketPolicy`, `PutBucketAcl`, `PutBucketPublicAccessBlock` and `De
 
 ```bash
 for b in $(aws s3api list-buckets --query 'Buckets[].Name' --output text); do
+  echo "== $b"
   aws s3api get-bucket-policy-status --bucket "$b" \
-    --query "PolicyStatus.IsPublic" --output text 2>/dev/null | sed "s/^/$b public: /"
+    --query "PolicyStatus.IsPublic" --output text
 done
 aws s3control get-public-access-block --account-id 111122223333 > old-account-block.json
 ```
 
 </Evidence>
+
+**How to read it:** `True` means that the policy opens the bucket to everybody. The error `NoSuchBucketPolicy` means that there is no policy. Any other error means "not checked".
 
 **Careful:** the loop shows policies only. Old access lists (ACLs) can open files too. Look at the findings of Access Analyzer as well. This AWS service lists buckets that are open or shared. It needs one analyzer per region [s3].
 
@@ -263,7 +272,7 @@ aws s3control put-public-access-block --account-id 111122223333 \
 
 <Rollback>
 
-If `old-account-block.json` has values, set these again with `put-public-access-block`. If it is empty, there was no lock before:
+If `old-account-block.json` has values, set these again with `put-public-access-block`. Is it empty, and did the command say `NoSuchPublicAccessBlockConfiguration`? Then there was no lock before:
 
 ```bash
 aws s3control delete-public-access-block --account-id 111122223333

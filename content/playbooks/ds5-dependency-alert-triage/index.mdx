@@ -192,7 +192,7 @@ Each line shows the CVE, then `yes` or `no` for "can be automated", then `total`
 
 **Pitfall:** an alert without a CVE number is in neither list. Find it by its advisory number, and answer the questions by hand.
 
-**Check:** each package has four answers. "I do not know" counts as the worse answer.
+**Check:** each package has four answers. If it has several weaknesses, the most urgent one counts. "I do not know" counts as the worse answer.
 
 </Step>
 
@@ -206,6 +206,8 @@ Each line shows the CVE, then `yes` or `no` for "can be automated", then `total`
 | Yes | No | **3 days** if it can be automated and gives full control. **14 days** if one of the two is true. **60 days** if neither is true |
 | No | Yes | **14 days.** If it can be automated and gives full control: 3 days |
 | No | No | **60 days** if it can be automated. If not, fix it with the next upgrade |
+
+CISA starts to count when the weakness enters the KEV catalog or when you find it, whichever comes first [s1].
 
 For three of these cases CISA also asks for a check whether somebody already broke in. All three are in the KEV catalog and give full control. The service is exposed, or the attack can be automated [s1].
 
@@ -236,6 +238,8 @@ npm test
 **Which name goes where?** The first command shows the weak package and the package of yours that pulls it in. Update that direct one. OWASP advises this, because forcing a new version deep inside often breaks things [s6]. If you use the weak package directly, both names are the same.
 
 **Why not simply `npm audit fix`?** It runs a full installation and can touch many packages at once [s8]. That makes a big pull request that nobody can review.
+
+**The old version is still there?** Try `npm update WEAK-PACKAGE`, which moves it as far as your other packages allow. If that is not enough, go to step 6.
 
 **Check:** the second `npm ls` shows only the fixed version. Tests pass, the alert closes by itself, and the service works after the release.
 
@@ -413,3 +417,4 @@ This playbook is about weak packages. Poisoned packages are a sister problem, an
 </Simple>
 
 - [TeamPCP (2026)](/cases/teampcp-2026/): a scanner that looks for weak packages was itself poisoned. Keep both questions apart: "is it weak?" and "is it bad?". And never run the scanner next to your secrets.
+- [AsyncAPI (2026)](/cases/asyncapi-2026/): five bad versions came from the real pipeline of the project. Look at the column with `malware` before you look at any score.

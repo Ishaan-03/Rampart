@@ -10,8 +10,8 @@ questions:
     question: "The report shows no use of a service. What can still be true?"
     section: "Steps"
     options:
-      - { text: "A yearly job needs it", correct: true, why: "Logs show the past only. Ask the owner." }
-      - { text: "Nothing, it can be removed", why: "Then the yearly export fails in January." }
+      - { text: "A new job, or one that runs every two years, needs it", correct: true, why: "The report looks back about 400 days. Ask the owner." }
+      - { text: "Nothing, it can be removed", why: "Then a rare job fails at its next run." }
       - { text: "The report counts only denied calls", why: "It counts all attempts, also the successful ones." }
   - id: code-role
     question: "The role is created by Terraform. Where do you make the change?"
