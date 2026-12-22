@@ -168,7 +168,7 @@ $byId.Keys | ForEach-Object {
 
 | Group | What it can do | Examples of permissions |
 |---|---|---|
-| Red | Read all mail or files, or change users and rights | `Mail.Read` as application, `Files.Read.All`, `Directory.ReadWrite.All` |
+| Red | Read, change or send all mail or files, or change users and rights | `Mail.Read` as application, `Files.Read.All`, `Directory.ReadWrite.All` |
 | Yellow | Read data of the users who use the app | `Mail.Read` or `Files.Read` as delegated |
 | Green | Sign in and see a basic profile | `openid`, `profile`, `email`, `User.Read` |
 
@@ -193,7 +193,7 @@ Entra also has a recommendation for apps without use for more than 90 days. It c
 <Evidence caption="Example of a finished row (fictional)">
 
 ```text
-App: MeetFinder | Group: red | Maker: unknown | Owner: nobody | Last used: 2024-02-11
+App: MeetFinder | Group: red | Maker: unknown | Owner: nobody | Last used: not in the last 30 days
 Rights: Mail.Read (application) | Why: finds meeting times | Decision: switch off
 ```
 
@@ -245,16 +245,25 @@ Get-MgServicePrincipal -ServicePrincipalId $sp.Id | Select-Object DisplayName, A
 
 **Then wait 15 days** (Rampart practice). Microsoft uses the same time between a soft delete and the final one [s4]. Nobody complains? Then remove the permissions.
 
-<Evidence caption="Microsoft Graph PowerShell. The first part only lists, the second part removes">
+<Evidence caption="Microsoft Graph PowerShell, read-only. Lists what will be removed">
 
 ```powershell
 Connect-MgGraph -Scopes "DelegatedPermissionGrant.ReadWrite.All", "AppRoleAssignment.ReadWrite.All", "Application.Read.All"
+$sp = Get-MgServicePrincipal -Filter "displayName eq 'MeetFinder'"
+$sp | Select-Object DisplayName, AppId, Id
 $delegated = Get-MgOauth2PermissionGrant -All | Where-Object ClientId -eq $sp.Id
 $application = Get-MgServicePrincipalAppRoleAssignment -ServicePrincipalId $sp.Id -All
 $delegated | Select-Object Id, Scope, ConsentType
 $application | Select-Object Id, ResourceDisplayName, AppRoleId
+```
 
-# Changes state. Run only when the list above is right
+</Evidence>
+
+The first list must show exactly one app, and the right one. Compare the other two with your files from step 1.
+
+<Evidence caption="Changes state. Run it in the same window, and only when the lists above are right">
+
+```powershell
 $delegated | ForEach-Object { Remove-MgOauth2PermissionGrant -OAuth2PermissionGrantId $_.Id }
 $application | ForEach-Object {
   Remove-MgServicePrincipalAppRoleAssignment -ServicePrincipalId $sp.Id -AppRoleAssignmentId $_.Id
@@ -406,4 +415,4 @@ In both cases a connected helper had more power than anybody remembered.
 </Simple>
 
 - [Salesloft Drift (2025)](/cases/salesloft-drift-2025/): a chat tool could read support cases. Rampart infers that with smaller rights, the stolen token would have shown much less.
-- [Cloudflare (2023)](/cases/cloudflare-thanksgiving-2023/): a service account of a connected app was missing in the list of things to renew, and attackers used it.
+- [Cloudflare (2023)](/cases/cloudflare-thanksgiving-2023/): a service account of a connected app was not renewed, because people believed by mistake that nobody used it. Attackers did.

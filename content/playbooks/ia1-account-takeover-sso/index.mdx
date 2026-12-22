@@ -37,6 +37,7 @@ sources:
   - { id: s10, title: "Microsoft Entra audit log activity reference", url: "https://github.com/MicrosoftDocs/entra-docs/blob/main/docs/identity/monitoring-health/reference-audit-activities.md", publisher: Microsoft, tier: primary-doc, opened: 2026-12-22, supports: ["names of audit events"] }
   - { id: s11, title: "What are Microsoft Entra sign-in logs?", url: "https://github.com/MicrosoftDocs/entra-docs/blob/main/docs/identity/monitoring-health/concept-sign-ins.md", publisher: Microsoft, tier: primary-doc, opened: 2026-12-22, supports: ["where the sign-in logs are"] }
   - { id: s12, title: "Viewing recent management events with the AWS CLI", url: "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events-cli.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["90 days, one region, management events"] }
+  - { id: s13, title: "Manage user authentication methods for Microsoft Entra multifactor authentication", url: "https://github.com/MicrosoftDocs/entra-docs/blob/main/docs/identity/authentication/howto-mfa-userdevicesettings.yml", publisher: Microsoft, tier: primary-doc, opened: 2026-12-22, supports: ["what the re-register button removes"] }
 status: published
 ---
 
@@ -295,6 +296,8 @@ done
 
 Set the start time to one day before the first strange login. Run it in each AWS account that the person can open. The answer covers management events of the last 90 days only [s12]. It does not show who read a file in storage.
 
+**An empty answer is no proof.** The search needs the exact user name. Perhaps AWS knows this person under another one, such as a short name. Ask the cloud team, or test it with an action that you know was theirs.
+
 **Order (Rampart practice):** cloud console, code hosting, customer data, mail, the rest.
 
 **Check:** for each tool you can say: not opened, opened and only read, or opened and changed.
@@ -309,7 +312,7 @@ Set the start time to one day before the first strange login. Run it in each AWS
 
 1. Remove the mail rules, apps, tokens, keys and roles from step 4. The account is still locked.
 2. Meet the colleague, or call them on video. Check that it is really them.
-3. Unlock the account. A locked user cannot sign in [s2], so the next points need this.
+3. Unlock the account: "unsuspend" in Okta, "enable" in Entra. A locked user cannot sign in [s2], so the next points need this.
 4. At once, set a new password, remove **all** second factors and devices, and end all sessions again.
 5. Set up a new second factor together. A FIDO2 key or a passkey is best, because a fake page cannot use it [s7].
 6. Look at the log for ten minutes. Only the known device may appear.
@@ -338,7 +341,9 @@ Get-MgUserRegisteredDevice -UserId $User.Id -All | ForEach-Object {
 
 </Evidence>
 
-**Why identity matters here:** attackers call the help desk and pretend to be the victim. A call from an unknown number is not enough.
+**Entra: remove the second factors too.** The commands above disable devices only. An authentication administrator opens the user in the admin center, then "Authentication methods", and chooses "Require re-register MFA". This deletes phone numbers and code apps, and it deactivates hardware tokens [s13]. Microsoft's list does not name passkeys and security keys [s13]. So look for them on the same page, and remove each one that the colleague does not know.
+
+**Why you check the person:** attackers call the help desk and pretend to be the victim. A call from an unknown number is not enough.
 
 **If the laptop is infected:** do not log in there again. A stolen session came from a machine with malware in [the CircleCI case](/cases/circleci-2023/). Give the machine to IT first.
 

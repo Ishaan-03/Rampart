@@ -234,7 +234,7 @@ The last thing that broke was a laptop. The deeper reason is that one copied wri
 
 <GoDeeper title="The five whys">
 
-1. **Why were customer secrets exposed?** The attacker could read the databases and had the keys to decrypt them [s1].
+1. **Why were customer secrets exposed?** The attacker copied the databases, and also took keys that could decrypt them [s1].
 2. **Why could the attacker read them?** They had production access tokens, created with an engineer's rights [s1].
 3. **Why could they create those tokens?** The stolen session was accepted without a new check [s1].
 4. **Why was a stolen session enough?** Trust was decided once, at login, and then carried along by a cookie [s1].
@@ -350,7 +350,7 @@ LIMIT 100;
 
 Replace the two example ranges with the addresses that your jobs really use. The key above is the example key from the AWS documentation.
 
-**Limit.** This works only if your jobs leave from fixed addresses. On CircleCI, you switch on the IP ranges feature for each job that uses the key, and it needs a paid plan [s8]. Without it, normal jobs will match too.
+**Limit.** This works only if your jobs leave from fixed addresses. On CircleCI, you switch on the IP ranges feature for each job that uses the key, and it needs a paid plan [s8]. Without it, normal jobs will match too. The addresses are shared by all customers who use the feature [s8]. A thief who runs a job there would not show.
 
 **False positives.** Someone who tests a deploy from their own laptop with the pipeline's key. That is worth a talk too.
 
