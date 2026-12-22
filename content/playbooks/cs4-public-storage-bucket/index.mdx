@@ -184,7 +184,7 @@ aws s3api put-public-access-block --bucket example-shop-files \
 Only if something important breaks and the content is harmless. Look into `old-block.json`:
 
 - **It has four values:** set these again with `put-public-access-block`.
-- **It is empty:** there was no block before. Remove the new one:
+- **It is empty,** and the command said `NoSuchPublicAccessBlockConfiguration`: there was no block before. Remove the new one:
 
 ```bash
 aws s3api delete-public-access-block --bucket example-shop-files
@@ -212,7 +212,7 @@ aws cloudtrail lookup-events --region eu-west-3 \
 
 </Evidence>
 
-Look for `PutBucketPolicy`, `PutBucketAcl`, `PutBucketPublicAccessBlock` and `DeleteBucketPublicAccessBlock`.
+Look for `PutBucketPolicy`, `PutBucketAcl`, `PutBucketPublicAccessBlock` and `DeleteBucketPublicAccessBlock`. Nothing there? Then the bucket was opened more than 90 days ago, or in a way that this search does not show. Write "start unknown".
 
 **Then look for readers.** Reading a file is a data event. CloudTrail does not write data events by default [s4]. The second possible source is the server access log of the bucket, if somebody switched it on. AWS delivers it on a best effort basis, so it may have gaps [s5].
 

@@ -160,7 +160,8 @@ JOB=$(aws iam generate-service-last-accessed-details --granularity ACTION_LEVEL 
 # Repeat this until it says COMPLETED:
 aws iam get-service-last-accessed-details --job-id "$JOB" --query JobStatus --output text
 # This must say False. True means that the list is cut:
-aws iam get-service-last-accessed-details --job-id "$JOB" --max-items 1000 --query IsTruncated
+aws iam get-service-last-accessed-details --job-id "$JOB" --max-items 1000 \
+  --query IsTruncated --output text
 # Services:
 aws iam get-service-last-accessed-details --job-id "$JOB" --max-items 1000 \
   --query 'ServicesLastAccessed[?LastAuthenticated!=`null`].[ServiceNamespace,LastAuthenticated]' \
@@ -299,7 +300,7 @@ aws iam set-default-policy-version --version-id v3 \
 **First ask: can this log see the calls at all?** Our example reads and writes files. These are data events, and CloudTrail does not record them by default [s7]. Without them, a denied read does not show up here, and silence means nothing. So do two things:
 
 1. Ask for data events for these two buckets. They cost extra [s7], so name an end date.
-2. Read the error log of the program as well. It sees each denied call, with or without CloudTrail.
+2. Read the error log of the program as well. If the program logs its errors, you find each denied call there, with or without CloudTrail.
 
 **Do:** search for errors of this role.
 
@@ -327,6 +328,9 @@ fields eventTime, eventSource, eventName, errorCode, errorMessage
 <Evidence caption="AWS CLI. Save the document before you delete it">
 
 ```bash
+# Which versions exist, and which one is in use?
+aws iam list-policy-versions --policy-arn arn:aws:iam::111122223333:policy/shop-image \
+  --query 'Versions[].[VersionId,IsDefaultVersion,CreateDate]' --output table
 aws iam get-policy-version --version-id v3 \
   --policy-arn arn:aws:iam::111122223333:policy/shop-image \
   --query 'PolicyVersion.Document' > shop-image-v3.json
@@ -336,7 +340,9 @@ aws iam delete-policy-version --version-id v3 \
 
 </Evidence>
 
-**Check:** the list of versions shows only small ones.
+Repeat this for each old version that is too wide.
+
+**Check:** `list-policy-versions` shows only small ones.
 
 <Rollback>
 
