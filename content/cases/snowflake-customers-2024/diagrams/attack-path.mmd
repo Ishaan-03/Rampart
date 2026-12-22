@@ -1,0 +1,7 @@
+flowchart TB
+  M["1. Malware on a laptop<br/>copies saved logins ⊗"]:::fail --> S["2. Logins are collected<br/>and sold"]:::attacker
+  S --> L["3. Group tries them at<br/>the normal login page"]:::attacker
+  L --> N["4. No second factor<br/>no network limit ⊗"]:::fail
+  N --> T["5. Tables listed<br/>and copied ⊗"]:::fail
+  T --> X["6. Demand for money<br/>or sale"]:::attacker
+  T --> H["7. History keeps<br/>the traces"]:::good

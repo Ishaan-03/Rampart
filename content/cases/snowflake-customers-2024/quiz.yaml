@@ -1,0 +1,36 @@
+questions:
+  - id: who-was-hacked
+    question: "How did the attackers get into the data of about 165 companies?"
+    section: "The story in 60 seconds"
+    options:
+      - { text: "Through a hole in Snowflake's software", why: "Mandiant found no evidence of a break-in at Snowflake." }
+      - { text: "With real logins that malware had copied earlier", correct: true, why: "They used the normal login page." }
+      - { text: "By guessing short passwords", why: "Nothing had to be guessed." }
+  - id: long-password
+    question: "Would longer passwords have stopped the attack?"
+    section: "Root cause analysis"
+    options:
+      - { text: "No, because malware copies long passwords too", correct: true, why: "A second factor would have asked for something that was not copied." }
+      - { text: "Yes, from 14 characters", why: "Length helps against guessing and not against copying." }
+      - { text: "Yes, if they have special characters", why: "The malware copies them as well." }
+  - id: three-settings
+    question: "Which three things were missing at the affected customers?"
+    section: "How the defences failed, layer by layer"
+    options:
+      - { text: "Virus scanner, backup, encryption", why: "Useful, but not what Mandiant names here." }
+      - { text: "Second factor, new passwords after theft, limit on networks", correct: true, why: "Each of them alone would have made the attack much harder." }
+      - { text: "Firewall, logs, training", why: "Logs were there, and nobody was fooled." }
+  - id: shared
+    question: "What does shared responsibility mean in this case?"
+    section: "The estate before the breach"
+    options:
+      - { text: "Snowflake pays half of the damage", why: "It is about tasks and not about money." }
+      - { text: "All customers see each other's data", why: "They are separated from each other." }
+      - { text: "Snowflake protects the platform, the customer decides how people log in", correct: true, why: "The customer had to switch on the second factor." }
+  - id: strongest-sign
+    question: "Which line in the login history needs attention first?"
+    section: "Detection engineering"
+    options:
+      - { text: "Known user, single sign-on, office address", why: "This is a normal day." }
+      - { text: "Contractor, password only, VPN address never seen before", correct: true, why: "Three unusual things at once. This is the pattern of the campaign." }
+      - { text: "Known job, key login, server address", why: "A program that works as planned." }

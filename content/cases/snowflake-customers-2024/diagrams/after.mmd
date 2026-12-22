@@ -1,0 +1,9 @@
+flowchart TB
+  P["1. People: single sign-on<br/>with second factor"]:::good --> N
+  G["2. Programs: keys or<br/>short-lived tokens"]:::good --> N
+  K["6. Contractors: managed device<br/>and end date"]:::good --> P
+  subgraph C["Trust boundary: customer account"]
+    N["3. Network policy<br/>known addresses only"]:::good --> R["4. Role sees only<br/>needed tables"]:::good
+    R --> T["Tables"]
+    T --> A["5. Alarm: password only,<br/>new place, large export"]:::good
+  end

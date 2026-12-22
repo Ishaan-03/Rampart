@@ -1,0 +1,431 @@
+---
+title: "Snowflake customers (2024): old passwords, no second factor"
+summary: "Attackers collected passwords that malware had stolen from laptops over several years. With them they walked into the data warehouses of about 165 companies. The platform was not broken into. Three simple settings were missing."
+org: "Customers of Snowflake, among them AT&T and Ticketmaster"
+sector: tech
+region: global
+incident: { firstAccess: 2024-04-14, detected: 2024-05-22, disclosed: 2024-05-31 }
+discoveredBy: third-party
+platforms: [Snowflake, Contractor laptops]
+role: [iam, cloud-security, consulting]
+theme: [identity, data-exposure, misconfiguration]
+concept: [identity.mfa, network.private-access, detect.threat, logging.audit-trail]
+attack: [T1555, T1078.004, T1213, T1567, T1657]
+defend: [D3-MFA, D3-CRO, D3-UBA, D3-UDTA]
+csf: [GV, ID, PR, DE, RS]
+confidence: mostly-confirmed
+layers:
+  - { layer: identity, outcome: absent, why: "The affected accounts did not ask for a second factor.", sources: [s1] }
+  - { layer: identity, outcome: failed, why: "Some stolen passwords were years old and still worked.", sources: [s1] }
+  - { layer: network, outcome: absent, why: "The affected customers did not limit logins to trusted places.", sources: [s1] }
+  - { layer: supplier, outcome: not-monitored, why: "In several cases the malware was on contractor laptops that were also used for games and private downloads.", sources: [s1] }
+  - { layer: detection, outcome: failed, why: "Many customers learned of the theft from Mandiant or from the attackers' offers.", sources: [s1, s3] }
+rewind:
+  - situation: "You start as an IAM engineer. The data team says: our Snowflake accounts have long passwords, so we are safe. You have one hour. What do you check?"
+    choices: ["If each password has at least 14 characters", "Which users can log in with a password only, and from where", "If the data is encrypted"]
+    best: 1
+    feedback: "Malware copies a long password as easily as a short one. The question is what a thief can do with it. A second factor and a list of allowed networks make the copied password worthless."
+  - situation: "A security company writes to you: one of your logins was found in a list of stolen passwords. The user is a contractor who left two years ago. What is your first step?"
+    choices: ["Disable the user and look at its logins of the last year", "Ask the contractor to change the password", "Reply that the person no longer works here"]
+    best: 0
+    feedback: "Close the door first, then look who came through it. Snowflake keeps this login history for 365 days, so the answer may still be there."
+explainBack:
+  prompt: "Explain to a data team why a strong password was not enough in this case."
+  reference: "The thieves did not guess any password. Malware on a laptop copied it, letter by letter, so the length did not matter. After that they used the normal login page. A second factor would have asked for something the malware did not have. A list of allowed networks would have refused the thieves' address. And a password that is changed after an infection would have been useless. All three were missing."
+  rubric: ["Says that the password was copied and not guessed", "Names the missing second factor", "Names the missing limit on networks", "Says that old passwords still worked"]
+interview:
+  - "165 customers of one platform are robbed, and the platform says that it was not hacked. How can both be true?"
+  - "How would you find all accounts in a SaaS tool that can log in with a password only?"
+playbooks: [ia1-account-takeover-sso, ia2-oauth-grants-review, cs3-leaked-access-key]
+lastVerified: 2026-12-22
+sources:
+  - { id: s1, title: "UNC5537 Targets Snowflake Customer Instances for Data Theft and Extortion", url: "https://cloud.google.com/blog/topics/threat-intelligence/unc5537-snowflake-data-theft-extortion", publisher: Mandiant (Google Cloud), tier: T3, published: 2024-06-10, supports: ["investigation", "three missing settings", "method", "number of customers"] }
+  - { id: s2, title: "Snowflake Recommends Customers Take Steps to Prevent Unauthorized Access", url: "https://www.cisa.gov/news-events/alerts/2024/06/03/snowflake-recommends-customers-take-steps-prevent-unauthorized-access", publisher: CISA, tier: T1, published: 2024-06-03, supports: ["official warning"] }
+  - { id: s3, title: "Ticketmaster confirms massive breach after stolen data for sale online", url: "https://www.bleepingcomputer.com/news/security/ticketmaster-confirms-massive-breach-after-stolen-data-for-sale-online/", publisher: BleepingComputer, tier: T2, published: 2024-05-31, supports: ["Ticketmaster dates", "claim about a Snowflake employee"] }
+  - { id: s4, title: "Massive AT&T data breach exposes call logs of 109 million customers", url: "https://www.bleepingcomputer.com/news/security/massive-atandt-data-breach-exposes-call-logs-of-109-million-customers/", publisher: BleepingComputer, tier: T2, published: 2024-07-12, supports: ["AT&T dates and data", "delay of the notice"] }
+  - { id: s5, title: "Canadian Man Pleads Guilty in Snowflake Extortions", url: "https://krebsonsecurity.com/2026/08/canadian-man-pleads-guilty-in-snowflake-extortions/", publisher: Krebs on Security, tier: T2, published: 2026-08-06, supports: ["guilty plea", "ransom total", "changes at Snowflake"] }
+  - { id: s6, title: "Snowflake Hacker Pleads Guilty in US Court", url: "https://www.securityweek.com/snowflake-hacker-pleads-guilty-in-us-court/", publisher: SecurityWeek, tier: T2, published: 2026-08-06, supports: ["losses", "number of people"] }
+  - { id: s7, title: "Security Dashboards for Snowflake", url: "https://github.com/Snowflake-Labs/sfquickstarts/blob/master/site/sfguides/src/security-dashboards-for-snowflake/security-dashboards-for-snowflake.md", publisher: Snowflake, tier: primary-doc, opened: 2026-12-22, supports: ["log tables and queries"] }
+  - { id: s8, title: "Security and governance controls", url: "https://github.com/Snowflake-Labs/coco-skills/blob/main/skills/well-architected-framework-assessment/references/controls/security_governance.yaml", publisher: Snowflake, tier: primary-doc, opened: 2026-12-22, supports: ["second factor for people", "strong login for programs"] }
+  - { id: s9, title: "The NIST Cybersecurity Framework (CSF) 2.0", url: "https://csrc.nist.gov/pubs/cswp/29/the-nist-cybersecurity-framework-csf-20/final", publisher: NIST, tier: primary-doc, published: 2024-02-26, supports: ["standards broken by each weak spot"] }
+status: published
+---
+
+## The story in 60 seconds
+
+<Simple>
+
+A storage company rents out safe rooms. Each customer chooses the lock for the own room. Many choose a simple key. Over the years, thieves collect copies of keys from pockets all over the world. One spring they try all copies, and 165 doors open. The building was never broken into.
+
+- Snowflake is a service in which companies store and analyse huge amounts of data.
+- Malware on laptops had copied login data, in some cases years earlier.
+- In 2024 a group used these logins. The accounts asked for a password only.
+- The group copied data and demanded money. AT&T and Ticketmaster were among the victims.
+
+</Simple>
+
+This case is important because nobody found a new trick. Mandiant, which investigated it, says exactly that [s1]. Three missing settings were enough.
+
+## The estate before the breach
+
+<Simple>
+
+One building, many rooms. The owner of the building guards the walls. Each tenant is responsible for the own door.
+
+</Simple>
+
+This split has a name: **shared responsibility**. The provider protects the platform. The customer decides who may log in, how and from where.
+
+<Diagram name="before" title="One platform, many customers with their own doors" inferred>
+
+1. Employees and contractors work with the data of a customer.
+2. Some contractors use private laptops, also for games and downloads.
+3. The login page of Snowflake can be reached from the whole internet.
+4. The customer's account asks for a user name and a password.
+5. Behind it lie the tables with customer data.
+6. Snowflake writes each login and each query into a history.
+
+</Diagram>
+
+| Component | Job | Controls in place | Confidence |
+|---|---|---|---|
+| Snowflake platform | Runs the service | No sign of a break-in into the company environment [s1] | <Confidence level="confirmed" /> |
+| Customer account | Holds data and users | No second factor at the affected accounts [s1] | <Confidence level="confirmed" /> |
+| Network settings of the customer | Decide from where people may log in | Not used at the affected customers [s1] | <Confidence level="confirmed" /> |
+| Contractor laptops | Access to several customers | Partly private and not monitored [s1] | <Confidence level="confirmed" /> |
+| Login and query history | Shows who did what | One year of history [s1] | <Confidence level="confirmed" /> |
+
+## The weak spots
+
+<Simple>
+
+A simple key, no doorman, and keys that were never changed.
+
+</Simple>
+
+| Weak spot | Type | Why it was there | Standard it breaks | Confidence |
+|---|---|---|---|---|
+| Password without second factor [s1] | Configuration | The customer had to switch it on | NIST CSF PR.AA-03: users are authenticated [s9] | <Confidence level="confirmed" /> |
+| Passwords stayed valid for years after they were stolen [s1] | Process | Nobody compared them with lists of stolen logins | NIST CSF PR.AA-01: credentials are managed [s9] | <Confidence level="confirmed" /> |
+| Login from every place in the world [s1] | Configuration | Allowed by default is comfortable | NIST CSF PR.IR-01: networks are protected from unauthorised access [s9] | <Confidence level="confirmed" /> |
+| Contractors with private laptops [s1] | Supplier | Contracts talk about results and not about devices | NIST CSF GV.SC-05: requirements for suppliers [s9] | <Confidence level="confirmed" /> |
+| Large exports without an alarm [s1] | Detection | Data teams export a lot, so it looks normal | NIST CSF DE.CM-03: use of technology is monitored [s9] | <Confidence level="inferred" /> |
+
+The reasons in the third column are Rampart's reading. The sources describe what was missing and not why.
+
+## How the defences failed, layer by layer
+
+<Simple>
+
+The copied key was old. The thief was new. Follow both.
+
+</Simple>
+
+<Diagram name="attack-path" title="From an infected laptop to a stolen table">
+
+1. Malware on a laptop copies saved logins. Some infections are from 2020.
+2. Stolen logins are collected and sold.
+3. The group tries them at the normal login page.
+4. No second factor and no network limit stop the login.
+5. The group lists the tables and copies the interesting ones.
+6. It demands money or offers the data for sale.
+7. The history in Snowflake keeps the traces.
+
+</Diagram>
+
+### Step 1: malware copies the login (T1555)
+
+- **What happened:** so-called infostealers copy saved passwords from infected machines. At least 79.7% of the accounts used in the campaign had been exposed before [s1].
+- **Defence that should have limited it:** managed laptops for everybody with access. A regular comparison with lists of stolen logins.
+- **Outcome:** <Outcome value="not-monitored" />. The infected machines did not belong to Snowflake [s1], and in several cases not to the customer.
+- **Evidence that would exist:** the company's address in a service that reports stolen logins. The earliest infection was in November 2020 [s1].
+
+### Step 2: the normal door (T1078.004)
+
+- **What happened:** the attackers logged in with the real name and password. They used the web page and normal database programs [s1].
+- **Defence that should have stopped it:** a second factor. Or a network policy, which is Snowflake's name for a list of allowed addresses.
+- **Outcome:** <Outcome value="absent" />. Both were missing at the affected accounts [s1].
+- **Evidence that would exist:** a login with password only, from a VPN address that the user never used, with a program that nobody in the company uses.
+
+### Step 3: look around and copy (T1213)
+
+- **What happened:** the attackers listed all tables. Then they copied tables to a temporary area, compressed them and downloaded the files [s1].
+- **Defence that should have limited it:** users who see only the tables that they need. An alarm for exports by a user who never exports.
+- **Outcome:** <Outcome value="failed" />. At AT&T the copying went on from 14 to 25 April 2024 [s4].
+- **Evidence that would exist:** each command is in the query history, including the names of the temporary areas.
+
+### Step 4: ask for money (T1657)
+
+- **What happened:** the group threatened to publish the data and tried to sell it [s1]. US prosecutors speak of more than 2.5 million dollars in ransom payments [s5].
+- **Defence that should have helped:** none at this point. A payment does not bring data back. In at least one case the attackers asked a victim for money a second time [s5].
+- **Outcome:** <Outcome value="failed" />.
+- **Evidence that would exist:** mails from the attackers, and offers in criminal forums.
+
+<GoDeeper title="What an infected laptop means for all your tools">
+
+An infostealer does not search for one special tool. It takes everything that the browser has saved, and somebody sorts it later. That explains the years between the infection and the attack.
+
+So if you find an infection, think wider than the laptop:
+
+1. Take the machine off the network and give it to IT.
+2. List every tool in which the person had saved a login. Ask them, and check the single sign-on log.
+3. Change these logins from another, clean machine.
+4. End open sessions too, because a copied session works without a password. That happened in [the CircleCI case](/cases/circleci-2023/).
+5. Look back in each tool, from the day of the infection until now.
+6. For a contractor, tell the other customers. One laptop can open the doors of several companies [s1].
+
+Steps 1 to 5 are Rampart practice. They follow the same order as the account takeover playbook.
+
+</GoDeeper>
+
+### What held
+
+- **The platform.** Mandiant found no evidence of a break-in into Snowflake's own environment [s1].
+- **The history.** One year of logins and queries let the customers see what was taken [s1].
+- **Teamwork.** Mandiant and Snowflake warned about 165 organisations [s1].
+
+## Detection and response timeline
+
+<Simple>
+
+The keys were copied years before. The doors opened within weeks. The news came from outside.
+
+</Simple>
+
+<Timeline>
+
+- **November 2020** The earliest known infection of a laptop whose login was used later [s1].
+- **April 2024** Mandiant gets a hint about stolen records and traces them to a Snowflake customer [s1].
+- **2024-04-14 to 2024-04-25** Data is copied from AT&T's account [s4].
+- **2024-05-20** Ticketmaster's owner notices strange activity in a cloud database [s3].
+- **2024-05-22** Mandiant sees that it is a campaign, contacts Snowflake and starts to warn victims [s1].
+- **2024-05-27** Ticketmaster data is offered for sale [s3].
+- **2024-05-30** Snowflake publishes instructions to detect and to protect [s1].
+- **2024-06-03** CISA passes the warning on [s2].
+- **2024-06-10** Mandiant publishes its report about 165 organisations [s1].
+- **2024-07-12** AT&T informs the public [s4].
+- **2026-08** One of the attackers pleads guilty in a US court [s5, s6].
+
+</Timeline>
+
+**Dwell time.** Very different per customer. At AT&T, the copying took eleven days. **Who found it:** Mandiant, from stolen records that appeared outside. **What went well:** all possible victims got a warning, and the instructions were public within about a week. **What slowed it down:** AT&T's public notice came in July. The US Department of Justice had allowed the delay twice, for reasons of security [s4].
+
+## Root cause analysis
+
+<Simple>
+
+"The customers forgot a setting" is only half of the answer. If 165 customers forget the same setting, the setting is part of the problem.
+
+</Simple>
+
+**Proximate cause.** Attackers logged in with real, stolen login data [s1].
+
+**Technical factors**
+
+- No second factor at the affected accounts [s1].
+- No list of allowed networks [s1].
+
+**Process factors**
+
+- Stolen passwords stayed valid, in some cases for four years [s1].
+- The data warehouse was run by data teams, outside the normal rules for logins. This is inferred.
+
+**Organisational factors**
+
+- Contractors reached the data of several companies from one private laptop [s1].
+- The second factor was a choice of each customer. Later Snowflake began to enforce it [s5].
+
+<GoDeeper title="The five whys">
+
+1. **Why was the data stolen?** The attackers could log in like a normal user [s1].
+2. **Why could they log in?** They had the password, and nothing else was asked [s1].
+3. **Why did they have the password?** Malware had copied it from a laptop [s1].
+4. **Why did it still work?** Nobody had noticed the theft, and nobody had changed it [s1].
+5. **Why was a password enough for so much data?** The safe setting was optional, and the owner of the tool was not the owner of the login rules. The second half is Rampart's reading.
+
+</GoDeeper>
+
+**What was not the cause**
+
+- **Weak passwords.** Malware copies a strong password too.
+- **A flaw in the platform.** Every case that Mandiant examined came from stolen login data of the customer [s1].
+
+## The fixed design
+
+<Simple>
+
+Two keys for people. No password at all for programs. And a doorman who knows the good addresses.
+
+</Simple>
+
+<Diagram name="after" title="Doors that a copied password cannot open">
+
+1. People log in through the company's single sign-on with a second factor.
+2. Programs use keys or short-lived tokens and never a password.
+3. A network policy allows only known addresses.
+4. Each role sees only the tables that it needs.
+5. An alarm watches logins with password only, new places and large exports.
+6. Contractors work on managed devices, and their access has an end date.
+
+</Diagram>
+
+| Fix | Layer | Weak spot it closes | D3FEND | CSF | Effort | When |
+|---|---|---|---|---|---|---|
+| Second factor for all people [s1, s8] | Identity | Password only | D3-MFA | PR | Small | Quick win |
+| No password-only login for programs [s8] | Identity | Password only | D3-CH | PR | Medium | First 30 days |
+| Network policy with known addresses [s1] | Network | Login from everywhere | D3-ITF | PR | Medium | First 30 days |
+| Compare logins with lists of stolen data [s1] | Identity | Old passwords | D3-CRO | DE | Small | Quick win |
+| Rules for devices of contractors [s1] | Supplier | Private laptops | D3-AI | GV | Large | 90 days |
+| Alarm for unusual exports [s1] | Detection | Copy without alarm | D3-UDTA | DE | Medium | First 30 days |
+
+Snowflake's own checklist asks for a second factor for each person with a password. It calls password-only logins of programs a security risk [s8].
+
+<GoDeeper title="How to switch on the second factor without breaking the nightly jobs">
+
+Many teams wait because they fear for their data jobs. This order avoids the trouble. It is Rampart practice.
+
+1. **Separate people and programs.** Run detection 1 below and write "person" or "program" next to each user.
+2. **Start with administrators.** They are few, and their logins open the most.
+3. **Then all people.** Best through the company's single sign-on, so that leaving the company also ends this access.
+4. **Move the programs one by one.** Give each job its own key. Run it once with the key before you remove the password.
+5. **Watch for a week.** Detection 1 should now show nobody.
+6. **Add the network policy last.** Collect the real addresses from the login history first. Keep one administrator session open while you test, so that you do not lock yourself out.
+
+</GoDeeper>
+
+**The same idea on each platform:**
+
+<Equivalents concept="identity.mfa" />
+
+## Detection engineering
+
+<Simple>
+
+Ask the logbook three questions: who came with a password only? Who came from a new place? Who carried out boxes?
+
+</Simple>
+
+The table names below come from Snowflake's own guide [s7]. All three queries only read.
+
+### Detection 1: logins with a password only
+
+**Idea.** This is the list of doors that a copied key can open. It should become empty.
+
+**Data source.** `login_history` in Snowflake.
+
+<Evidence caption="Snowflake SQL, read-only">
+
+```sql
+SELECT user_name, client_ip, reported_client_type,
+       min(event_timestamp) AS first_seen, count(*) AS logins
+FROM snowflake.account_usage.login_history
+WHERE is_success = 'YES'
+  AND first_authentication_factor = 'PASSWORD'
+  AND second_authentication_factor IS NULL
+  AND event_timestamp > dateadd('day', -90, current_timestamp())
+GROUP BY user_name, client_ip, reported_client_type
+ORDER BY first_seen DESC
+```
+
+</Evidence>
+
+**False positives.** Old programs with a password. They are not an attack, but they belong on the to-do list.
+
+**Safe test.** Log in with a test user that has no second factor.
+
+### Detection 2: a user from a new address
+
+**Idea.** The attackers mostly used addresses of commercial VPN services [s1]. For your user, this address is new.
+
+<Evidence caption="Snowflake SQL, read-only: addresses that a user never used before this week">
+
+```sql
+SELECT user_name, client_ip, min(event_timestamp) AS first_seen
+FROM snowflake.account_usage.login_history
+WHERE is_success = 'YES'
+GROUP BY user_name, client_ip
+HAVING min(event_timestamp) > dateadd('day', -7, current_timestamp())
+ORDER BY first_seen DESC
+```
+
+</Evidence>
+
+**False positives.** Travel, home office, a new office. With a network policy the list gets short.
+
+**Safe test.** Log in once from your phone's network.
+
+### Detection 3: prepare and copy
+
+**Idea.** Mandiant saw the same order again and again: a temporary area is created, then a table is copied into it [s1].
+
+<Evidence caption="Snowflake SQL, read-only">
+
+```sql
+SELECT user_name, role_name, end_time, left(query_text, 120) AS start_of_query
+FROM snowflake.account_usage.query_history
+WHERE execution_status = 'SUCCESS'
+  AND end_time > dateadd('day', -7, current_timestamp())
+  AND (query_text ILIKE 'create temp%stage%' OR query_text ILIKE 'copy into @%')
+ORDER BY user_name, end_time
+```
+
+</Evidence>
+
+**False positives.** Normal data jobs do this too. Make a list of the known jobs, and look at people who appear for the first time.
+
+**Safe test.** Copy a small test table with a test user.
+
+## If you had been on that team
+
+<Simple>
+
+The most valuable person in this story is the one who asks: does this tool follow our login rules too?
+
+</Simple>
+
+- **IAM.** Make a list of all tools with an own login page. Data tools are often forgotten.
+- **Cloud security.** Add the login history of your data warehouse to your log system. One year of history helps only if somebody reads it.
+- **On call.** For a stolen login, follow [the account takeover playbook](/playbooks/ia1-account-takeover-sso/). The order is the same in every tool: lock, end sessions, look, clean up.
+- **Consulting.** Ask how contractors work: whose laptop, which tools, until when?
+- **Data team.** Ask for the smallest role that still does the job. Then a stolen login opens a drawer and not the whole archive.
+
+## Lessons as principles
+
+<Simple>
+
+If you remember one line: a safe setting that nobody has to switch on is not yet a safe setting.
+
+</Simple>
+
+1. A password that was copied once is copied forever. Only a change or a second factor helps.
+2. The provider guards the building. You choose your lock.
+3. Tools outside of IT need the same login rules as the rest.
+4. A contractor's laptop is part of your network, if you like it or not.
+5. Safe defaults protect more people than good advice.
+
+## Consequences
+
+<Simple>
+
+The doors were cheap to close. Leaving them open was expensive for millions of people who had never heard of Snowflake.
+
+</Simple>
+
+- About 165 organisations were possibly affected [s1].
+- AT&T lost call and text records of about 109 million customers. The content of the calls was not included [s4].
+- US authorities put the losses of the companies at more than 9.5 million dollars, and count at least 100 million affected people [s6].
+- Snowflake raised its rules for passwords and enforces a second factor [s5].
+- One attacker, a Canadian man, pleaded guilty in August 2026 to four charges [s5].
+
+## What we don't know
+
+<Simple>
+
+We know the three missing settings. We do not know the full list of victims.
+
+</Simple>
+
+- **All names.** Mandiant gives a number and no list [s1].
+- **The first victim.** US prosecutors speak of the time from February to October 2024 [s5]. AT&T's data was copied from 14 April [s4]. We use the second date, because it belongs to one known victim.
+- **A second way in?** One attacker claimed that data also came from the account of a Snowflake employee. Snowflake did not comment on this to the reporters [s3]. Mandiant found no evidence for a break-in at Snowflake [s1]. This stays disputed.
+- **The sentence.** The hearing was planned for 27 October 2026 [s5]. We found no report about the result.

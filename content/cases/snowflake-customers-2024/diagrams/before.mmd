@@ -1,0 +1,11 @@
+flowchart TB
+  E["1. Employees"] --> L
+  K["2. Contractors<br/>partly private laptops"]:::inferred --> L
+  subgraph P["Trust boundary: Snowflake platform"]
+    L["3. Login page<br/>open to the internet"]
+    subgraph C["Trust boundary: one customer"]
+      U["4. User name<br/>and password"] --> T["5. Tables with<br/>customer data"]
+    end
+    L --> U
+    T --> H["6. History of logins<br/>and queries"]
+  end

@@ -1,0 +1,7 @@
+cards:
+  - { id: infostealer, front: "What does an infostealer do?", back: "Malware that copies saved logins from an infected machine.", section: "How the defences failed, layer by layer" }
+  - { id: shared-resp, front: "Who chooses the lock in a SaaS tool?", back: "The customer. The provider guards the platform.", section: "Lessons as principles" }
+  - { id: percent-exposed, front: "How many of the used accounts had been exposed before?", back: "At least 79.7%.", section: "How the defences failed, layer by layer" }
+  - { id: net-policy, front: "What is a network policy in Snowflake?", back: "A list of addresses from which people may log in.", section: "How the defences failed, layer by layer" }
+  - { id: program-login, front: "How should a program log in to a data warehouse?", back: "With a key or a short-lived token, never with a password only.", section: "The fixed design" }
+  - { id: old-login, front: "How old were some of the stolen passwords that still worked?", back: "Up to four years.", section: "Root cause analysis" }
