@@ -1,0 +1,36 @@
+questions:
+  - id: default-state
+    question: "What does a public bucket in AWS tell you?"
+    section: "The task in plain words"
+    options:
+      - { text: "Somebody changed the default", correct: true, why: "New buckets do not allow public access." }
+      - { text: "AWS opened it for maintenance", why: "AWS does not do that." }
+      - { text: "It is broken", why: "It does exactly what it was told to do." }
+  - id: website-pictures
+    question: "The bucket holds only pictures of the shop's website. What is the best order?"
+    section: "Branches"
+    options:
+      - { text: "Close at once, then tell the shop team", why: "The shop loses its pictures without need." }
+      - { text: "Leave it open, pictures are harmless", why: "The next file in there may not be harmless." }
+      - { text: "Put a delivery service in front, then close the bucket", correct: true, why: "Visitors see no change, and the bucket is safe." }
+  - id: no-log
+    question: "The logs for reading files were off. What do you write?"
+    section: "Steps"
+    options:
+      - { text: "Nobody accessed the data", why: "You cannot know that." }
+      - { text: "We cannot say who read the files", correct: true, why: "Honest, and important for the privacy team." }
+      - { text: "Nothing, to avoid questions", why: "The question will come." }
+  - id: strictest
+    question: "The block is off for the bucket and on for the account. Is the bucket public?"
+    section: "Steps"
+    options:
+      - { text: "No, the strictest setting wins", correct: true, why: "That is why the account setting is so useful." }
+      - { text: "Yes, the bucket setting wins", why: "S3 uses the most restrictive combination." }
+      - { text: "Only for people with an AWS account", why: "The account setting blocks public access." }
+  - id: evidence-first
+    question: "What do you do right before you close the bucket?"
+    section: "Steps"
+    options:
+      - { text: "Delete the strange files", why: "They are evidence." }
+      - { text: "Save the old policy, access list and block settings", correct: true, why: "This is your way back and part of the report." }
+      - { text: "Restart the website", why: "It has nothing to do with it." }

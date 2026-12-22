@@ -56,8 +56,8 @@ units:
   - { id: CS1, kind: playbook, title: "Day-one security baseline review of an AWS account", frequency: 5, interview: 5, links: 5, launch: true, status: queued }
   - { id: CS2, kind: playbook, title: "Triage a threat-detection finding", frequency: 5, interview: 5, links: 3, launch: true, status: queued }
   - { id: CS3, kind: playbook, title: "Respond to a leaked cloud access key", frequency: 5, interview: 5, links: 5, launch: true, status: done }
-  - { id: CS4, kind: playbook, title: "Investigate and close a publicly exposed storage bucket", frequency: 5, interview: 5, links: 4, launch: true, status: queued }
-  - { id: CS5, kind: playbook, title: "Right-size an over-permissive IAM role", frequency: 5, interview: 5, links: 5, launch: true, status: queued }
+  - { id: CS4, kind: playbook, title: "Investigate and close a publicly exposed storage bucket", frequency: 5, interview: 5, links: 4, launch: true, status: done }
+  - { id: CS5, kind: playbook, title: "Right-size an over-permissive IAM role", frequency: 5, interview: 5, links: 5, launch: true, status: done }
   - { id: CS6, kind: playbook, title: "Set up organisation-wide audit logging with a log archive account", frequency: 3, interview: 4, links: 4, launch: false, status: queued }
   - { id: CS7, kind: playbook, title: "Roll out guardrails without breaking teams", frequency: 3, interview: 4, links: 4, launch: false, status: queued }
   - { id: CS8, kind: playbook, title: "Investigate root or break-glass account use", frequency: 3, interview: 4, links: 3, launch: false, status: queued }

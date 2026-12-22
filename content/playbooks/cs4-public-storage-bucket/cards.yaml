@@ -1,0 +1,7 @@
+cards:
+  - { id: bpa-four, front: "What does Block Public Access do with old open policies?", back: "It works on top of them. They stay, and they no longer open the bucket.", section: "Steps" }
+  - { id: strictest-wins, front: "Bucket and account settings differ. Which one counts?", back: "The strictest one.", section: "Steps" }
+  - { id: data-event, front: "Does CloudTrail record who read a file in S3 by default?", back: "No. Reading is a data event, and you must switch it on.", section: "Steps" }
+  - { id: honest-sentence, front: "No logs. What do you write about visitors?", back: "We cannot say who read the files.", section: "Common mistakes" }
+  - { id: names-first, front: "What do you look at before you open files?", back: "Names and sizes. Stop if you see personal data.", section: "Before you start" }
+  - { id: whole-street, front: "What protects the next hundred buckets?", back: "The block for the whole account.", section: "Common mistakes" }

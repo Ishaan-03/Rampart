@@ -1,0 +1,359 @@
+---
+code: CS4
+title: "Close a public storage bucket without breaking the website"
+summary: "A scanner says that one of your storage buckets is open to the internet. Find out if that is wanted, what is inside and who came by. Then close it safely, and make sure that the next one never opens."
+trigger: "Access Analyzer, a scanner, a customer or a researcher reports a public bucket."
+difficulty: intern-ready
+timeBox: "30 minutes to decide, half a day to finish"
+risk: changes-production
+tools: [AWS CLI, IAM Access Analyzer, CloudTrail]
+access: ["Read access to S3 settings and logs", "For the change: permission to set Block Public Access, or a person on call who has it"]
+role: [cloud-security, cloud-platform, devsecops, consulting]
+theme: [misconfiguration, data-exposure]
+concept: [storage.public-access, logging.audit-trail, posture.cspm]
+attack: [T1530, T1619]
+defend: [D3-UAP, D3-RAPA]
+csf: [ID, PR, DE, RS]
+detours: [no-owner, personal-data, production-or-freeze, missing-logs]
+cases: [snowflake-customers-2024, salesloft-drift-2025]
+interview:
+  question: "A researcher writes that one of our S3 buckets is public. What do you do in the first hour?"
+  answer: "I say thank you and check it from outside, without a login. Then I look at what is inside, only at names and a few files, because it may be personal data. If the bucket holds anything that is not meant for the public, I close it at once with Block Public Access and tell the owner. If it serves a website, I talk to the owner first, because closing it breaks the site. After that I look for traces: who read files, and since when was it open? If logs were off, I say so openly. If personal data was open, I call the privacy team, because legal deadlines may start. In the end I switch on the block for the whole account, so that the next bucket cannot open by mistake."
+explainBack:
+  prompt: "Explain to a marketing manager why you want to close a bucket that holds only product pictures."
+  reference: "The pictures may be public, that is fine. But the open setting belongs to the whole bucket. If a colleague puts a customer list there tomorrow, it is public too, and nobody gets a warning. So we put a delivery service in front. It shows the pictures to everybody, and the bucket itself stays closed. For your visitors nothing changes."
+  rubric: ["Accepts that the pictures may be public", "Says that the setting covers all future files", "Offers a way that keeps the website working", "Uses no jargon"]
+lastVerified: 2026-12-22
+sources:
+  - { id: s1, title: "Blocking public access to your Amazon S3 storage", url: "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["four settings", "strictest rule wins", "check applications first"] }
+  - { id: s2, title: "Configuring block public access settings for your S3 buckets", url: "https://docs.aws.amazon.com/AmazonS3/latest/userguide/configuring-block-public-access-bucket.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["CLI commands"] }
+  - { id: s3, title: "Reviewing bucket access using IAM Access Analyzer for S3", url: "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-analyzer.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["list of public and shared buckets", "one analyzer per region"] }
+  - { id: s4, title: "Amazon S3 CloudTrail events", url: "https://docs.aws.amazon.com/AmazonS3/latest/userguide/cloudtrail-logging-s3-info.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["reading of files is a data event"] }
+  - { id: s5, title: "Logging requests with server access logging", url: "https://docs.aws.amazon.com/AmazonS3/latest/userguide/ServerLogs.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["access logs and their limits"] }
+  - { id: s6, title: "Setting permissions for website access", url: "https://docs.aws.amazon.com/AmazonS3/latest/userguide/WebsiteAccessPermissionsReqd.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["CloudFront keeps the bucket closed"] }
+status: published
+---
+
+## The task in plain words
+
+<Simple>
+
+A filing cabinet stands on the street instead of in the office. Perhaps it holds flyers for everybody. Perhaps it holds contracts. You look, you close it, and you find out who already opened a drawer.
+
+</Simple>
+
+A **bucket** is a folder in the cloud. It can be private or open to everybody on the internet. In AWS, new buckets do not allow public access by default. Somebody has to change that [s1]. So a public bucket is always a decision, a mistake or an old habit.
+
+**This playbook starts when** somebody or something reports a public bucket.
+
+## Task card
+
+<Simple>
+
+Decide in 30 minutes: is it a flyer cabinet or a contract cabinet?
+
+</Simple>
+
+| | |
+|---|---|
+| For | Cloud security, platform teams, consulting |
+| Level | Intern-ready. The change needs the owner or the person on call |
+| Time | 30 minutes to decide, half a day to finish |
+| Risk | Changes production. Closing can break a website |
+| Tools | AWS CLI, IAM Access Analyzer, CloudTrail |
+
+The commands are for AWS. The table of the same idea in Azure and Google Cloud is in the [equivalents](/equivalents/).
+
+## Before you start
+
+<Simple>
+
+Look at your own bucket only. And look at as little content as possible.
+
+</Simple>
+
+1. **Is the bucket ours?** Check the account number. Never test buckets of other companies.
+2. **Who reported it?** Answer kindly and quickly. A researcher who gets no answer may go public.
+3. **May I open the files?** Look at names first. If you see personal data, stop and get the privacy team.
+4. **Who can close it tonight?** Find this person now.
+
+## The map
+
+<Simple>
+
+Is it open? Is it wanted? What is inside? Close. Who came by? Lock the whole street.
+
+</Simple>
+
+<Diagram name="map" title="Decision map" />
+
+## Steps
+
+<Simple>
+
+Look at the lock, then at the content, then at the visitors.
+
+</Simple>
+
+### Triage
+
+<Step id="really-open" title="1. Is it really open?" time="5 min">
+
+**Do:** ask S3 what it thinks of the bucket.
+
+<Evidence caption="AWS CLI, read-only">
+
+```bash
+aws s3api get-bucket-policy-status --bucket example-shop-files
+aws s3api get-public-access-block --bucket example-shop-files
+aws s3api get-bucket-acl --bucket example-shop-files
+aws s3control get-public-access-block --account-id 111122223333
+```
+
+</Evidence>
+
+**How to read it:** the bucket is closed if the block is on for the bucket or for the account. The strictest setting wins [s1]. An error such as `NoSuchPublicAccessBlockConfiguration` means that there is no block at this level.
+
+**Then check from outside.** Open one known file address in a private browser window, without a login.
+
+**Check:** you can say "everybody can read", "everybody can list the names" or "false alarm".
+
+</Step>
+
+<Step id="wanted-inside" title="2. Is it wanted, and what is inside?" time="20 min">
+
+**Do:** find the owner, and look at the names of the files.
+
+<Evidence caption="AWS CLI, read-only. Names and sizes only">
+
+```bash
+aws s3api get-bucket-tagging --bucket example-shop-files
+aws s3api get-bucket-website --bucket example-shop-files
+aws s3api list-objects-v2 --bucket example-shop-files --max-items 50 \
+  --query 'Contents[].[Key,Size,LastModified]' --output table
+```
+
+</Evidence>
+
+**Warning signs in names:** backup, export, invoice, customers, `.sql`, `.env`, `.pem`.
+
+**Good signs:** the bucket is a website, and the names are pictures, fonts and style files.
+
+**Check:** you put the bucket into one of three groups: only public things, mixed, or not for the public.
+
+</Step>
+
+### Contain
+
+<Step id="close-bucket" title="3. Close it" time="10 min" changesState>
+
+**Do:** if the content is mixed or private, close it now and tell the owner at the same time. If it holds only public things, go to step 5 first.
+
+<Evidence caption="AWS CLI. Save the old state first, then switch on all four settings">
+
+```bash
+aws s3api get-bucket-policy --bucket example-shop-files > old-policy.json
+aws s3api get-bucket-acl --bucket example-shop-files > old-acl.json
+aws s3api get-public-access-block --bucket example-shop-files > old-block.json
+aws s3api put-public-access-block --bucket example-shop-files \
+  --public-access-block-configuration \
+  BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
+```
+
+</Evidence>
+
+**Why this and not deleting the policy:** the block works on top of old settings [s1]. It also closes buckets that are already public [s2]. Nothing is lost, and you can go back.
+
+**Do not delete files.** They are evidence.
+
+**Check:** the browser window without a login now shows "Access Denied". The website still looks normal, or the owner knows that it does not.
+
+<Rollback>
+
+If something important breaks and the content is harmless, set the four values back to the ones in `old-block.json`. Agree on a date for the clean solution in step 5.
+
+</Rollback>
+
+</Step>
+
+### Analyse
+
+<Step id="who-came" title="4. Since when, and who came by?" time="1 to 2 hours">
+
+**Do:** first find the moment when it was opened.
+
+<Evidence caption="AWS CLI, read-only. Changes at the bucket in the last 90 days">
+
+```bash
+aws cloudtrail lookup-events --region eu-west-3 \
+  --lookup-attributes AttributeKey=ResourceName,AttributeValue=example-shop-files \
+  --query 'Events[].[EventTime,EventName,Username]' --output table
+```
+
+</Evidence>
+
+Look for `PutBucketPolicy`, `PutBucketAcl`, `PutBucketPublicAccessBlock` and `DeleteBucketPublicAccessBlock`.
+
+**Then look for readers.** Reading a file is a data event. CloudTrail does not write data events by default [s4]. The second possible source is the server access log of the bucket, if somebody switched it on. AWS delivers it on a best effort basis, so it may have gaps [s5].
+
+**If there are no logs,** write exactly that: "We cannot say who read the files." Do not write "nobody read them".
+
+**Check:** you have a start time, an end time and an honest sentence about readers.
+
+</Step>
+
+### Fix it well
+
+<Step id="clean-solution" title="5. Build the clean solution" time="2 hours" changesState>
+
+**Do:** choose by purpose.
+
+| Purpose | Clean solution |
+|---|---|
+| Website files for everybody | CloudFront in front, bucket closed [s6] |
+| Files for one partner | Access for the role of this partner, with an end date |
+| A download for one person | A link that ends after a short time |
+| Old test | Ask the owner, save, delete |
+
+**Then lock the whole account.** AWS recommends to switch on all four settings for the account. It also says to check first which applications need public access [s1].
+
+<Evidence caption="AWS CLI. First list, then lock. This affects all buckets of the account">
+
+```bash
+for b in $(aws s3api list-buckets --query 'Buckets[].Name' --output text); do
+  aws s3api get-bucket-policy-status --bucket "$b" \
+    --query "PolicyStatus.IsPublic" --output text 2>/dev/null | sed "s/^/$b public: /"
+done
+aws s3control put-public-access-block --account-id 111122223333 \
+  --public-access-block-configuration \
+  BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
+```
+
+</Evidence>
+
+**Careful:** the loop shows policies only. Old access lists (ACLs) can open files too. Look at the findings of Access Analyzer as well. It needs one analyzer per region [s3].
+
+**Check:** the website works, and a new test bucket cannot be made public.
+
+<Rollback>
+
+Save the output of `aws s3control get-public-access-block` before the change, and set the old values again if an application needs it.
+
+</Rollback>
+
+</Step>
+
+<Step id="report-back" title="6. Report and learn" time="30 min">
+
+**Do:** write the report, thank the person who found it and set an alarm for changes.
+
+**A good alarm:** each `DeleteBucketPublicAccessBlock` event, and each `PutBucketPolicy` event that comes from a person and not from the pipeline.
+
+**Check:** owner, privacy team and reporter know the result.
+
+</Step>
+
+## Branches
+
+<Simple>
+
+The content decides how fast you close.
+
+</Simple>
+
+- **Is it really open?**
+  - *No:* note the false alarm and correct the scanner rule.
+  - *Yes:* look at the content.
+- **What is inside?**
+  - *Only public things:* build the clean solution, then close.
+  - *Mixed or private:* close first.
+- **Was personal or secret data open?**
+  - *Yes:* escalate. Privacy laws can set short deadlines.
+  - *No:* go on.
+
+## Stop and escalate if
+
+<Simple>
+
+If you see names and addresses of people, it is not your decision alone.
+
+</Simple>
+
+- Personal data, contracts or health data were open.
+- Keys or passwords are in the files. Then start [the leaked key playbook](/playbooks/cs3-leaked-access-key/) too.
+- Strangers could write files, and not only read them.
+- The logs show large downloads.
+- The bucket belongs to a client or a supplier.
+
+## Done means
+
+<Simple>
+
+The cabinet is inside, the street is locked, and we know what we do not know.
+
+</Simple>
+
+- [ ] The bucket is closed, checked from outside.
+- [ ] The website or the partner still gets what is needed.
+- [ ] Start, end and content are written down.
+- [ ] There is an honest sentence about who read the files.
+- [ ] The block is on for the whole account, or each exception has an owner.
+- [ ] Logs for important buckets are on.
+
+## Deliverable
+
+<Simple>
+
+One page. The most important sentence is the one about what you cannot know.
+
+</Simple>
+
+**Template**
+
+```text
+Bucket:           <name>, account <number>, owner <team>
+Open since/until: <time> to <time> UTC
+Could strangers:  <read / list / write>
+Content:          <kind of data, number of files>
+Readers:          <what the logs show, or: no logs, we cannot say>
+Closed by:        <change>, old settings saved in <place>
+Next:             <clean solution>, <date>, <owner>
+```
+
+**Filled-in example (fictional)**
+
+```text
+Bucket:           example-shop-files, account 111122223333, owner shop team
+Open since/until: 2026-12-03 10:12 to 2026-12-22 15:40 UTC
+Could strangers:  read files if they knew the address, not list them
+Content:          412 product pictures, 1 price list for partners
+Readers:          Data events were off. We cannot say who read the price list.
+Closed by:        Block Public Access, old settings saved in the ticket
+Next:             CloudFront in front of the pictures, 2027-01-08, shop team
+```
+
+## Common mistakes
+
+<Simple>
+
+"No logs" is not the same as "no visitors".
+
+</Simple>
+
+- **Closing a shop's pictures on a Friday evening** without a word to the owner.
+- **Reading all files** to be sure. You then spread the data even more.
+- **Trusting one check.** A bucket can be open by policy, by access list or by both.
+- **Fixing one bucket.** The setting for the account protects the next hundred.
+- **Changing by hand what comes from code.** The pipeline may open it again tonight.
+- **Being unfriendly to the finder.** You want the next hint too.
+
+## Real breaches where this would have helped
+
+<Simple>
+
+An open bucket is the simplest form of a bigger problem: data that can be reached by more people than anybody planned.
+
+</Simple>
+
+- [Snowflake customers (2024)](/cases/snowflake-customers-2024/): the data store was not public, but it could be reached from everywhere with a password only. The question is the same: who can reach this data, and who watches?
+- [Salesloft Drift (2025)](/cases/salesloft-drift-2025/): secrets lay in a place where nobody expected them. Look for them before a stranger does.

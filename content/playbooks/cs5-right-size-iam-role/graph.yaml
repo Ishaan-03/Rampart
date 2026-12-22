@@ -1,0 +1,37 @@
+id: cs5-right-size-iam-role
+nodes:
+  - { id: owner, type: step, step: who-uses }
+  - { id: used, type: decision, label: "Is the role used at all?" }
+  - { id: remove, type: done, label: "Plan the deletion with the owner" }
+  - { id: allowed, type: step, step: what-allowed }
+  - { id: real-use, type: step, step: what-used }
+  - { id: clear, type: decision, label: "Do the logs explain its use?" }
+  - { id: wait, type: stop, label: "Switch on data events and come back" }
+  - { id: smaller, type: step, step: write-smaller }
+  - { id: change, type: step, step: switch-policy }
+  - { id: watch, type: step, step: watch-denied }
+  - { id: denied, type: decision, label: "Any denied calls?" }
+  - { id: escalate, type: stop, label: "Escalate the strange calls" }
+  - { id: tidy, type: step, step: tidy-up }
+  - { id: done, type: done }
+edges:
+  - { from: owner, to: used }
+  - { from: used, to: remove, when: "no" }
+  - { from: used, to: allowed, when: "yes" }
+  - { from: allowed, to: real-use }
+  - { from: real-use, to: clear }
+  - { from: clear, to: wait, when: "no" }
+  - { from: clear, to: smaller, when: "yes" }
+  - { from: smaller, to: change }
+  - { from: change, to: watch }
+  - { from: watch, to: denied }
+  - { from: denied, to: smaller, when: "yes, from the program" }
+  - { from: denied, to: escalate, when: "yes, nobody knows why" }
+  - { from: denied, to: tidy, when: "no" }
+  - { from: tidy, to: done }
+drill:
+  wrong_moves:
+    - { at: owner, move: "Remove the wildcard right away, because it is bad practice", feedback: "You do not know yet who uses the role. Find the owner first." }
+    - { at: real-use, move: "Remove everything that is not in the 90 day report", feedback: "PassRole and yearly jobs are missing there. Ask the owner too." }
+    - { at: change, move: "Edit the policy in the console although it comes from Terraform", feedback: "The next pipeline run brings the old policy back. Change the code." }
+    - { at: watch, move: "Close the ticket one hour after the change", feedback: "The nightly job has not run yet. Watch for two weeks." }

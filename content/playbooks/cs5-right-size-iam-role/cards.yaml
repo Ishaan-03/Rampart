@@ -1,0 +1,7 @@
+cards:
+  - { id: least-privilege, front: "What does least privilege mean?", back: "Only the rights that a task needs, and nothing more.", section: "The task in plain words" }
+  - { id: trust-part, front: "What does the trust part of a role say?", back: "Who may use the role.", section: "Steps" }
+  - { id: passrole-gap, front: "Which right is missing in the last accessed report?", back: "iam:PassRole. AWS does not track it there.", section: "Steps" }
+  - { id: five-versions, front: "How many versions of a policy does IAM keep?", back: "Up to five. So the old one is your way back.", section: "Steps" }
+  - { id: shared-policy, front: "What do you check before you edit a policy?", back: "How many other roles use it.", section: "Common mistakes" }
+  - { id: two-weeks, front: "How long do you watch after the change?", back: "Two weeks, with a weekend and a month end (Rampart practice).", section: "Steps" }

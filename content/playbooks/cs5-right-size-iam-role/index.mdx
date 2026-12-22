@@ -1,0 +1,410 @@
+---
+code: CS5
+title: "Cut an IAM role down to what it needs"
+summary: "A program in your AWS account may do far more than it does. Find out what it really uses, write a smaller policy, test it, change it with a way back, and watch for errors."
+trigger: "A review, a scanner or a colleague points to a role with rights like * or full access."
+difficulty: intern-ready
+timeBox: "Half a day of work, spread over two weeks of watching"
+risk: changes-production
+tools: [AWS CLI, IAM Access Analyzer, CloudTrail]
+access: ["Read access to IAM and CloudTrail", "For the change: permission to create a policy version, or a pull request in the infrastructure code"]
+role: [cloud-security, iam, cloud-platform, devsecops]
+theme: [identity, misconfiguration]
+concept: [identity.access-analysis, identity.workload-role, logging.audit-trail]
+attack: [T1078.004, T1098.003, T1530]
+defend: [D3-UAP, D3-ACH, D3-RAPA]
+csf: [ID, PR, DE]
+detours: [no-owner, your-change-broke-it, production-or-freeze, missing-logs]
+cases: [salesloft-drift-2025, circleci-2023]
+interview:
+  question: "You find a production role with s3:* on all resources. How do you make it smaller without an outage?"
+  answer: "I first find out which program uses the role and who owns it. Then I look at three things: what the role may do, what it has used in the last months, and which buckets it touched. I write a smaller policy with exact actions and exact buckets, and I let Access Analyzer check it. I also ask the owner about rare jobs, like a yearly report, because logs cannot show what did not happen. Then I change it in a test environment, and after that in production as a new policy version. The old version stays as a way back. For two weeks I watch CloudTrail for denied calls of this role. When it is quiet, I delete the old version and write down why the role has each right."
+explainBack:
+  prompt: "A developer says: the role works, so why do you want to change it? Explain it in a friendly way."
+  reference: "The role works, and it could also do many things that your program never does. If somebody finds a hole in the program, they get all the rights of the role and not only the ones that you use. With a smaller role, the same hole opens one drawer and not the whole cabinet. I will not guess. I look at what the program used, we test it together, and I can go back in one minute."
+  rubric: ["Says that a thief gets all rights of the role", "Compares used and allowed rights", "Promises a test and a way back", "Stays friendly and does not blame"]
+lastVerified: 2026-12-22
+sources:
+  - { id: s1, title: "Refine permissions using last accessed information", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_last-accessed.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["what AWS tracks and for how long", "attempts and not only successes", "PassRole is missing"] }
+  - { id: s2, title: "IAM Access Analyzer policy generation", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-policy-generation.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["policy from 90 days of logs", "data events and PassRole are missing"] }
+  - { id: s3, title: "Validate policies with IAM Access Analyzer", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-policy-validation.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["check of a new policy"] }
+  - { id: s4, title: "Testing IAM policies with the policy simulator", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_testing-policies.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["simulate without a real request", "results can differ"] }
+  - { id: s5, title: "Versioning IAM policies", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_managed-versioning.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["up to five versions", "roll back"] }
+  - { id: s6, title: "Security best practices in IAM", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["least privilege"] }
+status: published
+---
+
+## The task in plain words
+
+<Simple>
+
+The cleaner of an office has a master key that opens each room, the safe and the server room. The job is only the kitchen. You want to swap the master key for a kitchen key, and make sure that the cleaner can still work tomorrow.
+
+</Simple>
+
+In AWS, a **role** is a set of rights that a program can wear like a jacket. If somebody takes over the program, they wear the jacket too. So the jacket should have few pockets. AWS calls this least privilege: only the permissions that a task needs [s6].
+
+**This playbook starts when** a role has rights that nobody can explain.
+
+## Task card
+
+<Simple>
+
+The first four steps only read. The fifth changes something, and it has a way back.
+
+</Simple>
+
+| | |
+|---|---|
+| For | Cloud security, IAM, platform teams |
+| Level | Intern-ready. The change needs a second person |
+| Time | Half a day, then two weeks of watching |
+| Risk | Changes production in step 5 |
+| Tools | AWS CLI, IAM Access Analyzer, CloudTrail |
+
+## Before you start
+
+<Simple>
+
+Choose one role. Not ten.
+
+</Simple>
+
+1. **Which role first?** Take one that can read much data or change rights, and that a program on the internet uses.
+2. **Is the role built by code?** If it comes from Terraform or similar, change the code. A change by hand would be undone at the next run.
+3. **Is there a freeze?** Month end and big sales days are bad days for this work.
+4. **Can you read the logs?** You need CloudTrail for the time that you want to judge.
+
+## The map
+
+<Simple>
+
+Who uses it? What may it do? What did it do? Make it smaller. Watch.
+
+</Simple>
+
+<Diagram name="map" title="Decision map" />
+
+## Steps
+
+<Simple>
+
+Compare two lists: allowed and used. The difference is your work.
+
+</Simple>
+
+### Understand
+
+<Step id="who-uses" title="1. Who wears this jacket?" time="30 min">
+
+**Do:** find the program and the owner.
+
+<Evidence caption="AWS CLI, read-only">
+
+```bash
+aws iam get-role --role-name shop-image-resizer \
+  --query 'Role.{Created:CreateDate, LastUsed:RoleLastUsed, Trust:AssumeRolePolicyDocument, Tags:Tags}'
+```
+
+</Evidence>
+
+**Read the trust part.** It says who may put the jacket on: a service like EC2, another account or a pipeline.
+
+**Check:** you can say "this role belongs to the image tool of the shop team".
+
+**Not used at all?** Then do not make it smaller. Ask the owner if it can go.
+
+</Step>
+
+<Step id="what-allowed" title="2. What may it do?" time="30 min">
+
+**Do:** list all policies. A role can have two kinds: attached policies and inline policies, which are written directly into the role.
+
+<Evidence caption="AWS CLI, read-only">
+
+```bash
+aws iam list-attached-role-policies --role-name shop-image-resizer
+aws iam list-role-policies --role-name shop-image-resizer
+aws iam get-policy --policy-arn arn:aws:iam::111122223333:policy/shop-image \
+  --query 'Policy.{Default:DefaultVersionId, UsedBy:AttachmentCount}'
+aws iam get-policy-version --policy-arn arn:aws:iam::111122223333:policy/shop-image --version-id v3
+```
+
+</Evidence>
+
+**Look for these signs first:**
+
+- `"Action": "*"` or `"s3:*"`
+- `"Resource": "*"` together with data or keys
+- Rights that create new rights, such as `iam:PassRole`, `iam:CreateAccessKey` or `iam:PutRolePolicy`
+
+**Watch the number `UsedBy`.** If other roles use the same policy, your change hits them too.
+
+**Check:** you have one list with all allowed actions and resources.
+
+</Step>
+
+<Step id="what-used" title="3. What did it really use?" time="1 hour, plus waiting">
+
+**Do:** ask IAM for the last use of each service and action.
+
+<Evidence caption="AWS CLI. The first command starts a report, the second one reads it">
+
+```bash
+JOB=$(aws iam generate-service-last-accessed-details --granularity ACTION_LEVEL \
+  --arn arn:aws:iam::111122223333:role/shop-image-resizer --query JobId --output text)
+aws iam get-service-last-accessed-details --job-id "$JOB" \
+  --query 'ServicesLastAccessed[?LastAuthenticated!=`null`].[ServiceNamespace,LastAuthenticated]' \
+  --output table
+```
+
+</Evidence>
+
+**Three traps** in this report [s1]:
+
+1. It shows attempts and not only successes. A service in the list may have been denied.
+2. The right `iam:PassRole` is never in it.
+3. It cannot show a job that runs once a year. Only the owner knows that.
+
+**For buckets and tables you need more.** The names of the buckets are in the data events of CloudTrail, if somebody switched them on.
+
+**Check:** next to each allowed service you wrote "used", "not used" or "ask".
+
+</Step>
+
+### Change
+
+<Step id="write-smaller" title="4. Write the smaller policy" time="1 hour">
+
+**Do:** write exact actions and exact resources.
+
+<Evidence caption="Example of a smaller policy (fictional names)">
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ReadOriginals",
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": "arn:aws:s3:::shop-originals/images/*"
+    },
+    {
+      "Sid": "WriteThumbnails",
+      "Effect": "Allow",
+      "Action": "s3:PutObject",
+      "Resource": "arn:aws:s3:::shop-thumbnails/*"
+    }
+  ]
+}
+```
+
+</Evidence>
+
+**Shortcut:** Access Analyzer can write a first version from up to 90 days of CloudTrail logs. It leaves out S3 data events and `iam:PassRole` [s2]. So treat it as a draft.
+
+**Then check it.** The first command looks for mistakes [s3]. The second one asks what the new policy would allow, without a real request [s4].
+
+<Evidence caption="AWS CLI, read-only. Both commands change nothing">
+
+```bash
+aws accessanalyzer validate-policy --policy-type IDENTITY_POLICY \
+  --policy-document file://smaller.json
+aws iam simulate-custom-policy --policy-input-list file://smaller.json \
+  --action-names s3:GetObject s3:PutObject s3:DeleteObject \
+  --resource-arns arn:aws:s3:::shop-originals/images/a.png \
+  --query 'EvaluationResults[].[EvalActionName,EvalDecision]' --output table
+```
+
+</Evidence>
+
+**Check:** allowed is what the program needs, and the rest says `implicitDeny`. AWS warns that the real result can differ from the simulator [s4]. That is why step 6 exists.
+
+</Step>
+
+<Step id="switch-policy" title="5. Switch to the smaller policy" time="30 min" changesState>
+
+**Do:** first in the test environment. Then in production, with the owner next to you.
+
+<Evidence caption="AWS CLI. The old version stays saved">
+
+```bash
+aws iam create-policy-version --policy-arn arn:aws:iam::111122223333:policy/shop-image \
+  --policy-document file://smaller.json --set-as-default
+```
+
+</Evidence>
+
+**Before you press enter:** write down the current default version from step 2. IAM keeps up to five versions [s5]. If there are five already, delete an old one that is not in use.
+
+**If the role comes from code:** open a pull request instead. The pipeline makes the change.
+
+**Is it a policy managed by AWS?** You cannot edit it. Attach your own smaller policy first, test, and then detach the big one.
+
+**Check:** the program does its normal work. Upload one test image and look at the result.
+
+<Rollback>
+
+Set the old version as the default again. It works for new requests shortly after.
+
+```bash
+aws iam set-default-policy-version --version-id v3 \
+  --policy-arn arn:aws:iam::111122223333:policy/shop-image
+```
+
+</Rollback>
+
+</Step>
+
+### Watch
+
+<Step id="watch-denied" title="6. Watch for denied calls" time="10 min per day, for two weeks">
+
+**Do:** search for errors of this role.
+
+<Evidence caption="CloudWatch Logs Insights, read-only. Needs CloudTrail in CloudWatch Logs">
+
+```text
+fields eventTime, eventSource, eventName, errorCode, errorMessage
+| filter userIdentity.sessionContext.sessionIssuer.userName = "shop-image-resizer"
+| filter errorCode like /AccessDenied|UnauthorizedOperation/
+| stats count(*) as denied by eventSource, eventName
+```
+
+</Evidence>
+
+**How to read it:** a denied call that belongs to the program means that you removed too much. Add exactly this right. A denied call that nobody can explain is interesting too. Who is trying this?
+
+**Check:** two quiet weeks, including one weekend and one month end.
+
+</Step>
+
+<Step id="tidy-up" title="7. Tidy up and write it down" time="20 min" changesState>
+
+**Do:** delete the big version, so that nobody goes back to it by accident. Write one line for each right: why does the role need it?
+
+<Evidence caption="AWS CLI. Save the document before you delete it">
+
+```bash
+aws iam get-policy-version --version-id v3 \
+  --policy-arn arn:aws:iam::111122223333:policy/shop-image > shop-image-v3.json
+aws iam delete-policy-version --version-id v3 \
+  --policy-arn arn:aws:iam::111122223333:policy/shop-image
+```
+
+</Evidence>
+
+**Check:** the list of versions shows only small ones.
+
+<Rollback>
+
+Create a new version from the file that you saved.
+
+</Rollback>
+
+</Step>
+
+## Branches
+
+<Simple>
+
+The hard part is not the command. It is the word "ask".
+
+</Simple>
+
+- **Is the role used at all?**
+  - *No:* ask the owner and plan the deletion.
+  - *Yes:* go on.
+- **Do the logs explain what it uses?**
+  - *Yes:* write the smaller policy.
+  - *No:* switch on data events for the important buckets, wait two weeks and come back.
+- **Are there denied calls after the change?**
+  - *Yes, from the program:* add the one missing right or go back.
+  - *Yes, and nobody can explain them:* stop and escalate.
+  - *No:* tidy up.
+
+## Stop and escalate if
+
+<Simple>
+
+If the role did something that the program cannot do, this is no longer a cleaning task.
+
+</Simple>
+
+- The role was used from an address outside of your company or cloud.
+- It created users, keys or roles, and nobody knows why.
+- Another AWS account that you do not know may use the role.
+- The owner asks you to give the wide rights back "for now", without a date.
+
+## Done means
+
+<Simple>
+
+Each right has a reason, and the program still works.
+
+</Simple>
+
+- [ ] Program, owner and purpose of the role are written down.
+- [ ] No `*` in actions that read data or change rights.
+- [ ] The new policy was checked and tested.
+- [ ] Two weeks without denied calls of the program.
+- [ ] The big version is saved in the ticket and deleted in IAM.
+- [ ] The infrastructure code shows the same policy as AWS.
+
+## Deliverable
+
+<Simple>
+
+A before and after that a manager understands in ten seconds.
+
+</Simple>
+
+**Template**
+
+```text
+Role:            <name>, used by <program>, owner <team>
+Before:          <n actions> on <resources>
+After:           <n actions> on <resources>
+Why it matters:  <what a thief could have done, and can no longer do>
+Tested:          <how>, watched until <date>
+Way back:        <policy version or commit>
+```
+
+**Filled-in example (fictional)**
+
+```text
+Role:            shop-image-resizer, used by the image tool, owner shop team
+Before:          all S3 actions on all buckets
+After:           2 actions on 2 buckets
+Why it matters:  A hole in the image tool could have opened the customer exports. Now it cannot.
+Tested:          test environment and 1 upload in production, watched until 2027-01-08
+Way back:        shop-image-v3.json in the ticket
+```
+
+## Common mistakes
+
+<Simple>
+
+Trust the log, and ask a human as well.
+
+</Simple>
+
+- **Ten roles at once.** If something breaks, you do not know why.
+- **Trusting 90 days.** The yearly export runs in January.
+- **Changing by hand what comes from code.** Tomorrow it is back.
+- **Forgetting the shared policy.** Look at how many roles use it.
+- **Stopping at "read-only".** Read access to all customer data is not a small right.
+- **Forgetting the trust part.** A small role that everybody may use is still a problem.
+- **No date for the end.** Without step 7 the big version waits for its return.
+
+## Real breaches where this would have helped
+
+<Simple>
+
+In both cases, one stolen access opened more than its task needed.
+
+</Simple>
+
+- [Salesloft Drift (2025)](/cases/salesloft-drift-2025/): the access of a chat tool could read support cases.
+- [CircleCI (2023)](/cases/circleci-2023/): one employee could create access to production. The company later gave this right to fewer people.

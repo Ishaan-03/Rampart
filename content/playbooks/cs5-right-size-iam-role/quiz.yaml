@@ -1,0 +1,36 @@
+questions:
+  - id: why-smaller
+    question: "Why does a wide role matter if the program works fine?"
+    section: "The task in plain words"
+    options:
+      - { text: "It makes the program slower", why: "Rights do not change the speed." }
+      - { text: "Whoever takes over the program gets all its rights", correct: true, why: "A small role limits what a hole in the program can open." }
+      - { text: "AWS charges per right", why: "Rights cost nothing." }
+  - id: report-gap
+    question: "The report shows no use of a service. What can still be true?"
+    section: "Steps"
+    options:
+      - { text: "A yearly job needs it", correct: true, why: "Logs show the past only. Ask the owner." }
+      - { text: "Nothing, it can be removed", why: "Then the yearly export fails in January." }
+      - { text: "The report counts only denied calls", why: "It counts all attempts, also the successful ones." }
+  - id: code-role
+    question: "The role is created by Terraform. Where do you make the change?"
+    section: "Before you start"
+    options:
+      - { text: "In the AWS console, because it is faster", why: "The next run of the pipeline undoes it." }
+      - { text: "In both places at the same time", why: "Then nobody knows which one is right." }
+      - { text: "In the code, with a pull request", correct: true, why: "Then code and reality stay the same." }
+  - id: way-back
+    question: "What makes the change in step 5 safe to undo?"
+    section: "Steps"
+    options:
+      - { text: "IAM keeps the old policy version, and you know its number", correct: true, why: "One command makes it the default again." }
+      - { text: "AWS asks you for confirmation", why: "The CLI does not ask." }
+      - { text: "The program has a backup", why: "A backup does not bring rights back." }
+  - id: denied-call
+    question: "After the change you see a denied call that the program cannot explain. What now?"
+    section: "Branches"
+    options:
+      - { text: "Give the right back to make the error disappear", why: "Perhaps you just stopped somebody." }
+      - { text: "Escalate, because somebody else may be using the role", correct: true, why: "A smaller role also works as an alarm." }
+      - { text: "Switch off the log", why: "Then you are blind." }

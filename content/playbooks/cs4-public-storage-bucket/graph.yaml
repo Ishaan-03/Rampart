@@ -1,0 +1,33 @@
+id: cs4-public-storage-bucket
+nodes:
+  - { id: check-open, type: step, step: really-open }
+  - { id: open, type: decision, label: "Is it really open?" }
+  - { id: false-alarm, type: done, label: "False alarm. Correct the rule" }
+  - { id: content, type: step, step: wanted-inside }
+  - { id: kind, type: decision, label: "What is inside?" }
+  - { id: close, type: step, step: close-bucket }
+  - { id: visitors, type: step, step: who-came }
+  - { id: sensitive, type: decision, label: "Personal or secret data?" }
+  - { id: escalate, type: stop, label: "Escalate to privacy and incident lead" }
+  - { id: clean, type: step, step: clean-solution }
+  - { id: report, type: step, step: report-back }
+  - { id: done, type: done }
+edges:
+  - { from: check-open, to: open }
+  - { from: open, to: false-alarm, when: "no" }
+  - { from: open, to: content, when: "yes" }
+  - { from: content, to: kind }
+  - { from: kind, to: clean, when: "only public things" }
+  - { from: kind, to: close, when: "mixed or private" }
+  - { from: close, to: visitors }
+  - { from: visitors, to: sensitive }
+  - { from: sensitive, to: escalate, when: "yes" }
+  - { from: sensitive, to: clean, when: "no" }
+  - { from: clean, to: report }
+  - { from: report, to: done }
+drill:
+  wrong_moves:
+    - { at: content, move: "Download all files to your laptop to check them", feedback: "Then the data is in one more place. Names and sizes are enough for now." }
+    - { at: close, move: "Delete the bucket, so that the problem is gone", feedback: "You lose data and evidence. Close it instead." }
+    - { at: visitors, move: "Write 'no access by third parties', because there is no log", feedback: "No log means that you do not know. Write exactly that." }
+    - { at: clean, move: "Lock the whole account without looking at the other buckets", feedback: "Another website may go dark. List first, then lock." }
