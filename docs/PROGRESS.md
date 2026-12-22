@@ -20,6 +20,6 @@ Read this first, update it last. Last update: 2026-12-22.
 | 7 Handover | Runbook written | Owner steps, launch issue |
 
 ## Known gaps
-- The Claude steps in the workflows have never run. They need the owner's token.
+- The Claude steps in the workflows have never run. They need the owner's token. All steps around them were tested without it on 2026-12-22: one good draft and eleven bad ones went through the real gates, and only the good one passed. The publish step ran against a throwaway repository for the results pass, paused, blocked and a forbidden file.
 - Microsoft Graph commands have no automatic check. All of them were compared with the official reference by hand on 2026-12-22.
 - The full CNIL decision on France Travail is on Légifrance, which refuses automated readers. The page uses the CNIL's own summaries.
