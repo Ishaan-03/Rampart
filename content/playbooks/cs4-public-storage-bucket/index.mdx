@@ -31,6 +31,7 @@ sources:
   - { id: s4, title: "Amazon S3 CloudTrail events", url: "https://docs.aws.amazon.com/AmazonS3/latest/userguide/cloudtrail-logging-s3-info.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["reading of files is a data event"] }
   - { id: s5, title: "Logging requests with server access logging", url: "https://docs.aws.amazon.com/AmazonS3/latest/userguide/ServerLogs.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["access logs and their limits"] }
   - { id: s6, title: "Setting permissions for website access", url: "https://docs.aws.amazon.com/AmazonS3/latest/userguide/WebsiteAccessPermissionsReqd.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["CloudFront keeps the bucket closed"] }
+  - { id: s7, title: "Restrict access to an Amazon S3 origin", url: "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["origin access control needs the bucket itself, not its website address"] }
 status: published
 ---
 
@@ -112,9 +113,11 @@ aws s3control get-public-access-block --account-id 111122223333
 
 </Evidence>
 
-**How to read it:** the bucket is closed if the block is on for the bucket or for the account. The strictest setting wins [s1]. An error such as `NoSuchPublicAccessBlockConfiguration` means that there is no block at this level.
+**How to read it:** two of the four settings cut access that already exists: `IgnorePublicAcls` and `RestrictPublicBuckets`. The bucket is closed when both are `true`, for the bucket or for the account. The other two only refuse new public rules [s1]. The strictest setting wins [s1]. An error such as `NoSuchPublicAccessBlockConfiguration` means that there is no block at this level.
 
-**Then check from outside.** Open one known file address in a private browser window, without a login.
+An ACL is an old kind of access list. In its answer, the group `AllUsers` means everybody.
+
+**Then check from outside.** Open one known file address in a private browser window, without a login. Then open the address of the bucket without a file name. If you see a list, strangers can read the names too.
 
 **Check:** you can say "everybody can read", "everybody can list the names" or "false alarm".
 
@@ -135,7 +138,7 @@ aws s3api list-objects-v2 --bucket example-shop-files --max-items 50 \
 
 </Evidence>
 
-**Warning signs in names:** backup, export, invoice, customers, `.sql`, `.env`, `.pem`.
+**Warning signs in names (Rampart practice):** backup, export, invoice, customers, `.sql`, `.env`, `.pem`.
 
 **Good signs:** the bucket is a website, and the names are pictures, fonts and style files.
 
@@ -164,13 +167,24 @@ aws s3api put-public-access-block --bucket example-shop-files \
 
 **Why this and not deleting the policy:** the block works on top of old settings [s1]. It also closes buckets that are already public [s2]. Nothing is lost, and you can go back.
 
+**Careful with partners:** if the policy has a public line, the setting `RestrictPublicBuckets` also stops other AWS accounts that the policy names [s1]. Read `old-policy.json` for foreign account numbers, and tell these people.
+
 **Do not delete files.** They are evidence.
 
 **Check:** the browser window without a login now shows "Access Denied". The website still looks normal, or the owner knows that it does not.
 
 <Rollback>
 
-If something important breaks and the content is harmless, set the four values back to the ones in `old-block.json`. Agree on a date for the clean solution in step 5.
+Only if something important breaks and the content is harmless. Look into `old-block.json`:
+
+- **It has four values:** set these again with `put-public-access-block`.
+- **It is empty:** there was no block before. Remove the new one:
+
+```bash
+aws s3api delete-public-access-block --bucket example-shop-files
+```
+
+The files are open again after this. Agree on a date for the clean solution in step 5.
 
 </Rollback>
 
@@ -210,20 +224,34 @@ Look for `PutBucketPolicy`, `PutBucketAcl`, `PutBucketPublicAccessBlock` and `De
 
 | Purpose | Clean solution |
 |---|---|
-| Website files for everybody | CloudFront in front, bucket closed [s6] |
+| Website files for everybody | CloudFront, the delivery service of AWS, in front. Bucket closed [s6] |
 | Files for one partner | Access for the role of this partner, with an end date |
 | A download for one person | A link that ends after a short time |
 | Old test | Ask the owner, save, delete |
 
+**A trap with websites:** CloudFront can read a closed bucket only if it points to the bucket itself, with "origin access control". It does not work with the website address of the bucket [s7]. Test the new address first, and close the bucket after that.
+
 **Then lock the whole account.** AWS recommends to switch on all four settings for the account. It also says to check first which applications need public access [s1].
 
-<Evidence caption="AWS CLI. First list, then lock. This affects all buckets of the account">
+<Evidence caption="First look: AWS CLI, read-only">
 
 ```bash
 for b in $(aws s3api list-buckets --query 'Buckets[].Name' --output text); do
   aws s3api get-bucket-policy-status --bucket "$b" \
     --query "PolicyStatus.IsPublic" --output text 2>/dev/null | sed "s/^/$b public: /"
 done
+aws s3control get-public-access-block --account-id 111122223333 > old-account-block.json
+```
+
+</Evidence>
+
+**Careful:** the loop shows policies only. Old access lists (ACLs) can open files too. Look at the findings of Access Analyzer as well. This AWS service lists buckets that are open or shared. It needs one analyzer per region [s3].
+
+**Ask the owner of each bucket on the list.** Go on only when all of them have answered.
+
+<Evidence caption="Then lock: AWS CLI, changes state for all buckets of the account">
+
+```bash
 aws s3control put-public-access-block --account-id 111122223333 \
   --public-access-block-configuration \
   BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
@@ -231,13 +259,15 @@ aws s3control put-public-access-block --account-id 111122223333 \
 
 </Evidence>
 
-**Careful:** the loop shows policies only. Old access lists (ACLs) can open files too. Look at the findings of Access Analyzer as well. It needs one analyzer per region [s3].
-
 **Check:** the website works, and a new test bucket cannot be made public.
 
 <Rollback>
 
-Save the output of `aws s3control get-public-access-block` before the change, and set the old values again if an application needs it.
+If `old-account-block.json` has values, set these again with `put-public-access-block`. If it is empty, there was no lock before:
+
+```bash
+aws s3control delete-public-access-block --account-id 111122223333
+```
 
 </Rollback>
 
@@ -247,7 +277,7 @@ Save the output of `aws s3control get-public-access-block` before the change, an
 
 **Do:** write the report, thank the person who found it and set an alarm for changes.
 
-**A good alarm:** each `DeleteBucketPublicAccessBlock` event, and each `PutBucketPolicy` event that comes from a person and not from the pipeline.
+**A good alarm (Rampart practice):** each `DeleteBucketPublicAccessBlock` event, and each `PutBucketPolicy` event that comes from a person and not from the pipeline.
 
 **Check:** owner, privacy team and reporter know the result.
 
@@ -298,7 +328,7 @@ The cabinet is inside, the street is locked, and we know what we do not know.
 - [ ] Start, end and content are written down.
 - [ ] There is an honest sentence about who read the files.
 - [ ] The block is on for the whole account, or each exception has an owner.
-- [ ] Logs for important buckets are on.
+- [ ] Logs for important buckets are on. Data events cost extra [s4], so ask first.
 
 ## Deliverable
 

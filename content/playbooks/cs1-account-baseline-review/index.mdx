@@ -7,7 +7,7 @@ difficulty: intern-ready
 timeBox: "Half a day per account"
 risk: read-only
 tools: [AWS CLI, AWS Security Hub, IAM credential report]
-access: ["A role with the AWS managed policy SecurityAudit or ViewOnlyAccess", "The name of the account owner", "For a client: written permission and scope"]
+access: ["A role with the AWS managed policy SecurityAudit", "The name of the account owner", "For a client: written permission and scope"]
 role: [cloud-security, consulting, cloud-platform]
 theme: [misconfiguration, identity]
 concept: [posture.cspm, logging.audit-trail, identity.mfa, detect.threat]
@@ -18,11 +18,11 @@ detours: [client-environment, no-permission, many-accounts, no-owner, one-hour-d
 cases: [capital-one-2019, snowflake-customers-2024, circleci-2023, teampcp-2026]
 interview:
   question: "You get read access to an AWS account that you have never seen. What do you check first, and why in this order?"
-  answer: "I start with the things that make all other controls worthless. First the root user: does it have MFA, and does it have access keys, which it should not? Second, the people and keys: who can log in without a second factor, and which old keys still work? Third, the logs: is there a CloudTrail trail for all regions, and is it really writing? Without logs I cannot answer any question after an attack. Fourth, open doors: public buckets and remote access that is open to the whole internet. Fifth, alarms: is GuardDuty on, and does somebody read the findings? I change nothing. At the end I give the owner three things to fix this week, and a longer list for later. A list of 200 findings without an order helps nobody."
+  answer: "I start with the things that make all other controls worthless. First the root user: does it have MFA, and does it have access keys, which it should not? Second, the people and keys: who can log in without a second factor, and which old keys still work? Third, the logs: is there a CloudTrail trail for all regions, and is it really writing? Without a trail, AWS keeps only 90 days of management actions, region by region, and I cannot answer older questions. Fourth, open doors: public buckets and remote access that is open to the whole internet. Fifth, alarms: is GuardDuty on, and does somebody read the findings? I change nothing. At the end I give the owner three things to fix this week, and a longer list for later. A list of 200 findings without an order helps nobody."
 explainBack:
   prompt: "The owner of the account asks: why do you look at logs before you look at the servers? Explain it."
-  reference: "Imagine a shop with a camera. If a window is open, we can close it today. But if the camera was off, we will never know who already came in. Logs are the camera of the account. They must run before something happens, because nobody can switch them on for yesterday. That is why I check them on the first morning, and the servers after that."
-  rubric: ["Uses a picture that a non-technical person knows", "Says that logs cannot be created later", "Explains the order", "Does not blame the owner"]
+  reference: "Imagine a shop with a camera. If a window is open, we can close it today. But if nobody keeps the recordings, we cannot see who already came in. Logs are the camera of the account. AWS keeps 90 days of management actions by itself. Everything older, and the reading of files, is gone if nobody set up the recording before. That is why I check them on the first morning, and the servers after that."
+  rubric: ["Uses a picture that a non-technical person knows", "Says that missing logs cannot be created later", "Explains the order", "Does not blame the owner"]
 lastVerified: 2026-12-22
 sources:
   - { id: s1, title: "CIS AWS Foundations Benchmark in Security Hub", url: "https://docs.aws.amazon.com/securityhub/latest/userguide/cis-aws-foundations-benchmark.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["list of checks in version 5.0.0"] }
@@ -31,6 +31,10 @@ sources:
   - { id: s4, title: "Security best practices in AWS CloudTrail", url: "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/best-practices-security.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["trail for all regions", "separate bucket", "proof that logs are unchanged"] }
   - { id: s5, title: "Blocking public access to your Amazon S3 storage", url: "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["block for the whole account"] }
   - { id: s6, title: "Update the alternate contacts for your AWS account", url: "https://docs.aws.amazon.com/accounts/latest/reference/manage-acct-update-contact-alternate.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["security contact"] }
+  - { id: s7, title: "CloudTrail concepts", url: "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-concepts.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["90 days of event history without a trail"] }
+  - { id: s8, title: "Validating CloudTrail log file integrity", url: "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-log-file-validation-intro.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["shows if a log file was changed or deleted"] }
+  - { id: s9, title: "Security Hub controls for CloudTrail", url: "https://docs.aws.amazon.com/securityhub/latest/userguide/cloudtrail-controls.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["the trail must record read and write management events"] }
+  - { id: s10, title: "SecurityAudit, AWS managed policy", url: "https://docs.aws.amazon.com/aws-managed-policy/latest/reference/SecurityAudit.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["the rights for this review"] }
 status: published
 ---
 
@@ -71,7 +75,7 @@ Ask for permission first, and for read access only.
 </Simple>
 
 1. **Do you have permission in writing?** For a client you need the account number, the dates and the scope on paper.
-2. **Do you have a reading role only?** If you get administrator rights, ask for less. It protects you too.
+2. **Do you have a reading role only?** The AWS policy `SecurityAudit` covers the commands of this page [s10]. If you get administrator rights, ask for less. It protects you too.
 3. **Who owns the account,** and who decides about changes?
 4. **What is it for?** A test account and an account with patient data need different answers.
 
@@ -79,7 +83,7 @@ Ask for permission first, and for read access only.
 
 ```bash
 aws sts get-caller-identity
-aws account get-contact-information
+aws account get-account-information
 aws ec2 describe-regions --query 'Regions[].RegionName' --output text
 ```
 
@@ -119,7 +123,7 @@ aws account get-alternate-contact --alternate-contact-type SECURITY
 
 </Evidence>
 
-**How to read it:** `RootMFA` should be 1. `RootKeys` should be 0. If the account belongs to an organisation, the login of the root user may be removed completely. Then 0 for MFA is fine. Ask.
+**How to read it:** `RootMFA` should be 1. `RootKeys` should be 0. **One exception:** a company with many accounts has one management account and many member accounts. In a member account, the login of the root user can be removed completely [s2]. Then 0 for MFA is fine. In the management account it is never fine.
 
 **Ask the owner:** which mailbox does the root user have? It should be a group address, so that a message arrives during holidays too [s2]. The same is true for the security contact [s6].
 
@@ -136,10 +140,30 @@ aws account get-alternate-contact --alternate-contact-type SECURITY
 ```bash
 aws iam generate-credential-report
 aws iam get-credential-report --query Content --output text | base64 -d > report.csv
-# Login with a password, but without a second factor:
-awk -F, 'NR==1{for(i=1;i<=NF;i++)c[$i]=i} NR>1 && $c["password_enabled"]=="true" && $c["mfa_active"]=="false"{print $1}' report.csv
-# Active keys, with the date of the last change and the last use:
-awk -F, 'NR==1{for(i=1;i<=NF;i++)c[$i]=i} NR>1 && $c["access_key_1_active"]=="true"{print $1,$c["access_key_1_last_rotated"],$c["access_key_1_last_used_date"]}' report.csv
+wc -l report.csv
+```
+
+</Evidence>
+
+IAM needs a moment to write the report. If the second command says that it is not ready, wait and run it again. The file has one line more than you have users, plus one line for the root user. An empty file is not good news. It is no news.
+
+<Evidence caption="Reading the report on your own machine">
+
+```bash
+# When did the root user log in last, and when were its keys used?
+awk -F, 'NR==1{for(i=1;i<=NF;i++)c[$i]=i;next} $1=="<root_account>"{
+  print "login:",$c["password_last_used"]
+  print "key 1:",$c["access_key_1_last_used_date"]
+  print "key 2:",$c["access_key_2_last_used_date"]}' report.csv
+# People with a password, but without a second factor:
+awk -F, 'NR==1{for(i=1;i<=NF;i++)c[$i]=i;next}
+  tolower($c["password_enabled"])=="true" && tolower($c["mfa_active"])=="false"{
+  print $1}' report.csv
+# Active keys, both of them, with the last change and the last use:
+awk -F, 'NR==1{for(i=1;i<=NF;i++)c[$i]=i;next} {for(k=1;k<=2;k++){
+  p="access_key_" k "_"
+  if(tolower($c[p "active"])=="true")
+    print $1,"key " k,$c[p "last_rotated"],$c[p "last_used_date"]}}' report.csv
 ```
 
 </Evidence>
@@ -156,7 +180,11 @@ awk -F, 'NR==1{for(i=1;i<=NF;i++)c[$i]=i} NR>1 && $c["access_key_1_active"]=="tr
 
 ```bash
 aws iam list-entities-for-policy --policy-arn arn:aws:iam::aws:policy/AdministratorAccess
+# For each group in the answer:
+aws iam get-group --group-name admins --query 'Users[].UserName'
 ```
+
+**What this misses:** it finds only this one policy. A company can write its own policy with the same power. Put "own admin policies not checked" into your notes, or look for `"Action": "*"` in them.
 
 **Check:** you have three lists: no second factor, old keys, administrators.
 
@@ -166,22 +194,27 @@ aws iam list-entities-for-policy --policy-arn arn:aws:iam::aws:policy/Administra
 
 <Step id="logs-running" title="3. Do the logs run?" time="30 min">
 
-**Do:** find a trail that covers all regions, and check that it is writing right now.
+**Do:** CloudTrail is the diary of the account: who did what, and when. By itself it keeps 90 days of management actions in each region [s7]. A **trail** copies the diary to a bucket, so that it stays. Find a trail that covers all regions, and check that it is writing right now.
 
 <Evidence caption="AWS CLI, read-only">
 
 ```bash
 aws cloudtrail describe-trails \
   --query 'trailList[].{Name:Name,AllRegions:IsMultiRegionTrail,Org:IsOrganizationTrail,Proof:LogFileValidationEnabled,Bucket:S3BucketName}'
+# Replace main-trail with a name from the first answer:
 aws cloudtrail get-trail-status --name main-trail \
   --query '{Logging:IsLogging,Last:LatestDeliveryTime,Error:LatestDeliveryError}'
+aws cloudtrail get-event-selectors --trail-name main-trail
 ```
 
 </Evidence>
 
-**Good looks like this** [s4]: one trail for all regions, proof against changes switched on, and the logs in a separate bucket that few people can reach.
+**Good looks like this** [s4]: one trail for all regions, and the logs in a separate bucket that few people can reach. `Proof` is on. It does not stop a change, but it shows later if a log file was changed or deleted [s8].
 
-**A trap:** a trail can exist and be stopped. That is why the second command matters.
+**Two traps:**
+
+1. A trail can exist and be stopped. That is why the second command matters.
+2. A trail can run and leave things out. The third command shows what it records. It should be read and write management events [s9]. In the short form of the answer that is `"ReadWriteType": "All"` with `"IncludeManagementEvents": true`.
 
 **Check:** the last delivery is less than one hour old (Rampart practice).
 
@@ -193,20 +226,23 @@ aws cloudtrail get-trail-status --name main-trail \
 
 **Do:** look for three doors: storage, remote access and databases.
 
-<Evidence caption="AWS CLI, read-only. Repeat the last two commands for each region in use">
+<Evidence caption="AWS CLI, read-only. Repeat all but the first command for each region in use">
 
 ```bash
 aws s3control get-public-access-block --account-id 111122223333
 aws ec2 describe-security-groups --region eu-west-3 \
   --filters Name=ip-permission.cidr,Values=0.0.0.0/0 \
-  --query 'SecurityGroups[].{Id:GroupId,Name:GroupName,Ports:IpPermissions[].[FromPort,ToPort]}'
+  --query 'SecurityGroups[].[GroupId,GroupName,IpPermissions[?contains(IpRanges[].CidrIp,`0.0.0.0/0`)].[IpProtocol,FromPort,ToPort]]'
+aws ec2 describe-security-groups --region eu-west-3 \
+  --filters Name=ip-permission.ipv6-cidr,Values=::/0 \
+  --query 'SecurityGroups[].[GroupId,GroupName,IpPermissions[?contains(Ipv6Ranges[].CidrIpv6,`::/0`)].[IpProtocol,FromPort,ToPort]]'
 aws rds describe-db-instances --region eu-west-3 \
   --query 'DBInstances[?PubliclyAccessible==`true`].[DBInstanceIdentifier,Engine]' --output table
 ```
 
 </Evidence>
 
-**How to read it:** port 443 of a website may be open. The ports 22 and 3389 for remote access should not be open to everybody. The benchmark checks these, and public databases too [s1].
+**How to read it:** a security group is the firewall of a server. The first command shows what is open to the whole internet, the second one does the same for newer addresses (IPv6). The protocol `-1` without ports means that everything is open. Port 443 of a website may be open. The ports 22 and 3389 for remote access should not be open to everybody. The benchmark checks these, and public databases too [s1].
 
 **For storage,** the block should be on for the whole account [s5]. If you find an open bucket, go to [the public bucket playbook](/playbooks/cs4-public-storage-bucket/).
 
@@ -218,12 +254,14 @@ aws rds describe-db-instances --region eu-west-3 \
 
 <Step id="alarms-read" title="5. Does somebody hear the alarm?" time="30 min">
 
-**Do:** check if detection is on, and if somebody reads it.
+**Do:** GuardDuty is the AWS service that reads the logs and reports signs of an attack. Check if it is on, and if somebody reads it.
 
 <Evidence caption="AWS CLI, read-only. Per region">
 
 ```bash
-aws guardduty list-detectors --region eu-west-3
+DET=$(aws guardduty list-detectors --region eu-west-3 \
+  --query 'DetectorIds[0]' --output text)
+echo "$DET"   # "None" means that GuardDuty is off in this region
 aws guardduty list-findings --region eu-west-3 --detector-id "$DET" \
   --finding-criteria '{"Criterion":{"severity":{"Gte":7},"service.archived":{"Eq":["false"]}}}'
 aws accessanalyzer list-analyzers --region eu-west-3 --query 'analyzers[].[name,type,status]'
@@ -366,6 +404,6 @@ Big incidents often start with small, boring gaps that a walk around the house w
 
 </Simple>
 
-- [Snowflake customers (2024)](/cases/snowflake-customers-2024/): logins without a second factor, and passwords that were years old. Step 2 looks for exactly this.
+- [Snowflake customers (2024)](/cases/snowflake-customers-2024/): logins without a second factor, and passwords that were years old. Step 2 looks for the same kind of gap in AWS: people without a second factor, and keys that nobody changed.
 - [CircleCI (2023)](/cases/circleci-2023/): customers had to know quickly which keys they had and where these were used. A list from a quiet day helps on the bad day.
 - [TeamPCP (2026)](/cases/teampcp-2026/): a token that survived a clean-up may have kept the door open. A complete list of keys makes the next clean-up complete.

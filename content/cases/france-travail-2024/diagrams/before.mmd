@@ -1,7 +1,7 @@
 flowchart TB
   P["1. Partner advisers<br/>at Cap emploi"] --> L["2. Login of<br/>the shared system"]
   A["3. Own advisers"]:::inferred --> L
-  D["4. Help desk<br/>resets access"] -.-> L
+  D["4. Help desk<br/>resets access"]:::inferred -.-> L
   subgraph F["Trust boundary: France Travail"]
     L --> M["5. Tool for advisers"]
     M --> B["6. Records of up to<br/>43 million people"]

@@ -1,7 +1,7 @@
 cards:
   - { id: baseline-word, front: "What is a security baseline?", back: "The minimum that each account should have.", section: "The task in plain words" }
   - { id: root-two, front: "Which two things do you check for the root user?", back: "It has a second factor, and it has no access keys.", section: "Steps" }
-  - { id: report-gap, front: "What does the IAM credential report not show?", back: "More than two keys per user, and special passwords for single services.", section: "Steps" }
-  - { id: trail-three, front: "What does a good CloudTrail trail have?", back: "All regions, proof against changes, and a separate bucket.", section: "Steps" }
+  - { id: report-gap, front: "What does the IAM credential report not show?", back: "Special passwords for single services, for example for code repositories.", section: "Steps" }
+  - { id: trail-three, front: "What does a good CloudTrail trail have?", back: "All regions, read and write events, a check for changed files, and a separate bucket.", section: "Steps" }
   - { id: remote-ports, front: "Which ports should never be open to everybody?", back: "22 and 3389, for remote access.", section: "Steps" }
   - { id: alarm-question, front: "GuardDuty is on. What do you still ask?", back: "Who read the last finding, and when?", section: "Steps" }

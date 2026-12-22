@@ -30,6 +30,8 @@ sources:
   - { id: s3, title: "Manage sensitive data in your configuration", url: "https://github.com/hashicorp/web-unified-docs/blob/main/content/terraform/v1.14.x/docs/language/manage-sensitive-data/index.mdx", publisher: HashiCorp, tier: primary-doc, opened: 2026-12-22, supports: ["secrets end up in state and plan files"] }
   - { id: s4, title: "Dependency lock file", url: "https://github.com/hashicorp/web-unified-docs/blob/main/content/terraform/v1.14.x/docs/language/files/dependency-lock.mdx", publisher: HashiCorp, tier: primary-doc, opened: 2026-12-22, supports: ["checksums of providers", "review of changes in the file"] }
   - { id: s5, title: "Trivy: misconfiguration scanning", url: "https://github.com/aquasecurity/trivy/blob/main/docs/guide/scanner/misconfiguration/index.md", publisher: Aqua Security, tier: primary-doc, opened: 2026-12-22, supports: ["scan of a folder with configuration files"] }
+  - { id: s7, title: "Trivy: misconfiguration options", url: "https://github.com/aquasecurity/trivy/blob/main/docs/guide/scanner/misconfiguration/config/config.md", publisher: Aqua Security, tier: primary-doc, opened: 2026-12-22, supports: ["exceptions with an end date"] }
+  - { id: s8, title: "Checkov: CLI command reference", url: "https://github.com/bridgecrewio/checkov/blob/main/docs/2.Basics/CLI%20Command%20Reference.md", publisher: Checkov, tier: primary-doc, opened: 2026-12-22, supports: ["scan of a folder, short output"] }
   - { id: s6, title: "external data source", url: "https://github.com/hashicorp/terraform-provider-external/blob/main/docs/data-sources/external.md", publisher: HashiCorp, tier: primary-doc, opened: 2026-12-22, supports: ["a data source can run a program"] }
 status: published
 ---
@@ -110,7 +112,7 @@ rm plan.json
 
 </Evidence>
 
-**Why you delete the file:** plan files can hold secrets as readable text [s3]. Do not attach them to a ticket.
+**Why you delete the file:** plan files can hold secrets as readable text [s3]. Do not attach them to a ticket. The file `tfplan` holds the same secrets. Delete it too when you finish.
 
 **Compare with the description.** Three changes promised and eleven in the plan? Ask.
 
@@ -162,7 +164,7 @@ terraform show -json tfplan | jq -r '.resource_changes[]
 
 <Step id="run-scanner" title="4. Let a scanner look too" time="5 min">
 
-**Do:** use the result from the pipeline, or start the scanner on your copy. Trivy looks for known mistakes in a folder of configuration files [s5].
+**Do:** use the result from the pipeline, or start the scanner on your copy. Trivy looks for known mistakes in a folder of configuration files [s5]. Checkov does the same [s8].
 
 <Evidence caption="Trivy or Checkov, both free. They only read files">
 
@@ -175,7 +177,7 @@ checkov --directory ./infra --compact
 
 **Judge each finding.** Is it new in this pull request, or was it there before? Old findings go into their own ticket. Do not make your colleague pay for them.
 
-**An exception in the code?** It needs a reason and a date. Trivy can read an end date in the comment, for example `#trivy:ignore:<rule>:exp:2027-01-31`. An exception without a reason is a question for the author.
+**An exception in the code?** It needs a reason and a date. Trivy can read an end date in the comment, for example `#trivy:ignore:<rule>:exp:2027-01-31` [s7]. An exception without a reason is a question for the author.
 
 **Check:** each new high finding is fixed or explained.
 
@@ -183,13 +185,13 @@ checkov --directory ./infra --compact
 
 <Step id="foreign-code" title="5. Code from strangers" time="5 min">
 
-**Do:** look for new modules and providers. They are programs that run with your rights.
+**Do:** look for new modules and providers. A provider is a plugin that talks to one cloud. It is a program and runs with your rights. A module is a ready-made block of code that tells the providers what to build.
 
 **Three questions:**
 
 1. Who publishes it? Is it the maker of the cloud, or somebody unknown?
 2. Is the version fixed? A module from Git should point to a commit ID and not to a branch.
-3. Did the file `.terraform.lock.hcl` change? It holds the versions and checksums of the providers. A change belongs into the review [s4].
+3. Did the file `.terraform.lock.hcl` change? It holds the versions and checksums of the providers. A change belongs into the review. The file does not cover modules, so a module needs its own exact version [s4].
 
 **Check:** each new source is known and fixed.
 
@@ -199,7 +201,7 @@ checkov --directory ./infra --compact
 
 <Step id="write-comments" title="6. Write comments that help" time="10 min">
 
-**Do:** sort your comments into three kinds, and write the kind in front.
+**Do:** sort your comments into three kinds, and write the kind in front (Rampart practice).
 
 - **Must:** dangerous. I cannot approve it like this.
 - **Should:** better now, or in a ticket with a date.
@@ -342,4 +344,4 @@ One line in a configuration can be enough. A second pair of eyes is cheap.
 
 - [AsyncAPI (2026)](/cases/asyncapi-2026/): a risky setting in a build file opened the way to the release keys. A fix was proposed weeks before, and it was not merged.
 - [tj-actions (2025)](/cases/tj-actions-2025/): thousands of projects used code from a stranger through a label that could move. Fixed versions stop this.
-- [Salesloft Drift (2025)](/cases/salesloft-drift-2025/): the attacker found cloud keys in text. A review is the best moment to keep them out.
+- [Salesloft Drift (2025)](/cases/salesloft-drift-2025/): the attackers searched stolen text for cloud keys and passwords. Each place where a secret is written down can be searched one day, and code is one of them.

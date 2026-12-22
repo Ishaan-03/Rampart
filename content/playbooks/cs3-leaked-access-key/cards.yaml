@@ -1,7 +1,7 @@
 cards:
   - { id: kill-the-key, front: "What makes a leaked key harmless?", back: "Switching it off at the provider. Removing it from the code does not.", section: "The task in plain words" }
   - { id: inactive-first, front: "Why inactive before delete?", back: "Inactive can be undone if production breaks. Delete cannot.", section: "Steps" }
-  - { id: temp-creds, front: "What can outlive a leaked access key?", back: "Temporary credentials that were made with it. A deny policy on the user stops them.", section: "Steps" }
+  - { id: temp-creds, front: "What can outlive a leaked access key?", back: "Temporary credentials. A deny on the user stops the user's own. A role that the key opened needs a deny on the role.", section: "Steps" }
   - { id: lookup-limits, front: "Name three limits of a CloudTrail event lookup.", back: "The last 90 days, one region at a time, management events only.", section: "Steps" }
   - { id: leftovers, front: "What do you look for after misuse?", back: "New users, keys, roles, login profiles and servers without an owner.", section: "Steps" }
   - { id: four-questions, front: "Which four questions does the incident note answer?", back: "What leaked, was it used, what did we do, what will change?", section: "Deliverable" }

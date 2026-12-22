@@ -2,6 +2,6 @@ flowchart TB
   A["1. Attacker looks for<br/>open web firewalls"]:::attacker --> B["2. Firewall passes on<br/>a request to the inside ⊗"]:::fail
   B --> C["3. Local address gives<br/>credentials of the role ⊗"]:::fail
   C --> D["4. Role may list and<br/>read many buckets ⊗"]:::fail
-  D --> E["5. About 30 GB leave,<br/>no alarm is handled ⊗"]:::fail
+  D --> E["5. About 30 GB leave,<br/>nobody notices ⊗"]:::fail
   E --> F["6. An outsider sees it<br/>and sends a tip"]:::good
   F --> G["7. Bank confirms it<br/>after two days"]:::good

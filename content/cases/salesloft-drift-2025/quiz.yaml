@@ -8,7 +8,7 @@ questions:
       - { text: "The attackers phished the second factor", why: "They did not need any employee." }
   - id: supplier-origin
     question: "Where did the attackers get the tokens?"
-    section: "The story in 60 seconds"
+    section: "How the defences failed, layer by layer"
     options:
       - { text: "From the cloud account of the chat product", correct: true, why: "They had been in the maker's GitHub account before." }
       - { text: "From a hole in Salesforce", why: "Google says that the platform was not the weak point." }
@@ -28,7 +28,7 @@ questions:
       - { text: "A yearly security training", why: "Good, but nobody was fooled here." }
       - { text: "Rights to create contacts only, and only from known addresses", correct: true, why: "Then the thief holds a key to a small, watched drawer." }
   - id: first-days
-    question: "Between first login and copy there were more than four days. What could have raised an alarm?"
+    question: "Between the first login and the big export there were more than four days. What could have raised an alarm?"
     section: "Detection engineering"
     options:
       - { text: "The chat user suddenly works from a new place and counts all records", correct: true, why: "Compare each app with its own past." }

@@ -3,16 +3,16 @@ questions:
     question: "A key was public for 20 minutes and the commit is already deleted. How do you treat the key?"
     section: "The task in plain words"
     options:
-      - { text: "As safe, because 20 minutes is too short for anyone to notice", why: "Automated scanners can find a public secret within minutes." }
+      - { text: "As safe, because 20 minutes is too short for anyone to notice", why: "Programs read public code all day. A few minutes can be enough." }
       - { text: "As compromised, because a copy may already exist", correct: true, why: "GitHub's advice is to consider any leaked secret compromised at once." }
       - { text: "As safe, because the commit is no longer in the repository", why: "Deleting a commit does not delete the copies that others made." }
   - id: deny-policy
-    question: "The key was misused. Why do you also attach a deny policy to the user?"
+    question: "The key was misused, and CloudTrail shows that it opened a role. You set the key to inactive and put a deny policy on the user. Is the intruder out?"
     section: "Steps"
     options:
-      - { text: "Temporary credentials made with the key may still work", correct: true, why: "They stay valid until they expire, but permissions are checked at each request." }
-      - { text: "An inactive key can still log in to the console", why: "Access keys are not used for the console login." }
-      - { text: "CloudTrail records nothing without a deny policy", why: "CloudTrail records management events either way." }
+      - { text: "Yes, because the key and the user are both blocked", why: "The role has its own credentials, and they do not ask the user for permission." }
+      - { text: "No, because the sessions of the role still work", correct: true, why: "They stay valid until they expire. You end them with a deny on the role." }
+      - { text: "Yes, but only after CloudTrail has recorded the change", why: "CloudTrail writes down what happens. It does not stop anybody." }
   - id: log-limits
     question: "Your CloudTrail lookup shows nothing strange. S3 data events were off. What do you write about file access?"
     section: "Steps"

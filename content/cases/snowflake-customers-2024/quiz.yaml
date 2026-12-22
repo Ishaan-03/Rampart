@@ -19,7 +19,7 @@ questions:
     options:
       - { text: "Virus scanner, backup, encryption", why: "Useful, but not what Mandiant names here." }
       - { text: "Second factor, new passwords after theft, limit on networks", correct: true, why: "Each of them alone would have made the attack much harder." }
-      - { text: "Firewall, logs, training", why: "Logs were there, and nobody was fooled." }
+      - { text: "Firewall, logs, training", why: "Logs were there, and training is not a setting." }
   - id: shared
     question: "What does shared responsibility mean in this case?"
     section: "The estate before the breach"

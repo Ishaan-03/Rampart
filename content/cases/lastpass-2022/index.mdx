@@ -1,6 +1,6 @@
 ---
 title: "LastPass (2022): two laptops, one password and the keys to all backups"
-summary: "An attacker got into a developer's laptop, and one day later into the home computer of a senior engineer. There lay the way to the keys for the backups. For more than two months, encrypted customer vaults were copied."
+summary: "An attacker got into a developer's laptop, and then went after the home computer of a senior engineer. There lay the way to the keys for the backups. For more than two months, encrypted customer vaults were copied."
 org: "LastPass"
 sector: tech
 region: global
@@ -67,12 +67,12 @@ A company guards safes for millions of people. A thief steals the building plans
 
 - LastPass is a password manager. People keep all their passwords in one encrypted **vault**.
 - In August 2022, an attacker got into a developer's laptop.
-- One day later, the attacker was on the private computer of a senior engineer.
+- One day later, the attacker went after a senior engineer, and later got into that person's private computer.
 - There lay the way to the backups. Copies of customer vaults were stolen.
 
 </Simple>
 
-The case is a good lesson because the first incident looked small. The company saw it, closed it and wrote that no customer data was touched. That was true at that moment. The attacker was already working on the second part [s3, s5].
+The case is a good lesson because the first incident looked small. The company saw it, ended it and wrote that no customer data was touched. That held for the first intrusion only. The attacker was already working on the second one [s3, s5].
 
 ## The estate before the breach
 
@@ -97,7 +97,7 @@ A vault is locked twice. The first lock is the **master password** of the custom
 
 | Component | Job | Controls in place | Confidence |
 |---|---|---|---|
-| Development area | Source code, scripts, technical notes | Separate from production, no customer data [s3, s8] | <Confidence level="reported" /> |
+| Development area | Source code, scripts, technical notes | No customer data was taken from there [s3, s8] | <Confidence level="reported" /> |
 | Company vault | Stores keys for the team | Master password and second factor [s1] | <Confidence level="reported" /> |
 | Home computer of the engineer | Private use, media software | No company control is known | <Confidence level="inferred" /> |
 | Backup storage at AWS | Copies of customer data | Encrypted, key only with four people [s1] | <Confidence level="reported" /> |
@@ -155,14 +155,14 @@ There were many locks. But all of them hung on one key ring, and the key ring we
 
 ### Step 2: the attacker goes to the key holder
 
-- **What happened:** the keys to open the stolen box were in the vaults of four senior employees. On the next day, the attacker went after one of them [s3]. An old flaw in media software on the home computer opened the door. Press reports name the software Plex [s3, s10].
+- **What happened:** the keys to open the stolen box were in the vaults of four senior employees. On the next day, the attacker went after one of them [s3]. A flaw in media software on the home computer opened the door [s3]. Press reports name the software Plex [s10].
 - **Defence that should have stopped it:** a rule that production can be opened only from a managed device. Then a hacked home computer does not matter.
 - **Outcome:** <Outcome value="absent" />. The way to production led over the private device [s1, s5].
 - **Evidence that would exist:** on a managed device, the endpoint protection reports a new keylogger. On a private one, nobody looks.
 
 ### Step 3: one password for two worlds (T1056.001, T1539)
 
-- **What happened:** the keylogger read the master password after the login with a second factor [s1]. The attacker also used a cookie from a login that had already passed the second factor. The same password opened the company vault [s3].
+- **What happened:** the keylogger read the master password after the login with a second factor [s1]. The attacker also used a stolen cookie. That is a small file that tells a website: this person is already logged in. This one came from a login that had already passed the second factor. The same password opened the company vault [s3].
 - **Defence that should have stopped it:** a login that is bound to one device. No link between private and company accounts.
 - **Outcome:** <Outcome value="bypassed" />. The second factor was active, and it was already behind the attacker [s1, s3].
 - **Evidence that would exist:** a session of the engineer from a second device or a new address.
@@ -234,7 +234,7 @@ The home computer was the door. But why did this door lead to the most important
 
 - The keys could be exported as text [s1].
 - A copied cookie was enough to pass the second factor [s3].
-- Four people had permanent access to the keys [s1].
+- Four people could reach the keys from their vaults [s1]. That this was possible at any time is Rampart's reading.
 
 **Process factors**
 
@@ -253,7 +253,7 @@ The home computer was the door. But why did this door lead to the most important
 2. **Why could the attacker do this?** The keys were in the vault of an engineer [s1].
 3. **Why was this vault open?** A keylogger on a private computer read the password, and it was the same one for both vaults [s3].
 4. **Why could a private computer reach company keys?** No technical rule asked for a managed device [s1, s3].
-5. **Why was the risk not reduced after the first incident?** The stolen keys were locked, so they looked harmless [s3].
+5. **Why was the risk not reduced after the first incident?** The company first believed that the breach was contained, because the stolen keys were locked [s3]. The reset of the secrets was still running when the attacker used them [s5].
 
 </GoDeeper>
 
@@ -290,7 +290,7 @@ A key that nobody can carry home. And a safe that opens only with two people, fo
 | Production only from managed devices | Process | Private computer | D3-AI | PR | Large | 90 days |
 | Login that is bound to the device | Identity | Copied cookie | D3-TB | PR | Medium | First 30 days |
 | Backup keys in a key service [s11] | Data | Key as text | D3-CH | PR | Medium | First 30 days |
-| Backups in their own account, read rights only on request | Data | Permanent access | D3-UAP | PR | Large | 90 days |
+| Backups in their own account, read rights only on request | Data | Access at any time | D3-UAP | PR | Large | 90 days |
 | Alarm for each read of a backup [s12, s13] | Detection | No early alarm | D3-RAPA | DE | Small | Quick win |
 
 LastPass says that it exchanged sensitive credentials, added logs and alarms, and set stricter rules [s1].
@@ -316,9 +316,10 @@ This is a checklist for normal people and small teams. It is Rampart practice.
 1. **Do not stop using a password manager.** The UK regulator also still recommends them [s4]. The alternative, one password for everything, is worse.
 2. **Ask: how strong was my master password at the time of the theft?** The thief has the old copy. A new master password does not change this copy.
 3. **Change the passwords inside, in this order:** e-mail first, then bank, then everything with money, then work accounts, then the rest.
-4. **Secret notes count too.** Recovery codes, keys of cryptocurrency, photos of passports. Researchers found that many robbed people had kept such keys in secure notes [s6]. Move the money to a new wallet.
-5. **Expect better phishing.** The addresses of your websites were readable in this case [s2]. A thief knows at which bank you are.
-6. **Then choose a new, long master password,** and use it nowhere else.
+4. **Set up your second factors again,** if the password manager also kept them. In this case, the thief copied the seeds of the company's own authenticator app [s1]. A seed is the secret from which the six-digit codes are made. Companies also replace the secrets of connected systems.
+5. **Secret notes count too.** Recovery codes, keys of cryptocurrency, photos of passports. Researchers found that many robbed people had kept such keys in secure notes [s6]. Move the money to a new wallet.
+6. **Expect better phishing.** The addresses of your websites were readable in this case [s2]. A thief knows at which bank you are.
+7. **Then choose a new, long master password,** and use it nowhere else.
 
 </GoDeeper>
 
@@ -340,7 +341,7 @@ The table names are examples. The columns come from the AWS logs, with simple na
 
 **Idea.** Compare each reader with the list of planned restores. No restore, no reader.
 
-**Data source.** Log of the backup storage, and a small table with planned restores.
+**Data source.** The access log of the backup storage, and a small table with planned restores. In S3 this log is off until you switch it on for the bucket. It is delivered on a best effort basis, so single requests can be missing [s13].
 
 <Evidence caption="SQL on storage access logs, read-only">
 
@@ -363,13 +364,13 @@ ORDER BY gigabytes DESC
 
 **False positives.** The monthly test of a restore. Put it into the table before it starts.
 
-**Safe test.** Read one small test file from the backup storage without a planned restore. The alarm should come within an hour.
+**Safe test.** Read one small test file from the backup storage without a planned restore. The alarm should come within a few hours, because most log entries arrive that late [s13]. If you need it faster, use the data events of CloudTrail. They cost extra.
 
 ### Detection 2: a key is used at a strange place
 
 **Idea.** The key for the backups has few users: the backup job and the restore job. Everybody else is a question.
 
-**Data source.** The events `Decrypt` of the key service in CloudTrail [s12].
+**Data source.** The events `Decrypt` of the key service in CloudTrail [s12]. The entry names the key by its full address (ARN) and not by its friendly name (alias). So look up the ARN of your backup key first.
 
 <Evidence caption="SQL on CloudTrail events, read-only">
 
@@ -378,7 +379,7 @@ SELECT user_arn, source_ip, count(*) AS uses, min(event_time) AS first_use
 FROM cloudtrail
 WHERE event_source = 'kms.amazonaws.com'
   AND event_name = 'Decrypt'
-  AND key_alias = 'alias/backup'
+  AND key_arn = 'arn:aws:kms:eu-west-3:111122223333:key/1234abcd-12ab-34cd-56ef-1234567890ab'
   AND user_arn NOT LIKE '%:assumed-role/backup-job/%'
   AND user_arn NOT LIKE '%:assumed-role/restore-job/%'
 GROUP BY user_arn, source_ip

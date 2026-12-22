@@ -5,7 +5,7 @@ summary: "The cloud says that something looks like an attack. Decide in half an 
 trigger: "GuardDuty or a similar service reports a finding, by mail, chat or ticket."
 difficulty: intern-ready
 timeBox: "15 minutes for the first answer, 2 hours for the full triage"
-risk: read-only
+risk: changes-production
 tools: [Amazon GuardDuty, CloudTrail, AWS CLI]
 access: ["Read access to GuardDuty, CloudTrail and EC2", "A way to reach the owner of the machine or account", "The number of the person on call"]
 role: [cloud-security, consulting, cloud-platform]
@@ -31,6 +31,8 @@ sources:
   - { id: s4, title: "GuardDuty IAM finding types", url: "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_finding-types-iam.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["credentials used outside of AWS", "known false alarm"] }
   - { id: s5, title: "GuardDuty EC2 finding types", url: "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_finding-types-ec2.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["target or actor", "assume compromise if unexpected"] }
   - { id: s6, title: "Suppression rules in GuardDuty", url: "https://docs.aws.amazon.com/guardduty/latest/ug/findings_suppression-rule.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["what happens with suppressed findings"] }
+  - { id: s7, title: "Viewing recent management events with the AWS CLI", url: "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events-cli.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["limits of the search"] }
+  - { id: s8, title: "Revoke IAM role temporary security credentials", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_revoke-sessions.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["end the sessions of a role"] }
 status: published
 ---
 
@@ -44,13 +46,15 @@ A smoke detector goes off. You do not run around with a fire extinguisher, and y
 
 **Triage** means to sort quickly: what is urgent, what can wait, what is a false alarm. A cloud service such as GuardDuty reads your logs and reports things that look like an attack. It does not know your company. You do.
 
+**Three AWS words for this page.** CloudTrail is the diary of who did what in the account. A role is a set of rights that a server or program can wear. A security group is the firewall of a server.
+
 **This playbook starts when** a finding lands in your queue.
 
 ## Task card
 
 <Simple>
 
-You only look. Somebody else pulls the plug, together with you.
+You look. Somebody else pulls the plug, together with you.
 
 </Simple>
 
@@ -59,7 +63,7 @@ You only look. Somebody else pulls the plug, together with you.
 | For | Cloud security, SOC, on-call engineers |
 | Level | Intern-ready |
 | Time | 15 minutes for a first answer, 2 hours in total |
-| Risk | Read-only. Containment is a separate decision |
+| Risk | Steps 1 to 6 only read. Step 7 archives the finding. Containment is a separate decision |
 | Tools | Amazon GuardDuty, CloudTrail, AWS CLI |
 
 Microsoft Defender for Cloud and Google Security Command Center use other names. The questions are the same.
@@ -104,6 +108,7 @@ Five questions: what, who, from where, what else, and is it normal?
 <Evidence caption="AWS CLI, read-only">
 
 ```bash
+export AWS_REGION=eu-west-3   # the region that the finding names
 DET=$(aws guardduty list-detectors --query 'DetectorIds[0]' --output text)
 aws guardduty list-findings --detector-id "$DET" \
   --finding-criteria '{"Criterion":{"severity":{"Gte":7},"service.archived":{"Eq":["false"]}}}' \
@@ -122,6 +127,8 @@ aws guardduty get-findings --detector-id "$DET" --finding-ids "$FINDING_ID" \
 | High | 7.0 to 8.9 | The resource is compromised and in use for something unauthorised |
 | Medium | 4.0 to 6.9 | Unusual behaviour that may be a compromise |
 | Low | 1.0 to 3.9 | An attempt that did not succeed |
+
+GuardDuty works region by region. In the wrong region, the answer is just empty.
 
 **One important field:** `ResourceRole`. It says if your machine was the target or the actor [s5]. "Somebody tried to get into our server" and "our server attacks others" are two different days.
 
@@ -166,7 +173,7 @@ aws ec2 describe-instances --instance-ids i-0123456789abcdef0 \
 
 **Do:** look at the hour before and after the finding.
 
-<Evidence caption="AWS CLI, read-only. All actions with one access key">
+<Evidence caption="AWS CLI, read-only. Management actions with one access key, in one region">
 
 ```bash
 aws cloudtrail lookup-events \
@@ -177,9 +184,11 @@ aws cloudtrail lookup-events \
 
 </Evidence>
 
+**What you do not see here:** this search covers management actions of the last 90 days, one region at a time [s7]. Repeat it for each region in use. Reading files in a bucket is a data event and is missing. If nobody switched on the log for it, write "unknown".
+
 **Key names help you.** A key that starts with `AKIA` lives long and belongs to a user. A key that starts with `ASIA` is temporary, and mostly belongs to a role [s2].
 
-**Signs of a real attack:**
+**Signs that worry us (Rampart practice):**
 
 - First `GetCallerIdentity`, then many `List` and `Describe` calls in all directions.
 - New users, new keys or new roles.
@@ -230,21 +239,43 @@ I need: a decision to isolate web-3 and to end the sessions of its role.
 
 **Before anybody isolates or stops a server:**
 
-- Save the finding as a file, and take a snapshot of the disk if you may.
+- Save the finding as a file, and take a snapshot (a copy) of the disk if you may.
 - Do not switch it off without a decision. What is in memory is lost then.
 - A new security group blocks new connections only. Existing connections stay open [s3].
+- Isolation does not stop stolen credentials. If somebody copied the credentials of the role, they work from outside too. Ask the person on call to end the sessions of the role as well [s8]. The [leaked key playbook](/playbooks/cs3-leaked-access-key/) shows how.
 
 **Check:** a named person has taken over, and you wrote down the time.
 
 </Step>
 
-<Step id="close-honestly" title="7. Close it honestly" time="10 min">
+<Step id="close-honestly" title="7. Close it honestly" time="10 min" changesState>
 
-**Do:** write the reason, and who confirmed it. Then archive.
+**Do:** write the reason, and who confirmed it. Only then archive the finding.
+
+<Evidence caption="AWS CLI, changes state. The finding leaves the list of open findings">
+
+```bash
+aws guardduty archive-findings --detector-id "$DET" --finding-ids "$FINDING_ID"
+```
+
+</Evidence>
 
 **Think twice about a rule that hides findings.** Suppressed findings are not sent to other tools such as your ticket system [s6]. So make the rule as narrow as possible: one finding type, one resource, one address. Add an owner and a date for the next check.
 
+**Dry run:** none. Read the finding ID in your note once more before you press enter.
+
 **Check:** the note answers this question: why were we sure?
+
+<Rollback>
+
+Put the finding back on the list. If you made a rule that hides findings, delete it with its name.
+
+```bash
+aws guardduty unarchive-findings --detector-id "$DET" --finding-ids "$FINDING_ID"
+aws guardduty delete-filter --detector-id "$DET" --filter-name "$RULE_NAME"
+```
+
+</Rollback>
 
 </Step>
 

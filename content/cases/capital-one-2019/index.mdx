@@ -11,7 +11,7 @@ role: [cloud-security, cloud-platform, consulting]
 theme: [misconfiguration, data-exposure, identity]
 concept: [compute.metadata, identity.workload-role, detect.threat, network.private-access]
 attack: [T1190, T1552.005, T1078.004, T1619, T1530]
-defend: [D3-UAP, D3-ITF, D3-RAPA, D3-UDTA]
+defend: [D3-UAP, D3-OTF, D3-RAPA, D3-UDTA]
 csf: [GV, ID, PR, DE, RS]
 confidence: mostly-confirmed
 layers:
@@ -142,7 +142,7 @@ The attacker needed three open doors in a row. All three were open.
 2. The firewall passes on a request to the inside.
 3. The local address gives out the credentials of the role.
 4. The role may list and read many buckets.
-5. About 30 GB leave the account, and no alarm is handled.
+5. About 30 GB leave the account, and nobody at the bank notices.
 6. An outsider sees data on a public page and sends a tip.
 7. The bank confirms the theft after two days.
 
@@ -180,7 +180,7 @@ The attacker needed three open doors in a row. All three were open.
 
 - **The door for reports from outside.** The bank had an address for security researchers, and somebody read it [s1].
 - **The speed after the tip.** It arrived on 17 July. On 19 July the theft was confirmed [s1]. The arrest followed on 29 July [s3].
-- **The separation of card numbers and logins.** None of them were affected [s1].
+- **Card numbers and logins were not affected** [s1]. Our sources do not say which control protected them.
 
 ## Detection and response timeline
 
@@ -205,7 +205,7 @@ Two days to steal it, four months of silence, two days to confirm it.
 
 </Timeline>
 
-**Dwell time.** 119 days from the first access to the confirmation. **Who found it:** a person outside the bank. **What went well:** a working address for reports, and a quick check. **What slowed it down:** alerts were not handled effectively [s5]. The bank did not see the theft itself.
+**Dwell time.** 119 days from the first access to the confirmation. **Who found it:** a person outside the bank. **What went well:** a working address for reports, and a quick check. **What slowed it down:** the bank did not see the theft itself. The regulator found that alerts were not handled effectively in general [s5]. It does not say if one of them belonged to this theft.
 
 ## Root cause analysis
 
@@ -257,7 +257,7 @@ The guard now carries letters only to known offices. The key room asks for a sec
 
 </Simple>
 
-<Diagram name="after" title="Each step alone stops the theft">
+<Diagram name="after" title="Several locks, so that one mistake is not enough">
 
 1. Requests come from the internet.
 2. The firewall forwards only to known targets.
@@ -272,13 +272,13 @@ The guard now carries letters only to known offices. The key room asks for a sec
 |---|---|---|---|---|---|---|
 | Cut the role down to what the server uses | Identity | Role too wide | D3-UAP | PR | Medium | First 30 days |
 | Require version 2 of the metadata service [s10] | Compute | Credentials for simple requests | D3-CH | PR | Small | Quick win |
-| Forward only to a list of known targets | Network | Wrong firewall setting | D3-ITF | PR | Small | Quick win |
+| Forward only to a list of known targets | Network | Wrong firewall setting | D3-OTF | PR | Small | Quick win |
 | Alarm for server credentials used from outside [s11] | Detection | Alerts not handled | D3-RAPA | DE | Small | Quick win |
 | Storage accepts only named roles and networks [s12] | Data | One key for all | D3-NTF | PR | Medium | First 30 days |
 | Log reads for the most important buckets [s13] | Detection | Theft without a trace | D3-RAPA | DE | Medium | First 30 days |
-| Risk assessment before each large move [s6] | Process | Unknown gaps | D3-SDA | GV | Large | 90 days |
+| Risk assessment before each large move [s6] | Process | Unknown gaps | none | GV | Large | 90 days |
 
-The order of the regulator asked for similar things in its own words. It wanted controls at the network edge, protection of sensitive data and processes against its unauthorised disclosure. It also wanted tests of the controls and more expertise in the audit [s6].
+The order of the regulator asked for similar things in its own words. It wanted controls at the network edge, protection of sensitive data and processes against its unauthorised disclosure. It also wanted tests of the controls, and a check of what the audit staff can do and which training they need [s6].
 
 <GoDeeper title="How does version 2 of the metadata service help?">
 
@@ -289,7 +289,7 @@ Version 2 needs two steps. First, the software asks for a session token with a s
 Two things are important in practice:
 
 - **Both versions can be active.** The protection works only when the old one is switched off. AWS calls this setting "required" [s10].
-- **Old software can break.** Check first which programs still use the old way. The setting can be turned back [s10].
+- **Old software can break.** The CloudWatch metric `MetadataNoToken` counts calls in the old way, per server. When it stays at zero, the server is ready. The setting can be turned back [s10].
 
 There is also a net below. A policy can refuse all credentials that were fetched with version 1 [s12]. Test it in one account first.
 
@@ -338,21 +338,22 @@ FROM cloudtrail c
 LEFT JOIN own_addresses o ON o.ip = c.source_ip
 WHERE c.user_arn LIKE '%:assumed-role/%/i-%'
   AND o.ip IS NULL
+  AND c.source_ip NOT LIKE '%.amazonaws.com'
 GROUP BY c.user_arn, c.source_ip
 ORDER BY first_seen
 ```
 
 </Evidence>
 
-**How to read it.** For a server role, the last part of the name is the id of the server. It starts with `i-`. The table `own_addresses` holds the public addresses of your own network.
+**How to read it.** For a server role, the last part of the name is the id of the server. It starts with `i-`. The table `own_addresses` holds the public addresses of your own network. Calls that an AWS service makes for you show a name such as `ec2.amazonaws.com` instead of an address. The query leaves them out.
 
-**False positives.** A company network that sends its cloud traffic through its own office line. AWS describes this case and how to handle it [s11].
+**False positives.** A company network that sends its cloud traffic through its own office line. AWS describes this case and how to handle it [s11]. Servers that reach AWS through a private connection, a VPC endpoint, show a private address. Add these addresses to the list too.
 
 **Safe test.** GuardDuty can create sample findings. Playbook [CS2](/playbooks/cs2-triage-threat-finding/) shows how to work with one.
 
 ### Detection 2: a server looks around in the storage
 
-**Idea.** A web firewall never asks: "Which buckets do we have?" An attacker always does.
+**Idea.** A web firewall has no reason to ask: "Which buckets do we have?" An intruder often does.
 
 **Data source.** CloudTrail management events, in particular `ListBuckets`.
 
@@ -390,6 +391,8 @@ aws ec2 describe-instances \
 ```
 
 </Evidence>
+
+**One region at a time.** The command looks at one region only. Run it for each region that you use. An empty list in one region says nothing about the others.
 
 **False positives.** None in the technical sense. Each line is a server that accepts version 1. Start with those that stand at the internet and have a role.
 

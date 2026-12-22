@@ -32,6 +32,6 @@ edges:
 drill:
   wrong_moves:
     - { at: owner, move: "Remove the wildcard right away, because it is bad practice", feedback: "You do not know yet who uses the role. Find the owner first." }
-    - { at: real-use, move: "Remove everything that is not in the 90 day report", feedback: "PassRole and yearly jobs are missing there. Ask the owner too." }
+    - { at: real-use, move: "Remove everything that the report does not show", feedback: "Reading files, PassRole and rare jobs can be missing there. Ask the owner too." }
     - { at: change, move: "Edit the policy in the console although it comes from Terraform", feedback: "The next pipeline run brings the old policy back. Change the code." }
     - { at: watch, move: "Close the ticket one hour after the change", feedback: "The nightly job has not run yet. Watch for two weeks." }

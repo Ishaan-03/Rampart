@@ -106,7 +106,7 @@ One drawer with many keys. Keys that opened too much. And passwords lying around
 | The chat connection could read support cases [s1] | Identity | Wide access is easy to set up | NIST CSF PR.AA-05: least privilege [s5] | <Confidence level="confirmed" /> |
 | Tokens worked from any address [s1] | Configuration | Nobody told Salesforce where Drift works from | NIST CSF PR.AA-03: services are authenticated [s5] | <Confidence level="inferred" /> |
 | Secrets inside support tickets [s1] | Data | Customers paste logs and keys to get help fast | NIST CSF PR.DS-01: data at rest is protected [s5] | <Confidence level="confirmed" /> |
-| Attackers were in the supplier's GitHub account for months [s2] | Detection | Not public | NIST CSF DE.CM-06: suppliers' services are monitored [s5] | <Confidence level="confirmed" /> |
+| Attackers were in the supplier's GitHub account for months [s2] | Detection | Not public | NIST CSF DE.CM-03: use of technology is monitored [s5] | <Confidence level="confirmed" /> |
 | Long-lived tokens in one place [s2] | Design | Comfortable for the product | NIST CSF PR.AA-01: credentials are managed [s5] | <Confidence level="inferred" /> |
 
 The second row is inferred. The attackers logged in from rented servers and through an anonymous network [s1, s3], and Google recommends to switch on address limits for such apps [s3].
@@ -154,9 +154,9 @@ First the dog walker's office. Then the drawer. Then your flat.
 
 ### Step 4: explore, copy, clean up (T1213.004, T1070)
 
-- **What happened:** the attackers counted records and studied how the support team works. On 17 August they copied the text of the cases in just over three minutes. Then they deleted the export job [s1].
+- **What happened:** on 13 August, a broad query already returned data from the support cases. Then the attackers counted records and studied how the support team works. On 17 August they copied the text of the cases in just over three minutes. Then they deleted the export job [s1].
 - **Defence that should have caught it:** an alarm for the first large export by an integration that never did one.
-- **Outcome:** <Outcome value="failed" />. Between the first login and the copy there were more than four days in which an alarm could have helped.
+- **Outcome:** <Outcome value="failed" />. The first login was less than a day before the first theft of case data. From there to the big export, four more days passed in which an alarm could have helped.
 - **Evidence that would exist:** deleting the job did not delete the logs [s3]. Cloudflare could rebuild the story from what was left [s1].
 
 ### Step 5: keys inside the tickets
@@ -201,7 +201,9 @@ Times are in UTC, where the source gives them.
 
 - **March to June 2025** Attackers use Salesloft's GitHub account and explore [s2].
 - **2025-08-08** Google's first sign of data theft at customers [s3].
+- **2025-08-09** A first test of a token at Cloudflare. It fails [s1].
 - **2025-08-12, 22:14** First login to Cloudflare's Salesforce [s1].
+- **2025-08-13, 19:33** A broad query returns the first data from support cases [s1].
 - **2025-08-14** Hours of exploring [s1].
 - **2025-08-17, 11:11** The copy starts. It ends in just over three minutes [s1].
 - **2025-08-20** Salesloft and Salesforce take back all Drift tokens [s3].
@@ -235,7 +237,7 @@ The lock of the flat was fine. The key hung in somebody else's drawer, and it op
 **Process factors**
 
 - Secrets in tickets were not removed. Cloudflare does not ask for them, but customers paste them anyway [s1].
-- Integrations got less attention than people. Cloudflare says that logs between two suppliers are hard to collect, but necessary [s1].
+- Rampart infers that integrations got less attention than people. Cloudflare says that logs between two suppliers are hard to collect, but necessary [s1].
 
 **Organisational factors**
 
@@ -318,7 +320,7 @@ ORDER BY login_time
 
 </Evidence>
 
-**False positives.** The supplier moves to new addresses. Ask for the list, and for a notice before changes.
+**False positives.** The supplier moves to new addresses. Ask for the list, and for a notice before changes. Salesloft had published the addresses of Drift, so this check was possible [s2].
 
 **Safe test.** Take one known address off the list in a test copy.
 
@@ -400,7 +402,7 @@ If you remember one line: every connected app is a user who never sleeps and nev
 
 <Simple>
 
-One small chat tool caused letters of apology at hundreds of companies.
+One small chat tool opened the customer databases of hundreds of companies.
 
 </Simple>
 

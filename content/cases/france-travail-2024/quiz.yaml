@@ -10,9 +10,9 @@ questions:
     question: "What did the regulator weigh when it set the fine?"
     section: "Root cause analysis"
     options:
-      - { text: "The organisation had no risk study", why: "It had one, and it was good." }
+      - { text: "The organisation had no risk study", why: "It had one, and most of the right measures were in it." }
       - { text: "Most of the right measures were listed before and not built", correct: true, why: "Knowing a risk and not acting makes the case heavier." }
-      - { text: "The advisers sold their passwords", why: "They were tricked. The sources say nothing about a sale." }
+      - { text: "The advisers sold their passwords", why: "The regulator speaks of a trick on people. The sources say nothing about a sale." }
   - id: help-desk
     question: "A caller has lost the access code. What is the safest step for the help desk?"
     section: "The fixed design"

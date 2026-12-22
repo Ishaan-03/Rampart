@@ -1,9 +1,9 @@
 questions:
   - id: why-logs-early
-    question: "Why do you check the logs on the first morning?"
+    question: "Why do you check the logs before the servers?"
     section: "Steps"
     options:
-      - { text: "Nobody can switch them on for the past", correct: true, why: "Each day without logs is a day that you can never investigate." }
+      - { text: "What was not recorded cannot be recorded later", correct: true, why: "Without a trail, AWS keeps 90 days of management actions. The rest is lost." }
       - { text: "They are the cheapest check", why: "Cost is not the reason." }
       - { text: "They fix open doors", why: "Logs only show what happened." }
   - id: root-keys

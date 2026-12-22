@@ -18,7 +18,7 @@ detours: [no-permission, missing-logs, bigger-than-the-task, no-owner]
 cases: [circleci-2023, cloudflare-thanksgiving-2023, lastpass-2022, salesloft-drift-2025]
 interview:
   question: "An AWS key of ours was pushed to a public repository an hour ago. Tell me how you would handle it."
-  answer: "I treat the key as stolen from the first minute. I write down where it was and since when, then I find the account and the user it belongs to and what that user may do. In CloudTrail I look for calls made with that key ID that nobody can explain. If I find one, I call the incident contact, block the user and look for things the intruder created. If I find none, I give the workload a better way in, a role or a new key, then set the old key to inactive and watch for errors. Only when nothing breaks do I delete it. Taking the key out of the code is the last step, because a copy may already exist. I finish with a short report and one change that prevents the next leak."
+  answer: "I treat the key as stolen from the first minute. I write down where it was and since when, then I find the account and the user it belongs to and what that user may do. In CloudTrail I look for calls made with that key ID that nobody can explain. If I find one, I call the incident contact, block the user, end the sessions of each role that the key opened, and look for things the intruder created. If I find none, I give the workload a better way in, a role or a new key, then set the old key to inactive and watch for errors. Only when nothing breaks do I delete it. Taking the key out of the code is the last step, because a copy may already exist. I finish with a short report and one change that prevents the next leak."
 explainBack:
   prompt: "A colleague says: I deleted the file with the key, so we are fine. Explain why that is not enough."
   reference: "Deleting the file changes your copy, not the key. The key still opens the account, and it is still in the Git history and maybe on somebody's machine. You have to switch the key off at AWS, check in CloudTrail if somebody used it, and give the program another way in."
@@ -26,14 +26,17 @@ explainBack:
 lastVerified: 2026-12-22
 sources:
   - { id: s1, title: "Update access keys", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/id-credentials-access-keys-update.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["order of replacing a key"] }
-  - { id: s2, title: "Disabling permissions for temporary security credentials", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp_control-access_disable-perms.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["temporary credentials stay valid", "deny-all policy"] }
+  - { id: s2, title: "Disabling permissions for temporary security credentials", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp_control-access_disable-perms.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["temporary credentials stay valid", "deny-all policy", "role sessions need a change at the role"] }
   - { id: s3, title: "Viewing recent management events with the AWS CLI", url: "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events-cli.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["how to search by key", "limits of the search"] }
-  - { id: s4, title: "SP 800-61 Rev. 3, Incident Response Recommendations and Considerations for Cybersecurity Risk Management", url: "https://csrc.nist.gov/pubs/sp/800/61/r3/final", publisher: NIST, tier: primary-doc, opened: 2026-12-22, supports: ["phases of the response"] }
+  - { id: s4, title: "SP 800-61 Rev. 3, Incident Response Recommendations and Considerations for Cybersecurity Risk Management", url: "https://csrc.nist.gov/pubs/sp/800/61/r3/final", publisher: NIST, tier: primary-doc, opened: 2026-12-22, supports: ["incident response as part of risk management"] }
   - { id: s5, title: "Remediating a leaked secret in your repository", url: "https://docs.github.com/en/code-security/tutorials/remediate-leaked-secrets/remediating-a-leaked-secret", publisher: GitHub, tier: primary-doc, opened: 2026-12-22, supports: ["treat as compromised", "speed of misuse", "revoke first"] }
   - { id: s6, title: "AWSCompromisedKeyQuarantineV3", url: "https://docs.aws.amazon.com/aws-managed-policy/latest/reference/AWSCompromisedKeyQuarantineV3.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["what AWS blocks by itself"] }
   - { id: s7, title: "Contain, AWS Security Incident Response User Guide", url: "https://docs.aws.amazon.com/security-ir/latest/userguide/contain.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["reversible containment", "decision criteria"] }
   - { id: s8, title: "Handle compromised Google Cloud credentials", url: "https://docs.cloud.google.com/docs/security/compromised-credentials", publisher: Google Cloud, tier: primary-doc, opened: 2026-12-22, supports: ["Google Cloud steps"] }
   - { id: s9, title: "CircleCI Jan 4, 2023 security incident report", url: "https://circleci.com/blog/jan-4-2023-incident-report/", publisher: CircleCI, tier: T1, published: 2023-01-12, supports: ["real example"] }
+  - { id: s10, title: "Revoke IAM role temporary security credentials", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_revoke-sessions.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["deny for sessions issued before a time", "who is affected"] }
+  - { id: s11, title: "Logging IAM and AWS STS API calls with AWS CloudTrail", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/cloudtrail-integration.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["AssumeRole events show the new key ID", "region of the global endpoint"] }
+  - { id: s12, title: "Azure CLI help text: az ad sp credential reset", url: "https://github.com/Azure/azure-cli/blob/dev/src/azure-cli/azure/cli/command_modules/role/_help.py", publisher: Microsoft, tier: primary-doc, opened: 2026-12-22, supports: ["the default clears all passwords and keys", "append"] }
 status: published
 ---
 
@@ -45,7 +48,7 @@ You lost a house key in the street, with your address on it. Painting over the a
 
 </Simple>
 
-An access key is a name and a password for programs. Whoever has it can act as that user in your cloud account. GitHub's advice is clear: treat any leaked secret as compromised straight away [s5]. Automated scanners can find a public secret within minutes, and misuse can follow within hours [s5].
+An access key is a name and a password for programs. Whoever has it can act as that user in your cloud account. GitHub's advice is clear: treat any leaked secret as compromised straight away [s5]. Attackers let programs read public code, so you may have only hours, or less [s5].
 
 **This playbook starts when** a secret scanner, a colleague, a customer or AWS itself tells you that a key is exposed.
 
@@ -102,7 +105,7 @@ First look, then lock, then clean. Looking is free. Every step that changes some
 
 </Simple>
 
-The steps follow the usual incident phases: analyse, contain, eradicate, recover and learn [s4].
+The headings are the classic phases of an incident: analyse, contain, eradicate, recover, learn. The order inside them is Rampart practice. NIST treats this work as a part of everyday risk management, and not only as an emergency [s4].
 
 ### Detect and analyse
 
@@ -116,21 +119,25 @@ The steps follow the usual incident phases: analyse, contain, eradicate, recover
 
 ```bash
 aws sts get-access-key-info --access-key-id AKIAIOSFODNN7EXAMPLE
+aws iam get-access-key-last-used --access-key-id AKIAIOSFODNN7EXAMPLE
 aws iam list-access-keys --user-name deploy-bot
 aws iam list-attached-user-policies --user-name deploy-bot
 aws iam list-user-policies --user-name deploy-bot
 aws iam list-groups-for-user --user-name deploy-bot
+# For each group in the last answer:
+aws iam list-attached-group-policies --group-name deployers
+aws iam list-group-policies --group-name deployers
 ```
 
 </Evidence>
 
-The first command tells you which account the key belongs to. The others show the user's keys and rights.
+The first command tells you which account the key belongs to. The second one names the user and the last use. The others show the user's keys and the names of the policies. A name is not enough: open each policy and read what it allows. The [right-size playbook](/playbooks/cs5-right-size-iam-role/) shows the commands.
 
 **Evidence to save:** a screenshot or link of the place where the key was found, the key ID, the user, the list of its policies.
 
 **Check:** you can say in one sentence what the key can do at worst.
 
-**Pitfall:** rights can also come from a group. That is why the last command is there.
+**Pitfall:** rights can also come from a group. That is why the last three commands are there.
 
 **Azure and Google Cloud:** in Azure, look up the app registration or the storage account the secret belongs to. In Google Cloud, a key file names its service account, and `gcloud iam service-accounts keys list --iam-account=NAME` shows its keys.
 
@@ -145,17 +152,21 @@ The first command tells you which account the key belongs to. The others show th
 <Evidence caption="AWS CLI, read-only">
 
 ```bash
-aws iam get-access-key-last-used --access-key-id AKIAIOSFODNN7EXAMPLE
 aws cloudtrail lookup-events --region eu-west-3 \
   --lookup-attributes AttributeKey=AccessKeyId,AttributeValue=AKIAIOSFODNN7EXAMPLE \
-  --start-time 2026-12-01T00:00:00Z --max-items 200
+  --start-time 2026-12-01T00:00:00Z > calls-eu-west-3.json
+grep -c '"EventId"' calls-eu-west-3.json
+# Did the key open a role? Each line is a second set of credentials:
+grep -o 'arn:aws:sts::[0-9]*:assumed-role/[^"\\]*' calls-eu-west-3.json | sort | uniq -c
 ```
 
 </Evidence>
 
+**Read all of it.** Without a limit, the command collects all pages. If you add `--max-items`, the answer is cut there. A `NextToken` at the end means that there is more [s3].
+
 **Read it like this:** list the source addresses, the user agents and the event names. Then show the list to the owner of the application. What the owner cannot explain is suspicious.
 
-**Warning signs:** a new address or country, many `AccessDenied` errors, calls such as `CreateUser`, `CreateAccessKey` or `RunInstances`, or activity in a region you never use.
+**Warning signs:** a new address or country, many `AccessDenied` errors, calls such as `CreateUser`, `CreateAccessKey` or `RunInstances`, or activity in a region you never use. Look at `AssumeRole` with care: it means that the key opened a role, and the calls of that role run under another key ID.
 
 **Pitfall:** this search covers the last 90 days, one region at a time, and management events only [s3]. Reading a file in S3 is a data event. You see it only if data event logging was on. If it was off, write "unknown", never "no access".
 
@@ -169,7 +180,7 @@ aws cloudtrail lookup-events --region eu-west-3 \
 
 **Do this when** you found a call that nobody can explain. Tell the incident contact first, then block.
 
-**Why:** switching off the key is not always enough. The intruder may have used it to get temporary credentials, and those stay valid until they expire [s2]. Permissions are checked at each request, so a deny on the user stops them too [s2]. AWS's own response service contains a user in the same way: it attaches a deny-all policy and keeps the user for the investigation [s7].
+**Why:** switching off the key is not always enough. The intruder may have used it to get temporary credentials, and those stay valid until they expire [s2]. A deny on the user stops the ones that were made for the user itself, because AWS checks the rights at each request [s2]. It does not stop a role that the key opened. That is step 4. AWS's own response service contains a user in the same way: it attaches a deny-all policy and keeps the user for the investigation [s7].
 
 <Evidence caption="AWS CLI, changes state">
 
@@ -203,9 +214,63 @@ aws iam update-access-key --user-name deploy-bot \
 
 </Step>
 
+<Step id="end-role-sessions" title="4. End the sessions of the roles" time="15 min" changesState>
+
+**Do this when** step 2 showed an `AssumeRole` call that nobody can explain. Block the user first. Otherwise the intruder just opens the role again.
+
+**Why:** a role has its own rights. For these sessions you change the role and not the user [s2].
+
+**First look, then cut.** The log of the `AssumeRole` call shows the key ID of the new credentials, which starts with `ASIA` [s11]. Search for this ID as in step 2. It tells you what the intruder did as the role. Requests to the global address of the AWS login service are logged in `us-east-1`, so look there too [s11].
+
+<Evidence caption="File revoke.json. Put in the current time in UTC">
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": {
+    "Effect": "Deny",
+    "Action": "*",
+    "Resource": "*",
+    "Condition": { "DateLessThan": { "aws:TokenIssueTime": "2026-12-22T10:15:00Z" } }
+  }
+}
+```
+
+</Evidence>
+
+<Evidence caption="AWS CLI, changes state">
+
+```bash
+aws iam put-role-policy --role-name deploy-role \
+  --policy-name AWSRevokeOlderSessions --policy-document file://revoke.json
+```
+
+</Evidence>
+
+The button "Revoke active sessions" in the IAM console does the same [s10].
+
+**Dry run:** there is none. This cuts off everybody who uses the role now, also your own programs. Ask the owner first. A program that opens the role again after this time works again [s10].
+
+**Check:** calls with the `ASIA` key ID now show `AccessDenied`.
+
+**Pitfall:** the intruder may have used this role to open a second one. Follow the chain until it ends.
+
+<Rollback>
+
+```bash
+aws iam delete-role-policy --role-name deploy-role \
+  --policy-name AWSRevokeOlderSessions
+```
+
+Do this only if you cut off the wrong role. Old sessions work again until they expire.
+
+</Rollback>
+
+</Step>
+
 ### Eradicate
 
-<Step id="hunt-leftovers" title="4. Look for things the intruder left behind" time="30 min">
+<Step id="hunt-leftovers" title="5. Look for things the intruder left behind" time="30 min">
 
 **Do:** search for new users, keys, roles, login profiles and servers that were created with this key or shortly after its first strange use.
 
@@ -214,16 +279,22 @@ aws iam update-access-key --user-name deploy-bot \
 <Evidence caption="AWS CLI, read-only">
 
 ```bash
-aws cloudtrail lookup-events --region us-east-1 --max-items 100 \
-  --lookup-attributes AttributeKey=EventName,AttributeValue=CreateAccessKey
-aws cloudtrail lookup-events --region us-east-1 --max-items 100 \
-  --lookup-attributes AttributeKey=EventName,AttributeValue=CreateUser
-aws iam generate-credential-report
+# People, keys, logins and roles:
+for name in CreateUser CreateAccessKey CreateLoginProfile CreateRole \
+  AttachUserPolicy AttachRolePolicy PutUserPolicy PutRolePolicy UpdateAssumeRolePolicy; do
+  aws cloudtrail lookup-events --region us-east-1 --start-time 2026-12-01T00:00:00Z \
+    --lookup-attributes AttributeKey=EventName,AttributeValue="$name" \
+    --query 'Events[].[EventTime,EventName,Username,AccessKeyId]' --output text
+done
+# Servers. Repeat this for each region, also for those that you never use:
+aws cloudtrail lookup-events --region eu-west-3 --start-time 2026-12-01T00:00:00Z \
+  --lookup-attributes AttributeKey=EventName,AttributeValue=RunInstances \
+  --query 'Events[].[EventTime,EventName,Username,AccessKeyId]' --output text
 ```
 
 </Evidence>
 
-IAM is a global service. Its events are recorded in `us-east-1`.
+IAM is a global service. Its events are recorded in `us-east-1`. An empty answer means "nothing of this kind in this region". It does not mean that nothing happened.
 
 **Check:** each new user, key and role since the leak has an owner who says "that was me".
 
@@ -233,7 +304,7 @@ IAM is a global service. Its events are recorded in `us-east-1`.
 
 ### Recover
 
-<Step id="replace-key" title="5. Give the program a better way in" time="1 to 4 hours" changesState>
+<Step id="replace-key" title="6. Give the program a better way in" time="1 to 4 hours" changesState>
 
 **Do:** move the program to a role with temporary credentials. If that cannot be done today, create a second key, put it in a secrets store and plan the move.
 
@@ -255,7 +326,7 @@ Point the program back to the old way in. That is possible only while the old ke
 
 </Step>
 
-<Step id="deactivate-key" title="6. Switch the old key off" time="10 min, then wait" changesState>
+<Step id="deactivate-key" title="7. Switch the old key off" time="10 min, then wait" changesState>
 
 **Do:** set the key to inactive. Do not delete it yet.
 
@@ -272,7 +343,9 @@ aws iam update-access-key --user-name deploy-bot \
 
 **Check:** watch the application's errors for one full business cycle. Think of nightly and monthly jobs.
 
-**Azure and Google Cloud:** `az ad sp credential reset --id APP_ID` creates a new password for a service principal. For a Google service account key, use `gcloud iam service-accounts keys disable KEY_ID --iam-account=NAME`. Google also publishes a full guide for compromised credentials [s8].
+**Azure:** a service principal gets a second password with `az ad sp credential reset --id APP_ID --append`. Without `--append`, the command clears all old passwords and keys at once [s12]. There is no way back from that. Remove the old password only when the program works with the new one.
+
+**Google Cloud:** `gcloud iam service-accounts keys disable KEY_ID --iam-account=NAME` switches off a key. Access tokens that were made with it before keep working until they expire, up to 12 hours in some projects. The guide shows how to block them [s8].
 
 <Rollback>
 
@@ -282,7 +355,7 @@ Run the same command with `--status Active`. Do it only if the key was never mis
 
 </Step>
 
-<Step id="delete-key" title="7. Delete the key" time="5 min" changesState>
+<Step id="delete-key" title="8. Delete the key" time="5 min" changesState>
 
 **Do:** when nothing broke, delete it.
 
@@ -299,13 +372,13 @@ aws iam delete-access-key --user-name deploy-bot \
 
 <Rollback>
 
-There is none. A deleted key does not come back. If something still needs access, create a new way in as in step 5.
+There is none. A deleted key does not come back. If something still needs access, create a new way in as in step 6.
 
 </Rollback>
 
 </Step>
 
-<Step id="clean-source" title="8. Clean the place where it leaked" time="30 min">
+<Step id="clean-source" title="9. Clean the place where it leaked" time="30 min">
 
 **Do:** take the key out of the code, the ticket or the chat. Then switch on secret scanning and push protection. The [secret scanning playbook](/playbooks/ds2-secret-scanning/) has the details.
 
@@ -319,7 +392,7 @@ There is none. A deleted key does not come back. If something still needs access
 
 ### Learn
 
-<Step id="write-report" title="9. Write the report and fix the cause" time="1 hour">
+<Step id="write-report" title="10. Write the report and fix the cause" time="1 hour">
 
 **Do:** fill in the template below. Then pick one change that makes the next leak less likely or less harmful, and give it an owner and a date.
 
@@ -338,7 +411,7 @@ Two questions change your path. Answer them with evidence, not with a feeling.
 </Simple>
 
 - **Is there any call you cannot explain?**
-  - *Yes:* this is an incident. Block the user first and hunt for leftovers.
+  - *Yes:* this is an incident. Block the user, end the sessions of the roles, then hunt for leftovers.
   - *No:* you have a little time. Replace the key in the order that avoids an outage.
 - **Did the intruder create or change anything?**
   - *Yes:* stop here and hand over to the incident team. Your notes are now evidence.
@@ -373,6 +446,7 @@ The door has a new lock, and you know who came through the old one.
 - [ ] The old key is deleted, not only removed from the code.
 - [ ] CloudTrail was searched for the whole time of the leak, in every region in use.
 - [ ] Each strange call has an explanation, or an incident number.
+- [ ] The sessions of each misused role are ended.
 - [ ] No user, key, role or server without an owner is left.
 - [ ] The program uses a role, or a new key from a secrets store.
 - [ ] Secret scanning watches the place where the key leaked.
@@ -428,7 +502,7 @@ Most mistakes come from hurry or from hope.
 - **Checking only your home region.** Intruders like regions that nobody looks at.
 - **Writing "no access" when the logs were off.** Write "unknown" and say why.
 - **Pasting the whole key into the ticket.** Now it has leaked twice.
-- **Forgetting temporary credentials.** They can outlive the key that made them [s2].
+- **Forgetting temporary credentials.** They can outlive the key that made them, and a role needs its own lock [s2].
 
 ## Real breaches where this would have helped
 
@@ -438,4 +512,4 @@ One supplier's bad day can mean a hundred keys to replace at once. Practise with
 
 </Simple>
 
-- [CircleCI (2023)](/cases/circleci-2023/): an intruder copied customer secrets from a build platform. Every customer had to replace every key stored there [s9]. Rampart practice: keep a list of your keys, and try this routine on one of them before you need it for all of them.
+- [CircleCI (2023)](/cases/circleci-2023/): an intruder copied customer secrets from a build platform. CircleCI told all customers to replace every secret stored there [s9]. Rampart practice: keep a list of your keys, and try this routine on one of them before you need it for all of them.

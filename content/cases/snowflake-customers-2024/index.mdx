@@ -19,7 +19,7 @@ layers:
   - { layer: identity, outcome: failed, why: "Some stolen passwords were years old and still worked.", sources: [s1] }
   - { layer: network, outcome: absent, why: "The affected customers did not limit logins to trusted places.", sources: [s1] }
   - { layer: supplier, outcome: not-monitored, why: "In several cases the malware was on contractor laptops that were also used for games and private downloads.", sources: [s1] }
-  - { layer: detection, outcome: failed, why: "Many customers learned of the theft from Mandiant or from the attackers' offers.", sources: [s1, s3] }
+  - { layer: detection, outcome: failed, why: "Mandiant had to warn organisations about it. Rampart infers that alarms at most customers did not stop the copying.", sources: [s1] }
 rewind:
   - situation: "You start as an IAM engineer. The data team says: our Snowflake accounts have long passwords, so we are safe. You have one hour. What do you check?"
     choices: ["If each password has at least 14 characters", "Which users can log in with a password only, and from where", "If the data is encrypted"]
@@ -79,7 +79,7 @@ This split has a name: **shared responsibility**. The provider protects the plat
 <Diagram name="before" title="One platform, many customers with their own doors" inferred>
 
 1. Employees and contractors work with the data of a customer.
-2. Some contractors use private laptops, also for games and downloads.
+2. Some contractors use their laptops also for games and private downloads.
 3. The login page of Snowflake can be reached from the whole internet.
 4. The customer's account asks for a user name and a password.
 5. Behind it lie the tables with customer data.
@@ -92,7 +92,7 @@ This split has a name: **shared responsibility**. The provider protects the plat
 | Snowflake platform | Runs the service | No sign of a break-in into the company environment [s1] | <Confidence level="confirmed" /> |
 | Customer account | Holds data and users | No second factor at the affected accounts [s1] | <Confidence level="confirmed" /> |
 | Network settings of the customer | Decide from where people may log in | Not used at the affected customers [s1] | <Confidence level="confirmed" /> |
-| Contractor laptops | Access to several customers | Partly private and not monitored [s1] | <Confidence level="confirmed" /> |
+| Contractor laptops | Access to several customers | In several cases also used for games and pirated software [s1] | <Confidence level="confirmed" /> |
 | Login and query history | Shows who did what | One year of history [s1] | <Confidence level="confirmed" /> |
 
 ## The weak spots
@@ -108,8 +108,8 @@ A simple key, no doorman, and keys that were never changed.
 | Password without second factor [s1] | Configuration | The customer had to switch it on | NIST CSF PR.AA-03: users are authenticated [s9] | <Confidence level="confirmed" /> |
 | Passwords stayed valid for years after they were stolen [s1] | Process | Nobody compared them with lists of stolen logins | NIST CSF PR.AA-01: credentials are managed [s9] | <Confidence level="confirmed" /> |
 | Login from every place in the world [s1] | Configuration | Allowed by default is comfortable | NIST CSF PR.IR-01: networks are protected from unauthorised access [s9] | <Confidence level="confirmed" /> |
-| Contractors with private laptops [s1] | Supplier | Contracts talk about results and not about devices | NIST CSF GV.SC-05: requirements for suppliers [s9] | <Confidence level="confirmed" /> |
-| Large exports without an alarm [s1] | Detection | Data teams export a lot, so it looks normal | NIST CSF DE.CM-03: use of technology is monitored [s9] | <Confidence level="inferred" /> |
+| Contractor laptops that were also used for private things [s1] | Supplier | Contracts talk about results and not about devices | NIST CSF GV.SC-05: requirements for suppliers [s9] | <Confidence level="confirmed" /> |
+| Large exports without an alarm | Detection | Data teams export a lot, so it looks normal | NIST CSF DE.CM-03: use of technology is monitored [s9] | <Confidence level="inferred" /> |
 
 The reasons in the third column are Rampart's reading. The sources describe what was missing and not why.
 
@@ -117,7 +117,7 @@ The reasons in the third column are Rampart's reading. The sources describe what
 
 <Simple>
 
-The copied key was old. The thief was new. Follow both.
+Somebody copied a key years ago. Much later, a thief tried it at the front door. The door asked for nothing else.
 
 </Simple>
 
@@ -142,7 +142,7 @@ The copied key was old. The thief was new. Follow both.
 
 ### Step 2: the normal door (T1078.004)
 
-- **What happened:** the attackers logged in with the real name and password. They used the web page and normal database programs [s1].
+- **What happened:** the attackers logged in with the real name and password. They used the web page, normal database programs and a tool of their own [s1].
 - **Defence that should have stopped it:** a second factor. Or a network policy, which is Snowflake's name for a list of allowed addresses.
 - **Outcome:** <Outcome value="absent" />. Both were missing at the affected accounts [s1].
 - **Evidence that would exist:** a login with password only, from a VPN address that the user never used, with a program that nobody in the company uses.
@@ -181,8 +181,8 @@ Steps 1 to 5 are Rampart practice. They follow the same order as the account tak
 ### What held
 
 - **The platform.** Mandiant found no evidence of a break-in into Snowflake's own environment [s1].
-- **The history.** One year of logins and queries let the customers see what was taken [s1].
-- **Teamwork.** Mandiant and Snowflake warned about 165 organisations [s1].
+- **The history.** By default, Snowflake keeps one year of logins and queries. So customers can search back that far [s1].
+- **Teamwork.** Mandiant and Snowflake warned about 165 organisations that were possibly exposed [s1].
 
 ## Detection and response timeline
 
@@ -232,7 +232,7 @@ The keys were copied years before. The doors opened within weeks. The news came 
 
 **Organisational factors**
 
-- Contractors reached the data of several companies from one private laptop [s1].
+- In several cases, the infected machine belonged to a contractor and was also used for games and pirated software. One such laptop can open the data of several companies [s1].
 - The second factor was a choice of each customer. Later Snowflake began to enforce it [s5].
 
 <GoDeeper title="The five whys">
@@ -240,7 +240,7 @@ The keys were copied years before. The doors opened within weeks. The news came 
 1. **Why was the data stolen?** The attackers could log in like a normal user [s1].
 2. **Why could they log in?** They had the password, and nothing else was asked [s1].
 3. **Why did they have the password?** Malware had copied it from a laptop [s1].
-4. **Why did it still work?** Nobody had noticed the theft, and nobody had changed it [s1].
+4. **Why did it still work?** It had not been changed, in some cases for years [s1]. Rampart infers that nobody had noticed the theft of the password.
 5. **Why was a password enough for so much data?** The safe setting was optional, and the owner of the tool was not the owner of the login rules. The second half is Rampart's reading.
 
 </GoDeeper>
@@ -276,7 +276,7 @@ Two keys for people. No password at all for programs. And a doorman who knows th
 | Network policy with known addresses [s1] | Network | Login from everywhere | D3-ITF | PR | Medium | First 30 days |
 | Compare logins with lists of stolen data [s1] | Identity | Old passwords | D3-CRO | DE | Small | Quick win |
 | Rules for devices of contractors [s1] | Supplier | Private laptops | D3-AI | GV | Large | 90 days |
-| Alarm for unusual exports [s1] | Detection | Copy without alarm | D3-UDTA | DE | Medium | First 30 days |
+| Alarm for unusual logins [s1] and exports | Detection | Copy without alarm | D3-UDTA | DE | Medium | First 30 days |
 
 Snowflake's own checklist asks for a second factor for each person with a password. It calls password-only logins of programs a security risk [s8].
 
@@ -365,7 +365,7 @@ SELECT user_name, role_name, end_time, left(query_text, 120) AS start_of_query
 FROM snowflake.account_usage.query_history
 WHERE execution_status = 'SUCCESS'
   AND end_time > dateadd('day', -7, current_timestamp())
-  AND (query_text ILIKE 'create temp%stage%' OR query_text ILIKE 'copy into @%')
+  AND (query_text ILIKE '%create%temp%stage%' OR query_text ILIKE '%copy into @%')
 ORDER BY user_name, end_time
 ```
 
@@ -411,7 +411,7 @@ The doors were cheap to close. Leaving them open was expensive for millions of p
 
 </Simple>
 
-- About 165 organisations were possibly affected [s1].
+- Mandiant and Snowflake warned about 165 organisations that were possibly exposed [s1]. US prosecutors later said that data of at least 165 customers was stolen [s5].
 - AT&T lost call and text records of about 109 million customers. The content of the calls was not included [s4].
 - US authorities put the losses of the companies at more than 9.5 million dollars, and count at least 100 million affected people [s6].
 - Snowflake raised its rules for passwords and enforces a second factor [s5].
@@ -427,5 +427,5 @@ We know the three missing settings. We do not know the full list of victims.
 
 - **All names.** Mandiant gives a number and no list [s1].
 - **The first victim.** US prosecutors speak of the time from February to October 2024 [s5]. AT&T's data was copied from 14 April [s4]. We use the second date, because it belongs to one known victim.
-- **A second way in?** One attacker claimed that data also came from the account of a Snowflake employee. Snowflake did not comment on this to the reporters [s3]. Mandiant found no evidence for a break-in at Snowflake [s1]. This stays disputed.
+- **A second way in?** One attacker claimed that data also came from the account of a Snowflake employee. Snowflake did not comment on this claim to the reporters. It did say that the thefts came from customer accounts that were poorly protected [s3]. Mandiant found no evidence for a break-in at Snowflake [s1]. This stays disputed.
 - **The sentence.** The hearing was planned for 27 October 2026 [s5]. We found no report about the result.

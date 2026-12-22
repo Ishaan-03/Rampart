@@ -1,6 +1,6 @@
 ---
 title: "France Travail (2024): two borrowed badges and 43 million records"
-summary: "Attackers took over accounts of advisers at a partner organisation. The accounts could see far more people than the advisers support. The safety measures were already written down, but not built."
+summary: "Attackers took over accounts of advisers at a partner organisation. The accounts could see far more people than the advisers support. Most of the safety measures were already written down, but not built."
 org: "France Travail"
 sector: public-sector
 region: france
@@ -37,8 +37,8 @@ rewind:
     feedback: "The mailbox may be in the hands of the attacker. Cutting one session costs little. France Travail did both steps: it cut the access and spoke to the advisers."
 explainBack:
   prompt: "Explain to a friend how two accounts could open the records of 43 million people."
-  reference: "The advisers of a partner had a login for the big system. The login had no second factor, so a trick was enough to get into it. After the login, the system did not ask whether an adviser really supports a person. So each account was a key to all records. Nobody had set an alarm for thousands of queries at night, and it went on for weeks. The measures against this stood in a study, but nobody had built them."
-  rubric: ["Says that partner accounts were taken over by a trick", "Says that the accounts could see too many people", "Mentions the missing second factor or the weak login", "Mentions late detection by logs", "Says that the measures were known before"]
+  reference: "The advisers of a partner had a login for the big system. The login had no second factor, so a trick was enough to get into it. After the login, the system did not ask whether an adviser really supports a person. So each account was a key to all records. Nobody had set an alarm for thousands of queries at night, and it went on for weeks. Most of the measures against this stood in a study, but they had not been built."
+  rubric: ["Says that partner accounts were taken over by a trick on people", "Says that the accounts could see too many people", "Mentions the missing second factor or the weak login", "Mentions late detection by logs", "Says that the measures were known before"]
 interview:
   - "How do you limit what an adviser can see without blocking the work?"
   - "A partner needs access to your main system. What do you ask before you say yes?"
@@ -64,12 +64,12 @@ status: published
 
 <Simple>
 
-Think of a big public library with an archive. A partner organisation has its own badges for the door. Somebody tricks two of its people out of their badges. The badge opens not only one shelf, but the whole archive. For four weeks, the thief copies cards in the evening and at the weekend.
+Think of a big public library with an archive. A partner organisation has its own badges for the door. Somebody uses a trick on people and gets the badges of two of its staff. The badge opens not only one shelf, but the whole archive. For four weeks, the thief copies cards in the evening and at the weekend.
 
 - France Travail is the public employment service of France.
 - Cap emploi is a partner. It supports people with disabilities on their way to work.
 - Accounts of Cap emploi advisers were taken over.
-- Records of up to 43 million people may have been copied.
+- The data of up to 43 million people was within reach. The regulator later found that the attackers accessed it for everybody in the register.
 
 </Simple>
 
@@ -102,7 +102,7 @@ One big system, two groups of staff. The second group belongs to another organis
 | Partner accounts | Access for Cap emploi advisers | Login that was not robust enough [s1] | <Confidence level="confirmed" /> |
 | Help desk | Resets lost access codes | A check of the caller is not described [s6] | <Confidence level="reported" /> |
 | Tool for advisers | Shows and changes records | Rights defined too widely [s1] | <Confidence level="confirmed" /> |
-| Records | Names, social security numbers, contact data of 20 years [s4] | Complete files were kept apart [s1] | <Confidence level="confirmed" /> |
+| Records | Names, social security numbers, contact data of 20 years [s4] | Our sources describe no special control | <Confidence level="inferred" /> |
 | Activity logs | Show who did what | Not enough to see strange behaviour [s1] | <Confidence level="confirmed" /> |
 
 The picture is partly guessed. The regulator describes the weak points and not the whole plan of the system.
@@ -137,7 +137,7 @@ Four doors stood in a row. Each one could have stopped the thief or made the loo
 
 <Diagram name="attack-path" title="From one trick to 43 million records">
 
-1. The attacker pretends to be a real adviser.
+1. The attacker uses a trick on people. The press says that a help desk was asked for a reset, so this detail is not confirmed.
 2. Adviser accounts are taken over.
 3. No second login factor stands in the way.
 4. Each account can see the people of all advisers.
@@ -149,8 +149,8 @@ Four doors stood in a row. Each one could have stopped the thief or made the loo
 
 ### Step 1: a trick on people (T1684.001)
 
-- **What happened:** the regulator speaks of social engineering. That means using the trust of people instead of a technical flaw [s1]. Press reports are more precise: somebody asked the help desk for a reset after a "lost" access code [s6]. The regulator's summary does not mention this detail.
-- **Defence that should have stopped it:** a call back on a known number before each reset. For partners, a second person who confirms.
+- **What happened:** the regulator speaks of social engineering. That means using the trust of people instead of a technical flaw [s1]. The newspaper Le Parisien, quoted by LeMagIT, is more precise: somebody asked the help desk for a reset after a "lost" access code [s6]. The regulator's summary does not mention this detail.
+- **Defence that should have stopped it:** if the press is right, a call back on a known number before each reset. For partners, a second person who confirms. A second factor alone does not help if a caller can have it reset.
 - **Outcome:** <Outcome value="failed" />
 - **Evidence that would exist:** the ticket at the help desk, and a new login shortly after it.
 
@@ -177,7 +177,7 @@ Four doors stood in a row. Each one could have stopped the thief or made the loo
 
 ### What held
 
-- **The separation of the complete files.** They can contain health data, and the attackers did not reach them [s1].
+- **The complete files were not reached.** They can contain health data [s1]. Our sources do not say what protected them.
 - **Passwords and bank details** of job seekers were not affected [s4].
 - **People who looked.** Teams noticed the strange hours. They cut the access at once and asked the real advisers [s5].
 
@@ -208,7 +208,7 @@ Four weeks in secret, one week to the public, and two and a half years to the la
 
 <Simple>
 
-A person was tricked. But a system that shows 43 million records to each adviser had a problem before that call.
+Somebody fell for a trick. But a system that shows 43 million records to each adviser had a problem before that call.
 
 </Simple>
 
@@ -242,7 +242,7 @@ A person was tricked. But a system that shows 43 million records to each adviser
 **What was not the cause**
 
 - **An unknown software flaw.** The regulator describes tricks on people and missing measures [s1].
-- **The advisers.** They told France Travail that the queries were not theirs [s5]. A person who gets tricked must not be able to open a whole country.
+- **The advisers.** They told France Travail that the queries were not theirs [s5]. One lost login must not be able to open a whole country.
 - **A lack of knowledge.** The risk was written down.
 
 ## The fixed design
@@ -349,11 +349,11 @@ usual AS (
   WHERE day < CURRENT_DATE
   GROUP BY account
 )
-SELECT p.account, p.records, u.normal
+SELECT p.account, p.records, coalesce(u.normal, 0) AS normal
 FROM per_day p
-JOIN usual u ON u.account = p.account
+LEFT JOIN usual u ON u.account = p.account
 WHERE p.day = CURRENT_DATE
-  AND p.records > greatest(200, 10 * u.normal)
+  AND p.records > greatest(200, 10 * coalesce(u.normal, 0))
 ORDER BY p.records DESC
 ```
 
@@ -361,7 +361,9 @@ ORDER BY p.records DESC
 
 **False positives.** A mass letter or a move of files at the end of the year. Such work should have its own technical account.
 
-**Safe test.** Open 201 invented records with a test account in the test system.
+A new account has no past, so its normal value is 0 and the limit is 200.
+
+**Safe test.** Open 201 invented records with a new test account in the test system.
 
 ### Detection 2: people from everywhere
 
@@ -416,7 +418,7 @@ ORDER BY r.reset_at DESC
 
 **False positives.** A new laptop and a late evening. A short call clears it up. **What to do:** cut the session, call the person on a known number, and look at the records that were opened.
 
-**Safe test.** Reset a test account and log in from a new browser in the evening.
+**Safe test.** Reset a test account and log in from a new browser after 20:00. The hours in the query are local time. If your logs use UTC, convert them first.
 
 ## If you had been on that team
 
@@ -428,7 +430,7 @@ The strongest moment was not in March 2024. It was a meeting two years earlier.
 
 **2022, in the project meeting.** The partner gets access. On the table lies a risk study with a list of measures. Everybody nods. You are the one who asks: who builds this, until when, and what happens if it is not ready? If the answer is silence, you write down the open risk and give it to a person who may decide. That is not an unfriendly act. It protects the team.
 
-**February 2024, Saturday, 22:40.** An adviser account opens record after record. You have a rule that stops an account after 200 records. The thief gets 200 names, and not millions. You call the adviser on Monday, with a calm voice. The person was tricked and needs help, not blame.
+**February 2024, Saturday, 22:40.** An adviser account opens record after record. You have a rule that stops an account after 200 records. The thief gets 200 names, and not millions. You call the adviser on Monday, with a calm voice. The person needs help, not blame.
 
 <GoDeeper title="An exercise: how much can one account see?">
 
@@ -467,7 +469,7 @@ For the people, the data stays out there. A name and a social security number ca
 
 </Simple>
 
-- **People.** Up to 43 million, registered now or during the last 20 years, or with a candidate account [s4].
+- **People.** Up to 43 million [s4]. The regulator found that the attackers accessed the data of everybody who was registered during the last 20 years, or who had a candidate account [s1].
 - **Data.** Name, date of birth, social security number, France Travail number, e-mail, postal address and phone number [s4].
 - **Risk.** France Travail and the regulator warned about phishing and stolen identities [s3, s4].
 - **Fine.** 5 million euros. For a public body, the limit for such a failure is 10 million [s1].
@@ -484,7 +486,7 @@ The official story is clear about the weak points, and short about the attack it
 
 - **How exactly did the trick work?** The reset by the help desk comes from press reports. The regulator's summary only says social engineering [s1, s6].
 - **How many accounts were used in the end?** France Travail confirmed two in March 2024 and was checking more [s5].
-- **How many records were really copied?** The number of 43 million is the possible maximum [s4].
+- **What did the attackers take away?** The regulator says that the data of all these people was accessed [s1]. The summary does not say how much of it was copied, or where it is now.
 - **Were stolen passwords from infected computers involved?** LeMagIT mentions traces of such data for staff of both organisations. It does not prove a link [s5].
-- **Who was it?** Our sources name nobody for this attack.
+- **Who was it?** The sources that we could open name nobody for this attack.
 - **What does the full decision say?** We read the official summaries. The full text on Légifrance was not reachable for our tools.
