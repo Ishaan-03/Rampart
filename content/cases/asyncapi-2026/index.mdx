@@ -11,7 +11,7 @@ role: [devsecops, cloud-security, iam]
 theme: [supply-chain, ci-cd, identity]
 concept: [supply.signing, identity.ci-federation, secrets.store, logging.audit-trail]
 attack: [T1677, T1552, T1078.004, T1195.002, T1204.005]
-defend: [D3-CTS, D3-UAP, D3-CR, D3-SWI, D3-OTF]
+defend: [D3-CTS, D3-UAP, D3-CR, D3-OTF]
 csf: [GV, PR, DE, RS]
 confidence: mostly-confirmed
 layers:
@@ -65,7 +65,7 @@ A chocolate factory puts a golden seal on each box. The seal proves that the box
 
 </Simple>
 
-This case matters because the project had done a modern thing. It had removed its stored npm keys and moved to trusted publishing. That step was right. It just protects against a different attack.
+This case matters because the project had done a modern thing. It had removed its stored npm keys and moved to trusted publishing. There, the registry trusts one named pipeline, so nobody has to store a key. That step was right. It just protects against a different attack.
 
 ## The estate before the breach
 
@@ -151,10 +151,10 @@ Follow the badge: from the visitors' door to the recipe, and from the recipe to 
 
 ### Step 3: the robot opens the release branch (T1078.004)
 
-- **What happened:** at 06:58 the attacker pushed bad code directly to the branch `next`, as asyncapi-bot [s1, s2].
+- **What happened:** from 05:40 the robot account pushed trial commits to new branches, and nothing was published [s4]. At 06:58 it pushed bad code to the release branch `next` [s1, s2].
 - **Defence that should have stopped it:** branch rules that also bind administrators, and a review of each change.
 - **Outcome:** <Outcome value="bypassed" />. The rules did not cover this account [s1].
-- **Evidence that would exist:** a push without a pull request, by an account that normally does small routine changes.
+- **Evidence that would exist:** a push without a pull request, by an account that normally does small routine changes. The trial commits were such a sign, more than an hour before the first bad package.
 
 ### Step 4: the real pipeline seals the bad package (T1195.002)
 
@@ -168,7 +168,8 @@ Follow the badge: from the visitors' door to the recipe, and from the recipe to 
 - **What happened:** the bad code ran when a program imported the package, not when it was installed [s1, s3]. So the common advice to block install scripts did not help [s3].
 - **Defence that should have stopped it:** lock files, a waiting time for new versions, and limits on outbound traffic.
 - **Outcome:** different for each user. The sources do not say how many were hit.
-- **Evidence that would exist:** a hidden Node.js process and a download from a file-sharing network [s3, s4].
+- **What stays behind:** a program that keeps running and can take orders from outside [s1, s3]. It is still there after you remove the package.
+- **Evidence that would exist:** a hidden Node.js process and a download from a file-sharing network [s3, s4]. The maintainers name a file `sync.js` in a folder called `NodeJS` in the user's data folder [s1].
 
 ### What held
 
@@ -194,6 +195,7 @@ All times are UTC on 14 July 2026, unless a date is given.
 - **05:08** The pull request with the attack is opened [s1].
 - **05:16** The robot's credentials are stolen, according to the maintainers [s1].
 - **05:28** Maintainers notice the flood [s1].
+- **05:40** The robot account pushes a first trial commit to a new branch. Nothing is published [s4].
 - **05:51** They see that the flood hides a supply chain attack [s1].
 - **06:09** They find the pull request [s1].
 - **06:58** Bad code is pushed to a release branch [s1].
@@ -275,11 +277,12 @@ Keep visitors away from the badges. Give each robot one small badge. And let a p
 | Fix | Layer | Weak spot it closes | D3FEND | CSF | Effort | When |
 |---|---|---|---|---|---|---|
 | No secrets in jobs that build outside code [s1, s7] | Data | Preview pipeline | D3-CTS | PR | Small | Quick win |
-| Deadline for fixes in critical pipelines [s1] | Process | 58 days of waiting | D3-SWI | GV | Small | Quick win |
+| Deadline for fixes in critical pipelines [s1] | Process | 58 days of waiting | none | GV | Small | Quick win |
 | Small apps per repository instead of one global token [s1] | Identity | Global robot account | D3-UAP | PR | Medium | First 30 days |
 | Branch rules for administrators too [s1] | Identity | Exception in the rules | D3-UAP | PR | Small | Quick win |
 | Approval by a person before a release goes out [s6, s8] | Process | No release gate | D3-UAP | PR | Small | First 30 days |
 | Stop the token first when a leak is possible | Response | Two and a half hours of delay | D3-CR | RS | Small | Quick win |
+| Let build machines talk only to known addresses | Network, at the user | Second part of the code is downloaded [s3, s4] | D3-OTF | PR | Large | Strategic |
 
 The first, second, third and fourth rows are changes that the maintainers announced [s1]. npm now offers a mode where the pipeline can only stage a package, and a maintainer must approve it with 2FA [s6].
 
@@ -333,9 +336,32 @@ npm view @your-scope/your-package time --json
 
 **False positives.** Automatic pre-releases. Decide if you really need them.
 
-**Safe test.** Publish a test version in a test scope and see if your check reports it.
+Compare each version and time with your own release list. A version that is only in the registry is the alert.
 
-### Detection 3: do we have one of the bad versions?
+**Safe test.** Take one real version out of a copy of your list, and compare again. The check must report it.
+
+### Detection 3: a pipeline like the one that was abused
+
+**Idea.** Look for the weak spot itself, before someone else does.
+
+**Data source.** Your workflow files.
+
+<Evidence caption="Shell, read-only. Lists the risky trigger, and what these workflows download and read">
+
+```bash
+grep -rl "pull_request_target" .github/workflows |
+  xargs -r grep -nE "pull_request_target|ref:|secrets\."
+```
+
+</Evidence>
+
+A file that shows all three needs a person today. Does it download the code of the pull request, and does it run that code? [Harden GitHub Actions](/playbooks/ds3-harden-github-actions/) shows how to split the job.
+
+**False positives.** Workflows that only set a label or write a comment, and never download outside code.
+
+**Safe test.** Run it in a test repository with an example workflow that has the trigger and no secrets.
+
+### Detection 4: do we have one of the bad versions?
 
 **Idea.** For users of the packages, the first question is always the same: is it in one of our lock files, now or during the window?
 
@@ -344,13 +370,16 @@ npm view @your-scope/your-package time --json
 <Evidence caption="Shell, read-only. Versions from the maintainers' report">
 
 ```bash
-npm ls @asyncapi/specs @asyncapi/generator --all --package-lock-only
+npm ls @asyncapi/specs @asyncapi/generator @asyncapi/generator-helpers \
+  @asyncapi/generator-components --all --package-lock-only
 git log --since=2026-07-14 --until=2026-07-15 --oneline -- package-lock.json
 ```
 
 </Evidence>
 
 The bad versions were `@asyncapi/generator` 3.3.1, `@asyncapi/generator-helpers` 1.1.1, `@asyncapi/generator-components` 0.7.1, and `@asyncapi/specs` 6.11.2 and 6.11.2-alpha.1 [s1].
+
+The first command reads only npm lock files. With Yarn or pnpm, search `yarn.lock` or `pnpm-lock.yaml` for `@asyncapi/`.
 
 **False positives.** None for an exact version. But a machine without a lock file can have had it too.
 
@@ -367,7 +396,7 @@ The most useful person that morning would have been the one who says: stop the t
 - **DevSecOps.** Own the pipelines that touch outside code. [Harden GitHub Actions](/playbooks/ds3-harden-github-actions/) starts with exactly this risk.
 - **IAM.** Own the robots. Each one gets a purpose, one repository and an owner.
 - **On call.** Write one rule on the wall: possible leak means the token dies now. The investigation can wait ten minutes.
-- **Users of the package.** Follow [the compromised dependency playbook](/playbooks/ds4-compromised-dependency/). Remember that this code ran at import.
+- **Users of the package.** Follow [the compromised dependency playbook](/playbooks/ds4-compromised-dependency/). This code ran at import and stays on the machine. So look for the file from step 5, rebuild the machine, and replace every secret that it could read. Microsoft advises to replace all of them [s3].
 - **Consulting.** Ask clients: who can publish your software, and does a person have to say yes?
 
 ## Lessons as principles
@@ -405,7 +434,7 @@ The team was open about a lot. Some gaps remain, and the experts do not agree on
 
 </Simple>
 
-- **How exactly the token was read.** The maintainers say that it was taken in the preview pipeline [s1]. Microsoft notes that the public logs do not prove how the credential was obtained [s3].
+- **How exactly the token was read.** The maintainers say that it was taken in the preview pipeline [s1]. Microsoft notes that the public logs do not prove how the credential was obtained [s3]. Datadog found the code that a hidden pull request ran, and explains the theft with it [s4].
 - **How many systems ran the bad code.** No source gives a number.
 - **Who did it.** Wiz makes no definite attribution [s2]. The code uses the name "Miasma", but the maintainers see little connection to the older family with that name [s1].
 - **Whether secrets were stolen from users.** Datadog describes the code as a credential stealer [s4]. Microsoft found that the credential module was switched off in this build [s3]. If it ran on your machine, assume the worse case.

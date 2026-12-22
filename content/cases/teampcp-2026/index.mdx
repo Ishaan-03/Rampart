@@ -56,7 +56,7 @@ status: published
 
 <Simple>
 
-A locksmith is robbed. They change their locks, one each day. The thief still has the key to the last old door, walks in, and takes the new keys from the table. Three weeks later the thief comes back as the locksmith, and customers open their doors to them.
+A locksmith is robbed. They change their locks, one each day. The thief still has the key to the last old door, and could walk in and copy the new keys. Three weeks later the thief comes back as the locksmith, and customers open their doors to them.
 
 - Trivy is a free scanner that looks for weaknesses in software. Many pipelines run it.
 - In late February 2026 somebody stole access to the project. The team replaced the keys, but not all at the same time.
@@ -129,7 +129,7 @@ Follow one old key. It opens a door, finds the new keys, and ends up in thousand
 3. On 19 March, kept access is used to publish a bad version and to move old labels.
 4. Users' pipelines run the bad scanner. It copies secrets and then does a normal scan.
 5. On 22 March, bad images appear on Docker Hub, with another stolen credential.
-6. The same group hits KICS, LiteLLM and, later, Bitwarden's command line tool.
+6. Later, the same group hits KICS, LiteLLM and Bitwarden's command line tool. The sources do not fully explain how it got in there.
 7. Locked releases, pinned commits and builds from source stay clean.
 
 </Diagram>
@@ -161,6 +161,7 @@ Follow one old key. It opens a door, finds the new keys, and ends up in thousand
 - **Defence that should have stopped it:** a scanner job without secrets, and a list of allowed addresses for build machines.
 - **Outcome:** <Outcome value="absent" /> for most users, as far as the reports show.
 - **Evidence that would exist:** outbound traffic to an address that no build had used before. In some cases, a new public repository named `tpcp-docs` in the victim's own account [s1]. That was the plan B for the stolen data (T1567.001).
+- **On a developer's computer:** outside a pipeline, the bad program also tried to install a small service that keeps running [s2, s3]. Removing Trivy does not remove that service.
 
 ### Step 5: still inside
 
@@ -171,15 +172,16 @@ Follow one old key. It opens a door, finds the new keys, and ends up in thousand
 
 ### Step 6: the wave
 
+- **npm, from 20 March.** A worm spread through packages with stolen publishing tokens [s2, s4].
 - **KICS, 23 March.** Another security scanner. All 35 labels of its Action were moved between 12:58 and 16:50 UTC [s5].
 - **LiteLLM, 24 March.** Two bad versions of this Python library were online for about three hours [s5].
 - **Bitwarden's command line tool, April.** Microsoft reports a bad version with the same goal [s3].
-- **GitHub, May.** GitHub confirmed that about 3,800 of its internal repositories were taken after an employee installed a poisoned editor extension. TeamPCP had claimed the theft [s6].
+- **GitHub, May.** An employee installed a poisoned editor extension. TeamPCP then claimed about 3,800 internal repositories. GitHub says that this number fits what it has seen so far [s6].
 
 ### What held
 
 - **Locked releases.** Trivy 0.69.3 and trivy-action 0.35.0 were published after the team had switched on immutable releases. Both stayed clean [s1].
-- **Pinned commits.** Users who had pinned a safe commit SHA were not affected [s1].
+- **Pinned commits, with one exception.** Users who had pinned a safe commit SHA were not affected. But trivy-action from before 9 April 2025 called setup-trivy by its label. Such an old pin still brought in the bad helper [s1].
 - **Building from source.** The official Homebrew version builds Trivy itself and was not affected [s1].
 
 ## Detection and response timeline
@@ -273,8 +275,8 @@ Change all locks in one evening. Glue the labels to the jars. And never let the 
 |---|---|---|---|---|---|---|
 | Stop all access first, then replace every key together [s1] | Response | Slow rotation | D3-CR | RS | Medium | Quick win |
 | Keep a list of secrets with owners | Process | Forgotten credentials | D3-CRO | GV | Medium | First 30 days |
-| Switch on immutable releases [s7] | Supplier | Movable labels | D3-SWI | PR | Small | Quick win |
-| Pin third-party Actions to a commit SHA [s1, s3] | Process | Movable labels, on the user's side | D3-SWI | PR | Small | Quick win |
+| Switch on immutable releases [s7] | Supplier | Movable labels | none | PR | Small | Quick win |
+| Pin third-party Actions to a commit SHA [s1, s3] | Process | Movable labels, on the user's side | D3-TL | PR | Small | Quick win |
 | Run scanners in a job without secrets [s3] | Data | Scanner next to secrets | D3-UAP | PR | Small | Quick win |
 | One robot per project [s9] | Identity | Robot with many rights | D3-UAP | PR | Medium | First 30 days |
 | Allow only known addresses for build machines | Network | Silent data theft | D3-OTF | PR, DE | Large | Strategic |
@@ -289,11 +291,40 @@ An immutable release on GitHub locks the label to one commit. The label cannot b
 
 <Simple>
 
-Three questions: did a label move, is there a repository that nobody made, and is an old key still knocking?
+Four questions: did we run it, did a label move, is there a repository that nobody made, and is an old key still in use?
 
 </Simple>
 
-### Detection 1: a version label that points somewhere new
+### Detection 1: did we run a bad version?
+
+**Idea.** First find each place that uses Trivy. Then compare the version and the time with the list from Aqua.
+
+| Part | Bad | Online, in UTC | Safe |
+|---|---|---|---|
+| Trivy program and image | 0.69.4 | 19 March, 18:22 to about 21:42 | 0.69.3 and older |
+| Trivy image on Docker Hub | 0.69.5 and 0.69.6 | 22 March, 15:43 to 23 March, about 01:40 | 0.69.3 and older |
+| trivy-action | All labels except 0.35.0 | 19 March, 17:43 to 20 March, about 05:40 | 0.35.0 |
+| setup-trivy | All labels | 19 March, 17:43 to about 21:44 | A pinned safe commit |
+
+All values come from the advisory [s1]. The label `latest` was bad in the same hours.
+
+**Data source.** Your workflow files, and the run logs of 19 to 23 March 2026.
+
+<Evidence caption="Shell and GitHub CLI, read-only. First the places, then the runs in the time window">
+
+```bash
+grep -rnE "aquasecurity/(trivy-action|setup-trivy)|trivy:" .github/workflows
+gh run list --created 2026-03-19..2026-03-23 --limit 200 \
+  --json createdAt,workflowName,url --jq '.[] | [.createdAt, .workflowName, .url] | @tsv'
+```
+
+</Evidence>
+
+**False positives.** Workflows that did not run in these hours. Keep them on the list and mark them.
+
+**Safe test.** Search for an Action that you know you use. On a developer's computer, ask `trivy --version`, and look for the file `~/.config/systemd/user/sysmon.py` that Wiz describes [s2].
+
+### Detection 2: a version label that points somewhere new
 
 **Idea.** A published label should never change. Save the list once, compare it each day, and each difference is worth a look.
 
@@ -312,11 +343,11 @@ diff tags-yesterday.txt tags-today.txt
 
 **Safe test.** Move a label in a test repository of your own and run the comparison.
 
-### Detection 2: a repository that nobody created
+### Detection 3: a repository that nobody created
 
 **Idea.** If sending the data failed, the bad code could create a public repository in the victim's account. Aqua's advisory names it `tpcp-docs` [s1].
 
-**Data source.** The list of repositories in your organisation.
+**Data source.** The list of repositories in your organisation, and in the accounts of people whose tokens were in a pipeline.
 
 <Evidence caption="GitHub CLI, read-only. The name comes from Aqua's advisory">
 
@@ -324,19 +355,20 @@ diff tags-yesterday.txt tags-today.txt
 gh api "orgs/YOUR-ORG/repos?sort=created&per_page=20" \
   --jq '.[] | "\(.created_at) \(.visibility) \(.name)"'
 gh api repos/YOUR-ORG/tpcp-docs --jq '.created_at'
+gh api repos/PERSON/tpcp-docs --jq '.created_at'
 ```
 
 </Evidence>
 
-A "not found" for the second command is good news. It is no proof that nothing was stolen, because this was only the plan B.
+A "not found" for the last two commands is good news. It is no proof that nothing was stolen, because this was only the plan B.
 
 **False positives.** For the first command, normal new projects. Ask the owner.
 
 **Safe test.** Create a small public test repository and see if your daily check reports it.
 
-### Detection 3: an old key that still works
+### Detection 4: an old key that still works
 
-**Idea.** After a rotation, check two things. No old key is active, and nobody tries to use one.
+**Idea.** After a rotation, check two things. No old key is active, and no old key was used after the moment when you stopped the access.
 
 **Data source.** Your cloud account. The example uses AWS.
 
@@ -352,9 +384,11 @@ aws iam get-access-key-last-used --access-key-id AKIAIOSFODNN7EXAMPLE
 
 Every active key must be younger than the moment when you stopped the access.
 
-**False positives.** A forgotten internal job that still tries the old key. This is a useful find, because now you know who depends on it.
+The second command shows when a key was last used, and for which service.
 
-**Safe test.** Switch off a test key, use it once and look for the refused call in the logs.
+**False positives.** A forgotten internal job that used the old key until the end. This is a useful find, because now you know who depends on it.
+
+**Safe test.** Create a key for a test user, use it once, and run both commands. The key and the time must appear, after a short delay.
 
 ## If you had been on that team
 
@@ -366,7 +400,7 @@ After a break-in, one person should ask the same boring question every hour: whi
 
 - **Incident lead.** Write the list of keys first. Then stop access, replace all, and only then open again. [The leaked key playbook](/playbooks/cs3-leaked-access-key/) shows the order for one key. Here you do it for all.
 - **DevSecOps at a user.** Put scanners in their own job. [Harden GitHub Actions](/playbooks/ds3-harden-github-actions/) shows how.
-- **On call at a user.** Find out if the bad version ran, with [the compromised dependency playbook](/playbooks/ds4-compromised-dependency/).
+- **On call at a user.** Find out if the bad version ran, with Detection 1 and [the compromised dependency playbook](/playbooks/ds4-compromised-dependency/). A computer that ran it gets cleaned, and each secret in its reach is replaced [s1].
 - **IAM.** Each robot gets one project. If a robot falls, one project falls.
 - **Consulting.** Ask clients for their list of secrets. If it takes a week to write, they could not have done a fast rotation.
 

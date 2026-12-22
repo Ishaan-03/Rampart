@@ -1,7 +1,7 @@
 flowchart TB
   M["1. Maintainers"] --> R["Trivy repositories<br/>on GitHub"]
   subgraph G["Trust boundary: Aqua Security"]
-    B["2. Robot account<br/>write access to many"]:::inferred --> R
+    B["2. Robot account<br/>write access to many"] --> R
     R --> P["3. Release pipeline<br/>starts on a new label"]
   end
   P --> D["4. GitHub releases,<br/>registries, packages"]

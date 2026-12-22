@@ -59,9 +59,9 @@ status: published
 A thousand kitchens order "the usual sauce" from one shop. Someone breaks into the shop and sticks the label "the usual" on another jar. Every kitchen gets the new jar. The only safe kitchens are those that wrote down the exact batch number.
 
 - An Action is a ready-made step for a build pipeline. More than 23,000 repositories used this one.
-- On 14 March 2025, somebody moved its version labels to a bad commit.
+- On 14 March 2025, somebody moved its version labels, also called tags, to a bad commit. A commit is one saved state of the code.
 - Pipelines ran it and printed their own secrets into the build log. In public repositories, anyone can read that log.
-- Projects that had fixed the full commit SHA kept getting the good code.
+- Projects that had fixed the full commit SHA kept getting the good code. The SHA is the 40-character fingerprint of one exact commit.
 
 </Simple>
 
@@ -79,7 +79,7 @@ Everything here is public open source, so the picture is well known. It was put 
 
 <Diagram name="before" title="The chain of trust before the attack">
 
-1. A repository of the SpotBugs project has a pipeline that holds a maintainer's personal token.
+1. A repository of the SpotBugs project has a pipeline that holds a maintainer's personal token. A token is a key made of text, which lets a program act for a person.
 2. The main SpotBugs repository stores a token of a person who also maintains reviewdog.
 3. The reviewdog project publishes an Action called action-setup.
 4. A second tj-actions Action uses it, and the pipeline of changed-files uses that one.
@@ -111,6 +111,7 @@ Each shop trusted the label on the jar. And each shop left the key to the next s
 | A pipeline ran a stranger's code while secrets were present [s2] | Configuration | The project wanted to test pull requests from outside | OWASP CICD-SEC-4: poisoned pipeline execution [s8] | <Confidence level="confirmed" /> |
 | Personal tokens with rights in several projects were stored as pipeline secrets [s2] | Identity | It solved a technical problem quickly [s2] | NIST CSF PR.AA-05: least privilege [s10] | <Confidence level="confirmed" /> |
 | Nobody saw that one Action pulls in others [s2] | Process | The chain is not visible in the workflow file | NIST CSF ID.AM-02: software inventory [s10] | <Confidence level="inferred" /> |
+| Pull requests of the update bot were merged without a person [s2] | Process | It saves time with routine updates | NIST CSF PR.PS-06: secure development practices [s10] | <Confidence level="reported" /> |
 | Moved labels are not in the audit log on the free plan [s2] | Design | A product limit | NIST CSF PR.PS-04: log records are generated [s10] | <Confidence level="reported" /> |
 
 The reasons without a source are Rampart's reading.
@@ -137,7 +138,7 @@ Follow one key from shop to shop. Each stolen key opened the door to the next on
 
 ### Step 1: a pipeline runs a stranger's code (T1677)
 
-- **What happened:** on 6 December 2024 a pull request from outside changed a build script in a SpotBugs repository. The pipeline ran it with access to a maintainer's personal token, which was stolen [s2].
+- **What happened:** a pull request is a proposed change that others can review. On 6 December 2024, one from outside changed a build script in a SpotBugs repository. The pipeline ran it with access to a maintainer's personal token, which was stolen [s2].
 - **Defence that should have stopped it:** never run code from a stranger where secrets are present.
 - **Outcome:** <Outcome value="absent" />. The workflow used the trigger `pull_request_target`, which gives the job access to secrets [s2, s9].
 - **Evidence that would exist:** a pipeline run started by an unknown account, for a pull request that touches build files.
@@ -158,7 +159,7 @@ Follow one key from shop to shop. Each stolen key opened the door to the next on
 
 ### Step 4: the popular Action falls (T1552)
 
-- **What happened:** the pipeline of `changed-files` used a second Action, which used `action-setup@v1`. In that window it ran the bad code and lost a token with write access [s2].
+- **What happened:** the pipeline of `changed-files` used a second Action, which used `action-setup@v1`. In that window it ran the bad code and lost a token with write access [s2]. Unit 42 says that it confirmed this link [s2]. CISA is more careful and calls it a possible cause [s1].
 - **Defence that should have stopped it:** pinning, also for the Actions behind the Action.
 - **Outcome:** <Outcome value="absent" />.
 - **Evidence that would exist:** in the run log, the commit SHA that was downloaded for each Action.
@@ -173,7 +174,7 @@ Follow one key from shop to shop. Each stolen key opened the door to the next on
 ### What held
 
 - **Watching the build machine's network.** StepSecurity noticed the attack because a build machine called an address that it had never called before [s3].
-- **Pinning.** A boring line in a file made the whole attack pass by [s4].
+- **Pinning.** Users with a fixed, clean commit of `changed-files` did not get the bad code [s4]. A pin does not cover the Actions behind an Action, and that is how step 4 worked.
 - **Short-lived tokens.** The automatic GitHub token of a job expires when the job ends, or within 24 hours [s4]. A leaked one is of little use later.
 
 ## Detection and response timeline
@@ -197,7 +198,7 @@ All times are UTC.
 - **2025-03-14, 16:37** The Coinbase maintainer removes the workflow after a warning [s2].
 - **2025-03-14, 16:57** All labels of `changed-files` are moved to bad code, according to Unit 42 [s2].
 - **2025-03-14, 17:00** StepSecurity confirms the compromise [s3].
-- **2025-03-15, 14:00** GitHub removes the Action [s3].
+- **2025-03-15** GitHub removes the Action, at about 10:30 according to Wiz [s4] and at 14:00 according to StepSecurity [s3].
 - **2025-03-15, 22:00** GitHub restores it with clean versions [s3].
 - **2025-03-18** CISA publishes an alert. On 26 March it says that both flaws are in its catalogue of exploited vulnerabilities [s1].
 
@@ -228,6 +229,7 @@ The jar was swapped in one shop. It could reach a thousand kitchens because ever
 
 - Personal tokens with wide rights were stored in pipelines and did not expire quickly [s2].
 - Actions were added without a review of what they pull in. This is Rampart's reading.
+- The repository merged certain pull requests of its update bot automatically. The bad commit was added to such a pull request, so nobody had to approve it [s2].
 
 **Organisational factors**
 
@@ -276,6 +278,7 @@ Order by batch number, not by label. Give each kitchen only the ingredients it n
 | Read-only token by default, more only per job [s5] | Identity | Wide rights | D3-UAP | PR | Small | Quick win |
 | Replace personal tokens with short-lived ones | Identity | Personal tokens | D3-CRO | PR | Medium | First 30 days |
 | Allow only listed Actions [s4] | Process | Actions without review | D3-TL | GV | Medium | First 30 days |
+| A person approves each update of a dependency | Process | Automatic merge | none | PR | Small | Quick win |
 | Watch outbound traffic of build machines [s3] | Detection | Late discovery | D3-OTF | DE | Medium | Structural |
 
 Two things have changed since the attack. GitHub now offers lockfiles for workflows and calls them stronger than pinning [s5, s6]. And a default policy blocks the risky trigger `pull_request_target` in public repositories [s9].
@@ -320,10 +323,12 @@ org:YOUR-ORG path:.github/workflows "reviewdog/action-setup"
 <Evidence caption="Shell, read-only. Lists Actions that are not pinned to 40 hex characters">
 
 ```bash
-grep -rnE "uses: +[^ .]+@" .github/workflows | grep -vE "@[0-9a-f]{40}"
+grep -rnE "uses: +['\"]?[^.'\" ][^ ]*@" .github/workflows | grep -vE "@[0-9a-f]{40}"
 ```
 
 </Evidence>
+
+The search leaves out Actions from your own repository, which start with `./`. If you keep Actions of your own in other folders, search those too.
 
 **False positives.** Repositories that use a workflow lockfile. There a label in the file is fine, because the lockfile holds the commit [s6].
 
@@ -390,6 +395,7 @@ Many secrets were printed in public. As far as we know, far fewer were used.
 - Wiz found dozens of public repositories with leaked secrets, among them AWS keys, GitHub tokens, npm tokens and private RSA keys [s4].
 - The incident got two CVE numbers: CVE-2025-30066 for `changed-files` and CVE-2025-30154 for `action-setup` [s1].
 - StepSecurity saw no evidence that the secrets were sent to another server. They were only printed in the log [s3].
+- In a private repository, fewer people could read the log. Wiz still advises to consider new secrets, and to download the logs before you delete anything [s4].
 - The fixed version of the Action is 46.0.1 [s1].
 
 ## What we don't know
