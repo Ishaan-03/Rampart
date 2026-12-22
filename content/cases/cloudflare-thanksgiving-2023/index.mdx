@@ -1,0 +1,438 @@
+---
+title: "Cloudflare (2023): credential rotation after a supplier breach, and what was missed"
+summary: "A supplier leaked a large set of Cloudflare credentials. Nearly all were replaced. One token and three service accounts were thought to be unused, and stayed. Six weeks later somebody used them."
+org: Cloudflare
+sector: tech
+region: global
+incident: { firstAccess: 2023-11-14, detected: 2023-11-23, disclosed: 2024-02-01 }
+discoveredBy: internal
+platforms: [Atlassian Jira, Atlassian Confluence, Bitbucket, Okta, AWS]
+role: [iam, cloud-security, devsecops]
+theme: [identity, supply-chain, saas-oauth]
+concept: [identity.human-sso, identity.session-revocation, secrets.store, logging.audit-trail, network.private-access]
+attack: [T1078, T1213.001, T1136, T1098, T1213.003]
+defend: [D3-CRO, D3-CR, D3-CCSA, D3-UAP, D3-DAM, D3-RAPA, D3-NI]
+csf: [GV, ID, PR, DE, RS]
+confidence: confirmed
+layers:
+  - { layer: supplier, outcome: failed, why: "Files with credentials were taken from the support system of Okta, the login supplier.", sources: [s1, s3] }
+  - { layer: process, outcome: failed, why: "Four credentials out of thousands were not replaced, because people believed they were unused.", sources: [s1] }
+  - { layer: identity, outcome: held, why: "Hard security keys and access rules stopped the attempts on other systems.", sources: [s1] }
+  - { layer: network, outcome: held, why: "The network was cut into zones, so the wiki and code servers did not lead to customer systems.", sources: [s1] }
+  - { layer: detection, outcome: held, why: "An automatic alert fired two minutes after a service account joined an administrator group.", sources: [s1] }
+rewind:
+  - situation: "It is October 2023. Your login supplier was breached and thousands of your credentials may have leaked. Your list has four entries marked: probably unused. What do you do with them?"
+    choices: ["Skip them for now, because unused means no risk", "Switch them off today and watch if anything breaks", "Ask the teams by e-mail and wait for an answer"]
+    best: 1
+    feedback: "If a credential is truly unused, nobody will miss it. If something breaks, you have learned that it was in use. Cloudflare's four were in use, and they were the way in."
+  - situation: "It is 23 November, a public holiday, 16:00. An alert says that a service account was added to an administrator group. What is your first move?"
+    choices: ["Open a ticket for the application team for Monday", "Remove the account from the group and close the alert", "Switch the service account off, then look for everything it did and created"]
+    best: 2
+    feedback: "Cloudflare disabled the account 35 minutes after the alert. Then it found a second account that the intruder had created. Removing only the group membership would have left both doors open."
+explainBack:
+  prompt: "Explain to a manager why four forgotten passwords out of thousands were enough."
+  reference: "An intruder does not need all the keys. One key that still works is enough. The company replaced nearly everything, but four entries were marked as unused. They were still valid, and one had administrator rights in the ticket system. So the real gap was the list: nobody could prove who used those four. The rule is simple. If you think a key is unused, switch it off and see."
+  rubric: ["Says that one working credential is enough", "Names the wrong belief that they were unused", "Points to the inventory as the gap", "Gives the rule: switch it off if you think it is unused"]
+interview:
+  - "A supplier tells you that your credentials may have leaked. How do you make sure that you replace all of them?"
+  - "What limits the damage when an intruder has a valid service account?"
+playbooks: [cs3-leaked-access-key, ds2-secret-scanning]
+lastVerified: 2026-12-22
+sources:
+  - { id: s1, title: "Thanksgiving 2023 security incident", url: "https://blog.cloudflare.com/thanksgiving-2023-security-incident/", publisher: Cloudflare, tier: T1, published: 2024-02-01, supports: ["entry path", "timeline", "what was accessed", "response"] }
+  - { id: s2, title: "How Cloudflare mitigated yet another Okta compromise", url: "https://blog.cloudflare.com/how-cloudflare-mitigated-yet-another-okta-compromise/", publisher: Cloudflare, tier: T1, published: 2023-10-20, supports: ["the October attack", "advice for Okta customers"] }
+  - { id: s3, title: "Unauthorized Access to Okta's Support Case Management System: Root Cause and Remediation", url: "https://sec.okta.com/articles/2023/11/unauthorized-access-oktas-support-case-management-system-root-cause/", publisher: Okta, tier: T1, published: 2023-11-03, supports: ["how the supplier was breached", "session tokens in support files"] }
+  - { id: s4, title: "The NIST Cybersecurity Framework (CSF) 2.0", url: "https://csrc.nist.gov/pubs/cswp/29/the-nist-cybersecurity-framework-csf-20/final", publisher: NIST, tier: primary-doc, published: 2024-02-26, supports: ["standards broken by each weak spot"] }
+  - { id: s5, title: "SEC02-BP05 Audit and rotate credentials periodically", url: "https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/sec_identities_audit.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["credential inventory and rotation"] }
+  - { id: s6, title: "Sigma rule: Okta admin role assigned to a user or group", url: "https://github.com/SigmaHQ/sigma/blob/master/rules/identity/okta/okta_admin_role_assigned_to_user_or_group.yml", publisher: SigmaHQ, tier: primary-doc, opened: 2026-12-22, supports: ["event names in the detection"] }
+  - { id: s7, title: "Example CloudTrail log queries", url: "https://docs.aws.amazon.com/athena/latest/ug/query-examples-cloudtrail-logs.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["query fields"] }
+status: published
+---
+
+## The story in 60 seconds
+
+<Simple>
+
+A building manager hears that a locksmith lost copies of the building's keys. The manager changes thousands of locks in a few weeks. Four doors are skipped, because "nobody uses those". A burglar tries every old key and finds the four.
+
+- In October 2023, files were stolen from Okta, the company that handles Cloudflare's logins.
+- Cloudflare replaced thousands of credentials, but missed one token and three service accounts.
+- In November an intruder used them to read the internal wiki, the ticket system and some source code.
+- Strong walls around the rest kept customer systems out of reach. An alert on a holiday ended it.
+
+</Simple>
+
+This case is unusual, because the victim did a lot right and says openly what it missed. It is the best lesson there is on one boring question: do you know all your keys?
+
+## The estate before the breach
+
+<Simple>
+
+Think of a ship with bulkheads. If water enters one room, the doors to the other rooms stay shut. The question is what lies in the wet room.
+
+</Simple>
+
+Cloudflare describes the parts that were touched, but not its whole internal design. Dashed boxes in the drawing are inferred.
+
+<Diagram name="before" title="The estate before the breach" inferred>
+
+1. Employees log in through Okta with hard security keys, then pass Cloudflare's own access gateway.
+2. Service accounts let outside tools, such as Moveworks and Smartsheet, reach internal systems.
+3. The Atlassian group holds the wiki (Confluence), the tickets (Jira) and the source code (Bitbucket).
+4. A separate AWS environment runs the Cloudflare Apps marketplace.
+5. The global network and all customer data sit in another zone.
+6. Logs and automatic alerts go to the security operations team.
+
+</Diagram>
+
+| Component | Job | Controls in place | Confidence |
+|---|---|---|---|
+| Okta | Login for employees | Hard security keys [s1, s2] | <Confidence level="confirmed" /> |
+| Access gateway | Checks who may reach an internal tool | Access rules and firewall rules [s1] | <Confidence level="confirmed" /> |
+| Service accounts and tokens | Let outside tools work with internal systems | A plan to replace all of them after the Okta breach [s1] | <Confidence level="confirmed" /> |
+| Atlassian server | Wiki, tickets and source code | Self-hosted, behind the gateway [s1] | <Confidence level="confirmed" /> |
+| AWS environment for the marketplace | Runs one product | Separated, with no path to customer data [s1] | <Confidence level="confirmed" /> |
+| Console server in São Paulo | Manages a data centre that was not in use yet | An access list that was not enforced [s1] | <Confidence level="confirmed" /> |
+| Credential list | Says which keys exist and who uses them | Four entries were wrongly seen as unused [s1] | <Confidence level="inferred" /> |
+
+## The weak spots
+
+<Simple>
+
+The walls were good. The key list was not. And one of the forgotten keys was a master key for a whole room.
+
+</Simple>
+
+| Weak spot | Type | Why it was there | Standard it breaks | Confidence |
+|---|---|---|---|---|
+| One token and three service accounts stayed valid after a known leak [s1] | Process | People believed they were unused [s1] | AWS SEC02-BP05: audit and rotate credentials [s5] | <Confidence level="confirmed" /> |
+| An outside tool's account had administrator rights in Jira [s1] | Identity | Integrations are often set up with broad rights, so that they just work | NIST CSF PR.AA-05: least privilege [s4] | <Confidence level="inferred" /> |
+| Service tokens could pass the gateway alone [s1] | Identity | A program cannot touch a security key | NIST CSF PR.AA-03: services are authenticated [s4] | <Confidence level="inferred" /> |
+| Secrets and sensitive notes lay in tickets, wiki pages and code [s1] | Data | People write down what they need for work | NIST CSF PR.DS-01: protect data at rest [s4] | <Confidence level="confirmed" /> |
+| An access list for a new data centre was not enforced [s1] | Configuration | The site was not in production yet | NIST CSF PR.IR-01: protect networks from unauthorised access [s4] | <Confidence level="confirmed" /> |
+
+For the first row, the reason comes from Cloudflare. For the other rows, the reason is Rampart's reading.
+
+## How the defences failed, layer by layer
+
+<Simple>
+
+Watch how the burglar moves: many doors, mostly closed. The story is the four that open, and the alarm at the end.
+
+</Simple>
+
+<Diagram name="attack-path" title="The path through the defences">
+
+1. Files with login tokens were stolen from Okta's support system.
+2. One token and three service accounts were not replaced.
+3. The intruder tried Okta, the dashboard and other systems, and was refused.
+4. The token and one service account opened the wiki and the tickets.
+5. The intruder created a new account that looked like an employee.
+6. The administrator rights let the intruder install a remote control tool and reach the source code.
+7. Joining an administrator group set off the alert that ended it.
+
+</Diagram>
+
+### Step 1: the supplier loses the keys
+
+- **What happened:** an intruder used a service account to read files in Okta's support system from 28 September to 17 October 2023 [s3]. Some of the files were browser recordings, called HAR files, with session tokens inside [s3].
+- **Defence that should have stopped it:** Okta's own controls. The password of that service account had been saved in an employee's personal Google profile [s3].
+- **Outcome:** <Outcome value="failed" /> at the supplier. Cloudflare noticed the use of a stolen token by itself on 18 October, more than a day before Okta told it [s2].
+- **Evidence that would exist:** in the support system's log. Okta missed the downloads at first, because opening a file through another menu creates a different event [s3].
+
+### Step 2: four credentials are not replaced (T1078)
+
+- **What happened:** the leaked credentials were all meant to be replaced. One service token and three service accounts were not [s1].
+- **Defence that should have stopped it:** a full rotation with a check at the end.
+- **Outcome:** <Outcome value="failed" />. They were believed to be unused, and that was wrong [s1].
+- **Evidence that would exist:** "last used" dates. A credential that is really unused has none in recent weeks.
+
+### Step 3: knocking on the doors
+
+- **What happened:** from 14 November the intruder looked for places where the credentials worked [s1]. Okta and the Cloudflare dashboard refused them [s1]. An AWS environment for the apps marketplace let them in, but it had no path to the network or to customer data [s1].
+- **Defence that should have stopped it:** access rules, security keys and separate zones.
+- **Outcome:** <Outcome value="held" />, for all systems except the ones that trusted the four credentials.
+- **Evidence that would exist:** failed logins by service accounts from an unknown address. Nobody types a wrong password for a robot, so this is a strong signal.
+
+### Step 4: into the wiki and the tickets (T1213.001)
+
+- **What happened:** on 15 November the intruder passed the gateway with the Moveworks token and entered Jira and Confluence with the Smartsheet account [s1]. They searched for words such as "remote access", "secret" and "token" [s1]. They opened 36 tickets and 202 wiki pages [s1].
+- **Defence that should have seen it:** alerts on a service account that suddenly searches like a person.
+- **Outcome:** <Outcome value="not-monitored" />. The report mentions no alert at this stage [s1]. This outcome is Rampart's reading.
+- **Evidence that would exist:** search and page view logs of the wiki, with the name of the service account.
+
+### Step 5: a second way in (T1136, T1098)
+
+- **What happened:** on 16 November the intruder created an Atlassian user that looked like a normal employee, and put it in several groups [s1].
+- **Defence that should have seen it:** a check that each Atlassian user also exists in the central login system.
+- **Outcome:** <Outcome value="not-monitored" />. The account was found a week later, during the response [s1].
+- **Evidence that would exist:** an account creation event, made by a service account that never does this.
+
+### Step 6: remote control and source code (T1213.003)
+
+- **What happened:** on 22 November the intruder used the administrator rights in Jira to install a remote control framework on the Atlassian server [s1]. They looked at 120 code repositories and packed 76 of them for download [s1]. They also tried to reach a console server in São Paulo and failed [s1].
+- **Defence that should have stopped it:** least privilege for the Smartsheet account.
+- **Outcome:** <Outcome value="failed" /> for the server, <Outcome value="held" /> for the way into the network.
+- **Evidence that would exist:** a new plugin script, an unknown outbound connection from the server, and many archive actions in Bitbucket.
+
+### What held
+
+The intruder spent ten days inside and never reached a customer system. Cloudflare credits access rules, firewall rules and hard security keys [s1]. The attempts on metrics, build, alerting and release systems all failed [s1]. The independent team from CrowdStrike found nothing that Cloudflare had missed [s1].
+
+## Detection and response timeline
+
+<Simple>
+
+The leak was in October. The visit came in November. The alarm rang on day nine of the visit, and then things went fast.
+
+</Simple>
+
+All times are UTC, as in the company's report.
+
+<Timeline>
+
+- **2023-10-18** Cloudflare sees an attack that it traces back to Okta [s2]. It starts to replace the leaked credentials and misses four [s1].
+- **2023-11-14, 09:22** The intruder starts to test the credentials [s1].
+- **2023-11-15, 16:28** Access to Jira and Confluence [s1].
+- **2023-11-16, 14:36** The intruder creates an Atlassian user [s1].
+- **2023-11-17 to 11-20** A break, apart from short tests [s1].
+- **2023-11-22, 14:18** A remote control tool is installed on the Atlassian server [s1].
+- **2023-11-23, 15:58** The Smartsheet service account is added to an administrator group [s1].
+- **2023-11-23, 16:00** An automatic alert reports it [s1].
+- **2023-11-23, 16:12** The security operations team starts to investigate [s1].
+- **2023-11-23, 16:35** The service account is switched off [s1].
+- **2023-11-23, 17:23** The fake user is found and switched off [s1].
+- **2023-11-24, 10:44** Last known activity of the intruder [s1].
+- **2023-11-24, 11:59** The remote control tool is removed [s1].
+- **2023-11-26** CrowdStrike starts an independent analysis [s1].
+- **2023-11-27** A company-wide clean-up starts, called "Code Red" [s1].
+- **2024-01-05** The first phase of the clean-up ends [s1].
+- **2024-02-01** Cloudflare publishes its report [s1].
+
+</Timeline>
+
+**Dwell time.** Nine days from the first test to the alert, and ten to the last activity. **Who found it:** Cloudflare's own automatic alert.
+
+**What went well.** Two minutes from the event to the alert, 35 minutes to the first block, on a national holiday. After that, the company did not stop at the known accounts. It replaced more than 5,000 credentials, checked 4,893 systems and rebooted every machine of its global network [s1].
+
+**What slowed them.** The alert came for a late step. The earlier steps left traces too, but the report names no alert for them [s1].
+
+## Root cause analysis
+
+<Simple>
+
+The missed keys were the last domino. The first one was a list that could not answer the question: who uses this?
+
+</Simple>
+
+**Proximate cause.** The intruder used one access token and three service account credentials that were leaked in October and never replaced [s1].
+
+**Technical factors**
+
+- One of the service accounts had administrator rights in Jira, which was enough to run code on the server [s1].
+- The service token alone was enough to pass the gateway [s1].
+
+**Process factors**
+
+- "Believed to be unused" ended the work on four credentials. Nobody switched them off to test the belief. The first half is stated by Cloudflare [s1], the second is Rampart's reading.
+- There was no final check that compared the list of leaked credentials with the list of replaced ones. This is inferred too.
+
+**Organisational factors**
+
+- The credentials belonged to tools of outside suppliers. Such keys often have no clear owner. Cloudflare says plainly that Atlassian, AWS, Moveworks and Smartsheet made no mistake here [s1].
+
+<GoDeeper title="The five whys">
+
+1. **Why was source code read?** The intruder had administrator rights on the Atlassian server [s1].
+2. **Why did they have those rights?** They used a service account of a connected tool that had them [s1].
+3. **Why did that account still work?** It was not replaced after the October leak [s1].
+4. **Why was it not replaced?** It was believed to be unused [s1].
+5. **Why could nobody see that it was in use?** Rampart infers that the inventory did not show the last use and the owner of each service account.
+
+</GoDeeper>
+
+**What was not the cause**
+
+- **Missing MFA.** Employees used hard security keys, and those held [s1]. A service account cannot use one.
+- **A weak spot in Atlassian or Okta software.** Cloudflare says these were simply credentials that it failed to rotate [s1].
+- **Slow reaction to the October breach.** Cloudflare noticed that attack before its supplier did [s2].
+
+## The fixed design
+
+<Simple>
+
+Give each robot its own small key, write the owner's name on it, and let it expire. If nobody claims a key, it stops working.
+
+</Simple>
+
+<Diagram name="after" title="The better design">
+
+1. An inventory lists each service account with owner, purpose and last use.
+2. After a leak, everything on the list is switched off or replaced, and a second person compares the two lists.
+3. Service accounts can only do their one job, and only from the tool's known addresses.
+4. An account with administrator rights cannot be used by an outside tool.
+5. Alerts fire when a robot behaves like a person.
+6. The zones stay, because they saved the day.
+
+</Diagram>
+
+| Fix | Layer | Weak spot it closes | D3FEND | CSF | Effort | When |
+|---|---|---|---|---|---|---|
+| Switch off everything that "nobody uses" | Process | Four forgotten credentials | D3-CR | PR | Small | Quick win |
+| Compare leaked and replaced lists, with a second person | Process | Four forgotten credentials | D3-CCSA | RS | Small | Quick win |
+| Service account inventory with owner and last use [s5] | Process | Four forgotten credentials | D3-CRO | ID | Medium | First 30 days |
+| Remove administrator rights from integrations | Identity | Jira administrator account | D3-UAP | PR | Medium | First 30 days |
+| Tie service tokens to known addresses | Identity | Token passes the gateway alone | D3-NI | PR | Medium | First 30 days |
+| Look for secrets in tickets, wiki and code [s1] | Data | Secrets in documents | D3-CRO | PR | Medium | Structural |
+| Alert on unusual actions by service accounts | Detection | Late alert | D3-RAPA | DE | Medium | First 30 days |
+
+Cloudflare searched tickets and code for secrets, deleted uploaded HAR files and kept working on credential management after the first phase [s1]. The other rows are Rampart practice.
+
+**Keep internal tools off the open internet,** so that a leaked password alone has nowhere to go:
+
+<Equivalents concept="network.private-access" />
+
+**One central login** makes it possible to see accounts that exist only in one tool:
+
+<Equivalents concept="identity.human-sso" />
+
+## Detection engineering
+
+<Simple>
+
+Robots are boring. They do the same thing from the same place every day. That makes a stolen robot easy to spot, if somebody looks.
+
+</Simple>
+
+### Detection 1: a service account gets administrator rights
+
+**Idea.** This is the alert that worked for Cloudflare. A new administrator is rare, and a service account that becomes one is rarer.
+
+**Data source.** The audit log of the identity provider. The event names below come from a public Sigma rule for Okta [s6]. Cloudflare's own alert was about an Atlassian group.
+
+<Evidence caption="Sigma rule, example, adapt to your log schema">
+
+```yaml
+title: Administrator role granted to a user or group
+status: experimental
+logsource:
+  product: okta
+  service: okta
+detection:
+  selection:
+    eventType:
+      - group.privilege.grant
+      - user.account.privilege.grant
+  condition: selection
+falsepositives:
+  - Planned changes by the identity team
+level: medium
+```
+
+</Evidence>
+
+**False positives.** Planned changes. Ask for a ticket number and close the alert if it matches.
+
+**Safe test.** In a test tenant, grant a role to a test user and measure how long the alert takes. Cloudflare's took two minutes.
+
+### Detection 2: a service account from a new address
+
+**Idea.** An integration calls from a few known addresses. Any other source address means that somebody else has the key.
+
+**Data source.** For AWS, CloudTrail read with Athena. The fields match the table in the AWS documentation [s7].
+
+<Evidence caption="Athena SQL, example, adapt to your log schema">
+
+```sql
+SELECT sourceipaddress, count(*) AS calls,
+       min(eventtime) AS first_seen, max(eventtime) AS last_seen
+FROM cloudtrail_logs
+WHERE useridentity.username = 'svc-marketplace'
+  AND eventtime >= '2023-11-01T00:00:00Z'
+GROUP BY sourceipaddress
+ORDER BY first_seen DESC
+LIMIT 50;
+```
+
+</Evidence>
+
+**False positives.** The supplier moves to new addresses. A good supplier announces it.
+
+**Safe test.** Use a test service account from your laptop in a sandbox. It should appear as a new row.
+
+### Detection 3: a credential that should be dead is tried
+
+**Idea.** After a rotation, keep the list of old credential names. Any attempt to use one tells you that somebody holds the leaked copy.
+
+**Data source.** The login log of each system, filtered by the names on your list.
+
+<Evidence caption="Pseudocode, adapt to your log tool">
+
+```text
+for each login event, successful or not:
+    if account is on the list "replaced after the leak"
+       and time is later than the replacement:
+        alert "old credential in use", with source address and target system
+```
+
+</Evidence>
+
+**False positives.** A forgotten job that still has the old password. You want to find that too.
+
+**Safe test.** Try to log in with a test credential after you replaced it.
+
+## If you had been on that team
+
+<Simple>
+
+The heroes of this story are a list and an alert. Both are jobs that an intern can own.
+
+</Simple>
+
+- **IAM.** Own the inventory of service accounts. For each one, know the owner, the purpose and the last use. After a leak, you say when the work is complete.
+- **DevSecOps.** Own the search for secrets in code, tickets and wiki pages. Start with [the secret scanning playbook](/playbooks/ds2-secret-scanning/).
+- **Cloud security.** Own the replacement of each leaked key. [The leaked key playbook](/playbooks/cs3-leaked-access-key/) shows the order for one key. Here you repeat it thousands of times.
+- **Cloud platform.** Own the zones between systems. They turned this story from a disaster into a report.
+- **Consulting.** Ask a client to show the last supplier incident. Then ask how they know that the rotation was complete.
+
+## Lessons as principles
+
+<Simple>
+
+If you remember one line: "unused" is a guess until you switch it off.
+
+</Simple>
+
+1. A rotation is finished when somebody has compared the two lists, and not before.
+2. If you believe a credential is unused, disable it. It costs nothing if you are right.
+3. Robots need least privilege even more than people, because nobody watches them.
+4. Assume that one door will open, and build the next wall.
+5. Say openly what you missed. The report teaches more than any product page.
+
+## Consequences
+
+<Simple>
+
+No customer lost data. The bill came as work: weeks of it, for a large part of the technical staff.
+
+</Simple>
+
+- Cloudflare says that no customer data or customer systems were affected [s1].
+- The intruder saw 202 of 194,100 wiki pages and 36 of 2,059,357 tickets [s1].
+- 76 source code repositories are treated as stolen, although this could not be confirmed [s1]. Secrets found in them were replaced [s1].
+- The clean-up was the company's highest priority for more than a month [s1].
+- Hardware in the São Paulo data centre was sent back to the makers for checks, and replaced even though nothing was found [s1].
+
+## What we don't know
+
+<Simple>
+
+Even an open report has edges. These are the ones we can see.
+
+</Simple>
+
+- **Who did it.** Cloudflare believes it was a nation state [s1]. It names no country and no group.
+- **Whether the source code left the server.** The company could not confirm it and assumes the worst [s1].
+- **Why these four were seen as unused.** The report does not explain how that decision was made [s1].
+- **Whether earlier steps created alerts that nobody read.** The report does not say [s1].
+- **Whether the October and November intruders were the same.** The report says that the credentials came from the Okta breach and speaks of one threat actor [s1]. It gives no proof beyond that.

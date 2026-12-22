@@ -1,0 +1,14 @@
+flowchart TB
+  I["1. Inventory: owner,<br/>purpose, last use"]:::good --> R["2. After a leak: replace all,<br/>compare the lists"]:::good
+  V["Outside tools"] --> K["3. Small service account<br/>known addresses only"]:::good
+  R -.-> K
+  K --> G["Access gateway"]
+  subgraph A["Trust boundary: Atlassian server"]
+    W["Wiki, tickets, code<br/>4. no administrator robots"]:::good
+  end
+  G --> W
+  W -.-> D["5. Alert when a robot<br/>acts like a person"]:::good
+  subgraph N["Trust boundary: global network"]
+    C["6. Customer systems<br/>stay separate"]:::good
+  end
+  A -.->|blocked| N

@@ -1,0 +1,16 @@
+flowchart TB
+  E["1. Employees<br/>hard security keys"] --> G["Access gateway<br/>and Okta login"]
+  V["2. Outside tools<br/>Moveworks, Smartsheet"] -->|service accounts| G
+  subgraph A["Trust boundary: Atlassian server"]
+    W["3. Wiki and tickets"]
+    B["3. Source code"]
+  end
+  G --> W
+  G --> B
+  G --> M["4. AWS environment<br/>apps marketplace"]
+  subgraph N["Trust boundary: global network"]
+    C["5. Customer systems<br/>and data"]
+  end
+  A -.->|blocked| N
+  L["Credential list<br/>owner and last use unclear"]:::inferred -.-> V
+  A -.-> O["6. Logs and alerts"]

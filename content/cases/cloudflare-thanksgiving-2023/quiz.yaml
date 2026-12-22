@@ -1,0 +1,36 @@
+questions:
+  - id: why-missed
+    question: "Why were four credentials not replaced after the Okta breach?"
+    section: "Root cause analysis"
+    options:
+      - { text: "The suppliers refused to change them", why: "Cloudflare says the suppliers made no mistake here." }
+      - { text: "People believed that they were not in use", correct: true, why: "The belief was wrong, and nobody tested it by switching them off." }
+      - { text: "Okta did not tell Cloudflare that they had leaked", why: "The credentials were on the list of things to replace." }
+  - id: what-alerted
+    question: "Which action set off the alert?"
+    section: "Detection and response timeline"
+    options:
+      - { text: "The search for the word secret in the wiki", why: "The report names no alert for that step." }
+      - { text: "The download of 76 code repositories", why: "That happened earlier and no alert is mentioned." }
+      - { text: "A service account joined an administrator group", correct: true, why: "The alert came two minutes after the change." }
+  - id: what-held
+    question: "Why did the intruder not reach customer systems?"
+    section: "How the defences failed, layer by layer"
+    options:
+      - { text: "Zones, access rules and security keys stopped the other attempts", correct: true, why: "The Atlassian server did not lead to the global network." }
+      - { text: "The intruder was not interested in the global network", why: "The searches show a strong interest in it, and there were attempts." }
+      - { text: "Customer systems were switched off during the holiday", why: "Nothing like that happened." }
+  - id: unused-key
+    question: "You find a service account that seems unused. What is the best next step?"
+    section: "Lessons as principles"
+    options:
+      - { text: "Leave it, because an unused account does no harm", why: "This is the exact belief that opened the door here." }
+      - { text: "Disable it, watch for errors, delete it later", correct: true, why: "If you are wrong, you can switch it back on and you have found its user." }
+      - { text: "Give it a longer password and keep it", why: "It still has no owner and no purpose." }
+  - id: robot-signal
+    question: "Why is a failed login by a service account a strong signal?"
+    section: "How the defences failed, layer by layer"
+    options:
+      - { text: "Service accounts are locked after one failed login", why: "That depends on the system, and it is not the point." }
+      - { text: "Service accounts log in only once a year", why: "Many log in all day long." }
+      - { text: "Programs do not mistype, so somebody else may be trying", correct: true, why: "The other explanation is a broken job, which you want to find as well." }

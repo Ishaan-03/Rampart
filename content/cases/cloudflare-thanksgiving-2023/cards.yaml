@@ -1,0 +1,7 @@
+cards:
+  - { id: unused-rule, front: "What do you do with a credential that is believed to be unused?", back: "Disable it and watch. If you are right, nobody notices.", section: "Lessons as principles" }
+  - { id: rotation-done, front: "When is a rotation after a leak complete?", back: "When a second person has compared the list of leaked credentials with the list of replaced ones.", section: "Lessons as principles" }
+  - { id: robot-admin, front: "Why was the Smartsheet account so valuable to the intruder?", back: "It had administrator rights in Jira, which was enough to run code on the server.", section: "How the defences failed, layer by layer" }
+  - { id: har-file, front: "Why are HAR files dangerous to share?", back: "They record browser traffic and can contain session tokens that still work.", section: "How the defences failed, layer by layer" }
+  - { id: cf-dwell, front: "Cloudflare 2023: how long from the first test to the alert?", back: "Nine days, from 14 to 23 November.", section: "Detection and response timeline" }
+  - { id: bulkheads, front: "What does the ship with bulkheads stand for?", back: "Separate zones: one flooded room does not sink the ship.", section: "The estate before the breach" }
