@@ -6,6 +6,10 @@ updates:
     cooldown: { default-days: 7 }
     groups:
       minor-and-patch: { update-types: [minor, patch] }
+    ignore: # held back on purpose, with the reasons in docs/DECISIONS.md
+      - { dependency-name: typescript, update-types: ["version-update:semver-major"] }
+      - { dependency-name: ts-fsrs, update-types: ["version-update:semver-major"] }
+      - { dependency-name: "@types/node", update-types: ["version-update:semver-major"] }
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }

@@ -6,7 +6,8 @@ import { FENCES } from "./lib/wire";
 
 const job = process.argv[2] as "wire" | "writer" | "reviewer" | "recheck";
 const { sources } = parse(readFileSync("automation/sources.yaml", "utf8")) as { sources: FeedSource[] };
-const cited = Object.values(parse(readFileSync("data/citation-domains.yaml", "utf8")) as Record<string, string[]>).flat();
+const cited = Object.values(parse(readFileSync("data/citation-domains.yaml", "utf8")) as Record<string, string[]>).flat()
+  .filter((d) => !d.includes("/")); // host/owner entries: a WebFetch rule can only name a whole host, which would be too wide
 const hosts = (urls: string[]) => [...new Set(urls.map((u) => new URL(u).hostname))].sort();
 const edits = (fence: keyof typeof FENCES) => FENCES[fence].flatMap((p) => { const g = p.endsWith("/") ? `${p}**` : p; return [`Edit(${g})`, `Write(${g})`]; });
 // The KEV file sits on raw.githubusercontent.com, which also serves anyone's code. Only the fetch script needs it.

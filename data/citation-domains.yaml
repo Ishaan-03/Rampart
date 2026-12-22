@@ -8,3 +8,6 @@ standards:
 official-docs:
   [docs.aws.amazon.com, aws.amazon.com, learn.microsoft.com, microsoft.com, cloud.google.com, docs.github.com,
    github.blog, kubernetes.io, docs.docker.com, hashicorp.com, docs.npmjs.com, sigstore.dev]
+# Standards and official docs that are published as files on GitHub. Listed by owner, because anyone can publish on github.com.
+github-owners:
+  [github.com/OWASP, github.com/slsa-framework, github.com/mitre-attack, github.com/MicrosoftDocs, github.com/hashicorp, github.com/advisories]

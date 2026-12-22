@@ -1,0 +1,164 @@
+# The same idea in three clouds (docs/SPEC.md, appendix E). Every linked page was opened on 2026-12-22.
+# Azure pages were read in Microsoft's public docs repositories on GitHub.
+# An empty list means the official page has not been checked yet. The site shows "not checked yet".
+- id: identity.workload-role
+  name: "Identity for a workload"
+  plain: "A program gets its own short-lived identity, so no key has to be stored next to the code."
+  aws: [{ name: "IAM role for Amazon EC2 and other services", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_switch-role-ec2.html" }]
+  azure: [{ name: "Managed identities", url: "https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/overview" }]
+  gcp: [{ name: "Service account attached to the resource", url: "https://docs.cloud.google.com/iam/docs/service-account-overview" }]
+  watchOut: "Google calls downloaded service account keys a security risk. Attach the account to the resource instead."
+- id: identity.ci-federation
+  name: "Pipeline sign-in without stored keys"
+  plain: "The pipeline proves who it is with a signed token and gets temporary cloud access in return."
+  aws: [{ name: "IAM OIDC identity provider with a role", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_create_oidc.html" }]
+  azure: [{ name: "Workload identity federation", url: "https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation" }]
+  gcp: [{ name: "Workload Identity Federation", url: "https://docs.cloud.google.com/iam/docs/workload-identity-federation" }]
+  watchOut: "Limit the trust to one repository and branch, never to the whole organisation."
+- id: identity.human-sso
+  name: "Single sign-on for people"
+  plain: "People sign in once, in one place, and get access to many accounts and apps."
+  aws: [{ name: "IAM Identity Center", url: "https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html" }]
+  azure: [{ name: "Microsoft Entra single sign-on", url: "https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/what-is-single-sign-on" }]
+  gcp: [{ name: "Cloud Identity", url: "https://docs.cloud.google.com/identity/docs/overview" }, { name: "Workforce Identity Federation", url: "https://docs.cloud.google.com/iam/docs/workforce-identity-federation" }]
+  watchOut: "One door for everything means that door needs the strongest lock: phishing-resistant MFA."
+- id: identity.mfa
+  name: "Multi-factor authentication"
+  plain: "A password alone is not enough. A second proof is needed, such as a security key."
+  aws: [{ name: "MFA in IAM", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_mfa.html" }]
+  azure: [{ name: "Microsoft Entra multifactor authentication", url: "https://learn.microsoft.com/en-us/entra/identity/authentication/concept-mfa-howitworks" }]
+  gcp: [{ name: "Cloud Identity", url: "https://docs.cloud.google.com/identity/docs/overview" }]
+  watchOut: "Not all second factors are equal. Codes and push prompts can be phished. Security keys and passkeys resist it."
+- id: identity.session-revocation
+  name: "Cancel sessions that are already open"
+  plain: "Ends access that was handed out before the password or key was changed."
+  aws: [{ name: "Revoke IAM role sessions", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_revoke-sessions.html" }]
+  azure: [{ name: "Revoke user access in Microsoft Entra ID", url: "https://learn.microsoft.com/en-us/entra/identity/users/users-revoke-access" }]
+  gcp: []
+  watchOut: "Changing a password does not always end a session that is already open. Revoking an AWS role's sessions hits everyone who uses that role."
+- id: identity.org-guardrail
+  name: "Limits for the whole organisation"
+  plain: "A rule set at the top that no account below it can break."
+  aws: [{ name: "Service control policies", url: "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html" }]
+  azure: [{ name: "Azure Policy", url: "https://learn.microsoft.com/en-us/azure/governance/policy/overview" }]
+  gcp: [{ name: "Organization Policy", url: "https://docs.cloud.google.com/organization-policy/overview" }]
+  watchOut: "AWS service control policies never grant access, they only limit it. They do not affect the management account."
+- id: identity.access-analysis
+  name: "Find access nobody needs"
+  plain: "Shows who can reach what, and which permissions are never used."
+  aws: [{ name: "IAM Access Analyzer", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/what-is-access-analyzer.html" }]
+  azure: []
+  gcp: [{ name: "Role recommendations", url: "https://docs.cloud.google.com/policy-intelligence/docs/role-recommendations-overview" }]
+  watchOut: "Unused for 90 days is a hint, not proof. Yearly jobs exist, so ask the owner."
+- id: logging.audit-trail
+  name: "Record of who did what"
+  plain: "A log of every management action: who, what, when and from where."
+  aws: [{ name: "CloudTrail", url: "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html" }]
+  azure: [{ name: "Microsoft Entra sign-in logs", url: "https://learn.microsoft.com/en-us/entra/identity/monitoring-health/concept-sign-ins" }]
+  gcp: [{ name: "Cloud Audit Logs", url: "https://docs.cloud.google.com/logging/docs/audit" }]
+  watchOut: "Reads of the data itself are not logged by default in CloudTrail, nor in Google Cloud outside BigQuery. You have to switch that on."
+- id: logging.network-flow
+  name: "Record of network connections"
+  plain: "Lists which address talked to which, when, and how much. It does not show the content."
+  aws: [{ name: "VPC Flow Logs", url: "https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html" }]
+  azure: [{ name: "Virtual network flow logs", url: "https://learn.microsoft.com/en-us/azure/network-watcher/vnet-flow-logs-overview" }]
+  gcp: [{ name: "VPC Flow Logs", url: "https://docs.cloud.google.com/vpc/docs/flow-logs" }]
+  watchOut: "They must be on before the incident. You cannot collect yesterday's traffic today."
+- id: detect.threat
+  name: "Built-in threat detection"
+  plain: "A managed service that reads the logs and warns about behaviour that looks like an attack."
+  aws: [{ name: "GuardDuty", url: "https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html" }]
+  azure: []
+  gcp: [{ name: "Event Threat Detection", url: "https://docs.cloud.google.com/security-command-center/docs/concepts-event-threat-detection-overview" }]
+  watchOut: "A finding helps only if somebody is paid to read it."
+- id: posture.cspm
+  name: "Checks for risky settings"
+  plain: "Compares every resource with a list of good settings and reports what is off."
+  aws: [{ name: "Security Hub CSPM", url: "https://docs.aws.amazon.com/securityhub/latest/userguide/what-is-securityhub.html" }]
+  azure: []
+  gcp: [{ name: "Security Command Center", url: "https://docs.cloud.google.com/security-command-center/docs/security-command-center-overview" }]
+  watchOut: "It finds settings, not intruders. Pair it with threat detection."
+- id: config.inventory
+  name: "List of everything you run"
+  plain: "Keeps a list of all resources and how their settings changed over time."
+  aws: [{ name: "AWS Config", url: "https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html" }]
+  azure: [{ name: "Azure Resource Graph", url: "https://learn.microsoft.com/en-us/azure/governance/resource-graph/overview" }]
+  gcp: [{ name: "Cloud Asset Inventory", url: "https://docs.cloud.google.com/asset-inventory/docs/asset-inventory-overview" }]
+  watchOut: "You cannot protect a system that is on nobody's list."
+- id: storage.public-access
+  name: "Block for public storage"
+  plain: "One switch that keeps files private even when somebody makes a mistake in a single policy."
+  aws: [{ name: "S3 Block Public Access", url: "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html" }]
+  azure: [{ name: "Anonymous access setting on the storage account", url: "https://learn.microsoft.com/en-us/azure/storage/blobs/anonymous-read-access-prevent" }]
+  gcp: [{ name: "Public access prevention", url: "https://docs.cloud.google.com/storage/docs/public-access-prevention" }]
+  watchOut: "A shared access signature is separate: it is a link that carries its own access. Give each one a short expiry and a plan to revoke it."
+- id: keys.kms
+  name: "Managed encryption keys"
+  plain: "A service that keeps the keys and encrypts for you, so the key itself never has to leave it."
+  aws: [{ name: "AWS KMS", url: "https://docs.aws.amazon.com/kms/latest/developerguide/overview.html" }]
+  azure: []
+  gcp: [{ name: "Cloud KMS", url: "https://docs.cloud.google.com/kms/docs/key-management-service" }]
+  watchOut: "Whoever may use the key can read the data. Review key permissions as carefully as data permissions."
+- id: secrets.store
+  name: "Safe for passwords and tokens"
+  plain: "Programs ask for a secret when they need it, and every request is logged."
+  aws: [{ name: "Secrets Manager", url: "https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html" }, { name: "Parameter Store", url: "https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html" }]
+  azure: []
+  gcp: [{ name: "Secret Manager", url: "https://docs.cloud.google.com/secret-manager/docs/overview" }]
+  watchOut: "Moving a secret does not make it safe again. If it was ever in code, replace it too."
+- id: compute.metadata
+  name: "Local address that hands out credentials"
+  plain: "A server can ask a local address about itself, and gets the credentials of its role there."
+  aws: [{ name: "Instance Metadata Service (IMDSv2)", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-instance-metadata-service.html" }]
+  azure: []
+  gcp: [{ name: "Compute Engine metadata server", url: "https://docs.cloud.google.com/compute/docs/metadata/overview" }]
+  watchOut: "On AWS, set every instance to accept only IMDSv2. By default both versions can work."
+- id: network.firewall
+  name: "Network rules"
+  plain: "Decides which connections may reach a system."
+  aws: [{ name: "Security groups", url: "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html" }, { name: "Network ACLs", url: "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html" }]
+  azure: [{ name: "Network security groups", url: "https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview" }]
+  gcp: [{ name: "VPC firewall rules", url: "https://docs.cloud.google.com/firewall/docs/firewalls" }]
+  watchOut: "0.0.0.0/0 means the whole internet."
+- id: network.private-access
+  name: "Private path to a service"
+  plain: "Reaches a cloud service without going over the public internet."
+  aws: [{ name: "AWS PrivateLink", url: "https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html" }]
+  azure: [{ name: "Private endpoint", url: "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-overview" }]
+  gcp: [{ name: "Private Service Connect", url: "https://docs.cloud.google.com/vpc/docs/private-service-connect" }]
+  watchOut: "A private path does not replace permissions. Check both."
+- id: registry.image-scan
+  name: "Scan of container images"
+  plain: "Looks inside an image for packages with known flaws."
+  aws: [{ name: "Amazon ECR enhanced scanning", url: "https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-scanning-enhanced.html" }]
+  azure: []
+  gcp: [{ name: "Artifact Analysis", url: "https://docs.cloud.google.com/artifact-analysis/docs/artifact-analysis" }]
+  watchOut: "An image that was clean last month may not be today. Scan again, not only on push."
+- id: supply.signing
+  name: "Signed builds"
+  plain: "A signature shows who built a file and that nobody changed it since."
+  aws: [{ name: "AWS Signer", url: "https://docs.aws.amazon.com/signer/latest/developerguide/Welcome.html" }]
+  azure: [{ name: "Artifact Signing", url: "https://learn.microsoft.com/en-us/azure/artifact-signing/overview" }]
+  gcp: [{ name: "Binary Authorization", url: "https://docs.cloud.google.com/binary-authorization/docs/overview" }]
+  watchOut: "A signature proves origin, not good intent. A stolen pipeline signs bad code too."
+- id: k8s.managed
+  name: "Managed Kubernetes"
+  plain: "The provider runs the control part of the cluster. You still secure what runs in it."
+  aws: [{ name: "Amazon EKS", url: "https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html" }]
+  azure: []
+  gcp: [{ name: "Google Kubernetes Engine", url: "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/kubernetes-engine-overview" }]
+  watchOut: "Managed does not mean hardened. Workload permissions and network rules are yours."
+- id: backup.immutable
+  name: "Backups nobody can delete"
+  plain: "A locked backup cannot be changed or removed before its date, not even by an administrator."
+  aws: [{ name: "AWS Backup Vault Lock", url: "https://docs.aws.amazon.com/aws-backup/latest/devguide/vault-lock.html" }]
+  azure: [{ name: "Immutable vault for Azure Backup", url: "https://learn.microsoft.com/en-us/azure/backup/backup-azure-immutable-vault-concept" }]
+  gcp: [{ name: "Backup vault", url: "https://docs.cloud.google.com/backup-disaster-recovery/docs/concepts/backup-vault" }]
+  watchOut: "In AWS governance mode, a user with enough permission can still remove the lock. Compliance mode is final after the grace time."
+- id: dns.zone
+  name: "Domain names"
+  plain: "Turns a name such as www.example.com into the address of a server."
+  aws: [{ name: "Route 53", url: "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/Welcome.html" }]
+  azure: [{ name: "Azure DNS", url: "https://learn.microsoft.com/en-us/azure/dns/dns-overview" }]
+  gcp: [{ name: "Cloud DNS", url: "https://docs.cloud.google.com/dns/docs/overview" }]
+  watchOut: "A record that points to something you deleted can let a stranger answer in your name."

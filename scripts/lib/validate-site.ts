@@ -5,7 +5,7 @@ import { cards, graph, quiz } from "../../src/lib/schemas";
 import { findDiagrams, staleThemes } from "./diagrams";
 import { checkGraph } from "./graph";
 import { parsePage, type Page } from "./page";
-import { checkCase, checkDigest, checkPlaybook, checkWire, type Issue, type Refs } from "./rules";
+import { checkCase, checkDigest, checkPlaybook, checkWire, domainAllowed, type Issue, type Refs } from "./rules";
 
 export type FileIssue = Issue & { file: string };
 
@@ -79,6 +79,11 @@ export function validateSite(root = "."): FileIssue[] {
       if (stale.length)
         fail(`content/${d.kind}/${d.slug}`, "diagram-stale", `${d.name}: run npm run diagrams (${stale.join(", ")})`);
     }
+  // Glossary entries carry a source and point at real concepts, like any other page.
+  for (const t of (yaml(path.join(root, "data/glossary.yaml")) ?? []) as { id: string; concept?: string; source?: { url: string } }[]) {
+    if (!t.source || !domainAllowed(t.source.url, refs.domains)) fail("data/glossary.yaml", "domain", `${t.id} has no source on the citation allowlist`);
+    if (t.concept && !refs.concepts.has(t.concept)) fail("data/glossary.yaml", "concept", `${t.id}: ${t.concept} is not in data/concepts.yaml`);
+  }
   const wire = files(path.join(root, "content/wire"));
   for (const file of wire) page(file, (p) => checkWire(p, refs));
   const stories = new Set(wire.map((f) => path.basename(f, ".md").replace(/^\d+-/, "")));

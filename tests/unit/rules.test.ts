@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { countWords, parsePage, type Page } from "../../scripts/lib/page";
-import { CASE_SECTIONS, checkCase, checkDigest, checkPlaybook, checkWire, PLAYBOOK_SECTIONS, type Refs } from "../../scripts/lib/rules";
+import { CASE_SECTIONS, checkCase, checkDigest, checkPlaybook, checkWire, domainAllowed, PLAYBOOK_SECTIONS, type Refs } from "../../scripts/lib/rules";
 
 const refs: Refs = {
   attack: new Set(["T1530"]), retired: new Map([["T1562.008", "T1685.002"]]), defend: new Set(["D3-MFA"]),
@@ -120,4 +120,17 @@ describe("parsePage", () => {
   it("ignores headings inside code fences", () =>
     expect(parsePage("---\na: 1\n---\n## One\n```bash\n## not a heading\n```\n## Two\n").sections.map((s) => s.title)).toEqual(["One", "Two"]));
   it("does not count code or citations as words", () => expect(countWords("Two words [s1] `code here`")).toBe(2));
+});
+
+describe("domainAllowed", () => {
+  const list = ["example.gov", "github.com/OWASP"];
+  it("accepts a domain and its subdomains, not a lookalike", () => {
+    expect(["https://example.gov/a", "https://www.example.gov"].every((u) => domainAllowed(u, list))).toBe(true);
+    expect(domainAllowed("https://notexample.gov/a", list)).toBe(false);
+  });
+  it("accepts one owner on a shared host, nobody else", () => {
+    expect(domainAllowed("https://github.com/owasp/CheatSheetSeries/blob/master/a.md", list)).toBe(true);
+    for (const u of ["https://github.com/OWASP-fake/a", "https://github.com/someone/OWASP", "https://github.com", "https://gist.github.com/OWASP"])
+      expect(domainAllowed(u, list)).toBe(false);
+  });
 });

@@ -3,7 +3,7 @@ import { Table } from "@/components/mdx";
 import { concepts, type CloudName } from "@/lib/content";
 
 export const metadata: Metadata = { title: "Cloud equivalents" };
-const Names = ({ items }: { items: CloudName[] }) => items.map((c, i) => <span key={c.url + c.name}>{i > 0 && ", "}<a href={c.url}>{c.name}</a></span>);
+const Names = ({ items }: { items: CloudName[] }) => items.length === 0 ? <span className="text-muted">Not checked yet</span> : items.map((c, i) => <span key={c.url + c.name}>{i > 0 && ", "}<a href={c.url}>{c.name}</a></span>);
 
 export default function Equivalents() {
   return (

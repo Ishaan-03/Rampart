@@ -39,4 +39,4 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data automation/state
           git commit -m "Monthly ATT&CK and D3FEND check"
-          git push origin HEAD:main
+          git push origin "HEAD:$GITHUB_REF_NAME"

@@ -36,8 +36,13 @@ const BANNED_REPO = /^https?:\/\/(gist\.)?(github|gitlab)\.com\/[^?#]*(exploit|[
 const FILLER = ["in today's world", "it is important to note", "game-changer", "delve", "in conclusion", "needless to say"];
 
 const host = (url: string) => { try { return new URL(url).hostname; } catch { return ""; } };
+/** An entry is a domain (its subdomains count too) or `host/owner`, for sites such as github.com where anyone can publish. */
 export const domainAllowed = (url: string, domains: string[]) =>
-  domains.some((d) => host(url) === d || host(url).endsWith(`.${d}`));
+  domains.some((d) => {
+    const [name, owner] = d.toLowerCase().split("/");
+    if (owner) return host(url) === name && new URL(url).pathname.toLowerCase().split("/")[1] === owner;
+    return host(url) === name || host(url).endsWith(`.${name}`);
+  });
 
 export function bannedPatterns(text: string): Issue[] {
   const out: Issue[] = [];

@@ -16,6 +16,7 @@ export default function Glossary() {
           <p>{g.definition}</p>
           <p><strong>Think of it like this:</strong> {g.analogy}</p>
           {g.concept && <p><Link href={`/equivalents/#${g.concept}`}>AWS, Azure and GCP names</Link></p>}
+          <p className="text-base text-muted">Checked against <a href={g.source.url}>{g.source.title}</a>.</p>
           {uses(g.id).length > 0 && <p>Used in: {uses(g.id).map((u, i) => <span key={u.href}>{i > 0 && ", "}<Link prefetch={false} href={u.href}>{u.title}</Link></span>)}</p>}
         </section>
       )) : <p>Not filled in yet.</p>}

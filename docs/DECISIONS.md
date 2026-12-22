@@ -66,3 +66,23 @@ One short entry per decision: context, choice, reason.
 - Context: the spec starts with a private repository. The owner chose to keep it public.
 - Choice: public code, issues and job logs. Personal details were taken out of `docs/SPEC.md`.
 - Reason: owner's call. Actions minutes are free and unlimited for a public repository, so the usage guard only reports. The site itself still tells search engines to stay away until `PUBLIC_LAUNCH` is on.
+
+## 2026-12-22: Lighthouse uses the median of three runs
+- Context: with one run per page, the same code scored 83 on a GitHub runner and 98 to 100 in 15 local runs. Only the script time moved.
+- Choice: three runs per page, and the median must reach 95. CI keeps the reports of a failed run for seven days.
+- Reason: shared runners are noisy. The target itself did not change.
+
+## 2026-12-22: Workflows publish to the branch they run on
+- Context: the workflows pushed to `main`, and that branch does not exist yet. Scheduled runs start from the default branch.
+- Choice: push to `$GITHUB_REF_NAME`.
+- Reason: works before and after the owner renames the default branch. A run started by hand on another branch cannot change the live site.
+
+## 2026-12-22: Three major updates are held back
+- Context: Dependabot proposed TypeScript 7, `ts-fsrs` 6 and `@types/node` 26.
+- Choice: ignore major versions of these three. Minor and patch updates still arrive.
+- Reason: `eslint-config-next` does not accept TypeScript 7 yet, `ts-fsrs` 6 needs Node 24, and the types should match the Node 22 that CI uses.
+
+## 2026-12-22: An unchecked cloud name is shown as unchecked
+- Context: `learn.microsoft.com` was not reachable while the equivalents table was written. Most Azure pages could be read in Microsoft's public docs repositories, some could not.
+- Choice: the table says "Not checked yet" for those names. Glossary entries show the page they were checked against, and the validator requires it. The citation allowlist can name one owner on github.com.
+- Reason: no source means leave it out.

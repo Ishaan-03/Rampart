@@ -1,0 +1,213 @@
+# Each entry: a plain definition, an analogy and the official page it was checked against on 2026-12-22 (docs/SPEC.md, appendix F).
+- id: least-privilege
+  term: "Least privilege"
+  definition: "Give each person or program only the access it needs for its task, and nothing more."
+  analogy: "A hotel key card opens your room and the front door, not every room."
+  source: { title: "NIST glossary", url: "https://csrc.nist.gov/glossary/term/least_privilege" }
+- id: iam-role
+  term: "IAM role"
+  definition: "An identity in AWS that people or programs borrow for a while. It belongs to nobody in particular."
+  analogy: "A visitor badge at the front desk: you wear it while you work, then hand it back."
+  concept: identity.workload-role
+  source: { title: "AWS IAM User Guide", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html" }
+- id: permission-policy
+  term: "Permission policy"
+  definition: "A document that says which actions an identity may take on which resources."
+  analogy: "The list on the back of a badge that says which doors it opens."
+  source: { title: "AWS IAM User Guide", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies.html" }
+- id: service-control-policy
+  term: "Service control policy (SCP)"
+  definition: "A limit for whole AWS accounts. It never grants access, it only sets the maximum."
+  analogy: "The building closes at 22:00. Your key still works, but not after that."
+  concept: identity.org-guardrail
+  source: { title: "AWS Organizations User Guide", url: "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html" }
+- id: oidc
+  term: "OpenID Connect (OIDC)"
+  definition: "A way for one system to prove an identity to another with a signed token. Pipelines use it to get short-lived cloud access."
+  analogy: "Showing a passport at the border, instead of leaving a copy of your house key there."
+  concept: identity.ci-federation
+  source: { title: "GitHub Docs", url: "https://docs.github.com/en/actions/concepts/security/openid-connect" }
+- id: saml
+  term: "SAML"
+  definition: "A standard message format that lets one organisation tell another who a user is."
+  analogy: "A signed letter from your employer that says: this person works for us."
+  concept: identity.human-sso
+  source: { title: "NIST glossary", url: "https://csrc.nist.gov/glossary/term/security_assertion_markup_language" }
+- id: sso
+  term: "Single sign-on (SSO)"
+  definition: "One account and one login for many applications."
+  analogy: "One wristband for every ride in the park."
+  concept: identity.human-sso
+  source: { title: "NIST glossary", url: "https://csrc.nist.gov/glossary/term/single_sign_on" }
+- id: mfa
+  term: "Multi-factor authentication (MFA)"
+  definition: "Login that needs two different kinds of proof: something you know, something you have, or something you are."
+  analogy: "A cash machine wants the card and the PIN."
+  concept: identity.mfa
+  source: { title: "NIST glossary", url: "https://csrc.nist.gov/glossary/term/multi_factor_authentication" }
+- id: phishing-resistant-mfa
+  term: "Phishing-resistant MFA"
+  definition: "A login method that does not give its secret to a fake site, even when the user is fooled. Passkeys and security keys do this."
+  analogy: "A key that only turns in the real lock, however good the copy of the door looks."
+  concept: identity.mfa
+  source: { title: "NIST glossary", url: "https://csrc.nist.gov/glossary/term/phishing_resistance" }
+- id: session-token
+  term: "Session token"
+  definition: "Proof that you have already logged in. Whoever holds it is treated as you."
+  analogy: "The stamp on your hand at a concert: nobody asks for the ticket again."
+  concept: identity.session-revocation
+  source: { title: "OWASP, Session Management", url: "https://github.com/OWASP/CheatSheetSeries/blob/master/cheatsheets/Session_Management_Cheat_Sheet.md" }
+- id: refresh-token
+  term: "Refresh token"
+  definition: "A long-lived token that an app uses to get new short-lived access tokens without asking you."
+  analogy: "A standing order at the bakery: fresh bread every day until somebody cancels it."
+  source: { title: "OWASP, OAuth 2.0", url: "https://github.com/OWASP/CheatSheetSeries/blob/master/cheatsheets/OAuth2_Cheat_Sheet.md" }
+- id: oauth-grant
+  term: "OAuth grant and scope"
+  definition: "The permission you give one app to act in another app. The scope says how much it may do."
+  analogy: "A note for the caretaker: this person may water the plants, not open the desk."
+  source: { title: "OWASP, OAuth 2.0", url: "https://github.com/OWASP/CheatSheetSeries/blob/master/cheatsheets/OAuth2_Cheat_Sheet.md" }
+- id: non-human-identity
+  term: "Non-human identity"
+  definition: "An account for a program, a device or a script instead of a person."
+  analogy: "The badge of the cleaning robot. It has no manager who notices when it is misused."
+  concept: identity.workload-role
+  source: { title: "NIST glossary", url: "https://csrc.nist.gov/glossary/term/non_person_entity" }
+- id: secrets-manager
+  term: "Secrets manager"
+  definition: "A service that stores passwords and tokens, hands them out on request and records each request."
+  analogy: "A key cabinet with a guard and a sign-out sheet."
+  concept: secrets.store
+  source: { title: "OWASP, Secrets Management", url: "https://github.com/OWASP/CheatSheetSeries/blob/master/cheatsheets/Secrets_Management_Cheat_Sheet.md" }
+- id: envelope-encryption
+  term: "Envelope encryption"
+  definition: "Data is locked with one key, and that key is locked with a second key."
+  analogy: "A document in a locked box, and the key to that box in a safe."
+  concept: keys.kms
+  source: { title: "AWS KMS Developer Guide", url: "https://docs.aws.amazon.com/kms/latest/developerguide/kms-cryptography.html" }
+- id: instance-metadata-service
+  term: "Instance metadata service"
+  definition: "An address that only the server itself can reach, where it finds its own settings and temporary credentials."
+  analogy: "The notice board in the staff room: useful, unless a stranger gets a member of staff to read it out."
+  concept: compute.metadata
+  source: { title: "Amazon EC2 User Guide", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-instance-metadata-service.html" }
+- id: ssrf
+  term: "Server-side request forgery (SSRF)"
+  definition: "A flaw that lets somebody make your server send a request for them, to a place they cannot reach."
+  analogy: "You cannot enter the archive, but you can talk a clerk into fetching a file for you."
+  concept: compute.metadata
+  source: { title: "OWASP, SSRF Prevention", url: "https://github.com/OWASP/CheatSheetSeries/blob/master/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.md" }
+- id: idor
+  term: "Insecure direct object reference (IDOR)"
+  definition: "A site shows a record because you typed its number, without checking that it is yours."
+  analogy: "You ask the cloakroom for coat 57 with ticket 56, and they hand it over."
+  source: { title: "OWASP, IDOR Prevention", url: "https://github.com/OWASP/CheatSheetSeries/blob/master/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.md" }
+- id: data-events
+  term: "CloudTrail data events"
+  definition: "Records of work on the data itself, such as reading a file in S3. They are off by default."
+  analogy: "The door log shows who entered the library. Data events show which books they opened."
+  concept: logging.audit-trail
+  source: { title: "AWS CloudTrail User Guide", url: "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/logging-data-events-with-cloudtrail.html" }
+- id: cspm
+  term: "Cloud security posture management (CSPM)"
+  definition: "A tool that compares your cloud settings with good practice and lists what is off."
+  analogy: "A building inspector who walks round every week with the same checklist."
+  concept: posture.cspm
+  source: { title: "AWS Security Hub User Guide", url: "https://docs.aws.amazon.com/securityhub/latest/userguide/what-is-securityhub.html" }
+- id: sbom
+  term: "Software bill of materials (SBOM)"
+  definition: "A list of every component inside a piece of software."
+  analogy: "The ingredients on a food label. When one is recalled, you know what to take off the shelf."
+  source: { title: "NIST glossary", url: "https://csrc.nist.gov/glossary/term/software_bill_of_materials" }
+- id: provenance
+  term: "Provenance"
+  definition: "Checkable information about where, when and how a file was built."
+  analogy: "The papers that come with a painting: who made it, and whose hands it went through."
+  concept: supply.signing
+  source: { title: "SLSA specification 1.2", url: "https://github.com/slsa-framework/slsa/blob/releases/v1.2/spec/provenance.md" }
+- id: sast
+  term: "Static application security testing (SAST)"
+  definition: "A tool that reads your code, without running it, to find mistakes."
+  analogy: "A proofreader who checks the script before the play is performed."
+  source: { title: "OWASP DevSecOps Guideline", url: "https://github.com/OWASP/www-project-devsecops-guideline/blob/master/latest/02a-Static-Application-Security-Testing.md" }
+- id: kev
+  term: "CISA KEV"
+  definition: "A public list of flaws that attackers are known to use right now. It is kept by CISA, a US government agency."
+  analogy: "The list of burglaries in your street this month, not a book of every possible burglary."
+  source: { title: "CISA", url: "https://www.cisa.gov/known-exploited-vulnerabilities" }
+- id: cvss
+  term: "CVSS"
+  definition: "A score from 0 to 10 for how severe a flaw is. It does not say whether anybody uses it."
+  analogy: "A wind-speed scale. It tells you how strong the storm is, not whether it is coming your way."
+  source: { title: "NIST glossary", url: "https://csrc.nist.gov/glossary/term/common_vulnerability_scoring_system" }
+- id: lateral-movement
+  term: "Lateral movement"
+  definition: "How an intruder gets from the first system to others inside."
+  analogy: "A thief in the lobby who tries the inside doors one by one."
+  source: { title: "MITRE ATT&CK, Lateral Movement", url: "https://attack.mitre.org/tactics/TA0008/" }
+- id: persistence
+  term: "Persistence"
+  definition: "What an intruder leaves behind to be able to return after a restart or a password change."
+  analogy: "A window left on the latch."
+  source: { title: "MITRE ATT&CK, Persistence", url: "https://attack.mitre.org/tactics/TA0003/" }
+- id: exfiltration
+  term: "Exfiltration"
+  definition: "Moving data out without permission."
+  analogy: "Carrying the files out through the back door."
+  source: { title: "NIST glossary", url: "https://csrc.nist.gov/glossary/term/exfiltration" }
+- id: mitre-attack
+  term: "MITRE ATT&CK"
+  definition: "A public catalogue of what real attackers do, with a number for each technique."
+  analogy: "A field guide to birds: you learn the name, then you know what to look for."
+  source: { title: "MITRE ATT&CK data, version 20.1", url: "https://github.com/mitre-attack/attack-stix-data" }
+- id: mitre-d3fend
+  term: "MITRE D3FEND"
+  definition: "A public catalogue of defensive techniques, linked to the attacks they counter."
+  analogy: "The other half of the field guide: for each bird, the net that catches it."
+  source: { title: "MITRE D3FEND", url: "https://d3fend.mitre.org/about/" }
+- id: defence-in-depth
+  term: "Defence in depth"
+  definition: "Several different layers of protection, so one failure is not the end."
+  analogy: "A castle has a moat, a wall and a guard. Each one buys time."
+  source: { title: "NIST glossary", url: "https://csrc.nist.gov/glossary/term/defense_in_depth" }
+- id: root-cause
+  term: "Root cause"
+  definition: "The deeper reason a failure was possible. The last thing that broke is only the proximate cause."
+  analogy: "The glass fell because you bumped the table. It stood on the edge because the shelf was full."
+  source: { title: "NIST glossary", url: "https://csrc.nist.gov/glossary/term/root_cause_analysis" }
+- id: pwn-request
+  term: "Pwn request"
+  definition: "A pull request from a stranger that gets a project's pipeline to run its code with the project's own secrets."
+  analogy: "You ask a visitor to check a recipe, and the kitchen starts cooking whatever they wrote."
+  source: { title: "GitHub Docs", url: "https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target" }
+- id: dependency-confusion
+  term: "Dependency confusion"
+  definition: "A public package with the same name as your private one, and a higher version, gets installed by mistake."
+  analogy: "A courier brings a parcel with your colleague's name on it, so nobody asks who sent it."
+  source: { title: "OWASP, NPM Security", url: "https://github.com/OWASP/CheatSheetSeries/blob/master/cheatsheets/NPM_Security_Cheat_Sheet.md" }
+- id: typosquatting
+  term: "Typosquatting"
+  definition: "A harmful package or site whose name is one typo away from a real one."
+  analogy: "A shop called Adiddas."
+  source: { title: "OWASP, NPM Security", url: "https://github.com/OWASP/CheatSheetSeries/blob/master/cheatsheets/NPM_Security_Cheat_Sheet.md" }
+- id: credential-stuffing
+  term: "Credential stuffing"
+  definition: "Trying passwords leaked from one site on many others, because people reuse them."
+  analogy: "Somebody finds a key in the street and tries it on every door."
+  source: { title: "MITRE ATT&CK, Credential Stuffing", url: "https://attack.mitre.org/techniques/T1110/004/" }
+- id: mfa-fatigue
+  term: "MFA fatigue"
+  definition: "Sending login prompts to a user until they tap yes to make it stop."
+  analogy: "Ringing the doorbell all night until somebody opens."
+  concept: identity.mfa
+  source: { title: "MITRE ATT&CK, Multi-Factor Authentication Request Generation", url: "https://attack.mitre.org/techniques/T1621/" }
+- id: social-engineering
+  term: "Social engineering"
+  definition: "Tricking a person into giving access or information. Help desks are a common target."
+  analogy: "A stranger with a clipboard who asks you to hold the door."
+  source: { title: "NIST glossary", url: "https://csrc.nist.gov/glossary/term/social_engineering" }
+- id: phishing
+  term: "Phishing"
+  definition: "A fake message or site that poses as a trusted one to get your data or login."
+  analogy: "A letter with the bank's logo and somebody else's phone number."
+  source: { title: "NIST glossary", url: "https://csrc.nist.gov/glossary/term/phishing" }

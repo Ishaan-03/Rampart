@@ -34,8 +34,8 @@ jobs:
           unit=$(npx tsx scripts/backlog.ts start)
           echo "unit=$unit" >> "$GITHUB_OUTPUT"
           if [ -n "$unit" ] && git rev-parse -q --verify "origin/draft/$unit" >/dev/null; then
-            # Three dots: only what the draft added, so newer work on main stays.
-            git diff --binary "origin/main...origin/draft/$unit" | git apply --index
+            # Three dots: only what the draft added, so newer work on the live branch stays.
+            git diff --binary "origin/$GITHUB_REF_NAME...origin/draft/$unit" | git apply --index
           fi
       - name: First draft and review
         id: one
@@ -114,12 +114,12 @@ jobs:
           if [ "$RESULT" = pass ]; then
             git apply --index "$RUNNER_TEMP/draft.patch"
             git commit -m "Publish $UNIT"
-            git push origin HEAD:main
+            git push origin "HEAD:$GITHUB_REF_NAME"
             git push origin --delete "draft/$UNIT" 2>/dev/null || true
             exit 0
           fi
           git commit -m "Content run: $UNIT $RESULT"
-          git push origin HEAD:main
+          git push origin "HEAD:$GITHUB_REF_NAME"
           [ -s "$RUNNER_TEMP/draft.patch" ] || exit 0
           git switch -c "draft/$UNIT"
           git apply --index "$RUNNER_TEMP/draft.patch"
