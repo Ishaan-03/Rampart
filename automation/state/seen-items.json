@@ -6,5 +6,13 @@
  "https://aws.amazon.com/security/security-bulletins/rss/2026-237-aws": "2026-12-22T20:45:26.772Z",
  "https://aws.amazon.com/blogs/security/manage-time-bound-access-to-customer-accounts-with-aws-iam-cross-organization-delegation-and-access": "2026-12-22T20:45:26.772Z",
  "https://github.com/kubernetes/kubernetes/issues/145137": "2026-12-22T20:45:26.772Z",
- "https://github.com/kubernetes/kubernetes/issues/145136": "2026-12-22T20:45:26.772Z"
+ "https://github.com/kubernetes/kubernetes/issues/145136": "2026-12-22T20:45:26.772Z",
+ "https://aws.amazon.com/blogs/security/how-to-detect-and-defend-against-artex-ai-agent-activity-in-your-aws-environment": "2026-12-22T23:22:59.467Z",
+ "https://github.com/kubernetes/kubernetes/issues/145015": "2026-12-22T23:22:59.467Z",
+ "https://aws.amazon.com/blogs/security/inside-the-new-architecture-behind-aws-continuum-for-penetration-testing": "2026-12-22T23:22:59.467Z",
+ "https://aws.amazon.com/blogs/security/how-aws-and-openai-created-a-more-secure-training-environment-for-frontier-models": "2026-12-22T23:22:59.467Z",
+ "https://github.com/kubernetes/kubernetes/issues/145135": "2026-12-22T23:22:59.467Z",
+ "https://github.com/kubernetes/kubernetes/issues/145134": "2026-12-22T23:22:59.467Z",
+ "https://aws.amazon.com/blogs/security/managing-vulnerabilities-across-the-software-lifecycle-on-aws": "2026-12-22T23:22:59.467Z",
+ "https://aws.amazon.com/blogs/security/build-a-data-residency-compliant-ai-assistant-with-amazon-bedrock-agentcore": "2026-12-22T23:22:59.467Z"
 }

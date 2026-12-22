@@ -2,114 +2,114 @@
  "cisa-kev": {
   "failures": 0,
   "etag": "W/\"d9b3c7eacd9e36686d914d0b95797f43d45c337e3b061f92150fed96b9e613c1\"",
-  "lastOk": "2026-12-22T23:16:54.728Z"
+  "lastOk": "2026-12-22T23:22:54.989Z"
  },
  "ncsc-uk": {
   "failures": 0,
   "etag": "W/\"1797848047\"",
   "modified": "Mon, 21 Dec 2026 10:14:07 GMT",
-  "lastOk": "2026-12-22T23:16:54.728Z"
+  "lastOk": "2026-12-22T23:22:54.989Z"
  },
  "krebsonsecurity": {
   "failures": 0,
-  "modified": "Tue, 22 Dec 2026 18:57:13 GMT",
-  "lastOk": "2026-12-22T23:16:54.728Z"
+  "modified": "Tue, 22 Dec 2026 23:11:30 GMT",
+  "lastOk": "2026-12-22T23:22:54.989Z"
  },
  "kubernetes-cve": {
   "failures": 0,
-  "etag": "W/\"7f96ba9eaad0169fe3fe7ddabe2e37d2-ssl\"",
-  "lastOk": "2026-12-22T23:16:54.728Z"
+  "etag": "W/\"88c4cf91bd85fb09cb090a1440c85876-ssl\"",
+  "lastOk": "2026-12-22T23:22:54.989Z"
  },
  "aws-bulletins": {
   "failures": 0,
-  "modified": "Tue, 22 Dec 2026 22:25:05 GMT",
-  "lastOk": "2026-12-22T23:16:54.728Z"
+  "modified": "Tue, 22 Dec 2026 22:25:06 GMT",
+  "lastOk": "2026-12-22T23:22:54.989Z"
  },
  "the-record": {
   "failures": 0,
-  "lastOk": "2026-12-22T23:16:54.728Z"
+  "lastOk": "2026-12-22T23:22:54.989Z"
  },
  "securityweek": {
   "failures": 0,
   "etag": "\"c594a1db323c28479628cadddbd82b76\"",
   "modified": "Tue, 22 Dec 2026 16:33:55 GMT",
-  "lastOk": "2026-12-22T23:16:54.728Z"
+  "lastOk": "2026-12-22T23:22:54.989Z"
  },
  "bleepingcomputer": {
   "failures": 0,
-  "etag": "355c0ade94adbb3d02ad94c089d88aed",
-  "modified": "Tue, 22 Dec 2026 23:12:08 GMT",
-  "lastOk": "2026-12-22T23:16:54.728Z"
+  "etag": "3795138b65afe420464ee2e392c06a8e",
+  "modified": "Tue, 22 Dec 2026 23:22:09 GMT",
+  "lastOk": "2026-12-22T23:22:54.989Z"
  },
  "datadog-security-labs": {
   "failures": 0,
   "etag": "W/\"5685ddf53858c33c6a35bf1c7e192c1f\"",
   "modified": "Tue, 22 Dec 2026 11:38:50 GMT",
-  "lastOk": "2026-12-22T23:16:54.728Z"
+  "lastOk": "2026-12-22T23:22:54.989Z"
  },
  "wiz": {
   "failures": 0,
-  "lastOk": "2026-12-22T23:16:54.728Z"
+  "lastOk": "2026-12-22T23:22:54.989Z"
  },
  "cnil": {
   "failures": 0,
   "etag": "\"1797977653-gzip\"",
   "modified": "Tue, 22 Dec 2026 22:14:13 GMT",
-  "lastOk": "2026-12-22T23:16:54.728Z"
+  "lastOk": "2026-12-22T23:22:54.989Z"
  },
  "stepsecurity": {
   "failures": 0,
   "modified": "Tue, 22 Dec 2026 18:00:15 GMT",
-  "lastOk": "2026-12-22T23:16:54.728Z"
+  "lastOk": "2026-12-22T23:22:54.989Z"
  },
  "talos": {
   "failures": 0,
   "etag": "W/\"9035b-fz3Fh3jiQUnNXthG6gVVh1phDOk\"",
-  "lastOk": "2026-12-22T23:16:54.728Z"
+  "lastOk": "2026-12-22T23:22:54.989Z"
  },
  "lemagit": {
   "failures": 0,
-  "modified": "Tue, 22 Dec 2026 23:13:04 GMT",
-  "lastOk": "2026-12-22T23:16:54.728Z"
+  "modified": "Tue, 22 Dec 2026 23:22:31 GMT",
+  "lastOk": "2026-12-22T23:22:54.989Z"
  },
  "aws-security-blog": {
   "failures": 0,
-  "modified": "Tue, 22 Dec 2026 21:01:54 GMT",
-  "lastOk": "2026-12-22T23:16:54.728Z"
+  "modified": "Tue, 22 Dec 2026 21:01:55 GMT",
+  "lastOk": "2026-12-22T23:22:54.989Z"
  },
  "cisa-advisories": {
   "failures": 0,
-  "lastOk": "2026-12-22T23:16:54.728Z"
+  "lastOk": "2026-12-22T23:22:54.989Z"
  },
  "cert-fr": {
   "failures": 0,
   "etag": "\"0b8effaa9a382ceb6433fa8052ff5473\"",
   "modified": "Tue, 22 Dec 2026 15:44:08 GMT",
-  "lastOk": "2026-12-22T23:16:54.728Z"
+  "lastOk": "2026-12-22T23:22:54.989Z"
  },
  "unit42": {
   "failures": 0,
   "etag": "\"9cafbed39b4fba866cd8feeaefcfbffe-gzip\"",
   "modified": "Tue, 22 Dec 2026 23:00:48 GMT",
-  "lastOk": "2026-12-22T23:16:54.728Z"
+  "lastOk": "2026-12-22T23:22:54.989Z"
  },
  "gcp-bulletins": {
   "failures": 0,
   "modified": "Mon, 21 Dec 2026 21:57:10 GMT",
-  "lastOk": "2026-12-22T23:16:54.728Z"
+  "lastOk": "2026-12-22T23:22:54.989Z"
  },
  "elastic-security-labs": {
   "failures": 0,
-  "lastOk": "2026-12-22T23:16:54.728Z"
+  "lastOk": "2026-12-22T23:22:54.989Z"
  },
  "microsoft-security": {
   "failures": 0,
   "etag": "\"9292e2e752b07ce08f039de2b06f7634-gzip\"",
   "modified": "Tue, 22 Dec 2026 17:38:35 GMT",
-  "lastOk": "2026-12-22T23:16:54.728Z"
+  "lastOk": "2026-12-22T23:22:54.989Z"
  },
  "google-threat-intel": {
   "failures": 0,
-  "lastOk": "2026-12-22T23:16:54.728Z"
+  "lastOk": "2026-12-22T23:22:54.989Z"
  }
 }
