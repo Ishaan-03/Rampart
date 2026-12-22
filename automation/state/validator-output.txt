@@ -1,0 +1,7 @@
+
+> rampart@0.1.0 validate
+> tsx scripts/validate.ts
+
+ERROR content/wire/2026/12/22-cve-2026-153060.md [domain] github.com is not on the citation allowlist
+ERROR content/wire/2026/12/22-cve-2026-153061.md [domain] github.com is not on the citation allowlist
+2 errors, 0 warnings
