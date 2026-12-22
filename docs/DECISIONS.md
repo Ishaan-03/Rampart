@@ -106,3 +106,7 @@ One short entry per decision: context, choice, reason.
 - Context: `innerWidth` grows with a page that is too wide on an emulated phone. The overflow test could never fail there.
 - Choice: compare `scrollWidth` with `clientWidth`. The fixture has one very long name on purpose.
 - Reason: a test that cannot fail tests nothing.
+
+## Glossary links are set by the build
+- The spec wants glossary terms linked on first use (section 5). Writing those links by hand on 24 pages, and on every new one, would be forgotten.
+- Choice: each entry in `data/glossary.yaml` lists the words that belong to it (`match`). At build time the first use on each page becomes a link with the definition as its title. Headings, code and existing links stay as they are. A link set by hand wins. The glossary has grown to 78 terms, because the reviewers found the same unexplained words on many pages.

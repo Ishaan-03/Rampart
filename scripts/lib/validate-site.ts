@@ -80,7 +80,10 @@ export function validateSite(root = "."): FileIssue[] {
         fail(`content/${d.kind}/${d.slug}`, "diagram-stale", `${d.name}: run npm run diagrams (${stale.join(", ")})`);
     }
   // Glossary entries carry a source and point at real concepts, like any other page.
-  for (const t of (yaml(path.join(root, "data/glossary.yaml")) ?? []) as { id: string; concept?: string; source?: { url: string } }[]) {
+  const phrases = new Set<string>();
+  for (const t of (yaml(path.join(root, "data/glossary.yaml")) ?? []) as { id: string; match?: string[]; concept?: string; source?: { url: string } }[]) {
+    if (!t.match?.length) fail("data/glossary.yaml", "match", `${t.id} has no words to link`);
+    for (const m of t.match ?? []) if (phrases.has(m)) fail("data/glossary.yaml", "match", `${t.id}: "${m}" already belongs to another term`); else phrases.add(m);
     if (!t.source || !domainAllowed(t.source.url, refs.domains)) fail("data/glossary.yaml", "domain", `${t.id} has no source on the citation allowlist`);
     if (t.concept && !refs.concepts.has(t.concept)) fail("data/glossary.yaml", "concept", `${t.id}: ${t.concept} is not in data/concepts.yaml`);
   }

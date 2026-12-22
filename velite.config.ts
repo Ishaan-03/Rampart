@@ -1,9 +1,11 @@
-import { globSync } from "node:fs";
+import { globSync, readFileSync } from "node:fs";
 import path from "node:path";
 import type { Root } from "mdast";
 import { visit } from "unist-util-visit";
 import { defineCollection, defineConfig, s } from "velite";
+import { parse } from "yaml";
 import { cards, caseStudy, digest, graph, playbook, quiz, wireItem } from "./src/lib/schemas";
+import { type Linkable, remarkGlossary } from "./src/lib/glossary-links";
 import { remarkSafe } from "./src/lib/safe-markdown";
 
 /** Turns [s1] or [s1, s2] in the text into links to the page's source list. */
@@ -28,14 +30,15 @@ const slugFromDir = (p: string) => p.split("/").at(-2) ?? p;
 const page = { body: s.mdx(), toc: s.toc(), metadata: s.metadata(), file: s.path({ removeIndex: false }) };
 const withSlug = <T extends { file: string }>(d: T) => ({ ...d, slug: slugFromDir(d.file) });
 
+const glossary = remarkGlossary(parse(readFileSync("data/glossary.yaml", "utf8")) as Linkable[]);
 const root = process.env.RAMPART_CONTENT ?? "content";
 
 export default defineConfig({
   // Tests build the site from fixtures by pointing this at another folder.
   root,
   output: { data: ".velite", assets: "public/static", base: "/static/", clean: true },
-  mdx: { remarkPlugins: [remarkSafe, remarkCitations], copyLinkedFiles: false },
-  markdown: { remarkPlugins: [remarkSafe], copyLinkedFiles: false },
+  mdx: { remarkPlugins: [remarkSafe, glossary, remarkCitations], copyLinkedFiles: false },
+  markdown: { remarkPlugins: [remarkSafe, glossary], copyLinkedFiles: false },
   collections: {
     cases: defineCollection({ name: "Case", pattern: "cases/*/index.mdx", schema: caseStudy.extend(page).transform(withSlug) }),
     playbooks: defineCollection({ name: "Playbook", pattern: "playbooks/*/index.mdx", schema: playbook.extend(page).transform(withSlug) }),
