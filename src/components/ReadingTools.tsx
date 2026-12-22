@@ -35,7 +35,7 @@ export function ReadingTools({ href, title }: { href: string; title: string }) {
   };
   const button = "tap justify-center rounded-md border border-line bg-surface text-text disabled:opacity-50";
   return (
-    <div className="no-print lg:col-span-full">
+    <div className="no-print lg:col-span-full lg:row-start-1">
       <div ref={bar} aria-hidden="true" className="fixed inset-x-0 top-0 z-20 h-0.5 origin-left bg-accent" style={{ transform: "scaleX(0)" }} />
       <div className="mb-4 flex justify-end gap-2" role="group" aria-label="Reading size">
         <button type="button" className={button} onClick={() => change(-1)} disabled={size === 0} aria-label="Smaller text">A-</button>

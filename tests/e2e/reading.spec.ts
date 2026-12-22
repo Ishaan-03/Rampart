@@ -20,6 +20,13 @@ for (const theme of ["dark", "light", "night"])
       expect(overflow).toBeLessThanOrEqual(0);
     });
 
+test("the title is on screen without scrolling", async ({ page }) => {
+  for (const url of [CASE, PLAYBOOK]) {
+    await visit(page, url);
+    await expect(page.getByRole("heading", { level: 1 })).toBeInViewport({ ratio: 1 });
+  }
+});
+
 test("the saved theme is set before first paint", async ({ page }) => {
   await page.addInitScript(setTheme("night"));
   await page.addInitScript(() => {

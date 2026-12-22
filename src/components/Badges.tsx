@@ -22,7 +22,7 @@ export function TierChip({ tier }: { tier: keyof typeof TIERS }) {
 }
 
 const OUTCOMES = {
-  held: ["✓", "Held", "text-confirmed"], failed: ["⊗", "Failed", "text-failed"], absent: ["○", "Absent", "text-failed"],
+  held: ["✓", "Held", "text-confirmed"], failed: ["✕", "Failed", "text-failed"], absent: ["○", "Absent", "text-failed"],
   bypassed: ["↷", "Bypassed", "text-reported"], "not-monitored": ["◌", "Not monitored", "text-reported"],
 } as const;
 export function Outcome({ value }: { value: keyof typeof OUTCOMES }) {

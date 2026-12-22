@@ -1,9 +1,9 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
+import { label } from "@/lib/label";
 
 export interface BrowseItem { slug: string; title: string; summary: string; note: string; facets: Record<string, string[]> }
-const human = (id: string) => id.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
 
 export function Browse({ items, base }: { items: BrowseItem[]; base: string }) {
   const [picked, setPicked] = useState<Record<string, string>>({});
@@ -18,7 +18,7 @@ export function Browse({ items, base }: { items: BrowseItem[]; base: string }) {
             <span className="block">{f}</span>
             <select className="min-h-11 rounded-md border border-line bg-surface px-2 text-text" value={picked[f] ?? ""} onChange={(e) => setPicked({ ...picked, [f]: e.target.value })}>
               <option value="">All</option>
-              {[...new Set(items.flatMap((i) => i.facets[f] ?? []))].sort().map((v) => <option key={v} value={v}>{human(v)}</option>)}
+              {[...new Set(items.flatMap((i) => i.facets[f] ?? []))].sort().map((v) => <option key={v} value={v}>{label(v)}</option>)}
             </select>
           </label>
         ))}
@@ -28,7 +28,7 @@ export function Browse({ items, base }: { items: BrowseItem[]; base: string }) {
         {shown.map((i) => (
           <li key={i.slug} className="rounded-lg border border-line bg-surface p-5">
             <p className="text-base text-muted">{i.note}</p>
-            <h2 className="text-xl!"><Link prefetch={false} className="text-link" href={`${base}${i.slug}/`}>{i.title}</Link></h2>
+            <h2 className="text-xl"><Link prefetch={false} className="text-link" href={`${base}${i.slug}/`}>{i.title}</Link></h2>
             <p className="mt-2 text-base">{i.summary}</p>
           </li>
         ))}

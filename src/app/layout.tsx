@@ -37,7 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </Link>
               <nav aria-label="Main" className="order-last flex w-full gap-x-5 overflow-x-auto text-base lg:order-none lg:w-auto lg:flex-1">
                 {NAV.map((n) => (
-                  <Link key={n.href} href={n.href} prefetch={false} className="tap shrink-0 text-muted hover:text-text">{n.label}</Link>
+                  <Link key={n.href} href={n.href} prefetch={false} className="tap shrink-0 justify-center text-muted hover:text-text">{n.label}</Link>
                 ))}
               </nav>
               <div className="ml-auto"><ThemeToggle /></div>

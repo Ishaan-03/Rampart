@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PracticeStrip } from "@/components/drills/PracticeStrip";
 import { cases, playbooks, wire } from "#content";
 
 interface Listed { slug: string; title: string; summary: string; lastVerified: string; status: string }
@@ -14,6 +15,7 @@ export default function Today() {
   return (
     <>
       <h1>Today</h1>
+      <PracticeStrip />
       <section aria-labelledby="stories" className="mt-8">
         <h2 id="stories">Top stories</h2>
         {stories.length === 0 && <p className="mt-3 text-muted">The Wire has not run yet. Stories appear here after its first daily run.</p>}

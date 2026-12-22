@@ -32,14 +32,15 @@ const TagList = ({ title, items }: { title: string; items: { id: string; name: s
 
 export function ReadingPage(props: { page: Reading; kind: "cases" | "playbooks"; eyebrow: string; meta: React.ReactNode; related: { title: string; items: Related[] }; mentions: Related[]; children: React.ReactNode }) {
   const { page, kind, eyebrow, meta, related, mentions, children } = props;
+  const shown = new Set(related.items.map((i) => i.href));
   const hub = (facet: string, id: string) => `/explore/${facet}/${id.toLowerCase()}/`;
   return (
     <div className="lg:grid lg:grid-cols-[12rem_minmax(0,1fr)] lg:gap-10 xl:grid-cols-[13rem_minmax(0,1fr)_16rem]">
       <ReadingTools href={`/${kind}/${page.slug}/`} title={page.title} />
-      <nav aria-label="On this page" className="no-print hidden lg:block">
+      <nav aria-label="On this page" className="no-print hidden lg:col-start-1 lg:row-start-2 lg:block">
         <div className="sticky top-6 max-h-[90vh] overflow-y-auto"><p className="mb-2 font-semibold">On this page</p><Toc entries={page.toc} /></div>
       </nav>
-      <article className="prose mx-auto w-full" data-pagefind-body data-reading>
+      <article className="prose mx-auto w-full lg:col-start-2 lg:row-start-2" data-pagefind-body data-reading>
         <p className="text-base text-muted">{eyebrow}</p>
         <h1>{page.title}</h1>
         <p>{page.summary}</p>
@@ -47,7 +48,7 @@ export function ReadingPage(props: { page: Reading; kind: "cases" | "playbooks";
         {children}
         <p className="no-print"><Link prefetch={false} href={`/drills/${kind}/${page.slug}/`}>Practise this page (optional)</Link></p>
         <h2 id="sources">Sources</h2>
-        <ol className="list-none! pl-0!">
+        <ol className="list-none pl-0">
           {page.sources.map((s) => (
             <li key={s.id} id={`source-${s.id}`} className="scroll-mt-6">
               [{s.id.slice(1)}] <a href={s.url} rel="noopener">{s.title}</a>, {s.publisher}, {s.published} <TierChip tier={s.tier} />
@@ -58,10 +59,10 @@ export function ReadingPage(props: { page: Reading; kind: "cases" | "playbooks";
           <><h3>Corrections</h3><ul>{page.corrections.map((c) => <li key={c.date + c.note}>{c.date}: {c.note}</li>)}</ul></>
         )}
       </article>
-      <aside aria-label="Tags and related pages" className="no-print mt-12 space-y-6 lg:col-start-2 xl:col-start-3 xl:row-start-1 xl:mt-0">
-        {[related, { title: "Mentioned in", items: mentions }].map((r) => r.items.length > 0 && (
+      <aside aria-label="Tags and related pages" className="no-print mt-12 space-y-6 lg:col-start-2 lg:row-start-3 xl:col-start-3 xl:row-start-2 xl:mt-0">
+        {[related, { title: "Mentioned in", items: mentions.filter((m) => !shown.has(m.href)) }].map((r) => r.items.length > 0 && (
           <div key={r.title}>
-            <h2 className="text-lg!">{r.title}</h2>
+            <h2 className="text-lg">{r.title}</h2>
             <ul className="mt-1 text-base">{r.items.map((i) => <li key={i.href}><Link prefetch={false} href={i.href} className="block py-1 text-link">{i.title}</Link></li>)}</ul>
           </div>
         ))}

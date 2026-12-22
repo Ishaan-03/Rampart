@@ -17,6 +17,6 @@ export const conceptById = new Map(concepts.map((c) => [c.id, c]));
 export const attackById = new Map(attackData.techniques.map((t) => [t.id, t]));
 export const defendById = new Map(defendData.techniques.map((t) => [t.id, t]));
 
-export const label = (id: string) => id.replace(/[-.]/g, " ").replace(/^./, (c) => c.toUpperCase());
+export { label } from "./label";
 export const attackUrl = (id: string) => `https://attack.mitre.org/techniques/${id.replace(".", "/")}/`;
 export const minutes = (words: number) => Math.max(1, Math.round(words / 220));
