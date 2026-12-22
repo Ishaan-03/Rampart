@@ -1,0 +1,11 @@
+flowchart TB
+  subgraph M["Trust boundary: Microsoft"]
+    K["1. Consumer signing<br/>system, manual keys"] --> L["3. Shared list of<br/>valid keys"]
+    E["2. Enterprise signing<br/>system, automatic keys"] --> L
+    L --> X["4. Mail service checks<br/>the signature"]
+  end
+  U["5. Employee with<br/>a token"] --> X
+  subgraph S["Trust boundary: customer"]
+    B["6. Mailboxes"] --> A["7. Record of mail access<br/>only with premium licence"]
+  end
+  X --> B

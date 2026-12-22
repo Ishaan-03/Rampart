@@ -1,0 +1,9 @@
+cards:
+  - { id: signing-key, front: "What does a signing key do?", back: "It puts the stamp on tokens. Who has it can make passes for others.", section: "The estate before the breach" }
+  - { id: token-word, front: "What is a token?", back: "A pass that you get after the login. Services check its signature and do not ask for the password again.", section: "The estate before the breach" }
+  - { id: mail-items, front: "Which event shows that a program read mail in Microsoft 365?", back: "MailItemsAccessed.", section: "How the defences failed, layer by layer" }
+  - { id: unknown-app, front: "What was the idea of the alarm that found the attack?", back: "Know which programs normally read mail, and report all others.", section: "Detection engineering" }
+  - { id: birth-certificate, front: "How do you find a forged token with a perfect signature?", back: "Ask the issuer. A token that nobody issued is forged.", section: "Detection engineering" }
+  - { id: key-age, front: "Which cheap alarm was missing at Microsoft?", back: "An alarm for signing keys that are too old.", section: "Detection engineering" }
+  - { id: after-signature, front: "Signature is right. What are the next checks?", back: "Issuer, target app, customer, expiry.", section: "The fixed design" }
+  - { id: pause-rule, front: "What does each pause of a safety measure need?", back: "An end date and an owner.", section: "Lessons as principles" }

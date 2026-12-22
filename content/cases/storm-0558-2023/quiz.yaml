@@ -1,0 +1,43 @@
+questions:
+  - id: no-password
+    question: "How did the group get into the mailboxes?"
+    section: "The story in 60 seconds"
+    options:
+      - { text: "It guessed the passwords", why: "No password was needed." }
+      - { text: "It made its own valid tokens with a stolen signing key", correct: true, why: "The mail service trusted the signature." }
+      - { text: "It bribed an employee", why: "Microsoft found no sign of an insider." }
+  - id: two-errors
+    question: "Which two errors came together?"
+    section: "How the defences failed, layer by layer"
+    options:
+      - { text: "A weak password and a missing second factor", why: "The group did not use a login." }
+      - { text: "A virus and a missing update at the customer", why: "The customers' devices were not the way in." }
+      - { text: "An old key still counted, and it also opened company mail", correct: true, why: "Each error alone would have made the damage much smaller." }
+  - id: who-noticed
+    question: "Why did the State Department notice the attack?"
+    section: "How the defences failed, layer by layer"
+    options:
+      - { text: "It had the mail access record and its own alarm for unknown programs", correct: true, why: "The record alone would not have been enough. Somebody had built a rule on it." }
+      - { text: "Microsoft called first", why: "It was the other way round." }
+      - { text: "The mailboxes were empty", why: "The mail was copied and not deleted." }
+  - id: pause-rotation
+    question: "After an outage, your team stops changing keys. What is the most important addition?"
+    section: "If you had been on that team"
+    options:
+      - { text: "A longer key", why: "A stolen long key is stolen too." }
+      - { text: "An end date, an owner and an alarm for old keys", correct: true, why: "Then the pause cannot quietly become the rule." }
+      - { text: "A mail to all customers", why: "It does not solve the problem." }
+  - id: signature-enough
+    question: "Your app checks the signature of a token, and it is right. What else must it check?"
+    section: "The fixed design"
+    options:
+      - { text: "Nothing, the signature proves everything", why: "In this case the signature was right too." }
+      - { text: "Issuer, target app, customer and expiry", correct: true, why: "The signature says who signed. It does not say if this signer may sign here." }
+      - { text: "The colour of the login page", why: "A token has no page." }
+  - id: how-stolen
+    question: "How was the key stolen?"
+    section: "What we don't know"
+    options:
+      - { text: "Nobody knows", correct: true, why: "46 theories were examined, and none was proven at the end of the review." }
+      - { text: "Through a crash file, this is proven", why: "Microsoft named this in 2023 and corrected it in 2024. No such file was found." }
+      - { text: "Through a customer", why: "No source says so." }

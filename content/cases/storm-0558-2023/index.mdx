@@ -1,0 +1,476 @@
+---
+title: "Microsoft Storm-0558 (2023): one old key opened the mail of governments"
+summary: "A spy group had a signing key that Microsoft created in 2016. With it the group made its own entry passes and read the mail of 22 organisations. One customer noticed, because it had built an alarm of its own. How the key was stolen is still unknown."
+org: "Microsoft and 22 of its customers, among them the US State Department"
+sector: public-sector
+region: global
+incident: { firstAccess: 2023-05-15, detected: 2023-06-15, disclosed: 2023-07-11 }
+discoveredBy: third-party
+platforms: [Microsoft 365, Exchange Online, Microsoft Entra ID]
+role: [iam, cloud-security, devsecops]
+theme: [identity, data-exposure]
+concept: [keys.kms, identity.session-revocation, logging.audit-trail, detect.threat]
+attack: [T1552.004, T1606, T1550.001, T1114.002, T1090.002]
+defend: [D3-CRO, D3-ANCI, D3-RAPA, D3-TBA]
+csf: [GV, ID, PR, DE, RS]
+confidence: mostly-confirmed
+layers:
+  - { layer: identity, outcome: failed, why: "A signing key from 2016 was still accepted in 2023.", sources: [s1] }
+  - { layer: identity, outcome: failed, why: "The mail service for companies accepted a key that was made for private accounts.", sources: [s1, s2] }
+  - { layer: logging, outcome: absent, why: "Most victims could not see who read their mail. The record was part of a more expensive licence.", sources: [s1] }
+  - { layer: detection, outcome: absent, why: "Microsoft had no alarm for tokens that it had never issued.", sources: [s1] }
+  - { layer: detection, outcome: held, why: "The State Department had its own alarm for unknown programs that read mail.", sources: [s1, s3] }
+  - { layer: process, outcome: failed, why: "The change of keys by hand was stopped in 2021, and nothing warned about old keys.", sources: [s1] }
+  - { layer: response, outcome: held, why: "The key was made invalid eight days after the first report.", sources: [s1] }
+rewind:
+  - situation: "It is 2021. You work in the team that runs the signing keys. The last change of a key by hand caused a large outage. Management wants no more outages. What do you suggest?"
+    choices: ["Stop changing keys until somebody builds an automatic way", "Pause for a short time, with an end date, an owner and an alarm for the age of each key", "Go on by hand as before"]
+    best: 1
+    feedback: "A pause can be right after an outage. A pause without an end becomes the new normal. The key from 2016 was still valid in 2023. An alarm for old keys costs little and keeps the topic alive."
+  - situation: "You are an analyst in a government office. Your own rule reports that an unknown program read six mailboxes. The rule gave false alarms before. It is Friday. What do you do?"
+    choices: ["Close it, because the rule is noisy", "Look at it on Monday", "Check whose mailboxes these are, and call the provider today"]
+    best: 2
+    feedback: "The State Department did this on a Friday. The owners of the mailboxes had one thing in common: they prepared a visit to Beijing. That turned a noisy alarm into a clear picture."
+explainBack:
+  prompt: "Explain to a friend how somebody could read mail without knowing a single password."
+  reference: "When you log in, the service gives you a pass with a stamp. After that, the doors look only at the stamp. The spy group had a real stamp from the company. So it could make passes for everybody, and no password was needed. The stamp was old and made for another building. The doors should have refused it for both reasons, and they did not."
+  rubric: ["Explains the token as a pass", "Explains that the signature is what counts", "Says that the key was old", "Says that the key belonged to another system"]
+interview:
+  - "What is the difference between a stolen password and a stolen signing key?"
+  - "An attacker can create valid tokens. Which logs could still show it?"
+  - "Your team wants to stop the rotation of keys after an outage. What do you say?"
+playbooks: [cs2-triage-threat-finding, ia1-account-takeover-sso, ia2-oauth-grants-review]
+lastVerified: 2026-12-22
+sources:
+  - { id: s1, title: "Review of the Summer 2023 Microsoft Exchange Online Intrusion", url: "https://www.cisa.gov/sites/default/files/2025-03/CSRBReviewOfTheSummer2023MEOIntrusion508.pdf", publisher: Cyber Safety Review Board, tier: T1, published: 2024-03-20, supports: ["timeline", "causes", "findings", "recommendations"] }
+  - { id: s2, title: "Analysis of Storm-0558 techniques for unauthorized email access", url: "https://www.microsoft.com/en-us/security/blog/2023/07/14/analysis-of-storm-0558-techniques-for-unauthorized-email-access/", publisher: Microsoft, tier: T1, published: 2023-07-14, supports: ["how tokens were forged", "the group", "first fixes"] }
+  - { id: s3, title: "Enhanced Monitoring to Detect APT Activity Targeting Outlook Online (AA23-193A)", url: "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-193a", publisher: CISA and FBI, tier: T1, published: 2023-07-12, supports: ["how it was detected", "advice about logs"] }
+  - { id: s4, title: "Expanding cloud logging to give customers deeper security visibility", url: "https://www.microsoft.com/en-us/security/blog/2023/07/19/expanding-cloud-logging-to-give-customers-deeper-security-visibility/", publisher: Microsoft, tier: T1, published: 2023-07-19, supports: ["mail access logs for more customers", "longer storage"] }
+  - { id: s5, title: "Securing our future: September 2024 progress update", url: "https://www.microsoft.com/en-us/security/blog/2024/09/23/securing-our-future-september-2024-progress-update-on-microsofts-secure-future-initiative-sfi/", publisher: Microsoft, tier: T1, published: 2024-09-23, supports: ["automatic key change in hardware", "two years of identity logs"] }
+  - { id: s6, title: "Securing our future: April 2025 progress report", url: "https://www.microsoft.com/en-us/security/blog/2025/04/21/securing-our-future-april-2025-progress-report-on-microsofts-secure-future-initiative/", publisher: Microsoft, tier: T1, published: 2025-04-21, supports: ["one library for most tokens", "suspected ways of the attacker"] }
+  - { id: s7, title: "Compromised Microsoft Key: More Impactful Than We Thought", url: "https://www.wiz.io/blog/storm-0558-compromised-microsoft-key-enables-authentication-of-countless-micr", publisher: Wiz, tier: T3, published: 2023-07-21, supports: ["dates of the key", "possible reach"] }
+  - { id: s8, title: "Access tokens in the Microsoft identity platform", url: "https://github.com/MicrosoftDocs/entra-docs/blob/main/docs/identity-platform/access-tokens.md", publisher: Microsoft, tier: primary-doc, opened: 2026-12-22, supports: ["how an app must check a token"] }
+  - { id: s9, title: "The NIST Cybersecurity Framework (CSF) 2.0", url: "https://csrc.nist.gov/pubs/cswp/29/the-nist-cybersecurity-framework-csf-20/final", publisher: NIST, tier: primary-doc, published: 2024-02-26, supports: ["standards broken by each weak spot"] }
+status: published
+---
+
+## The story in 60 seconds
+
+<Simple>
+
+A company guards many buildings with passes. A pass is good if it has the right stamp. Somebody gets hold of an old stamp from the visitor desk. It should have been destroyed years ago. And it should never open the offices. It does both. The thief prints passes and reads letters for a month.
+
+- The stamp is a **signing key** that Microsoft created in 2016.
+- The thief is a spy group. Microsoft calls it Storm-0558 and says that it is based in China.
+- It read the mail of 22 organisations, among them the US State Department.
+- One customer noticed, because it had built its own alarm.
+
+</Simple>
+
+This case is worth your time for two reasons. A public review board has written down almost everything. And the most important question is still open: nobody knows how the key was stolen [s1].
+
+## The estate before the breach
+
+<Simple>
+
+After the login you get a pass, and the pass opens the doors. Nobody asks for your password again. So everything depends on who can make passes.
+
+</Simple>
+
+The pass is called a **token**. The login service signs it with a secret key. Each other service checks the signature with a public key. If the signature is right, the service believes what the token says [s2].
+
+Microsoft had two such systems. One was for private accounts, for example Outlook.com. The other one was for companies and authorities. The first one was more than 20 years old [s1].
+
+<Diagram name="before" title="Two stamps, one door">
+
+1. The consumer system signs tokens for private accounts. Its keys were changed by hand.
+2. The enterprise system signs tokens for companies. Its keys were changed automatically.
+3. A shared list names the valid keys of both systems.
+4. The mail service checks the signature with a key from this list.
+5. Employees come with a token and read their mail.
+6. The mailboxes belong to the customer.
+7. A record shows who opened which mail, but only with a premium licence.
+
+</Diagram>
+
+| Component | Job | Controls in place | Confidence |
+|---|---|---|---|
+| Consumer signing system | Signs tokens for private accounts | Change of keys by hand, stopped in 2021 [s1] | <Confidence level="confirmed" /> |
+| Enterprise signing system | Signs tokens for companies | Automatic change of keys [s1] | <Confidence level="confirmed" /> |
+| Shared list of keys | Helps apps to find the right public key | Did not make clear which key belongs to whom [s1] | <Confidence level="confirmed" /> |
+| Exchange Online | Mail for companies | Checked the signature, not the origin of the key [s1, s2] | <Confidence level="confirmed" /> |
+| Record of mail access | Shows which program read which mail | Only with a premium licence at that time [s1] | <Confidence level="confirmed" /> |
+
+## The weak spots
+
+<Simple>
+
+An old stamp, a door that does not read the small print, and a camera that costs extra.
+
+</Simple>
+
+| Weak spot | Type | Why it was there | Standard it breaks | Confidence |
+|---|---|---|---|---|
+| A key from 2016 was still accepted [s1] | Process | The change by hand had caused an outage, so it was stopped [s1] | NIST CSF PR.AA-01: credentials are managed [s9] | <Confidence level="confirmed" /> |
+| No warning about old keys [s1] | Detection | Nobody had built one [s1] | NIST CSF ID.AM-08: systems are managed through their life [s9] | <Confidence level="confirmed" /> |
+| A consumer key worked for company mail [s1, s2] | Design | A shared list came first, the update of the libraries did not follow [s1] | NIST CSF PR.AA-04: identity assertions are verified [s9] | <Confidence level="confirmed" /> |
+| No alarm for tokens that nobody issued [s1] | Detection | Tokens were checked without asking the issuer [s1] | NIST CSF DE.CM-09: computing services are monitored [s9] | <Confidence level="confirmed" /> |
+| Mail access records cost extra [s1] | Supplier | It was a feature of a higher licence [s1] | NIST CSF PR.PS-04: logs are available [s9] | <Confidence level="confirmed" /> |
+| A laptop from a bought company was already infected [s1] | Supplier | The check before the connection did not find it [s1] | NIST CSF GV.SC-06: checks before a new relationship [s9] | <Confidence level="reported" /> |
+
+The last line is about an older attack in 2021. Microsoft believes that the two are linked. It has no proof [s1].
+
+## How the defences failed, layer by layer
+
+<Simple>
+
+Five times somebody could have said stop. Four times nobody did.
+
+</Simple>
+
+<Diagram name="attack-path" title="From an old key to a diplomat's mailbox">
+
+1. The key from 2016 is stolen. Nobody knows how.
+2. The key is old, and the systems still accept it.
+3. The group signs its own tokens with it.
+4. The mail service for companies accepts the key for private accounts.
+5. Mail is read and copied.
+6. Microsoft has no alarm that notices it.
+7. An alarm at the State Department notices an unknown program.
+8. Microsoft makes the key invalid, eight days after the first report.
+
+</Diagram>
+
+### Step 1: the key gets lost (T1552.004)
+
+- **What happened:** Storm-0558 had the key. When and how it got the key is unknown, even to Microsoft [s1].
+- **Defence that should have stopped it:** a key store that never gives the key out. Then a copy is impossible.
+- **Outcome:** <Outcome value="failed" />. The key left the protected area in some way [s1].
+- **Evidence that would exist:** access logs of the key system from the whole life of the key. Microsoft did not have the logs to answer the question [s1].
+
+### Step 2: an old key still counts
+
+- **What happened:** the key was planned to retire in March 2021. That was delayed [s1]. Wiz read in the public certificate that it had expired on 4 April 2021 [s7].
+- **Defence that should have stopped it:** automatic change of keys. A stolen key is then worthless after some weeks.
+- **Outcome:** <Outcome value="failed" />. Microsoft stopped the change by hand in 2021, and no alarm reported the age of the keys [s1].
+- **Evidence that would exist:** the public list of keys. Everybody can see how old each key is.
+
+### Step 3: the group makes its own passes (T1606, T1550.001)
+
+- **What happened:** the group signed tokens with the key and used them at the web version of Outlook [s2].
+- **Defence that should have stopped it:** a register of all issued tokens. Google built such a register after an attack in 2009 [s1].
+- **Outcome:** <Outcome value="absent" />. Microsoft accepted a token that it had never issued [s1].
+- **Evidence that would exist:** a token in use without a matching line in the log of issued tokens. This is how the analysts found the truth in the end [s2].
+
+### Step 4: the wrong stamp opens the office
+
+- **What happened:** the key was made for private accounts only. A flaw in the check let it sign for company accounts too [s1, s2].
+- **Defence that should have stopped it:** a check of three things. Is the signature right? Who does the key belong to? Is this issuer allowed here?
+- **Outcome:** <Outcome value="failed" />. The libraries did not tell the two kinds of keys apart, and nobody had updated them well enough [s1].
+- **Evidence that would exist:** a simple test. Sign a token with the wrong key, and see if the service refuses it.
+
+### Step 5: mail is read (T1114.002, T1090.002)
+
+- **What happened:** from 15 May 2023 the group read mail. From the State Department alone it took about 60,000 messages [s1]. It came through rented servers, some of them near the victims [s1].
+- **Defence that should have noticed it:** a record of mail access, and somebody who looks at it.
+- **Outcome:** <Outcome value="not-monitored" /> at most victims. They did not have the licence with this record [s1].
+- **Evidence that would exist:** the event `MailItemsAccessed`. CISA and the FBI knew of no other log that would have shown it [s3].
+
+### What held
+
+- **An alarm made at home.** The State Department had a rule for unknown programs that read mail. It fired on 16 June 2023 [s1].
+- **A human who took it seriously.** The rule had given false alarms before. The team looked anyway, and called Microsoft on the same Friday [s1].
+- **A clear end.** When the key was invalid, the group lost its access. It went back to phishing [s1].
+
+## Detection and response timeline
+
+<Simple>
+
+One month of silent reading. Then one alarm, and nine more days.
+
+</Simple>
+
+<Timeline>
+
+- **2016** Microsoft creates the key [s1].
+- **2021** Microsoft stops the change of consumer keys after an outage [s1]. In the same year, Storm-0558 is inside the company network [s1].
+- **2023-05-15** First known access to mail with forged tokens [s1, s2].
+- **2023-06-15** The State Department sees something unusual [s1].
+- **2023-06-16** Its own alarm fires. It informs Microsoft on the same day [s1].
+- **2023-06-24** Microsoft makes the stolen key invalid [s1].
+- **2023-06-26** Microsoft understands that the tokens are forged and starts work through the night [s1].
+- **2023-07-03** The flaw in the check is fixed, and the other keys are replaced [s1].
+- **2023-07-11** Microsoft informs the public [s1].
+- **2023-07-12** CISA and the FBI publish advice about logs [s3].
+- **2023-09-06** Microsoft names a probable way of the theft [s1].
+- **2024-03-12** Microsoft corrects this statement [s1].
+
+</Timeline>
+
+**Dwell time.** At least one month, from 15 May to mid-June. It may have been longer, because the logs reached back only 30 days [s1]. **Who found it:** a customer. **What went well:** Microsoft worked closely with the review and with the authorities. **What slowed it down:** the first theory was wrong. Microsoft looked for infected devices of the customer first [s2]. In the UK, the authorities collected devices of the victims for two days because of this theory [s1].
+
+## Root cause analysis
+
+<Simple>
+
+The stamp was stolen, that is bad luck or a mistake. That an old stamp opened every door for years was a decision, and then many small ones.
+
+</Simple>
+
+**Proximate cause.** The group had a valid signing key, and a flaw let this key open company mail [s1].
+
+**Technical factors**
+
+- Keys for private accounts were not changed automatically [s1].
+- The check of a token did not ask which system the key belongs to [s1, s2].
+- One key counted for all customers at the same time [s1].
+
+**Process factors**
+
+- After an outage, the change of keys was stopped, and nothing replaced it [s1].
+- Many different libraries checked tokens in different ways [s1].
+
+**Organisational factors**
+
+- The board writes that the company did not give enough priority to security, and calls its security culture inadequate [s1].
+- Records that customers need to defend themselves were a paid extra [s1].
+
+<GoDeeper title="The five whys">
+
+1. **Why could the group read the mail?** It could make tokens that the mail service accepted [s1].
+2. **Why did the service accept them?** The signature was right, and nobody checked if this key was allowed here [s1, s2].
+3. **Why was the key still valid after seven years?** The change of keys had been stopped [s1].
+4. **Why had it been stopped?** The change was done by hand, and it had caused a large outage [s1].
+5. **Why did nobody build the automatic way in time?** Other work came first. The board sees a culture behind it that did not give security its place [s1].
+
+</GoDeeper>
+
+**What was not the cause**
+
+- **Weak passwords or a missing second factor.** The group did not need a login at all.
+- **A mistake of the customers.** CISA writes that all repairs were the job of Microsoft [s3].
+- **A crash file, as far as anybody knows.** Microsoft named it as the probable way in September 2023. Later it said that it had found no such file with the key [s1].
+
+## The fixed design
+
+<Simple>
+
+A stamp that nobody can take out of its box. A new stamp every few weeks. A door that reads the small print. And a camera for every tenant.
+
+</Simple>
+
+<Diagram name="after" title="A stolen stamp is worth little">
+
+1. Keys live in special hardware and never leave it.
+2. They change automatically, and an alarm reports each key that is too old.
+3. One common library checks the signature, the issuer and the customer.
+4. A register knows all issued tokens. An unknown token is refused.
+5. Each customer gets the record of mail access.
+6. An alarm reports unknown programs that read mail.
+
+</Diagram>
+
+| Fix | Layer | Weak spot it closes | D3FEND | CSF | Effort | When |
+|---|---|---|---|---|---|---|
+| Automatic change of keys, with an age alarm [s1, s5] | Identity | Old key accepted | D3-CRO | PR | Large | 90 days |
+| Keys in hardware that never gives them out [s1, s5] | Identity | Key can be copied | D3-CH | PR | Large | 90 days |
+| One library for all token checks [s1, s6] | Identity | Wrong key accepted | D3-TBA | PR | Large | 90 days |
+| Test that a wrong key is refused, in each build | Process | Wrong key accepted | D3-TBA | ID | Small | Quick win |
+| Mail access records for each customer [s1, s4] | Logging | Customers are blind | D3-RAPA | DE | Medium | First 30 days |
+| Alarm for unknown programs in mailboxes [s3] | Detection | No alarm | D3-RAPA | DE | Small | Quick win |
+
+Microsoft reported in September 2024 that both systems now store their keys in hardware and change them automatically [s5]. In April 2025 it said that 90 percent of the tokens for its own apps are checked by one common library [s6].
+
+<GoDeeper title="How to test your own app for the same flaw">
+
+Your team probably has an app with "log in with Microsoft" or "log in with Google". The same flaw can hide there. Microsoft's documentation asks apps to check more than the signature [s8]. Ask your developers these five questions, and turn each one into an automatic test.
+
+| Test token | Expected answer |
+|---|---|
+| Signed with an unknown key | Refused |
+| Right signature, but another issuer | Refused |
+| Right issuer, but made for another app (`aud`) | Refused |
+| Right app, but another customer (`tid`) | Refused, or no data of this customer |
+| Expired one hour ago | Refused |
+
+**Use the official library** and not your own code. Then test it anyway. In this case there was an official library, and it had not been updated for the new, shared list of keys [s1]. One failing test on the first day would have shown the problem.
+
+</GoDeeper>
+
+<GoDeeper title="Your provider loses the key: what can a customer do?">
+
+You cannot repair the lock of your provider. You can still do useful things. This list is Rampart practice.
+
+1. **Ask what was open.** Which services accepted the key? Since when? Get the answer in writing.
+2. **Switch on every log you can get,** and save the old ones before they are deleted. In this case, many victims could not look back, because the record had been off [s1].
+3. **Look for unknown programs** in your mail logs. Detection 1 below shows how.
+4. **End all sessions** for important people, as soon as the provider has replaced the key. Before that it does not help.
+5. **Think about the content.** Which secrets were in these mailboxes? Passwords, contracts, travel plans? Act on that.
+6. **Warn your people by phone.** Some victims thought that the warning mail was spam and ignored it [s1].
+
+</GoDeeper>
+
+**The same idea on each platform:**
+
+<Equivalents concept="keys.kms" />
+
+## Detection engineering
+
+<Simple>
+
+A forged pass looks perfect. So do not look at the pass. Look at who is walking around, and if the office ever gave out this pass.
+
+</Simple>
+
+The table names are examples. Load your own logs into any database and change the names. All three queries only read.
+
+### Detection 1: an unknown program reads mail
+
+**Idea.** In a normal month, only a few programs open mailboxes. A new one is a reason to look. The State Department worked like this [s1, s3].
+
+**Data source.** The Microsoft 365 audit log, event `MailItemsAccessed`. Microsoft announced this record for more customers in July 2023 [s4].
+
+<Evidence caption="SQL on exported audit events, read-only">
+
+```sql
+WITH known AS (
+  SELECT DISTINCT app_id
+  FROM m365_audit
+  WHERE operation = 'MailItemsAccessed'
+    AND event_time >= CURRENT_DATE - INTERVAL 37 DAY
+    AND event_time <  CURRENT_DATE - INTERVAL 7 DAY
+)
+SELECT a.app_id, count(*) AS events,
+       count(DISTINCT a.user_id) AS mailboxes,
+       min(a.event_time) AS first_seen
+FROM m365_audit a
+LEFT JOIN known k ON k.app_id = a.app_id
+WHERE a.operation = 'MailItemsAccessed'
+  AND a.event_time >= CURRENT_DATE - INTERVAL 7 DAY
+  AND k.app_id IS NULL
+GROUP BY a.app_id
+ORDER BY mailboxes DESC
+```
+
+</Evidence>
+
+**False positives.** A new mail app on a phone, a new archive tool. Write each known program on a list, with an owner. **Then ask a second question:** what do the owners of these mailboxes have in common?
+
+**Safe test.** Open your own mailbox with a new, allowed app. It should appear in the result on the next day.
+
+### Detection 2: a token that nobody issued
+
+**Idea.** If you run your own login service, you know each token that you gave out. A token in use without a birth certificate is forged.
+
+**Data source.** The log of issued tokens and the access log of your apps. Both need the number of the token, called `jti`.
+
+<Evidence caption="SQL, read-only">
+
+```sql
+SELECT u.app, u.token_id, u.subject, u.client_ip, min(u.event_time) AS first_use
+FROM token_used u
+LEFT JOIN token_issued i ON i.token_id = u.token_id
+WHERE u.event_time >= CURRENT_TIMESTAMP - INTERVAL 1 DAY
+  AND i.token_id IS NULL
+GROUP BY u.app, u.token_id, u.subject, u.client_ip
+ORDER BY first_use
+```
+
+</Evidence>
+
+**False positives.** Logs that arrive late. Wait one hour before you compare. Tokens from a second login service, for example of a partner.
+
+**Safe test.** In a test environment, sign a token with a test key that the service trusts, but do not write it into the log of issued tokens.
+
+### Detection 3: a key that is too old
+
+**Idea.** This would have been the cheapest alarm of the whole case. The board names it directly [s1].
+
+**Data source.** Your list of signing keys, with the day of birth and the last day of use.
+
+<Evidence caption="SQL, read-only">
+
+```sql
+SELECT key_id, system, created_on,
+       date_diff('day', created_on, CURRENT_DATE) AS age_days
+FROM signing_keys
+WHERE still_accepted
+  AND created_on < CURRENT_DATE - INTERVAL 90 DAY
+ORDER BY age_days DESC
+```
+
+</Evidence>
+
+**False positives.** Keys that must live longer, for example for signed documents. Give them an owner and a written reason. The limit of 90 days is Rampart practice. The board gives one month as an example [s1].
+
+**Safe test.** Add a test key with an old date to a copy of the list.
+
+## If you had been on that team
+
+<Simple>
+
+Two moments where a normal working day decides about a big case.
+
+</Simple>
+
+**2021, in the key team.** The last change of a key caused an outage. Everybody is tired, and nobody wants to touch it again. Your most valuable sentence is: "We pause until this date, and then this person decides." Write it into the ticket.
+
+**Friday, 16 June 2023, in the State Department.** Your rule fires. It has been wrong before. You ask one more question: whose mailboxes are these? They belong to people who prepare a visit to Beijing [s1]. Now it is no longer noise.
+
+<GoDeeper title="How do you build an alarm like this in a small team?">
+
+The board writes that few organisations looked at this record in detail, because it is huge [s1]. You do not need to read all of it. Start small.
+
+1. **Week 1: count.** Which programs opened mailboxes in the last 30 days? The list is short in most companies.
+2. **Week 2: name.** Write an owner next to each program. Remove what nobody needs.
+3. **Week 3: choose ten people.** Management, finance, administrators. Start the alarm for their mailboxes only.
+4. **Week 4: practise.** Trigger the alarm yourself. Who gets the message? What does this person do first?
+5. **Each month: look at the false alarms.** Improve the rule, and do not switch it off.
+
+This is Rampart practice. The idea behind it is the one that worked: know what is normal, and look at the rest.
+
+</GoDeeper>
+
+## Lessons as principles
+
+<Simple>
+
+Things that you can use in any company, also without spies.
+
+</Simple>
+
+1. **A key without an end is a debt.** Each key needs a last day.
+2. **A pause needs an end date.** If not, it becomes the rule.
+3. **A right signature is only the first question.** The second one is: may this signer sign here?
+4. **Ask the issuer.** The one who gives out the passes knows which ones are real.
+5. **Logs are part of the product.** Ask for them before you sign the contract.
+6. **Say "we do not know" early.** A wrong explanation is worse than an open question.
+
+## Consequences
+
+<Simple>
+
+A report that is hard to read for the company. And better records for everybody.
+
+</Simple>
+
+- **Victims.** 22 organisations and 503 private accounts [s1]. Among them were the US Commerce Secretary, the US ambassador to China and a member of Congress [s1].
+- **The verdict.** The board says that the attack was "preventable and should never have occurred" [s1].
+- **Records for more customers.** In July 2023, Microsoft announced detailed mail access logs for customers with the standard licence, and storage for 180 days instead of 90 [s4].
+- **Changes in the key systems.** Hardware for keys, automatic change, and at least two years of logs for the identity systems [s5].
+- **A new rule about openness.** Microsoft began to publish serious cloud flaws with an official number, even if customers have nothing to do [s5].
+
+## What we don't know
+
+<Simple>
+
+The biggest question is still open, and it is honest to say so.
+
+</Simple>
+
+- **How was the key stolen?** Microsoft worked through 46 theories. At the end of the review, none was proven [s1]. In April 2025, the company still wrote about ways that it "suspects" [s6].
+- **When was it stolen?** Unknown. The attack on the company network in 2021 is a guess without direct proof [s1].
+- **Did the group take other keys?** The board writes that this question is not resolved [s1].
+- **How far could the key reach?** Wiz concluded that it could have opened many more kinds of apps than mail [s7]. Microsoft says that only Exchange Online was affected [s1].
+- **How many organisations were hit?** Microsoft wrote about 25 in July 2023 [s2]. The board counts 22 [s1]. Rampart uses the later number.
+- **How many messages were copied in total?** Only the number from the State Department is public in the sources we read.

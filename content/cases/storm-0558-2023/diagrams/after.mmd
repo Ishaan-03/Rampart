@@ -1,0 +1,11 @@
+flowchart TB
+  subgraph M["Trust boundary: provider"]
+    H["1. Keys live in<br/>special hardware"]:::good --> R["2. Automatic change<br/>and age alarm"]:::good
+    R --> V["3. One library checks key,<br/>issuer and customer"]:::good
+    I["4. Register of<br/>issued tokens"]:::good --> V
+  end
+  V --> B["Mailboxes"]
+  subgraph S["Trust boundary: customer"]
+    B --> A["5. Mail access record<br/>for each customer"]:::good
+    A --> D["6. Alarm: unknown program<br/>reads mail"]:::good
+  end

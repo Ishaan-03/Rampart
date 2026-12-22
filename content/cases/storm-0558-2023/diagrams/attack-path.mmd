@@ -1,0 +1,8 @@
+flowchart TB
+  K["1. Key from 2016 is stolen<br/>nobody knows how ⊗"]:::fail --> O["2. Old key still<br/>accepted ⊗"]:::fail
+  O --> F["3. Group signs its<br/>own tokens"]:::attacker
+  F --> V["4. Mail service accepts<br/>the wrong key ⊗"]:::fail
+  V --> R["5. Mail is read<br/>and copied ⊗"]:::fail
+  R --> P["6. Microsoft has no<br/>alarm for this ⊗"]:::fail
+  R --> A["7. State Department alarm<br/>unknown program"]:::good
+  A --> C["8. Key made invalid<br/>after 8 days"]:::good
