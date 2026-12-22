@@ -34,8 +34,8 @@
   plain: "Ends access that was handed out before the password or key was changed."
   aws: [{ name: "Revoke IAM role sessions", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_revoke-sessions.html" }]
   azure: [{ name: "Revoke user access in Microsoft Entra ID", url: "https://learn.microsoft.com/en-us/entra/identity/users/users-revoke-access" }]
-  gcp: []
-  watchOut: "Changing a password does not always end a session that is already open. Revoking an AWS role's sessions hits everyone who uses that role."
+  gcp: [{ name: "Respond to compromised Google Cloud credentials", url: "https://docs.cloud.google.com/docs/security/compromised-credentials" }]
+  watchOut: "Changing a password does not always end a session that is already open. Revoking an AWS role's sessions hits everyone who uses that role. On Google Cloud, a token of a service account cannot be revoked. It works until it ends, so a deny policy has to block it."
 - id: identity.org-guardrail
   name: "Limits for the whole organisation"
   plain: "A rule set at the top that no account below it can break."
@@ -47,9 +47,9 @@
   name: "Find access nobody needs"
   plain: "Shows who can reach what, and which permissions are never used."
   aws: [{ name: "IAM Access Analyzer", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/what-is-access-analyzer.html" }]
-  azure: []
+  azure: [{ name: "Access reviews in Microsoft Entra", url: "https://learn.microsoft.com/en-us/entra/id-governance/access-reviews-overview" }]
   gcp: [{ name: "Role recommendations", url: "https://docs.cloud.google.com/policy-intelligence/docs/role-recommendations-overview" }]
-  watchOut: "Unused for 90 days is a hint, not proof. Yearly jobs exist, so ask the owner."
+  watchOut: "Unused for 90 days is a hint, not proof. Yearly jobs exist, so ask the owner. Access reviews ask people, while the other two look at the real use."
 - id: logging.audit-trail
   name: "Record of who did what"
   plain: "A log of every management action: who, what, when and from where."
