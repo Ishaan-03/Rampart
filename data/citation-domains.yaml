@@ -14,4 +14,4 @@ company-statements:
    asyncapi.com, aquasec.com, francetravail.org]
 # Standards and official docs that are published as files on GitHub. Listed by owner, because anyone can publish on github.com.
 github-owners:
-  [github.com/OWASP, github.com/github, github.com/okta, github.com/slsa-framework, github.com/mitre-attack, github.com/MicrosoftDocs, github.com/hashicorp, github.com/SigmaHQ, github.com/gitleaks, github.com/zizmorcore, github.com/npm, github.com/aquasecurity, github.com/advisories]
+  [github.com/OWASP, github.com/github, github.com/okta, github.com/cisagov, github.com/slsa-framework, github.com/mitre-attack, github.com/MicrosoftDocs, github.com/hashicorp, github.com/SigmaHQ, github.com/gitleaks, github.com/zizmorcore, github.com/npm, github.com/aquasecurity, github.com/advisories]

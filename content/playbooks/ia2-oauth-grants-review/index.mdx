@@ -1,0 +1,355 @@
+---
+code: IA2
+title: "Review which apps have access to your data"
+summary: "Apps that somebody connected years ago may still read mail, files and customer data. List them, judge what each one can do, remove what nobody needs, and make sure that new ones are checked."
+trigger: "A quarterly review, a new job in IAM, or the news that a connected supplier was breached."
+difficulty: intern-ready
+timeBox: "Half a day for the first list, one week for the answers of the owners"
+risk: changes-production
+tools: [Microsoft Entra ID, Microsoft Graph PowerShell, GitHub, a spreadsheet]
+access: ["Read access to enterprise applications and audit logs", "For the removal: a Cloud Application Administrator, or a person who has the role"]
+role: [iam, cloud-security, consulting]
+theme: [saas-oauth, identity, supply-chain]
+concept: [identity.access-analysis, identity.workload-role, logging.audit-trail]
+attack: [T1528, T1550.001, T1199, T1671]
+defend: [D3-UAP, D3-CR, D3-RAPA]
+csf: [GV, ID, PR]
+detours: [no-owner, your-change-broke-it, bigger-than-the-task, no-permission]
+cases: [salesloft-drift-2025, cloudflare-thanksgiving-2023]
+interview:
+  question: "How would you find out which third-party apps can read our company mail?"
+  answer: "I start with a list of all enterprise applications and the permissions that they have. I separate two kinds. Delegated permissions act for a signed-in user. Application permissions work without any user, often for the whole company, so I look at those first. I sort by what the app can read, and mail, files and directory rights come first. Then I add three facts for each app: who published it, who owns it here and when it was last used. Apps without an owner or without use get switched off first and deleted later, so that I can undo it. At the end I propose that users can no longer connect any app on their own, with a quick way to ask for one."
+explainBack:
+  prompt: "A colleague says: this calendar app is harmless, it only helps us to find meeting times. What would you check, and why?"
+  reference: "I would check what the app may read and not what it shows. An app for meeting times needs the calendar. If it may also read all mail, a thief who breaks into the maker could read our mail. I would also check who made it, who uses it here and when it was last used. If nobody uses it, we switch it off."
+  rubric: ["Separates what the app shows from what it can read", "Says that a breach at the maker reaches us", "Asks for owner and last use", "Names switching off as the first step"]
+lastVerified: 2026-12-22
+sources:
+  - { id: s1, title: "Application consent management and evaluation of consent requests", url: "https://github.com/MicrosoftDocs/entra-docs/blob/main/docs/identity/enterprise-apps/manage-consent-requests.md", publisher: Microsoft, tier: primary-doc, opened: 2026-12-22, supports: ["two kinds of permissions", "how to judge an app"] }
+  - { id: s2, title: "Review permissions granted to enterprise applications", url: "https://github.com/MicrosoftDocs/entra-docs/blob/main/docs/identity/enterprise-apps/manage-application-permissions.md", publisher: Microsoft, tier: primary-doc, opened: 2026-12-22, supports: ["list and revoke permissions", "needed role"] }
+  - { id: s3, title: "Disable user sign-in for an application", url: "https://github.com/MicrosoftDocs/entra-docs/blob/main/docs/identity/enterprise-apps/disable-user-sign-in-portal.md", publisher: Microsoft, tier: primary-doc, opened: 2026-12-22, supports: ["switch an app off without deleting it"] }
+  - { id: s4, title: "Remove unused applications", url: "https://github.com/MicrosoftDocs/entra-docs/blob/main/docs/identity/monitoring-health/recommendation-remove-unused-apps.md", publisher: Microsoft, tier: primary-doc, opened: 2026-12-22, supports: ["90 days", "soft delete first"] }
+  - { id: s5, title: "Security operations for applications", url: "https://github.com/MicrosoftDocs/entra-docs/blob/main/docs/architecture/security-operations-applications.md", publisher: Microsoft, tier: primary-doc, opened: 2026-12-22, supports: ["audit events to watch"] }
+  - { id: s6, title: "SCuBA baseline for Microsoft Entra ID", url: "https://github.com/cisagov/ScubaGear/blob/main/PowerShell/ScubaGear/baselines/aad.md", publisher: CISA, tier: T1, opened: 2026-12-22, supports: ["restrict user consent", "approval workflow"] }
+  - { id: s7, title: "Reviewing and revoking authorization of GitHub Apps", url: "https://github.com/github/docs/blob/main/content/apps/using-github-apps/reviewing-and-revoking-authorization-of-github-apps.md", publisher: GitHub, tier: primary-doc, opened: 2026-12-22, supports: ["who can revoke what on GitHub"] }
+  - { id: s8, title: "Widespread Data Theft Targets Salesforce Instances via Salesloft Drift", url: "https://cloud.google.com/blog/topics/threat-intelligence/data-theft-salesforce-instances-via-salesloft-drift", publisher: Google Threat Intelligence Group, tier: T3, published: 2025-08-26, supports: ["what happens when a connected app is breached"] }
+  - { id: s9, title: "Scopes and permissions in the Microsoft identity platform", url: "https://github.com/MicrosoftDocs/entra-docs/blob/main/docs/identity-platform/scopes-oidc.md", publisher: Microsoft, tier: primary-doc, opened: 2026-12-22, supports: ["what offline_access allows"] }
+status: published
+---
+
+## The task in plain words
+
+<Simple>
+
+Imagine that you moved into a house and want to know who has a key. The cleaner, the neighbour, the plumber from 2019. You make a list, ask who still needs one, and collect the rest.
+
+</Simple>
+
+Apps get access through **OAuth**. Somebody clicks "accept", and the app receives a key that works without a password. If the maker of the app is broken into, the thief gets your key too. That happened in [the Salesloft Drift case](/cases/salesloft-drift-2025/).
+
+**This playbook starts when** a quarterly review is due, or a supplier reports a breach.
+
+## Task card
+
+<Simple>
+
+Reading is safe. Switching off can stop somebody's work, so ask first.
+
+</Simple>
+
+| | |
+|---|---|
+| For | IAM, cloud security, consulting |
+| Level | Intern-ready. The removal needs an administrator |
+| Time | Half a day, then one week of waiting for answers |
+| Risk | Changes production from step 5 |
+| Tools | Microsoft Entra ID, Graph PowerShell, GitHub, a spreadsheet |
+
+The steps show Microsoft Entra ID, because many companies use it. Do the same for each tool that holds important data: code hosting, customer database, chat.
+
+## Before you start
+
+<Simple>
+
+Decide which rooms you check first. You cannot do the whole city in one day.
+
+</Simple>
+
+1. **Which tools hold the most sensitive data?** Usually mail, files, code and customers.
+2. **Is there an old list?** Then you can compare instead of starting from zero.
+3. **Who may switch apps off?** In Entra, a Cloud Application Administrator [s2].
+4. **Is this an incident?** If a supplier was breached, start with that one app and do step 5 today.
+
+## The map
+
+<Simple>
+
+List. Sort by power. Ask the owner. Keep, make smaller or switch off. Then close the gate for new ones.
+
+</Simple>
+
+<Diagram name="map" title="Decision map" />
+
+## Steps
+
+<Simple>
+
+Four steps only look. The fifth one switches off, and it can be undone.
+
+</Simple>
+
+### Collect
+
+<Step id="list-apps" title="1. List all apps and their rights" time="1 hour">
+
+**Do:** export the apps and their permissions. There are two kinds [s1]:
+
+- **Delegated:** the app acts for a user who has signed in.
+- **Application:** the app works on its own, without any user, and often for the whole company.
+
+<Evidence caption="Microsoft Graph PowerShell, read-only. Delegated permissions">
+
+```powershell
+Connect-MgGraph -Scopes "Application.Read.All", "Directory.Read.All"
+Get-MgOauth2PermissionGrant -All |
+  Select-Object ClientId, ConsentType, PrincipalId, Scope |
+  Export-Csv delegated.csv -NoTypeInformation
+```
+
+</Evidence>
+
+<Evidence caption="Microsoft Graph PowerShell, read-only. Application permissions">
+
+```powershell
+Get-MgServicePrincipal -All | ForEach-Object {
+  $app = $_
+  Get-MgServicePrincipalAppRoleAssignment -ServicePrincipalId $app.Id -All |
+    Select-Object @{n="App"; e={$app.DisplayName}}, ResourceDisplayName, AppRoleId
+} | Export-Csv application.csv -NoTypeInformation
+```
+
+</Evidence>
+
+**Why both:** if you look at one list only, you miss half of the keys.
+
+**Check:** the number of apps in your list fits the number in the admin center.
+
+</Step>
+
+### Judge
+
+<Step id="sort-power" title="2. Sort by what the app can do" time="1 hour">
+
+**Do:** put each app into one of three groups. This table is Rampart practice.
+
+| Group | What it can do | Examples of permissions |
+|---|---|---|
+| Red | Read all mail or files, or change users and rights | `Mail.Read` as application, `Files.Read.All`, `Directory.ReadWrite.All` |
+| Yellow | Read data of the users who agreed | `Mail.Read` or `Files.Read` as delegated |
+| Green | Sign in and see a basic profile | `openid`, `profile`, `email`, `User.Read` |
+
+**Do not sort by `offline_access`.** It lets an app keep its access for a long time. Microsoft adds it to every delegated permission, so assume that each of these apps has it [s9].
+
+**Check:** you can explain each red app in one sentence. If you do not understand a permission, treat it as red. Microsoft gives the same advice for new requests [s1].
+
+</Step>
+
+<Step id="add-facts" title="3. Add three facts for each red and yellow app" time="2 hours">
+
+**Do:** fill in three columns.
+
+1. **Who made it?** Is it a known publisher? Be careful with names that look like other apps [s1].
+2. **Who owns it here?** A person and not "IT".
+3. **When was it last used?** Entra has a recommendation that lists apps without use for more than 90 days [s4].
+
+<Evidence caption="Example of a finished row (fictional)">
+
+```text
+App: MeetFinder | Group: red | Maker: unknown | Owner: nobody | Last used: 2024-02-11
+Rights: Mail.Read (application) | Why: finds meeting times | Decision: switch off
+```
+
+</Evidence>
+
+**Check:** no red app has an empty column. "Nobody" is a valid answer, and it leads to step 5.
+
+</Step>
+
+<Step id="ask-owners" title="4. Ask the owners" time="1 week of waiting">
+
+**Do:** send a short message with a clear date.
+
+<Evidence caption="Message you can copy">
+
+```text
+Hi <name>, the app <app> can read <what> in our company.
+Do you still need it? Please answer by <date>.
+If I hear nothing, I will switch it off on that day. I can switch it on again in minutes.
+```
+
+</Evidence>
+
+**Good question to ask:** does the app need all of this? An app that manages sites does not need full access to all mailboxes [s1].
+
+**Check:** each red app has a decision: keep, make smaller or switch off.
+
+</Step>
+
+### Act
+
+<Step id="switch-off" title="5. Switch off first, delete later" time="10 min per app" changesState>
+
+**Do:** switch the app off. It then gets no new tokens [s3].
+
+<Evidence caption="Microsoft Graph PowerShell. Look first, then change">
+
+```powershell
+Connect-MgGraph -Scopes "Application.ReadWrite.All"
+$sp = Get-MgServicePrincipal -Filter "displayName eq 'MeetFinder'"
+$sp | Select-Object DisplayName, AppId, Id, AccountEnabled
+Update-MgServicePrincipal -ServicePrincipalId $sp.Id -AccountEnabled:$false
+```
+
+</Evidence>
+
+**Dry run:** run only the first three lines. You must see exactly one app, and the right one.
+
+**Then wait 15 days.** Microsoft suggests this time between a soft delete and the final one [s4]. Nobody complains? Then remove the permissions and delete the app.
+
+**If a supplier was breached:** do not wait. Switch off, remove the permissions, and change each secret that the app could read. Google gave this advice to all Drift customers [s8].
+
+**Check:** the app shows `AccountEnabled: False`. The owner knows about it.
+
+<Rollback>
+
+Run the last line again with `-AccountEnabled:$true`. Save the list of permissions before you remove them, so that you can grant them again.
+
+</Rollback>
+
+</Step>
+
+### Keep it clean
+
+<Step id="close-gate" title="6. Close the gate for new apps" time="1 hour" changesState>
+
+**Do:** propose two settings to the person who is responsible for Entra.
+
+1. Users may no longer give any app access on their own. CISA asks for this in its baseline [s6].
+2. Users can ask for an app, and an administrator decides [s6].
+
+**Why both together:** if you only forbid, people find another way. A fast yes is part of security.
+
+**Watch the log too.** Entra writes "Consent to application" when somebody gives an app access [s5].
+
+**On GitHub:** organisation owners can uninstall an app. They cannot take back what a member has allowed for the own account [s7]. So ask the members to check their list.
+
+**Check:** a normal test user sees a request form and no "accept" button.
+
+<Rollback>
+
+Set the user consent setting back to the old value. Write down the old value before you change it.
+
+</Rollback>
+
+</Step>
+
+## Branches
+
+<Simple>
+
+Two questions decide: how much can it do, and does somebody need it?
+
+</Simple>
+
+- **Does the app have red or yellow rights?**
+  - *Yes:* collect the three facts and ask the owner.
+  - *No:* leave it, and look again in the next review.
+- **Is the app still needed?**
+  - *Yes, with these rights:* keep it, with owner and date.
+  - *Yes, but with fewer rights:* ask the maker for a smaller setup.
+  - *No, or nobody answers:* switch it off.
+- **Does the app look like an attack?** Nobody knows it, it was added recently, and it reads mail.
+  - *Yes:* stop and escalate.
+
+## Stop and escalate if
+
+<Simple>
+
+An unknown key that opens everything is not a cleaning task.
+
+</Simple>
+
+- Nobody knows a red app, and it was used in the last days.
+- An app was connected right after a strange login of the same user.
+- The supplier of an app reports a breach.
+- An app has rights to change administrators.
+- The owner insists on full access and gives no reason.
+
+## Done means
+
+<Simple>
+
+You can say who has a key, why, and until when.
+
+</Simple>
+
+- [ ] There is one list with all apps, rights, owner and last use.
+- [ ] Each red app has a decision with a name and a date.
+- [ ] Apps without need are switched off, and the delete date is in the calendar.
+- [ ] Old permissions are saved for the way back.
+- [ ] New apps need an approval.
+- [ ] The next review has a date.
+
+## Deliverable
+
+<Simple>
+
+One table and three sentences. Your manager reads the sentences, the next reviewer reads the table.
+
+</Simple>
+
+**Template**
+
+```text
+Review of connected apps, <tool>, <date>
+Apps in total:     <n>   Red: <n>   Yellow: <n>   Green: <n>
+Switched off:      <n>   Made smaller: <n>   Kept: <n>
+Biggest risk now:  <app, what it can read, who decides>
+Next review:       <date>, by <role>
+```
+
+**Filled-in example (fictional)**
+
+```text
+Review of connected apps, Microsoft Entra ID, 2026-12-22
+Apps in total:     84   Red: 6   Yellow: 19   Green: 59
+Switched off:      11   Made smaller: 2   Kept: 12
+Biggest risk now:  Backup tool, reads all mail and files. Needed. Head of IT decides on address limits.
+Next review:       2027-03-22, by the IAM team
+```
+
+## Common mistakes
+
+<Simple>
+
+A friendly logo is not a security check.
+
+</Simple>
+
+- **Looking at the name only.** Judge the rights.
+- **Deleting at once.** Switch off first. A quarterly report may need the app.
+- **Checking only mail.** The customer database has connected apps too.
+- **Forgetting the app's secrets.** After a breach at the supplier, change what the app could read as well.
+- **Forbidding without an alternative.** People then use private accounts.
+- **Doing it once.** New apps arrive each week.
+
+## Real breaches where this would have helped
+
+<Simple>
+
+In both cases a connected helper had more power than anybody remembered.
+
+</Simple>
+
+- [Salesloft Drift (2025)](/cases/salesloft-drift-2025/): a chat tool could read support cases. With smaller rights, the stolen token would have shown much less.
+- [Cloudflare (2023)](/cases/cloudflare-thanksgiving-2023/): a service account of a connected app was missing in the list of things to renew, and attackers used it.

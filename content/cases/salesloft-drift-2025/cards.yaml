@@ -1,0 +1,7 @@
+cards:
+  - { id: oauth-token, front: "What is an OAuth token of a connected app?", back: "A key for a program. It works without password and second factor until someone takes it back.", section: "The estate before the breach" }
+  - { id: judge-app, front: "How do you judge the risk of a connected app?", back: "By what its token can read, and not by what the app shows.", section: "Lessons as principles" }
+  - { id: ticket-keys, front: "What did the attackers look for in the copied tickets?", back: "AWS keys, passwords and Snowflake tokens.", section: "How the defences failed, layer by layer" }
+  - { id: three-minutes, front: "How long did the copy of the cases take?", back: "Just over three minutes. So the alarm must be fast.", section: "Detection and response timeline" }
+  - { id: all-apps, front: "One connected app was hit. What did Cloudflare disconnect?", back: "All third-party apps, and then brought them back with new secrets.", section: "Detection and response timeline" }
+  - { id: job-deleted, front: "The attackers deleted their export job. Did it hide them?", back: "No. The logs were still there.", section: "How the defences failed, layer by layer" }

@@ -1,0 +1,425 @@
+---
+title: "Salesloft Drift (2025): the chat window that could read support tickets"
+summary: "Hundreds of companies had connected a chat tool to their customer database. Attackers broke into the maker of the tool, took the stored access tokens and copied data from the customers. Support tickets with passwords inside made it worse."
+org: "Salesloft (Drift) and its customers"
+sector: tech
+region: global
+incident: { firstAccess: 2025-03-22, detected: 2025-08-20, disclosed: 2025-08-20 }
+discoveredBy: unknown
+platforms: [Salesforce, GitHub, AWS, Google Workspace]
+role: [iam, cloud-security, consulting]
+theme: [saas-oauth, supply-chain, data-exposure]
+concept: [identity.workload-role, identity.access-analysis, logging.audit-trail, secrets.store]
+attack: [T1078.004, T1528, T1199, T1550.001, T1213.004, T1070]
+defend: [D3-CR, D3-CRO, D3-UAP, D3-RAPA, D3-UDTA]
+csf: [GV, ID, PR, DE, RS]
+confidence: mostly-confirmed
+layers:
+  - { layer: supplier, outcome: failed, why: "Attackers were in Salesloft's GitHub account from March to June 2025 and later in the AWS account of Drift.", sources: [s2] }
+  - { layer: identity, outcome: bypassed, why: "A stolen OAuth token needs no password and no second factor.", sources: [s1, s3] }
+  - { layer: data, outcome: failed, why: "Support tickets held tokens and passwords that customers had pasted in.", sources: [s1] }
+  - { layer: detection, outcome: failed, why: "Cloudflare learned of the theft from its suppliers, six days after the copy.", sources: [s1] }
+  - { layer: response, outcome: held, why: "Cloudflare cut all connected apps, searched the copied data and replaced 104 tokens before anyone was seen using them.", sources: [s1] }
+rewind:
+  - situation: "The sales team wants a chat window on the website. It asks for access to your customer database. The setup page offers full access as the default. What do you do?"
+    choices: ["Accept, because the vendor is well known", "Create an own user for it with access to new contacts only", "Forbid all chat tools"]
+    best: 1
+    feedback: "The chat needs to write new contacts. It does not need to read support tickets. With a small set of rights, a stolen token would have opened a small drawer."
+  - situation: "It is 20 August. A supplier writes on its website that all its connections were reset. You get no mail. You notice the page by chance. What do you do?"
+    choices: ["Reconnect the tool so that sales can go on", "Ask the supplier why, and look at what the connection did in the last weeks", "Wait for an official letter"]
+    best: 1
+    feedback: "Cloudflare was told three days after that notice. A reset for all customers is a signal. Your own logs can answer the question before the letter comes."
+explainBack:
+  prompt: "Explain to a sales manager how a chat window on the website could lead to stolen support tickets."
+  reference: "When we set up the chat, we gave it a key to our customer database. The key was stored at the maker of the chat. Thieves broke into the maker and took the keys of all its customers. With our key they could read what the chat was allowed to read, and that was more than it needed. Some customers had pasted passwords into support tickets, so the thieves got those too. The lesson is to give each tool a small key and to check the list of keys regularly."
+  rubric: ["Says that the tool had its own stored access", "Says that the maker was broken into, and not the customer", "Says that the access was wider than needed", "Mentions secrets inside the tickets"]
+interview:
+  - "A SaaS vendor that is connected to your CRM reports a breach. What are your first five actions?"
+  - "Why does multi-factor authentication not protect against a stolen OAuth token?"
+playbooks: [ia2-oauth-grants-review, cs3-leaked-access-key, ds2-secret-scanning]
+lastVerified: 2026-12-22
+sources:
+  - { id: s1, title: "The impact of the Salesloft Drift breach on Cloudflare and our customers", url: "https://blog.cloudflare.com/response-to-salesloft-drift-incident/", publisher: Cloudflare, tier: T1, published: 2025-09-02, supports: ["timeline at one affected company", "response", "lessons"] }
+  - { id: s2, title: "Drift security updates, with the summary of the Mandiant investigation", url: "https://trust.salesloft.com/?uid=Drift%2FSalesforce+Security+Notification", publisher: Salesloft, tier: T1, opened: 2026-12-22, supports: ["first access through GitHub", "AWS environment", "changes afterwards"] }
+  - { id: s3, title: "Widespread Data Theft Targets Salesforce Instances via Salesloft Drift", url: "https://cloud.google.com/blog/topics/threat-intelligence/data-theft-salesforce-instances-via-salesloft-drift", publisher: Google Threat Intelligence Group, tier: T3, published: 2025-08-26, supports: ["campaign dates", "goal of the attackers", "advice"] }
+  - { id: s4, title: "Salesloft: March GitHub repo breach led to Salesforce data theft attacks", url: "https://www.bleepingcomputer.com/news/security/salesloft-march-github-repo-breach-led-to-salesforce-data-theft-attacks/", publisher: BleepingComputer, tier: T2, published: 2025-09-08, supports: ["disputed claims about who did it"] }
+  - { id: s5, title: "The NIST Cybersecurity Framework (CSF) 2.0", url: "https://csrc.nist.gov/pubs/cswp/29/the-nist-cybersecurity-framework-csf-20/final", publisher: NIST, tier: primary-doc, published: 2024-02-26, supports: ["standards broken by each weak spot"] }
+  - { id: s6, title: "Application consent management and evaluation of consent requests", url: "https://github.com/MicrosoftDocs/entra-docs/blob/main/docs/identity/enterprise-apps/manage-consent-requests.md", publisher: Microsoft, tier: primary-doc, opened: 2026-12-22, supports: ["how to judge an app before giving access"] }
+  - { id: s7, title: "Salesloft breached to steal OAuth tokens for Salesforce data-theft attacks", url: "https://www.bleepingcomputer.com/news/security/salesloft-breached-to-steal-oauth-tokens-for-salesforce-data-theft-attacks/", publisher: BleepingComputer, tier: T2, published: 2025-08-26, supports: ["claim of an extortion group", "Google saw no link in August"] }
+status: published
+---
+
+## The story in 60 seconds
+
+<Simple>
+
+You give your dog walker a key to your flat. The dog walker keeps the keys of all clients in one drawer. Thieves empty the drawer, and now they can visit every flat. Your own lock was fine.
+
+- Drift is a chat window for company websites. Many companies had connected it to Salesforce, where they keep customer data.
+- For this, Drift stored an access token for each customer. A token is a key for programs.
+- Attackers broke into the maker, Salesloft, and took the tokens.
+- In August 2025 they copied data from hundreds of companies. They looked for passwords and keys in support tickets.
+
+</Simple>
+
+We follow one of the affected companies, Cloudflare, because it published the most detailed report. You may know Cloudflare from [another case](/cases/cloudflare-thanksgiving-2023/), in which a supplier also played a part.
+
+## The estate before the breach
+
+<Simple>
+
+A chat window on a website looks harmless. Behind it was a cable into the customer database.
+
+</Simple>
+
+Apps are often connected with **OAuth**. You click "allow" once, and the app gets a token. From then on it can work without you, day and night. The token stays valid until somebody takes it back.
+
+<Diagram name="before" title="A chat window with a cable to the customer database" inferred>
+
+1. Visitors use the Drift chat on the website of a company.
+2. Drift runs in Salesloft's own cloud account at AWS.
+3. Drift stores one token per customer.
+4. With the token, Drift reads and writes in the customer's Salesforce.
+5. The same Salesforce holds support tickets. Some of them contain passwords and keys.
+6. The code of the product is in Salesloft's GitHub account.
+
+</Diagram>
+
+| Component | Job | Controls in place | Confidence |
+|---|---|---|---|
+| Drift chat | Talks to visitors, creates contacts | Connected to Salesforce by OAuth [s1] | <Confidence level="confirmed" /> |
+| Token storage in Drift's AWS account | Keeps the tokens of all customers | Not described in public. The tokens could be taken from there [s2] | <Confidence level="confirmed" /> |
+| Salesloft GitHub account | Code and workflows | Personal access tokens were in use [s2] | <Confidence level="confirmed" /> |
+| Salesforce at Cloudflare | Customers and support cases | Logs of logins and queries [s1] | <Confidence level="confirmed" /> |
+| Rights of the Drift connection | What the chat may read | Wide enough to list all kinds of objects and to read cases [s1] | <Confidence level="confirmed" /> |
+
+## The weak spots
+
+<Simple>
+
+One drawer with many keys. Keys that opened too much. And passwords lying around in the tickets.
+
+</Simple>
+
+| Weak spot | Type | Why it was there | Standard it breaks | Confidence |
+|---|---|---|---|---|
+| The chat connection could read support cases [s1] | Identity | Wide access is easy to set up | NIST CSF PR.AA-05: least privilege [s5] | <Confidence level="confirmed" /> |
+| Tokens worked from any address [s1] | Configuration | Nobody told Salesforce where Drift works from | NIST CSF PR.AA-03: services are authenticated [s5] | <Confidence level="inferred" /> |
+| Secrets inside support tickets [s1] | Data | Customers paste logs and keys to get help fast | NIST CSF PR.DS-01: data at rest is protected [s5] | <Confidence level="confirmed" /> |
+| Attackers were in the supplier's GitHub account for months [s2] | Detection | Not public | NIST CSF DE.CM-06: suppliers' services are monitored [s5] | <Confidence level="confirmed" /> |
+| Long-lived tokens in one place [s2] | Design | Comfortable for the product | NIST CSF PR.AA-01: credentials are managed [s5] | <Confidence level="inferred" /> |
+
+The second row is inferred. The attackers logged in from rented servers and through an anonymous network [s1, s3], and Google recommends to switch on address limits for such apps [s3].
+
+## How the defences failed, layer by layer
+
+<Simple>
+
+First the dog walker's office. Then the drawer. Then your flat.
+
+</Simple>
+
+<Diagram name="attack-path" title="From one supplier to hundreds of customers">
+
+1. Attackers use Salesloft's GitHub account, download code and add a guest user.
+2. They reach Drift's AWS account and take the customers' tokens.
+3. With a token they log in to the Salesforce of a customer.
+4. They count and explore for several days.
+5. They copy the text of the support cases in three minutes and delete the job.
+6. They search the copy for keys and passwords.
+7. The supplier takes back all tokens.
+
+</Diagram>
+
+### Step 1: into the supplier's code (T1078.004)
+
+- **What happened:** from March to June 2025 the attackers used Salesloft's GitHub account. They downloaded code, added a guest user and set up workflows [s2].
+- **Defence that should have caught it:** an alert for new guest users and new workflows. No personal access tokens that live for a long time.
+- **Outcome:** <Outcome value="failed" />. How they first got into the account is not public.
+- **Evidence that would exist:** the GitHub audit log records new members, new workflows and downloads.
+
+### Step 2: the drawer with the keys (T1528)
+
+- **What happened:** the attackers reached Drift's AWS account and took the OAuth tokens of its customers [s2].
+- **Defence that should have stopped it:** tokens that are encrypted with a separate key, and an alarm when somebody reads many of them.
+- **Outcome:** <Outcome value="failed" />. The final summary says that secrets in environment variables were taken too [s2].
+- **Evidence that would exist:** CloudTrail shows a role that reads far more secrets than on other days.
+
+### Step 3: into the customers' data (T1199, T1550.001)
+
+- **What happened:** on 12 August the attackers logged in to Cloudflare's Salesforce with the stolen token of the integration. They listed all kinds of objects [s1].
+- **Defence that should have stopped it:** the token should work only from the supplier's addresses, and only for contacts.
+- **Outcome:** <Outcome value="bypassed" />. A token is the proof that the login already happened. So nobody asks for a second factor.
+- **Evidence that would exist:** a login of the Drift user from an address that is not Drift's. The attackers' tool names were visible in the logs too [s1, s3].
+
+### Step 4: explore, copy, clean up (T1213.004, T1070)
+
+- **What happened:** the attackers counted records and studied how the support team works. On 17 August they copied the text of the cases in just over three minutes. Then they deleted the export job [s1].
+- **Defence that should have caught it:** an alarm for the first large export by an integration that never did one.
+- **Outcome:** <Outcome value="failed" />. Between the first login and the copy there were more than four days in which an alarm could have helped.
+- **Evidence that would exist:** deleting the job did not delete the logs [s3]. Cloudflare could rebuild the story from what was left [s1].
+
+### Step 5: keys inside the tickets
+
+- **What happened:** Google saw the attackers search the copies for AWS keys, passwords and Snowflake tokens [s3]. In Cloudflare's cases there were 104 of its own API tokens [s1].
+- **Defence that should have limited it:** a scanner that removes secrets from tickets on arrival.
+- **Outcome:** <Outcome value="absent" /> before the attack, <Outcome value="held" /> after it. Cloudflare searched the same data, found the tokens and replaced them. It saw no misuse [s1].
+
+<GoDeeper title="If one of your suppliers is hit: the first day">
+
+This order comes from what Cloudflare did and what Google recommended.
+
+1. **Cut the connection.** Switch off the app's user and take back its tokens [s1].
+2. **Look sideways.** Other apps in the same tool may have the same weakness. Cloudflare disconnected all of them [s1].
+3. **Save the logs.** Search for the app's user, for new addresses and for large queries [s3].
+4. **Get the same data as the thief.** Then search it for keys and passwords [s1, s3].
+5. **Change each secret that you find.** Do this before you know if somebody used it [s1].
+6. **Tell the people concerned.** Say what was copied, what was not and what they should do now [s1].
+7. **Come back slowly.** Reconnect one app at a time, with new secrets and smaller rights [s1].
+
+Step 4 is the one that teams forget. The stolen data is often only the way to the next break-in.
+
+</GoDeeper>
+
+### What held
+
+- **The wall between two products.** The investigators found only limited exploring on the Salesloft side [s2].
+- **Attachments.** Only text was copied, and no files [s1].
+- **Logs.** The clean-up did not hide the theft [s1, s3].
+
+## Detection and response timeline
+
+<Simple>
+
+The thieves needed three minutes for the copy. The news needed six days.
+
+</Simple>
+
+Times are in UTC, where the source gives them.
+
+<Timeline>
+
+- **March to June 2025** Attackers use Salesloft's GitHub account and explore [s2].
+- **2025-08-08** Google's first sign of data theft at customers [s3].
+- **2025-08-12, 22:14** First login to Cloudflare's Salesforce [s1].
+- **2025-08-14** Hours of exploring [s1].
+- **2025-08-17, 11:11** The copy starts. It ends in just over three minutes [s1].
+- **2025-08-20** Salesloft and Salesforce take back all Drift tokens [s3].
+- **2025-08-23** Cloudflare is notified [s1].
+- **2025-08-25** Cloudflare extends the response to all connected apps [s1].
+- **2025-08-28** Google finds that tokens for e-mail were stolen too [s3].
+- **2025-09-02** Cloudflare informs the affected customers [s1].
+- **2025-09-06** Salesloft publishes the GitHub origin [s2].
+- **2025-09-30** The investigation at Salesloft ends [s2].
+
+</Timeline>
+
+**Dwell time.** About five months at the supplier, from March to August. Eleven days at Cloudflare, from the first login to the notice. **Who found it:** the public sources do not say who noticed first. **What went well:** Cloudflare disconnected everything and not only Drift [s1]. **What slowed it down:** the supplier acted on 20 August, and Cloudflare heard about it on 23 August [s1].
+
+## Root cause analysis
+
+<Simple>
+
+The lock of the flat was fine. The key hung in somebody else's drawer, and it opened every room.
+
+</Simple>
+
+**Proximate cause.** Attackers used valid OAuth tokens that they had stolen from the supplier [s2].
+
+**Technical factors**
+
+- Tokens of many customers could be read in one place [s2].
+- The connection had wide rights in Salesforce [s1].
+- Rampart infers that the tokens were not limited to certain addresses.
+
+**Process factors**
+
+- Secrets in tickets were not removed. Cloudflare does not ask for them, but customers paste them anyway [s1].
+- Integrations got less attention than people. Cloudflare says that logs between two suppliers are hard to collect, but necessary [s1].
+
+**Organisational factors**
+
+- A chat tool looks like marketing and not like access to customer data. This is Rampart's reading.
+
+<GoDeeper title="The five whys">
+
+1. **Why were support tickets copied?** Somebody used the key of the chat tool [s1].
+2. **Why did the key work for them?** Whoever holds an OAuth token can use it. It was stolen at the maker [s2].
+3. **Why could the maker lose it?** Attackers had been in its GitHub account for months, and then reached its cloud account [s2].
+4. **Why could a chat tool read tickets?** The connection had more rights than a chat needs. This is Rampart's reading of the report [s1].
+5. **Why did nobody notice?** The behaviour of integrations was not watched as closely as that of people. This is inferred.
+
+</GoDeeper>
+
+**What was not the cause**
+
+- **A hole in Salesforce.** Google says that the platform itself was not the weak point [s3].
+- **A weak login of employees.** No password of a Cloudflare employee was needed [s1].
+
+## The fixed design
+
+<Simple>
+
+Give each helper a small key, write down who has one, and look at what they open.
+
+</Simple>
+
+<Diagram name="after" title="Small keys that are watched">
+
+1. The chat gets its own user in Salesforce.
+2. This user may create contacts. It cannot read cases.
+3. The token works only from the supplier's addresses.
+4. A scanner removes secrets from new tickets.
+5. An alarm fires at the first large export by an app.
+6. Every three months somebody reviews the list of connected apps.
+
+</Diagram>
+
+| Fix | Layer | Weak spot it closes | D3FEND | CSF | Effort | When |
+|---|---|---|---|---|---|---|
+| Minimum rights for each connected app [s1, s3] | Identity | Chat could read cases | D3-UAP | PR | Medium | First 30 days |
+| Address limits for connected apps [s1, s3] | Network | Tokens worked from anywhere | D3-NTF | PR | Small | Quick win |
+| Regular new secrets for integrations [s1] | Identity | Long-lived tokens | D3-CRO | PR | Medium | First 30 days |
+| Alarm for large exports and new places [s1] | Detection | Copy was not noticed | D3-UDTA | DE | Medium | First 30 days |
+| Search tickets for secrets and remove them [s3] | Data | Secrets in tickets | D3-CS | PR | Medium | 90 days |
+| No personal access tokens at the supplier [s2] | Supplier | Months in the GitHub account | D3-CR | GV | Medium | 90 days |
+
+Microsoft gives a simple rule for its own platform that fits here too: if you do not understand a permission, do not grant it [s6].
+
+Cloudflare now renews the secrets of its integrations every week [s1]. Salesloft removed personal access tokens and outside collaborators from GitHub [s2].
+
+**The same idea on each platform:**
+
+<Equivalents concept="identity.access-analysis" />
+
+## Detection engineering
+
+<Simple>
+
+A helper who always waters the plants suddenly photographs all your papers. You do not need to know who sent them. The change is the alarm.
+
+</Simple>
+
+### Detection 1: a known app from an unknown place
+
+**Idea.** An integration normally works from a few fixed addresses. A new network is suspicious.
+
+**Data source.** The login history of Salesforce. The names below follow the Salesforce objects. Check them in your own version.
+
+<Evidence caption="Sketch in SQL, on login data that you have copied to your own log system">
+
+```sql
+SELECT login_time, username, application, source_ip, user_agent
+FROM salesforce_login_history
+WHERE application = 'Drift'
+  AND source_ip NOT IN (SELECT ip FROM allowed_integration_ips)
+ORDER BY login_time
+```
+
+</Evidence>
+
+**False positives.** The supplier moves to new addresses. Ask for the list, and for a notice before changes.
+
+**Safe test.** Take one known address off the list in a test copy.
+
+### Detection 2: the first large export by an integration
+
+**Idea.** Compare each app with its own past. The attackers needed only three minutes [s1], so the alarm must be fast.
+
+**Data source.** Event logs of the SaaS tool with the number of rows.
+
+<Evidence caption="Sketch in SQL. The limit is a Rampart practice, not a standard">
+
+```sql
+SELECT e.app_name, date_trunc('hour', e.event_time) AS hour,
+       sum(e.rows_processed) AS rows_read, b.max_hourly_rows AS normal_maximum
+FROM saas_api_events e
+LEFT JOIN app_baseline b ON b.app_name = e.app_name
+WHERE e.event_time > now() - interval '1 day'
+GROUP BY 1, 2, 4
+HAVING sum(e.rows_processed) > 10 * coalesce(b.max_hourly_rows, 0)
+```
+
+</Evidence>
+
+An app without a known normal value is always shown, because nobody has looked at it yet.
+
+**False positives.** A first full sync after the setup. Expect it and close the alarm with a note.
+
+**Safe test.** Export test data with a test app.
+
+### Detection 3: secrets that arrive in tickets
+
+**Idea.** Find the secret before a thief does. This does not detect an attack. It makes the next one less useful.
+
+**Data source.** The text of new support cases.
+
+<Evidence caption="Shell sketch: search a text export for AWS key IDs, count only">
+
+```bash
+grep -rEc 'AKIA[0-9A-Z]{16}' ./case-export/ | awk -F: '$2 > 0'
+```
+
+</Evidence>
+
+This prints file names and counts, and never the keys. For a real scan use a proper tool, as in [the secret scanning playbook](/playbooks/ds2-secret-scanning/).
+
+**False positives.** Example keys from documentation.
+
+**Safe test.** Put an example key from the AWS documentation in a test case.
+
+## If you had been on that team
+
+<Simple>
+
+Ask one question today: which tools have a key to our customer data?
+
+</Simple>
+
+- **IAM.** Make the list of connected apps, with owner and rights. [The app review playbook](/playbooks/ia2-oauth-grants-review/) shows how.
+- **Cloud security.** Collect the logs of your most important SaaS tools. Without them you must believe what the supplier tells you.
+- **Support team.** Offer customers a safe way to send secrets, or better, no way at all.
+- **DevSecOps at a supplier.** The tokens of your customers are your crown jewels. Watch who reads them, and how many.
+- **Consulting.** Ask clients: if this supplier is broken into tonight, what could the thief read tomorrow?
+
+## Lessons as principles
+
+<Simple>
+
+If you remember one line: every connected app is a user who never sleeps and never needs a password.
+
+</Simple>
+
+1. Judge an app by what its token can read and not by what it shows on the screen.
+2. A supplier's drawer of keys is part of your house.
+3. Secrets in tickets, chats and notes are secrets in the wrong place.
+4. When one app is hit, check all of them.
+5. Watch integrations like people: place, time and amount.
+
+## Consequences
+
+<Simple>
+
+One small chat tool caused letters of apology at hundreds of companies.
+
+</Simple>
+
+- Cloudflare speaks of hundreds of affected organisations [s1].
+- Cloudflare replaced 104 tokens and informed all affected customers [s1].
+- Drift was taken offline and came back in the middle of September [s2].
+- Salesforce removed the app from its store during the investigation [s3].
+- E-mail in a very small number of Google Workspace accounts was read too [s3].
+
+## What we don't know
+
+<Simple>
+
+We know how the keys were used. We know less about how the thieves got into the office.
+
+</Simple>
+
+- **The first step.** How the attackers got access to the GitHub account is not public [s2].
+- **From code to cloud.** The exact way from GitHub to the AWS account is not described [s2].
+- **Who did it.** Google uses the name UNC6395 [s3] and Cloudflare uses GRUB1 [s1]. In August an extortion group first claimed the attack and then took the claim back. Google had seen no convincing link [s7]. In September, BleepingComputer reported that the group was involved after all [s4]. This stays disputed.
+- **The full number of victims.** No official list exists in our sources.
+- **The date of first access.** Salesloft says March 2025. Its final summary starts on 22 March [s2].

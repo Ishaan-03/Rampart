@@ -1,0 +1,9 @@
+flowchart TB
+  D["Chat tool at the supplier"] --> N["3. Token works only from<br/>known addresses"]:::good
+  subgraph C["Trust boundary: customer's Salesforce"]
+    N --> U["1. Own user<br/>for the chat"]:::good
+    U --> F["2. May create contacts<br/>cannot read cases"]:::good
+    S["4. Scanner removes secrets<br/>from new tickets"]:::good --> K["Support tickets"]
+  end
+  U --> M["5. Alarm at the first<br/>large export"]:::good
+  R["6. Review of all apps<br/>every three months"]:::good --> U

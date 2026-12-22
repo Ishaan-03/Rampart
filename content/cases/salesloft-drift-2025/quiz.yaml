@@ -1,0 +1,36 @@
+questions:
+  - id: token-mfa
+    question: "Why did the second factor of Cloudflare's staff not stop this attack?"
+    section: "How the defences failed, layer by layer"
+    options:
+      - { text: "It was switched off", why: "No source says so." }
+      - { text: "The token of an app stands for a login that already happened", correct: true, why: "Whoever holds the token can use it. Nobody asks again." }
+      - { text: "The attackers phished the second factor", why: "They did not need any employee." }
+  - id: supplier-origin
+    question: "Where did the attackers get the tokens?"
+    section: "The story in 60 seconds"
+    options:
+      - { text: "From the cloud account of the chat product", correct: true, why: "They had been in the maker's GitHub account before." }
+      - { text: "From a hole in Salesforce", why: "Google says that the platform was not the weak point." }
+      - { text: "From the laptops of the sales teams", why: "No source reports this." }
+  - id: ticket-secrets
+    question: "What made the stolen support tickets so valuable?"
+    section: "The weak spots"
+    options:
+      - { text: "Large attachments", why: "Attachments were not copied." }
+      - { text: "Keys and passwords that customers had pasted in", correct: true, why: "With them the thieves could try the next door." }
+      - { text: "Credit card numbers of all customers", why: "The report does not mention that." }
+  - id: best-limit
+    question: "Which change would have made the stolen token least useful?"
+    section: "The fixed design"
+    options:
+      - { text: "Longer passwords for all staff", why: "The token does not care about passwords." }
+      - { text: "A yearly security training", why: "Good, but nobody was fooled here." }
+      - { text: "Rights to create contacts only, and only from known addresses", correct: true, why: "Then the thief holds a key to a small, watched drawer." }
+  - id: first-days
+    question: "Between first login and copy there were more than four days. What could have raised an alarm?"
+    section: "Detection engineering"
+    options:
+      - { text: "The chat user suddenly works from a new place and counts all records", correct: true, why: "Compare each app with its own past." }
+      - { text: "A virus scanner on the website", why: "There was no malware on the website." }
+      - { text: "A full disk", why: "Nothing was stored on Cloudflare's machines." }

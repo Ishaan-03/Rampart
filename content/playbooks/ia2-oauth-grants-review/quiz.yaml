@@ -1,0 +1,36 @@
+questions:
+  - id: judge-by
+    question: "How do you decide which app to check first?"
+    section: "Steps"
+    options:
+      - { text: "By the number of users", why: "One user can be enough to open all mail." }
+      - { text: "By what the app can read or change", correct: true, why: "The rights decide how bad a theft would be." }
+      - { text: "By the name", why: "Names can be copied." }
+  - id: two-kinds
+    question: "What is special about application permissions?"
+    section: "Steps"
+    options:
+      - { text: "They work without a signed-in user, often for the whole company", correct: true, why: "So they come first in the review." }
+      - { text: "They end when the user logs out", why: "No user is involved." }
+      - { text: "They are only for Microsoft's own apps", why: "Other apps can have them too." }
+  - id: silent-owner
+    question: "The owner of a powerful app has not answered by the date. What do you do?"
+    section: "Branches"
+    options:
+      - { text: "Keep the app and ask again next year", why: "Then the key stays out there for a year." }
+      - { text: "Delete it with all permissions", why: "It may be needed once a quarter. Choose the step that you can undo." }
+      - { text: "Switch it off, as announced, and keep the way back", correct: true, why: "You said so in the message, and it takes minutes to undo." }
+  - id: vendor-breach
+    question: "The maker of a connected app reports a breach. What changes?"
+    section: "Steps"
+    options:
+      - { text: "You switch it off now and change the secrets it could read", correct: true, why: "In 2025, attackers used the tokens of such an app at hundreds of companies." }
+      - { text: "Nothing, it is the maker's problem", why: "Your key was in the maker's drawer." }
+      - { text: "You wait for the quarterly review", why: "The thief does not wait." }
+  - id: forbid-only
+    question: "You block new apps for all users. What belongs with it?"
+    section: "Steps"
+    options:
+      - { text: "A public list of people who tried", why: "Shame does not help." }
+      - { text: "A quick way to ask for an app", correct: true, why: "Without it people use private accounts." }
+      - { text: "A longer password", why: "It has nothing to do with app access." }

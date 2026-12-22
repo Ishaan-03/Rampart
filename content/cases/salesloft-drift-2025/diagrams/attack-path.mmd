@@ -1,0 +1,8 @@
+flowchart TB
+  A["Attacker"]:::attacker --> G["1. Salesloft GitHub<br/>code copied, guest added ⊗"]:::fail
+  G --> T["2. Drift in AWS<br/>customer tokens taken ⊗"]:::fail
+  T --> L["3. Login to Salesforce<br/>with a valid token ⊗"]:::fail
+  L --> E["4. Days of counting<br/>and exploring ⊗"]:::fail
+  E --> X["5. Tickets copied<br/>in three minutes ⊗"]:::fail
+  X --> K["6. Search for keys<br/>and passwords"]:::attacker
+  X --> R["7. All tokens<br/>taken back"]:::good

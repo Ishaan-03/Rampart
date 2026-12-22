@@ -1,0 +1,12 @@
+flowchart TB
+  V["1. Visitors<br/>use the chat"] --> D
+  subgraph S["Trust boundary: Salesloft"]
+    G["6. GitHub account<br/>code and workflows"] -.-> D["2. Drift in AWS"]
+    D --> T["3. One token<br/>per customer"]:::inferred
+  end
+  subgraph C["Trust boundary: customer's Salesforce"]
+    F["4. Contacts"]
+    K["5. Support tickets<br/>some with secrets"]
+  end
+  T --> F
+  T --> K

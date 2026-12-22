@@ -1,0 +1,33 @@
+id: ia2-oauth-grants-review
+nodes:
+  - { id: list, type: step, step: list-apps }
+  - { id: sort, type: step, step: sort-power }
+  - { id: power, type: decision, label: "Red or yellow rights?" }
+  - { id: next-time, type: done, label: "Leave it until the next review" }
+  - { id: facts, type: step, step: add-facts }
+  - { id: attack, type: decision, label: "Does it look like an attack?" }
+  - { id: escalate, type: stop, label: "Escalate as a possible incident" }
+  - { id: owners, type: step, step: ask-owners }
+  - { id: needed, type: decision, label: "Is it still needed?" }
+  - { id: off, type: step, step: switch-off }
+  - { id: gate, type: step, step: close-gate }
+  - { id: done, type: done }
+edges:
+  - { from: list, to: sort }
+  - { from: sort, to: power }
+  - { from: power, to: next-time, when: "no" }
+  - { from: power, to: facts, when: "yes" }
+  - { from: facts, to: attack }
+  - { from: attack, to: escalate, when: "yes" }
+  - { from: attack, to: owners, when: "no" }
+  - { from: owners, to: needed }
+  - { from: needed, to: off, when: "no, or no answer" }
+  - { from: needed, to: gate, when: "yes, with owner and date" }
+  - { from: off, to: gate }
+  - { from: gate, to: done }
+drill:
+  wrong_moves:
+    - { at: list, move: "Ask each team by mail which apps they use", feedback: "People forget apps. The system does not. Export the list first." }
+    - { at: sort, move: "Sort the apps by the number of users", feedback: "An app with one user can read the mail of the whole company. Sort by rights." }
+    - { at: owners, move: "Delete all apps whose owner does not answer today", feedback: "Give a date, then switch off. Deleting cannot be undone as easily." }
+    - { at: off, move: "Remove the app at once, without saving its permissions", feedback: "If something breaks, you need the list to restore it." }
