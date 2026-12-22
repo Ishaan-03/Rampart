@@ -1,0 +1,9 @@
+flowchart TB
+  U["1. Internet"] --> W["2. Web firewall<br/>on a cloud server"]
+  subgraph A["Trust boundary: cloud account"]
+    W --> P["3. Applications"]:::inferred
+    W -.-> M["4. Local address<br/>hands out credentials"]
+    M --> R["5. Role with<br/>wide rights"]
+    R --> B["6. Storage buckets<br/>card applications"]
+    T["7. Alerts and logs"]:::inferred
+  end

@@ -23,7 +23,7 @@ const explainBack = { prompt: "Explain why this fictional breach happened.", ref
 
 const extras: Record<string, string> = {
   "The estate before the breach": `<Diagram name="before" title="The estate before the breach" inferred>\n\n1. The web server uses a role.\n2. The role reads the data store.\n\n</Diagram>\n\n| Component | Job | Confidence |\n|---|---|---|\n| Web server | Serves pages | <Confidence level="confirmed" /> |\n| Role | Reads data | <Confidence level="inferred" /> |\n| Feed | Sends updates | <Confidence level="reported" /> |\n| Claim | Is contested | <Confidence level="disputed" /> |`,
-  "Detection engineering": `<Evidence caption="Example query, adapt to your log schema">\n\n\`\`\`sql\nSELECT eventname, useridentity.arn FROM cloudtrail_logs WHERE eventname = 'GetObject' AND eventtime > '2024-01-01T00:00:00Z' LIMIT 50;\n\`\`\`\n\n</Evidence>`,
+  "Detection engineering": `<Evidence caption="Example query, adapt to your log schema">\n\n\`\`\`sql\nSELECT eventname, useridentity.arn FROM cloudtrail_logs WHERE eventname = 'GetObject' AND eventtime > '2024-01-01T00:00:00Z' LIMIT 50;\n\`\`\`\n\n</Evidence>\n\nA long name must fit on a phone: \`UnauthorizedAccess:IAMUser/InstanceCredentialExfiltration.OutsideAWS\`.`,
   "Root cause analysis": `<GoDeeper title="The five whys">\n\nThe role could read every bucket, because nobody owned it.\n\n</GoDeeper>`,
 };
 put("cases/fictional-breach/index.mdx", page({

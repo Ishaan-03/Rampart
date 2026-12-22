@@ -1,7 +1,7 @@
 # The writing queue. score = 2 x relevance + 2 x evidence + recency + uniqueness, each 0 to 5 (docs/SPEC.md, section 8).
 # A case needs evidence >= 3. status: queued | in-progress | done | blocked | parked. Seeds are leads, not facts.
 units:
-  - { id: capital-one-2019, kind: case, title: "Capital One (2019): SSRF, instance metadata and an over-broad role", relevance: 5, evidence: 5, recency: 1, uniqueness: 5, launch: true, status: queued }
+  - { id: capital-one-2019, kind: case, title: "Capital One (2019): SSRF, instance metadata and an over-broad role", relevance: 5, evidence: 5, recency: 1, uniqueness: 5, launch: true, status: done }
   - { id: storm-0558-2023, kind: case, title: "Microsoft Storm-0558 (2023): a stolen signing key and weak token validation", relevance: 5, evidence: 5, recency: 2, uniqueness: 5, launch: true, status: done }
   - { id: circleci-2023, kind: case, title: "CircleCI (2023): a stolen session cookie and rotating every secret", relevance: 5, evidence: 5, recency: 2, uniqueness: 5, launch: true, status: done }
   - { id: lastpass-2022, kind: case, title: "LastPass (2022): a developer laptop, a home machine and cloud backup keys", relevance: 4, evidence: 4, recency: 2, uniqueness: 5, launch: true, status: done }

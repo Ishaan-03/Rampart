@@ -15,7 +15,7 @@ attack: [T1078.004, T1530, T1195.002]
 defend: [D3-UAP, D3-RAPA, D3-NTF]
 csf: [ID, PR]
 detours: [one-hour-deadline, production-or-freeze, conflicting-instructions, no-owner]
-cases: [asyncapi-2026, tj-actions-2025, salesloft-drift-2025]
+cases: [capital-one-2019, asyncapi-2026, tj-actions-2025, salesloft-drift-2025]
 interview:
   question: "How do you review a Terraform pull request for security?"
   answer: "I read the description first: what should change, and why? Then I read the plan and not only the code, because the plan shows what will really happen. I look for deletions and replacements first, because they can cause an outage or lose data. After that I look for five patterns: rights that are too wide, doors to the internet, missing encryption, logs that get smaller, and secrets in the code. A scanner helps me with the known patterns, but it does not know our purpose, so I read each finding. I also check new modules and providers, because they are code from strangers. My comments say what the risk is and offer a line that fixes it. I block only what is really dangerous, and I say clearly what is only a wish. In the end the plan that runs must be the plan that I read."

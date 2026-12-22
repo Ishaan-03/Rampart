@@ -15,7 +15,7 @@ attack: [T1195.001, T1190]
 defend: [D3-SU, D3-SWI, D3-AVE]
 csf: [ID, PR]
 detours: [too-many-alerts, no-owner, no-permission, your-change-broke-it]
-cases: [teampcp-2026]
+cases: [teampcp-2026, asyncapi-2026]
 interview:
   question: "Dependabot shows 400 alerts in a repository. What do you do on day one?"
   answer: "I don't start at the top of the list. I first remove what is not real: packages that are only used for development, and duplicates of the same package. For the rest I ask four questions. Can the internet reach this service? Is the weakness already used in attacks, so is it in the CISA catalog? Can an attack be automated? And would the attacker get full control or only a part? That gives me a small group for this week, a group for this month and a group for normal updates. One update often closes many alerts, so I group them by package. For everything that we do not fix, somebody with the right to accept risk signs a reason with an end date."

@@ -1,0 +1,468 @@
+---
+title: "Capital One (2019): a door guard with the key to the archive"
+summary: "A web firewall in the cloud passed on a request that it should have refused. Its role could read storage that a firewall never needs. Data of about 106 million people left in two days, and nobody inside noticed for four months."
+org: "Capital One"
+sector: finance
+region: us
+incident: { firstAccess: 2019-03-22, detected: 2019-07-19, disclosed: 2019-07-29 }
+discoveredBy: researcher
+platforms: [AWS EC2, Amazon S3, Web application firewall]
+role: [cloud-security, cloud-platform, consulting]
+theme: [misconfiguration, data-exposure, identity]
+concept: [compute.metadata, identity.workload-role, detect.threat, network.private-access]
+attack: [T1190, T1552.005, T1078.004, T1619, T1530]
+defend: [D3-UAP, D3-ITF, D3-RAPA, D3-UDTA]
+csf: [GV, ID, PR, DE, RS]
+confidence: mostly-confirmed
+layers:
+  - { layer: network, outcome: failed, why: "The web firewall was set up wrongly and passed requests to an internal address.", sources: [s2, s3] }
+  - { layer: identity, outcome: failed, why: "The role of the firewall could list and read far more storage than it needed.", sources: [s2] }
+  - { layer: data, outcome: failed, why: "The regulator found controls against data loss that were not adequate.", sources: [s5] }
+  - { layer: detection, outcome: failed, why: "Alerts were not handled effectively, says the regulator. An outsider found the leak.", sources: [s1, s5] }
+  - { layer: process, outcome: failed, why: "There was no effective risk assessment before the move to the cloud.", sources: [s4, s5] }
+  - { layer: response, outcome: held, why: "Two days after the tip, the bank had confirmed the theft. The hole was closed at once.", sources: [s1] }
+rewind:
+  - situation: "It is 2018. You check the roles in the cloud account. A web firewall may list all buckets and read what is in them. The team says: it was easier to set up like this, and the firewall is a security product. What do you do?"
+    choices: ["Leave it, because a security product is trusted", "Look at what the role really used in the last months, and cut it down to that", "Remove all rights today"]
+    best: 1
+    feedback: "A firewall stands at the most exposed place of all. It should have the smallest rights in the house. A look at the real use shows what can go, without an outage."
+  - situation: "An e-mail arrives at the address for security reports. A stranger writes that some of your data seems to be on a public page. There is a link. What is your first step?"
+    choices: ["Delete it, because it looks like phishing", "Ask the stranger for proof and wait", "Open a case, let a security colleague check the page in a safe environment, and thank the person"]
+    best: 2
+    feedback: "The link can be dangerous, so nobody opens it on a normal computer. But the message can also be the most valuable one of the year. Capital One needed two days from the tip to the certainty."
+  - situation: "You find 400 servers that still accept the old way to fetch credentials. What is a good plan?"
+    choices: ["Switch all of them tonight", "Check which programs still use the old way, switch in small groups, and make the new way the default for new servers", "Write it on the list for next year"]
+    best: 1
+    feedback: "Old programs can break. AWS shows how to check this first. Small groups with a way back are fast enough, and the default stops the number from growing."
+explainBack:
+  prompt: "Explain to a friend how a firewall could help to steal data."
+  reference: "The firewall stood at the entrance and passed on messages from visitors. It was set up in a way that a visitor could give it a message for an internal address. This address gives each server the keys of its own role, without a question. So the visitor got the keys of the firewall. These keys should have opened almost nothing. But they also opened the storage with the card applications. Three small mistakes in a row made a very large theft."
+  rubric: ["Says that the firewall passed on a request to the inside", "Says that an internal address hands out credentials", "Says that the role had too many rights", "Mentions the late discovery from outside"]
+interview:
+  - "Explain server-side request forgery to a manager in three sentences."
+  - "Which one change would have made this theft small?"
+  - "Your company moves to the cloud. What do you ask before the first system goes live?"
+playbooks: [cs5-right-size-iam-role, cs1-account-baseline-review, cs2-triage-threat-finding, cs4-public-storage-bucket, ds1-terraform-pr-review]
+lastVerified: 2026-12-22
+sources:
+  - { id: s1, title: "Information on the Capital One cyber incident", url: "https://www.capitalone.com/digital/facts2019/", publisher: Capital One, tier: T1, published: 2022-04-22, supports: ["dates", "affected people", "types of data", "tip from outside"] }
+  - { id: s2, title: "What We Can Learn from the Capital One Hack", url: "https://krebsonsecurity.com/2019/08/what-we-can-learn-from-the-capital-one-hack/", publisher: Krebs on Security, tier: T2, published: 2019-08-02, supports: ["wrongly set firewall", "metadata service", "role with too many rights", "answer of Amazon"] }
+  - { id: s3, title: "Capital One Data Theft Impacts 106M People", url: "https://krebsonsecurity.com/2019/07/capital-one-data-theft-impacts-106m-people/", publisher: Krebs on Security, tier: T2, published: 2019-07-30, supports: ["arrest", "about 30 GB", "the tip", "configuration fixed"] }
+  - { id: s4, title: "OCC Assesses $80 Million Civil Money Penalty Against Capital One", url: "https://www.occ.gov/news-issuances/news-releases/2020/nr-occ-2020-101.html", publisher: OCC, tier: T1, published: 2020-08-06, supports: ["fine", "no effective risk assessment"] }
+  - { id: s5, title: "Consent order 2020-036: civil money penalty", url: "https://www.occ.gov/static/enforcement-actions/ea2020-036.pdf", publisher: OCC, tier: T1, published: 2020-08-06, supports: ["findings about controls, alerts, audit and board"] }
+  - { id: s6, title: "Consent order 2020-037: required improvements", url: "https://www.occ.gov/static/enforcement-actions/ea2020-037.pdf", publisher: OCC, tier: T1, published: 2020-08-06, supports: ["ordered improvements"] }
+  - { id: s7, title: "New charges filed against Capital One hacker, trial postponed to 2022", url: "https://therecord.media/new-charges-filed-against-capital-one-hacker-trial-postponed-to-2022", publisher: The Record, tier: T2, published: 2021-06-30, supports: ["search for open firewalls", "more than 30 companies"] }
+  - { id: s8, title: "In Other News: Capital One hacker to be resentenced", url: "https://www.securityweek.com/in-other-news-critical-chrome-bug-capital-one-hacker-resententencing-story-of-expat-flaw/", publisher: SecurityWeek, tier: T2, published: 2025-03-21, supports: ["sentence of 2022", "appeals court"] }
+  - { id: s9, title: "Defense in depth against open firewalls, reverse proxies and SSRF: the EC2 Instance Metadata Service", url: "https://aws.amazon.com/blogs/security/defense-in-depth-open-firewalls-reverse-proxies-ssrf-vulnerabilities-ec2-instance-metadata-service/", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["how version 2 works"] }
+  - { id: s10, title: "Modify instance metadata options for existing instances", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-IMDS-existing-instances.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["command to require version 2", "way back"] }
+  - { id: s11, title: "GuardDuty IAM finding types", url: "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_finding-types-iam.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["finding for server credentials used outside of AWS"] }
+  - { id: s12, title: "AWS global condition context keys", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_condition-keys.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["refuse credentials from version 1", "limit the network"] }
+  - { id: s13, title: "Logging data events with CloudTrail", url: "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/logging-data-events-with-cloudtrail.html", publisher: AWS, tier: primary-doc, opened: 2026-12-22, supports: ["reads of files are not logged by default"] }
+  - { id: s14, title: "The NIST Cybersecurity Framework (CSF) 2.0", url: "https://csrc.nist.gov/pubs/cswp/29/the-nist-cybersecurity-framework-csf-20/final", publisher: NIST, tier: primary-doc, published: 2024-02-26, supports: ["standards broken by each weak spot"] }
+status: published
+---
+
+## The story in 60 seconds
+
+<Simple>
+
+A guard stands at the door of an office building and carries letters inside. One day, a stranger gives the guard a letter for the key room. The key room trusts everybody who is in the building. It hands over the guard's own keys. And these keys also open the archive.
+
+- Capital One is a large US bank. It moved its systems to the AWS cloud.
+- In March 2019, somebody used a wrongly configured firewall to get credentials.
+- With them, data of about 106 million people was copied.
+- The bank learned about it in July, from a stranger's e-mail.
+
+</Simple>
+
+The case is a classic in cloud security, and there is a good reason. No single mistake was exotic. A wrong setting, a role with too many rights and a missed alert are in many accounts today. Only together did they become a disaster.
+
+## The estate before the breach
+
+<Simple>
+
+A server in the cloud can ask for its own keys at a local address. This is practical, because nobody has to store passwords on it.
+
+</Simple>
+
+This local address is called the **metadata service**. Only software on the server itself can reach it. It gives out short-lived credentials for the **role** of the server. A role is a set of rights [s9].
+
+<Diagram name="before" title="From the internet to the data" inferred>
+
+1. Requests come from the internet.
+2. A web firewall on a cloud server checks them.
+3. Behind it are the applications.
+4. A local address gives each server the credentials of its role.
+5. The role of the firewall had wide rights.
+6. With them, it could read storage with card applications.
+7. Alerts and logs existed, but they were not handled effectively.
+
+</Diagram>
+
+| Component | Job | Controls in place | Confidence |
+|---|---|---|---|
+| Web firewall | Checks requests from the internet | Open-source product, wrongly configured [s2] | <Confidence level="reported" /> |
+| Metadata service | Gives credentials to the server | Older version, answers simple requests [s2, s9] | <Confidence level="reported" /> |
+| Role of the firewall | Rights of the server | Could list and read many files [s2] | <Confidence level="reported" /> |
+| Storage buckets | Card applications from 2005 to early 2019 [s1] | Readable for the role of the firewall [s2] | <Confidence level="reported" /> |
+| Alerting | Reports strange things | Not handled effectively [s5] | <Confidence level="confirmed" /> |
+
+The picture is partly guessed. The bank did not publish a plan of its systems. The technical story comes from a reporter with a source close to the investigation [s2].
+
+## The weak spots
+
+<Simple>
+
+A wrong setting at the door, a key ring that is too big, and an alarm that nobody follows.
+
+</Simple>
+
+| Weak spot | Type | Why it was there | Standard it breaks | Confidence |
+|---|---|---|---|---|
+| Firewall forwards requests to internal addresses [s2] | Misconfiguration | Complex product, many settings | NIST CSF PR.PS-01: configuration is managed [s14] | <Confidence level="reported" /> |
+| Role with too many rights [s2] | Access rights | Wide rights are easier at the start | NIST CSF PR.AA-05: least privilege [s14] | <Confidence level="reported" /> |
+| Credentials for each simple request [s9] | Design | The safer version did not exist yet | NIST CSF PR.AA-03: services are authenticated [s14] | <Confidence level="reported" /> |
+| Alerts not handled effectively [s5] | Detection | The order gives no reason | NIST CSF DE.AE-02: events are analysed [s14] | <Confidence level="confirmed" /> |
+| No effective risk assessment before the move [s4] | Process | The move began around 2015 [s5] | NIST CSF ID.RA-05: risk is understood [s14] | <Confidence level="confirmed" /> |
+| Gaps not found by the internal audit [s5] | Process | New technology, old checklist | NIST CSF ID.IM-02: improvements come from tests [s14] | <Confidence level="confirmed" /> |
+
+The third column is Rampart's reading, except where a source is named. The bank signed the order without admitting or denying the findings [s5].
+
+## How the defences failed, layer by layer
+
+<Simple>
+
+The attacker needed three open doors in a row. All three were open.
+
+</Simple>
+
+<Diagram name="attack-path" title="Three mistakes in a row">
+
+1. The attacker looks for web firewalls with a wrong setting.
+2. The firewall passes on a request to the inside.
+3. The local address gives out the credentials of the role.
+4. The role may list and read many buckets.
+5. About 30 GB leave the account, and no alarm is handled.
+6. An outsider sees data on a public page and sends a tip.
+7. The bank confirms the theft after two days.
+
+</Diagram>
+
+### Step 1: the firewall carries a message inside (T1190)
+
+- **What happened:** the firewall was set up in a way that it passed on requests to an internal address [s2]. This kind of trick is called **server-side request forgery**, or SSRF. A server is talked into sending a request for somebody else.
+- **Defence that should have stopped it:** a firewall that forwards only to a short list of known targets. A check of the settings from outside.
+- **Outcome:** <Outcome value="failed" />. Prosecutors say that the attacker searched for such firewalls at many companies [s7].
+- **Evidence that would exist:** entries in the log of the firewall with a strange target.
+
+### Step 2: the server gives away its own keys (T1552.005)
+
+- **What happened:** the request reached the metadata service. It answered with short-lived credentials for the role of the firewall [s2].
+- **Defence that should have stopped it:** the newer version of the service. It first asks for a session token, and an open firewall can usually not deliver this step [s9].
+- **Outcome:** <Outcome value="absent" />. AWS introduced this version only after the attack [s9].
+- **Evidence that would exist:** the same credentials used from an address outside of AWS.
+
+### Step 3: the keys open too much (T1078.004, T1619)
+
+- **What happened:** the role could list the files in the buckets and read them [s2]. A web firewall does not need this for its work.
+- **Defence that should have limited it:** a small role. In this case, the attacker would have found an empty hallway.
+- **Outcome:** <Outcome value="failed" />. This is the step that turned an incident into a disaster.
+- **Evidence that would exist:** a firewall role that suddenly lists all buckets.
+
+### Step 4: the data leaves (T1530)
+
+- **What happened:** on 22 and 23 March 2019, the data was copied [s1]. The FBI speaks of almost 30 GB [s3].
+- **Defence that should have noticed it:** an alarm for unusual reads, and controls against data loss. The regulator calls these controls not adequate [s5].
+- **Outcome:** <Outcome value="failed" />
+- **Evidence that would exist:** read events for each file, if they were switched on. CloudTrail does not log them by default [s13].
+
+### What held
+
+- **The door for reports from outside.** The bank had an address for security researchers, and somebody read it [s1].
+- **The speed after the tip.** It arrived on 17 July. On 19 July the theft was confirmed [s1]. The arrest followed on 29 July [s3].
+- **The separation of card numbers and logins.** None of them were affected [s1].
+
+## Detection and response timeline
+
+<Simple>
+
+Two days to steal it, four months of silence, two days to confirm it.
+
+</Simple>
+
+<Timeline>
+
+- **2015** Around this year, the bank moves its systems to the cloud. The regulator later says that the risk assessment was not effective [s5].
+- **2019-03-22** The attacker gets in and copies data on this day and the next one [s1].
+- **2019-07-17** An outsider reports the leak by e-mail [s1, s3].
+- **2019-07-19** The bank confirms the theft [s1].
+- **2019-07-29** The FBI arrests a suspect. The bank informs the public [s3].
+- **2019-08-02** A report explains the firewall, the metadata service and the wide role [s2].
+- **2020-08-06** The regulator OCC orders a penalty of 80 million dollars [s4].
+- **2021-01-27** The bank finds about 4,700 more affected social security numbers [s1].
+- **2022-02-07** A court gives preliminary approval to a settlement with customers [s1].
+- **2025-03** An appeals court reverses the sentence of 2022 as too lenient [s8].
+
+</Timeline>
+
+**Dwell time.** 119 days from the first access to the confirmation. **Who found it:** a person outside the bank. **What went well:** a working address for reports, and a quick check. **What slowed it down:** alerts were not handled effectively [s5]. The bank did not see the theft itself.
+
+## Root cause analysis
+
+<Simple>
+
+The wrong setting explains the first minute. It does not explain why a firewall could read card applications.
+
+</Simple>
+
+**Proximate cause.** A wrongly configured web firewall passed on requests to the metadata service [s2].
+
+**Technical factors**
+
+- The role had more rights than the firewall needed [s2].
+- The metadata service answered each simple request at that time [s9].
+- Certain network security controls were not designed and built well [s5].
+
+**Process factors**
+
+- The risk assessment before the move to the cloud was not effective [s4].
+- Alerts were not handled effectively [s5].
+- The internal audit did not find many weak points [s5].
+
+**Organisational factors**
+
+- For some concerns of the audit, the board did not take effective action to hold the management accountable [s5].
+
+<GoDeeper title="The five whys">
+
+1. **Why was the data copied?** The attacker had working credentials [s2].
+2. **Why did the attacker have them?** The firewall fetched them at the metadata service and passed them on [s2].
+3. **Why did these credentials open the data?** The role was too wide [s2].
+4. **Why did nobody see the wide role?** The internal audit missed numerous gaps in the cloud [s5].
+5. **Why did the audit miss them?** The bank moved to a new technology without an effective risk assessment. So nobody had a complete list of what to check [s4, s5]. The last sentence is Rampart's reading.
+
+</GoDeeper>
+
+**What was not the cause**
+
+- **An unknown flaw.** The methods had been understood for years [s2].
+- **An insider at the bank.** The arrested person had worked for the cloud provider in the past. The access came over the open firewall and not over old staff rights [s2].
+- **The cloud as such.** Amazon says that the firewall setting was the cause, and not its infrastructure. Other experts said at that time that AWS could make this trick harder [s2]. Later in the same year, AWS offered the safer version [s9].
+
+## The fixed design
+
+<Simple>
+
+The guard now carries letters only to known offices. The key room asks for a second word. And the guard's keys open nothing except the guard's own locker.
+
+</Simple>
+
+<Diagram name="after" title="Each step alone stops the theft">
+
+1. Requests come from the internet.
+2. The firewall forwards only to known targets.
+3. The local address asks for a session token first.
+4. The role of the firewall may only write its own logs.
+5. The buckets lie in another account and accept only named roles and networks.
+6. An alarm reports each use of the role from outside.
+
+</Diagram>
+
+| Fix | Layer | Weak spot it closes | D3FEND | CSF | Effort | When |
+|---|---|---|---|---|---|---|
+| Cut the role down to what the server uses | Identity | Role too wide | D3-UAP | PR | Medium | First 30 days |
+| Require version 2 of the metadata service [s10] | Compute | Credentials for simple requests | D3-CH | PR | Small | Quick win |
+| Forward only to a list of known targets | Network | Wrong firewall setting | D3-ITF | PR | Small | Quick win |
+| Alarm for server credentials used from outside [s11] | Detection | Alerts not handled | D3-RAPA | DE | Small | Quick win |
+| Storage accepts only named roles and networks [s12] | Data | One key for all | D3-NTF | PR | Medium | First 30 days |
+| Log reads for the most important buckets [s13] | Detection | Theft without a trace | D3-RAPA | DE | Medium | First 30 days |
+| Risk assessment before each large move [s6] | Process | Unknown gaps | D3-SDA | GV | Large | 90 days |
+
+The order of the regulator asked for similar things in its own words. It wanted controls at the network edge, protection of sensitive data and processes against its unauthorised disclosure. It also wanted tests of the controls and more expertise in the audit [s6].
+
+<GoDeeper title="How does version 2 of the metadata service help?">
+
+In the old version, one simple question was enough: "What are my credentials?" Whoever could make the server ask got the answer.
+
+Version 2 needs two steps. First, the software asks for a session token with a special type of request. Then it shows the token with each question. AWS says that the vast majority of wrongly set firewalls do not pass on this first type of request [s9]. It also refuses the token if the request carries a typical mark of a proxy [s9].
+
+Two things are important in practice:
+
+- **Both versions can be active.** The protection works only when the old one is switched off. AWS calls this setting "required" [s10].
+- **Old software can break.** Check first which programs still use the old way. The setting can be turned back [s10].
+
+There is also a net below. A policy can refuse all credentials that were fetched with version 1 [s12]. Test it in one account first.
+
+Version 2 does not repair a wide role. It closes one way to the keys. The next hole in a program may open another one.
+
+</GoDeeper>
+
+<GoDeeper title="Three locks on one bucket">
+
+Many teams think only about the role. A bucket can protect itself too. Here are three locks that work without each other.
+
+1. **Who?** The bucket policy names the roles that may read. The firewall is not on the list, so it gets nothing, even with wide rights of its own in another account.
+2. **From where?** The policy accepts requests only from your own network. AWS has condition keys for this [s12]. Stolen credentials are then useless at home.
+3. **What is inside?** The most sensitive columns are replaced by meaningless codes. The real values are in another system. This is called **tokenisation**.
+
+Start with the first lock. It is one policy, and you can test it with a second bucket. The second lock needs care, because backups and partners may come from other networks. Playbook [CS4](/playbooks/cs4-public-storage-bucket/) shows how to work on a bucket without an outage. This order is Rampart practice.
+
+</GoDeeper>
+
+**The same idea on each platform:**
+
+<Equivalents concept="compute.metadata" />
+
+## Detection engineering
+
+<Simple>
+
+The keys of a server belong to this server. If they appear in another place, somebody carried them out.
+
+</Simple>
+
+The table names are examples. The columns come from CloudTrail, with simple names. All three checks only read.
+
+### Detection 1: server credentials used from outside
+
+**Idea.** A server in AWS uses its role from AWS. If the same role calls from a home connection, it is stolen.
+
+**Data source.** CloudTrail. GuardDuty has a ready-made finding for this: `UnauthorizedAccess:IAMUser/InstanceCredentialExfiltration.OutsideAWS`, with high severity [s11].
+
+<Evidence caption="SQL on CloudTrail events, read-only">
+
+```sql
+SELECT c.user_arn, c.source_ip, count(*) AS calls,
+       min(c.event_time) AS first_seen
+FROM cloudtrail c
+LEFT JOIN own_addresses o ON o.ip = c.source_ip
+WHERE c.user_arn LIKE '%:assumed-role/%/i-%'
+  AND o.ip IS NULL
+GROUP BY c.user_arn, c.source_ip
+ORDER BY first_seen
+```
+
+</Evidence>
+
+**How to read it.** For a server role, the last part of the name is the id of the server. It starts with `i-`. The table `own_addresses` holds the public addresses of your own network.
+
+**False positives.** A company network that sends its cloud traffic through its own office line. AWS describes this case and how to handle it [s11].
+
+**Safe test.** GuardDuty can create sample findings. Playbook [CS2](/playbooks/cs2-triage-threat-finding/) shows how to work with one.
+
+### Detection 2: a server looks around in the storage
+
+**Idea.** A web firewall never asks: "Which buckets do we have?" An attacker always does.
+
+**Data source.** CloudTrail management events, in particular `ListBuckets`.
+
+<Evidence caption="SQL on CloudTrail events, read-only">
+
+```sql
+SELECT role_name, source_ip, min(event_time) AS first_seen, count(*) AS calls
+FROM cloudtrail
+WHERE event_name = 'ListBuckets'
+  AND user_arn LIKE '%:assumed-role/%/i-%'
+  AND role_name NOT IN (SELECT role_name FROM inventory_roles)
+GROUP BY role_name, source_ip
+ORDER BY first_seen DESC
+```
+
+</Evidence>
+
+**False positives.** Tools for backup or inventory. Put their roles on the list `inventory_roles`.
+
+**Safe test.** Let a test server without special rights ask for the list of buckets. The request is refused and still leaves an entry.
+
+### Detection 3: servers that still accept the old way
+
+**Idea.** This one looks for the weak spot and not for the attacker. Run it each week, until the list is empty.
+
+**Data source.** The settings of your servers.
+
+<Evidence caption="AWS CLI, read-only">
+
+```bash
+aws ec2 describe-instances \
+  --filters Name=metadata-options.http-tokens,Values=optional \
+  --query 'Reservations[].Instances[].[InstanceId,IamInstanceProfile.Arn]' \
+  --output table
+```
+
+</Evidence>
+
+**False positives.** None in the technical sense. Each line is a server that accepts version 1. Start with those that stand at the internet and have a role.
+
+**Safe test.** Create a small test server with the setting "optional". It must appear in the list. Then delete it.
+
+## If you had been on that team
+
+<Simple>
+
+The most valuable hour was long before the attack. It was a boring look at a list of roles.
+
+</Simple>
+
+**2018, a review of roles.** You open the list and sort it by one question: which server stands closest to the internet? The web firewall is on top. You look at its rights and see that it can read storage. You ask why. Nobody knows. You take playbook [CS5](/playbooks/cs5-right-size-iam-role/), and two weeks later the role is small. Nobody will ever thank you for the theft that did not happen. That is normal in this job.
+
+**17 July 2019, the mailbox for reports.** A short mail from a stranger. It could be spam. You take it seriously, check it in a safe environment and call the person on duty. This is exactly the step that worked in reality.
+
+<GoDeeper title="An exercise: the walk of a stolen key">
+
+You need one hour, read access and permission from the owner of the account. You do not attack anything. You only read rights.
+
+1. **Choose the server** that stands closest to the internet.
+2. **Write down its role** and all policies of this role.
+3. **Imagine that a stranger has the credentials.** Which buckets can be listed? Which can be read? Which keys can be used?
+4. **Mark in red** what the server does not need for its work.
+5. **Look for the alarm.** Which rule would report this stranger, and who gets the message?
+6. **Write one page:** the way of the key, the red list and the missing alarm.
+
+This page convinces a team more than a list with 300 findings of a scanner. The exercise is Rampart practice.
+
+</GoDeeper>
+
+## Lessons as principles
+
+<Simple>
+
+Six sentences that fit on a sticky note.
+
+</Simple>
+
+1. **The system at the door gets the smallest key ring.** Security products too.
+2. **A role is what a thief gets.** Design it for the bad day.
+3. **Metadata services need the strict setting.** The old way should be off.
+4. **An alert without a person is a sound in an empty room.**
+5. **Give strangers an easy way to warn you.** One of them may save you months.
+6. **Before you move, make a list.** What is new in the cloud, and who checks it?
+
+## Consequences
+
+<Simple>
+
+The theft took two days. The bill came for years.
+
+</Simple>
+
+- **People.** About 100 million in the USA and 6 million in Canada [s1].
+- **Data.** Names, addresses, dates of birth and income from card applications. About 140,000 US social security numbers and 80,000 bank account numbers were among them. In Canada, about 1 million social insurance numbers were affected [s1].
+- **Penalty.** 80 million dollars, and a long list of ordered improvements [s4, s6].
+- **Customers.** A settlement of a class action, with preliminary approval in February 2022 [s1].
+- **Other victims.** Prosecutors spoke of data from more than 30 companies [s7]. The same mistake was in many places.
+- **The court.** In 2022, the sentence was time served and five years of probation. An appeals court reversed it in March 2025 [s8].
+- **A small comfort.** The bank writes that the government believes the data was recovered, and sees no evidence of fraud with it [s1].
+
+## What we don't know
+
+<Simple>
+
+The bank said little about the technical side. The best description comes from a reporter.
+
+</Simple>
+
+- **Which setting of the firewall was wrong?** Our sources do not show it, and we do not need it for the lesson.
+- **Was there an alert in March 2019?** The regulator says that alerts were not handled effectively. It does not say if one of them belonged to this theft [s5].
+- **Why did the firewall have such a wide role?** The report calls the reason unknown [s2].
+- **Who sent the tip?** The bank speaks of an external security researcher and gives no name [s1].
+- **How did the new sentence end?** Our sources stop at the decision of the appeals court [s8].

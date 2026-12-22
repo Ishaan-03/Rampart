@@ -15,7 +15,7 @@ attack: [T1552.001, T1078]
 defend: [D3-CRO, D3-CR, D3-CS]
 csf: [ID, PR, DE]
 detours: [too-many-alerts, no-owner, tool-unavailable, one-hour-deadline]
-cases: [circleci-2023]
+cases: [circleci-2023, tj-actions-2025, cloudflare-thanksgiving-2023]
 interview:
   question: "You switch on secret scanning and get 400 findings. What do you do first?"
   answer: "I do not start at the top of the list. I sort by one question: does this secret still work, and what does it open? Live production secrets come first, and secrets in public repositories before private ones. For each of those I find the owner, replace the secret at the provider and check the logs for use. Test values and dead keys I close with a written reason. At the same time I switch on push protection, so the list stops growing while I work. Then I give the rest to the teams with a date, and I report two numbers every week: live secrets still open, and new secrets blocked."

@@ -15,7 +15,7 @@ attack: [T1528, T1550.001, T1199, T1671]
 defend: [D3-UAP, D3-CR, D3-RAPA]
 csf: [GV, ID, PR]
 detours: [no-owner, your-change-broke-it, bigger-than-the-task, no-permission]
-cases: [salesloft-drift-2025, cloudflare-thanksgiving-2023]
+cases: [salesloft-drift-2025, storm-0558-2023, cloudflare-thanksgiving-2023]
 interview:
   question: "How would you find out which third-party apps can read our company mail?"
   answer: "I start with a list of all enterprise applications and the permissions that they have. I separate two kinds. Delegated permissions act for a signed-in user. Application permissions work without any user, often for the whole company, so I look at those first. I sort by what the app can read, and mail, files and directory rights come first. Then I add three facts for each app: who published it, who owns it here and when it was last used. Apps without an owner or without use get switched off first and deleted later, so that I can undo it. At the end I propose that users can no longer connect any app on their own, with a quick way to ask for one."

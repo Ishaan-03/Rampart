@@ -26,6 +26,8 @@ body { font-family: var(--font-sans); line-height: 1.65; font-size: 1.0625rem; }
 h1, h2, h3 { font-weight: 600; line-height: 1.25; text-wrap: balance; }
 h1 { font-size: 1.953em; } h2 { font-size: 1.563em; } h3 { font-size: 1.25em; }
 code, pre, kbd { font-family: var(--font-mono); font-size: 0.9em; }
+/* A long name such as a finding type may break inside a line, so a phone never scrolls sideways. */
+:not(pre) > code { overflow-wrap: break-word; }
 }
 
 @layer components {

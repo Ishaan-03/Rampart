@@ -15,7 +15,7 @@ attack: [T1078.004, T1110, T1496, T1552.005]
 defend: [D3-NTA, D3-UBA, D3-NI]
 csf: [DE, RS]
 detours: [too-many-alerts, no-owner, missing-logs, bigger-than-the-task, client-environment]
-cases: [circleci-2023, cloudflare-thanksgiving-2023]
+cases: [capital-one-2019, lastpass-2022, storm-0558-2023, circleci-2023, cloudflare-thanksgiving-2023]
 interview:
   question: "GuardDuty reports that the credentials of one of your servers are used from outside of AWS. Walk me through your first 15 minutes."
   answer: "This finding is serious, because the credentials of a server should be used only on that server. I note the time, the server, the role and the outside address. Then I ask one quick question: is this address ours, for example an office connection that all traffic goes through? If yes, I check that with the network team. If no, or if I am not sure, I call the person on call. While they join, I look in CloudTrail at what the role did from that address, and what the role may do. I do not switch off the server, because its memory is evidence. The next steps are to block the old sessions of the role and to isolate the server, and the person on call decides that with me."

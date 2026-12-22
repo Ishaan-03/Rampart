@@ -1,0 +1,11 @@
+flowchart TB
+  U["1. Internet"] --> W["2. Web firewall<br/>forwards only to known targets"]:::good
+  subgraph A["Trust boundary: firewall account"]
+    W --> M["3. Local address<br/>asks for a session token"]:::good
+    M --> R["4. Role may only<br/>write its own logs"]:::good
+  end
+  subgraph D["Trust boundary: data account"]
+    B["5. Buckets accept only<br/>named roles and networks"]:::good
+    B --> L["6. Alarm: role used<br/>from outside"]:::good
+  end
+  R -. "no access" .-> B

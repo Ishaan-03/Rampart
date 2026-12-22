@@ -1,0 +1,43 @@
+questions:
+  - id: ssrf-word
+    question: "What is server-side request forgery?"
+    section: "How the defences failed, layer by layer"
+    options:
+      - { text: "A server is talked into sending a request for an attacker", correct: true, why: "The request comes from the inside, so internal systems trust it." }
+      - { text: "An attacker copies a web page", why: "That is phishing or cloning." }
+      - { text: "A server sends too many requests and breaks down", why: "That would be an overload." }
+  - id: biggest-lever
+    question: "Which change would have made the theft small, even with the open firewall?"
+    section: "The fixed design"
+    options:
+      - { text: "A longer password for the bank's customers", why: "No customer login was involved." }
+      - { text: "A role that cannot read the storage", correct: true, why: "The stolen keys would have opened almost nothing." }
+      - { text: "A faster network", why: "Speed has nothing to do with it." }
+  - id: imds-two
+    question: "What does version 2 of the metadata service add?"
+    section: "The fixed design"
+    options:
+      - { text: "It encrypts the storage", why: "It only protects the way to the credentials." }
+      - { text: "It makes roles smaller", why: "The rights stay the same." }
+      - { text: "It asks for a session token before it answers", correct: true, why: "Most open firewalls cannot pass on this first step." }
+  - id: who-found
+    question: "Who noticed the theft first?"
+    section: "Detection and response timeline"
+    options:
+      - { text: "The alarm system of the bank", why: "The regulator says that alerts were not handled effectively." }
+      - { text: "A person outside the bank", correct: true, why: "The tip came through the address for security researchers." }
+      - { text: "Customers with stolen cards", why: "Card numbers were not affected." }
+  - id: outside-use
+    question: "The role of a server is used from a home connection. What does this mean?"
+    section: "Detection engineering"
+    options:
+      - { text: "Probably somebody took the credentials out of the server", correct: true, why: "These credentials belong to one server in AWS." }
+      - { text: "The server works faster this way", why: "A server does not move to a home connection." }
+      - { text: "It is normal for a web firewall", why: "A firewall calls AWS from its own place." }
+  - id: root-question
+    question: "Which finding of the regulator is a root cause and not the trigger?"
+    section: "Root cause analysis"
+    options:
+      - { text: "The request to the metadata service", why: "That is a step of the attack." }
+      - { text: "The copy of about 30 GB", why: "That is the result." }
+      - { text: "No effective risk assessment before the move to the cloud", correct: true, why: "It explains why several gaps stayed open for years." }

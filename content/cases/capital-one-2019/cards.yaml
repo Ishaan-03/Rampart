@@ -1,0 +1,8 @@
+cards:
+  - { id: metadata-word, front: "What is the metadata service of a cloud server?", back: "A local address where the server gets facts about itself and the credentials of its role.", section: "The estate before the breach" }
+  - { id: three-doors, front: "Which three mistakes came together at Capital One?", back: "A firewall that forwarded too much, credentials without a check, and a role with too many rights.", section: "How the defences failed, layer by layer" }
+  - { id: required-setting, front: "When does version 2 of the metadata service really protect?", back: "When it is set to required, so the old version is off.", section: "The fixed design" }
+  - { id: data-events, front: "Does CloudTrail log each read of a file by default?", back: "No. These data events must be switched on.", section: "How the defences failed, layer by layer" }
+  - { id: bucket-lock, front: "What can a bucket policy limit?", back: "Who may read, and from which network.", section: "The fixed design" }
+  - { id: i-name, front: "How do you recognise a server role session in CloudTrail?", back: "The last part of the name is the id of the server and starts with i-.", section: "Detection engineering" }
+  - { id: smallest-ring, front: "Which system should have the smallest rights?", back: "The one that stands closest to the internet.", section: "Lessons as principles" }

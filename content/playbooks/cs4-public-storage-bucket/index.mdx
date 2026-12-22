@@ -15,7 +15,7 @@ attack: [T1530, T1619]
 defend: [D3-UAP, D3-RAPA]
 csf: [ID, PR, DE, RS]
 detours: [no-owner, personal-data, production-or-freeze, missing-logs]
-cases: [snowflake-customers-2024, salesloft-drift-2025]
+cases: [capital-one-2019, snowflake-customers-2024, salesloft-drift-2025]
 interview:
   question: "A researcher writes that one of our S3 buckets is public. What do you do in the first hour?"
   answer: "I say thank you and check it from outside, without a login. Then I look at what is inside, only at names and a few files, because it may be personal data. If the bucket holds anything that is not meant for the public, I close it at once with Block Public Access and tell the owner. If it serves a website, I talk to the owner first, because closing it breaks the site. After that I look for traces: who read files, and since when was it open? If logs were off, I say so openly. If personal data was open, I call the privacy team, because legal deadlines may start. In the end I switch on the block for the whole account, so that the next bucket cannot open by mistake."

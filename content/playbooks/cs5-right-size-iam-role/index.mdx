@@ -15,7 +15,7 @@ attack: [T1078.004, T1098.003, T1530]
 defend: [D3-UAP, D3-ACH, D3-RAPA]
 csf: [ID, PR, DE]
 detours: [no-owner, your-change-broke-it, production-or-freeze, missing-logs]
-cases: [salesloft-drift-2025, circleci-2023]
+cases: [capital-one-2019, france-travail-2024, salesloft-drift-2025, circleci-2023]
 interview:
   question: "You find a production role with s3:* on all resources. How do you make it smaller without an outage?"
   answer: "I first find out which program uses the role and who owns it. Then I look at three things: what the role may do, what it has used in the last months, and which buckets it touched. I write a smaller policy with exact actions and exact buckets, and I let Access Analyzer check it. I also ask the owner about rare jobs, like a yearly report, because logs cannot show what did not happen. Then I change it in a test environment, and after that in production as a new policy version. The old version stays as a way back. For two weeks I watch CloudTrail for denied calls of this role. When it is quiet, I delete the old version and write down why the role has each right."

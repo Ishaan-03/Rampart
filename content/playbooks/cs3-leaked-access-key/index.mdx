@@ -15,7 +15,7 @@ attack: [T1552.001, T1078.004, T1098.001]
 defend: [D3-CR, D3-CRO, D3-DAM]
 csf: [DE, RS, RC]
 detours: [no-permission, missing-logs, bigger-than-the-task, no-owner]
-cases: [circleci-2023]
+cases: [circleci-2023, cloudflare-thanksgiving-2023, lastpass-2022, salesloft-drift-2025]
 interview:
   question: "An AWS key of ours was pushed to a public repository an hour ago. Tell me how you would handle it."
   answer: "I treat the key as stolen from the first minute. I write down where it was and since when, then I find the account and the user it belongs to and what that user may do. In CloudTrail I look for calls made with that key ID that nobody can explain. If I find one, I call the incident contact, block the user and look for things the intruder created. If I find none, I give the workload a better way in, a role or a new key, then set the old key to inactive and watch for errors. Only when nothing breaks do I delete it. Taking the key out of the code is the last step, because a copy may already exist. I finish with a short report and one change that prevents the next leak."

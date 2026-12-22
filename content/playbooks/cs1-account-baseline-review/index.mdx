@@ -15,7 +15,7 @@ attack: [T1078.004, T1685.002, T1530]
 defend: [D3-MFA, D3-CRO, D3-NTF]
 csf: [GV, ID, PR, DE]
 detours: [client-environment, no-permission, many-accounts, no-owner, one-hour-deadline]
-cases: [snowflake-customers-2024, circleci-2023, teampcp-2026]
+cases: [capital-one-2019, snowflake-customers-2024, circleci-2023, teampcp-2026]
 interview:
   question: "You get read access to an AWS account that you have never seen. What do you check first, and why in this order?"
   answer: "I start with the things that make all other controls worthless. First the root user: does it have MFA, and does it have access keys, which it should not? Second, the people and keys: who can log in without a second factor, and which old keys still work? Third, the logs: is there a CloudTrail trail for all regions, and is it really writing? Without logs I cannot answer any question after an attack. Fourth, open doors: public buckets and remote access that is open to the whole internet. Fifth, alarms: is GuardDuty on, and does somebody read the findings? I change nothing. At the end I give the owner three things to fix this week, and a longer list for later. A list of 200 findings without an order helps nobody."
