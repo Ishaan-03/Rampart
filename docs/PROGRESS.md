@@ -6,8 +6,7 @@ Read this first, update it last. Last update: 2026-12-22.
 - The repository is public by the owner's choice (docs/DECISIONS.md).
 - All 24 launch pages passed the independent review with 87 to 96 points. A page passes with 85 points and no blocking finding. Reviewers had fresh context, checked at least ten claims for each page, and there were two rounds.
 - The site is live at https://rampart-red.vercel.app, still hidden from search engines. All 182 pages, the search and the drills were tried there on 2026-12-22.
-- The jobs do not see the secret `CLAUDE_CODE_OAUTH_TOKEN` yet, so the content job writes nothing and the Wire publishes headlines.
-- The owner steps are in [issue 5](https://github.com/Ishaan-03/Rampart/issues/5).
+- The owner steps are done ([issue 5](https://github.com/Ishaan-03/Rampart/issues/5)). The first real content run started on 2026-12-22, 22:54 UTC.
 
 ## Phases
 | Phase | State | Left to do |

@@ -4,6 +4,14 @@ Research first. Open primary sources and note which claims each one supports. Te
 
 Then write the page in template order, its diagrams, quiz.yaml, cards.yaml and, for playbooks, graph.yaml. Defensive content only.
 
+Before you finish, check these points. Reviewers found them again and again:
+- A search must never give a false all-clear. It covers every region and every page of results, or the text says what it leaves out. A failed call shows up as "not checked", and an empty answer is never proof.
+- Each query matches the text around it: the same names, time window and columns. A step that says "check the address" shows a command that prints the address.
+- Dates, durations and counts agree everywhere on the page, in the summary, the quiz and the diagrams.
+- A reason that no source gives starts with "Rampart infers". "Nobody knew" and "many teams" need a source too.
+- Say who said it: one expert is not "experts", and a union is not the company.
+- A step that changes something has `changesState` and a way back that really undoes it.
+
 Run: npm run diagrams && npm run validate && npm run build. Fix until green.
 
 If a draft of this unit already exists, continue it. If automation/state/review.json or previous-review.json exists, fix every blocking issue and every listed fix in the newest one.
