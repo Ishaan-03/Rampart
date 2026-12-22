@@ -32,6 +32,7 @@ jobs:
             echo "claude=$([ "$(cat automation/MODE)" = actions ] && [ "$TOKEN_SET" = true ] && echo yes || echo no)"
             echo "args=$(npx tsx scripts/claude-args.ts wire)"
           } >> "$GITHUB_OUTPUT"
+          [ "$TOKEN_SET" = true ] || echo "::warning title=Headlines only::The secret CLAUDE_CODE_OAUTH_TOKEN is not visible to this job. Save it under exactly this name in Settings, Secrets and variables, Actions, Repository secrets."
       - name: Claude writes the items
         id: claude
         if: steps.setup.outputs.claude == 'yes'

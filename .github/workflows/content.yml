@@ -30,7 +30,8 @@ jobs:
           TOKEN_SET: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
         run: |
           echo "at=$(date -u +%FT%TZ)" >> "$GITHUB_OUTPUT"
-          if [ "$(cat automation/MODE)" != actions ] || [ "$TOKEN_SET" != true ]; then echo "Claude steps are off."; exit 0; fi
+          if [ "$TOKEN_SET" != true ]; then echo "::warning title=No page was written::The secret CLAUDE_CODE_OAUTH_TOKEN is not visible to this job. Save it under exactly this name in Settings, Secrets and variables, Actions, Repository secrets."; exit 0; fi
+          if [ "$(cat automation/MODE)" != actions ]; then echo "::warning title=No page was written::automation/MODE switches the Claude steps off."; exit 0; fi
           unit=$(npx tsx scripts/backlog.ts start)
           echo "unit=$unit" >> "$GITHUB_OUTPUT"
           if [ -n "$unit" ] && git rev-parse -q --verify "origin/draft/$unit" >/dev/null; then
