@@ -17,5 +17,10 @@
  "https://aws.amazon.com/blogs/security/build-a-data-residency-compliant-ai-assistant-with-amazon-bedrock-agentcore": "2026-12-22T23:22:59.467Z",
  "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access": "2026-12-23T10:00:00.000Z",
  "https://www.stepsecurity.io/blog/pymilvus-compromised-pypi-3-0-6-credential-stealer": "2026-12-23T10:00:00.000Z",
- "https://www.cisa.gov/news-events/alerts/2026/12/18/cisa-adds-10-known-exploited-vulnerabilities-catalog": "2026-12-23T10:00:00.000Z"
+ "https://www.cisa.gov/news-events/alerts/2026/12/18/cisa-adds-10-known-exploited-vulnerabilities-catalog": "2026-12-23T10:00:00.000Z",
+ "https://docs.cloud.google.com/support/bulletins/index": "2026-12-23T12:00:00.000Z",
+ "https://aws.amazon.com/security/security-bulletins/rss/2026-226-aws": "2026-12-23T12:00:00.000Z",
+ "https://www.cisa.gov/news-events/alerts/2026/12/17/cisa-adds-three-known-exploited-vulnerabilities-catalog": "2026-12-23T12:00:00.000Z",
+ "https://www.bleepingcomputer.com/news/security/vercel-removes-9-100-malicious-ai-skills-stealing-windows-credentials": "2026-12-23T12:00:00.000Z",
+ "https://www.cisa.gov/news-events/alerts/2026/12/22/cisa-adds-two-known-exploited-vulnerabilities-catalog": "2026-12-23T12:00:00.000Z"
 }

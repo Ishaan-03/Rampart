@@ -1,0 +1,4 @@
+[
+ {"url": "https://www.bleepingcomputer.com/news/security/vercel-removes-9-100-malicious-ai-skills-stealing-windows-credentials", "title": "Vercel removes malicious AI skills from skills.sh", "firstQueued": "2026-12-23T12:00:00.000Z", "reason": "Not yet opened; needs Vercel's statement or a second outlet"},
+ {"url": "https://www.cisa.gov/news-events/alerts/2026/12/22/cisa-adds-two-known-exploited-vulnerabilities-catalog", "title": "CISA adds ServiceNow AI Platform and Apple iOS flaws to KEV", "firstQueued": "2026-12-23T12:00:00.000Z", "reason": "T1 but not opened this run; ServiceNow relevance raised to 6, publish next run"}
+]
