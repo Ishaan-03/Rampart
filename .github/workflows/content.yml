@@ -130,6 +130,7 @@ jobs:
           git push --force origin "HEAD:draft/$UNIT"
           if [ "$RESULT" = blocked ]; then
             # shellcheck disable=SC2016 # the backticks are Markdown
-            printf 'The draft is on branch `draft/%s` and nothing reached the site.\n\nReason: %s\n\nThe job tries once more with fresh research, then parks the unit. Nothing to do unless you want to look.\n' "$UNIT" "$WHY" > "$RUNNER_TEMP/body.md"
+            printf 'The draft is on branch `draft/%s` and nothing reached the site.\n\nReason: %s\n\nThe next run tries once more and gets this review. After that, the unit is parked. Nothing to do unless you want to look.\n\n' "$UNIT" "$WHY" > "$RUNNER_TEMP/body.md"
+            jq -r '"**The last review, \(.score) points**\n", (.blocking[]? | "- Blocking: \(tostring)"), (.checked_claims[]? | select(.result != "supported") | "- \(.result): \(.claim) (\(.source // "no source"))"), (.fixes[]? | "- Fix: \(tostring)")' automation/state/review.json >> "$RUNNER_TEMP/body.md" || true
             scripts/issue.sh "Content unit $UNIT did not pass review" "$RUNNER_TEMP/body.md" needs-attention
           fi

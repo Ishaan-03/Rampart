@@ -26,11 +26,12 @@ const save = () => writeFileSync(FILE, doc.toString({ lineWidth: 0 }));
 if (command === "start") {
   const cadence = parse(readFileSync("automation/cadence.yaml", "utf8")) as Record<string, string>;
   const chosen = nextUnits(units, new Date().toISOString().slice(0, 10), cadence["playbooks-first-until"] ?? "");
-  // An old review belongs to an old draft.
-  if (chosen.some((u) => u.status !== "in-progress")) dropReviews();
+  // A draft that goes on needs its last review. For a new unit, an old review would be about something else.
+  if (chosen.some((u) => u.status === "queued")) dropReviews();
   for (const u of chosen) set(u.id, { status: "in-progress", reason: undefined, ...(u.status === "blocked" && { retried: true }) });
   save();
-  console.log(chosen.map((u) => u.id).join("-"));
+  // Sorted, because this is also the name of the draft's branch.
+  console.log(chosen.map((u) => u.id).sort().join("-"));
 } else if (command === "gate") {
   let verdict = { pass: false, why: "the reviewer left no review file" };
   try { if (existsSync(REVIEW)) verdict = passes(JSON.parse(readFileSync(REVIEW, "utf8")) as Review); } catch { verdict.why = "the review file is not valid JSON"; }
@@ -42,7 +43,7 @@ if (command === "start") {
   if (result === "pass") for (const u of running) set(u.id, { status: "done", reason: undefined, pauses: undefined });
   if (result === "blocked") for (const u of running) set(u.id, { status: u.retried ? "parked" : "blocked", reason, pauses: undefined });
   if (result === "paused") for (const u of running) set(u.id, { pauses: (u.pauses ?? 0) + 1 });
-  if (result !== "paused") dropReviews();
+  if (result === "pass") dropReviews();
   save();
   const start = started || new Date().toISOString();
   logRun({ job: "content", start, seconds: Math.round((Date.now() - Date.parse(start)) / 1000), result: result === "pass" ? "ok" : "degraded", items: result === "pass" ? running.length : 0, ...(result !== "pass" && { reason }) });

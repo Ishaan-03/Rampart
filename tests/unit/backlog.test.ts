@@ -33,6 +33,8 @@ describe("nextUnits", () => {
     expect(next([c("a", { status: "blocked" })])).toEqual(["a"]);
     expect(next([c("a", { status: "blocked", retried: true })])).toEqual([]);
   });
+  it("retries what was written together, before anything new", () =>
+    expect(next([p("CS6", { frequency: 5 }), p("CP2", { status: "blocked" }), p("CP3", { status: "blocked", links: 5 })])).toEqual(["CP2", "CP3"]));
 });
 
 describe("the real backlog", () => {
@@ -52,5 +54,7 @@ describe("passes", () => {
     ["too few checked claims", { checked_claims: ok.checked_claims.slice(1) }],
     ["a contradicted claim", { checked_claims: [...ok.checked_claims, { result: "contradicted" }] }],
   ])("rejects %s", (_, change) => expect(passes({ ...ok, ...change }).pass).toBe(false));
+  it("names the contradicted claim, so that the writer can fix it", () =>
+    expect(passes({ ...ok, checked_claims: [{ claim: "It took six weeks", result: "contradicted" }] }).why).toContain("It took six weeks"));
   it("rejects a malformed file", () => expect(passes({} as Review).pass).toBe(false));
 });

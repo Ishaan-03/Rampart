@@ -11,7 +11,10 @@ const TRACKS: Record<string, string> = { CS: "cloud", CO: "cloud", DS: "devsecop
 export function nextUnits(units: Unit[], today: string, playbooksFirstUntil: string): Unit[] {
   const running = units.filter((u) => u.status === "in-progress");
   if (running.length) return running;
-  const open = units.filter((u) => (u.status === "queued" || (u.status === "blocked" && !u.retried)) && (u.kind === "playbook" || n(u.evidence) >= 3));
+  // A blocked unit has a draft and a review waiting, so it gets its second chance first, with everything that was written together.
+  const again = units.filter((u) => u.status === "blocked" && !u.retried);
+  if (again.length) return again.filter((u) => u.kind === again[0]?.kind).slice(0, again[0]?.kind === "case" ? 1 : 2);
+  const open = units.filter((u) => u.status === "queued" && (u.kind === "playbook" || n(u.evidence) >= 3));
   const done = units.filter((u) => u.status === "done" && !u.launch);
   const batches = { case: done.filter((u) => u.kind === "case").length, playbook: Math.ceil(done.filter((u) => u.kind === "playbook").length / 2) };
   const playbooksFirst = today < playbooksFirstUntil;
@@ -29,12 +32,13 @@ export function nextUnits(units: Unit[], today: string, playbooksFirstUntil: str
   return best.filter((u) => u.kind === "playbook").sort((a, b) => (launch.length ? 0 : ready(a) - ready(b)) || score(b) - score(a)).slice(0, 2);
 }
 
-export interface Review { unit: string; score: number; blocking: string[]; fixes: string[]; checked_claims: { result: string }[] }
+export interface Review { unit: string; score: number; blocking: string[]; fixes: string[]; checked_claims: { claim?: string; result: string }[] }
 /** Gate 2. A contradicted claim blocks even if the reviewer forgot to say so. */
 export function passes(r: Review): { pass: boolean; why: string } {
   if (!Array.isArray(r.blocking) || !Array.isArray(r.checked_claims) || typeof r.score !== "number") return { pass: false, why: "the review file is malformed" };
   if (r.blocking.length) return { pass: false, why: `blocking: ${r.blocking.join("; ")}` };
-  if (r.checked_claims.some((c) => c.result === "contradicted")) return { pass: false, why: "a checked claim is contradicted by its source" };
+  const wrong = r.checked_claims.filter((c) => c.result === "contradicted");
+  if (wrong.length) return { pass: false, why: `contradicted by its source: ${wrong.map((c) => c.claim ?? "a checked claim").join("; ")}` };
   const supported = r.checked_claims.filter((c) => c.result === "supported").length;
   if (supported < 10) return { pass: false, why: `only ${supported} claims confirmed against their source, 10 needed` };
   return r.score >= 85 ? { pass: true, why: `score ${r.score}` } : { pass: false, why: `score ${r.score}, 85 needed` };

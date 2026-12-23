@@ -12,8 +12,8 @@ Before you finish, check these points. Reviewers found them again and again:
 - Say who said it: one expert is not "experts", and a union is not the company.
 - A step that changes something has `changesState` and a way back that really undoes it.
 
-Run: npm run diagrams && npm run validate && npm run build. Fix until green.
+Run: npm run diagrams && npm run validate && npm run build. Run each command alone, without pipes. Fix until green.
 
-If a draft of this unit already exists, continue it. If automation/state/review.json or previous-review.json exists, fix every blocking issue and every listed fix in the newest one.
+If a draft of this unit already exists, continue it. If automation/state/review.json or previous-review.json exists, fix everything in the newest one: each blocking issue, each listed fix, and each checked claim whose result is not "supported". Open the source again for those claims.
 
-If the evidence is too thin for an honest page, delete the draft, set the unit to `blocked` with the reason, and stop. Do not commit: the workflow does that after its checks.
+If the evidence is too thin for an honest page, delete the draft, set the unit to `blocked` with the reason, and stop. Do not commit and do not touch docs/PROGRESS.md: the workflow keeps the records.

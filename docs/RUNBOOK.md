@@ -8,10 +8,12 @@ Rampart runs itself. This page is for the rare day it asks for help. The `/statu
 3. **Usage credits.** In claude.ai, Settings, Usage, keep extra usage off.
 
 ## What runs when (UTC)
+GitHub starts scheduled jobs late when it is busy. On the first night it was six hours. Nothing is lost by that.
+
 | Job | When | If it fails |
 |---|---|---|
 | `wire-daily` | every day, 04:17 | Claude fails: headlines only that day. Validation fails: nothing is published, the output waits on `wire/failed-<date>`, and the next run starts fresh |
-| `content` | Mon, Wed, Sat, 01:41 | A usage limit pauses the unit and the next run carries on. A failed review parks the draft on `draft/<unit>` and opens an issue. It is tried once more, then parked |
+| `content` | Mon, Wed, Sat, 01:41 | A usage limit pauses the unit and the next run carries on. A failed review parks the draft on `draft/<unit>` and opens an issue. The next run tries it once more with that review, then parks it |
 | `maintenance-weekly` | Mon, 03:23 | Opens one issue per problem: dead links, failing feeds, a wrong claim, the token, Actions minutes |
 | `attack-sync-monthly` | 1st, 02:53 | Keeps the old MITRE data and opens an issue that names the pages to fix |
 | `ci` | every push | The change is not merged |

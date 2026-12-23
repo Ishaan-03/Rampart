@@ -1,5 +1,5 @@
 /** Fallback C: when Claude is unavailable, publish tier 1 headlines marked "Summary pending". */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, globSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { parse, stringify } from "yaml";
 import type { FeedItem, FeedSource } from "./lib/feeds";
@@ -12,7 +12,10 @@ const { sources } = parse(readFileSync("automation/sources.yaml", "utf8")) as { 
 const inbox = readState<{ items: (FeedItem & { relevance: number; kev: boolean })[] }>("inbox.json", { items: [] });
 const seen = readState<Record<string, string>>("seen-items.json", {});
 let written = 0;
-for (const item of headlines(inbox.items, loadRefs().domains)) {
+// Eight stories a day at most, also when the job runs twice.
+const [year, month, day] = start.toISOString().slice(0, 10).split("-");
+const room = Math.max(0, 8 - globSync(`content/wire/${year}/${month}/${day}-*.md`).length);
+for (const item of headlines(inbox.items, loadRefs().domains, room)) {
   const source = sources.find((s) => s.id === item.source);
   if (!source) continue;
   const slug = item.title.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 70).replace(/-$/, "");

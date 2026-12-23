@@ -131,3 +131,13 @@ One short entry per decision: context, choice, reason.
 - Context: the first content run could not save its result, because the branch had moved on while it was writing. Two of its three reviews left no file. The first news run kept feed headlines as titles, could not open GitHub for two Kubernetes notices, and was missing in the run log.
 - Choice: each job checks out the newest version of the branch, and `scripts/push.sh` puts its commit on top of newer work. A review without a file is repeated once and never counts. Jobs without a command line no longer see that tool. Kubernetes notices come from the JSON feed with their full text, and headlines without a summary wait in `automation/state/pending.json` with the publisher's text.
 - Reason: a result that took twenty minutes must not get lost, and a missing review must not cost a fix round.
+
+## 2026-12-23: A blocked draft keeps its review
+- Context: the first full content run was blocked three times because a claim was contradicted by its source. The writer was told to fix the blocking list only, so it never learned which claim. The spec asks for a retry "with fresh research".
+- Choice: the review stays with the parked draft, and the issue shows it. The next run continues that draft before anything new, and opens the sources of the failed claims again. If it fails once more, the unit is parked.
+- Reason: a second chance without the review repeats the first mistake.
+
+## 2026-12-23: Eight stories a day also hold for headline mode
+- Context: two news runs on one day published 16 stories, 8 of them bare headlines.
+- Choice: headline mode counts what the day already has.
+- Reason: no filler.
