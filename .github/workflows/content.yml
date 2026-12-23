@@ -119,6 +119,8 @@ jobs:
             git commit -m "Publish $UNIT"
             scripts/push.sh "$GITHUB_REF_NAME"
             git push origin --delete "draft/$UNIT" 2>/dev/null || true
+            gh issue list --state open --limit 200 --json number,title --jq '.[] | select(.title == "Content unit '"$UNIT"' did not pass review") | .number' |
+              while read -r n; do gh issue close "$n" --comment "The unit passed the review and is published."; done
             exit 0
           fi
           git commit -m "Content run: $UNIT $RESULT"

@@ -141,3 +141,8 @@ One short entry per decision: context, choice, reason.
 - Context: two news runs on one day published 16 stories, 8 of them bare headlines.
 - Choice: headline mode counts what the day already has.
 - Reason: no filler.
+
+## 2026-12-23: A fix round must change something
+- Context: the first automatic pages passed the review with 90 points, although one wrong claim was still in them. The first reviewer had found it, the writer's edits were refused, and the second reviewer overlooked it. The page was corrected by hand within the hour.
+- Choice: if a review asks for changes and the draft comes out identical, the round does not count and nothing is published. Each new reviewer first goes through the findings of the one before. The log names each refused tool with the reason.
+- Reason: a fresh pair of eyes is good, but it must not make a known error disappear.

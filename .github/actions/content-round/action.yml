@@ -15,6 +15,10 @@ runs:
       run: |
         echo "writer=$(npx tsx scripts/claude-args.ts writer)" >> "$GITHUB_OUTPUT"
         echo "reviewer=$(npx tsx scripts/claude-args.ts reviewer)" >> "$GITHUB_OUTPUT"
+        # With a review at hand, this is a fix round, and the draft has to come out different.
+        if [ -f automation/state/review.json ] || [ -f automation/state/previous-review.json ]; then
+          git add -A; echo "before=$(git ls-files -s content data public | sha256sum | cut -c1-64)" >> "$GITHUB_OUTPUT"
+        fi
     - id: writer
       continue-on-error: true
       uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
@@ -29,10 +33,16 @@ runs:
     - id: check
       if: steps.writer.outcome == 'success'
       shell: bash
+      env:
+        BEFORE: ${{ steps.setup.outputs.before }}
       run: |
         # Keep the last review for the next fix round, but never let it pass for a new one.
         if [ -f automation/state/review.json ]; then mv automation/state/review.json automation/state/previous-review.json; fi
         npm run guard content
+        git add -A
+        if [ "$BEFORE" = "$(git ls-files -s content data public | sha256sum | cut -c1-64)" ]; then
+          echo "unchanged=true" >> "$GITHUB_OUTPUT"; echo "::warning title=Nothing was fixed::The review asked for changes, and the writer made none."; exit 0
+        fi
         # One command per line, so that any failure counts.
         ok=true
         npm run diagrams || ok=false
@@ -72,10 +82,13 @@ runs:
       env:
         WRITER: ${{ steps.writer.outcome }}
         CHECK: ${{ steps.check.outputs.ok }}
+        UNCHANGED: ${{ steps.check.outputs.unchanged }}
         REVIEWER: ${{ steps.reviewer.outcome }}
       run: |
         if [ "$WRITER" != success ]; then
           printf 'finished=false\npass=false\nwhy=the writer stopped early\n' >> "$GITHUB_OUTPUT"
+        elif [ "$UNCHANGED" = true ]; then
+          printf 'finished=false\npass=false\nwhy=the review asked for changes and the writer made none\n' >> "$GITHUB_OUTPUT"
         elif [ "$CHECK" != true ]; then
           printf 'finished=true\npass=false\nwhy=the validator or the build failed\n' >> "$GITHUB_OUTPUT"
         elif [ "$REVIEWER" != success ] || [ ! -f automation/state/review.json ]; then
