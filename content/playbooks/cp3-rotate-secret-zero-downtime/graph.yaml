@@ -1,0 +1,56 @@
+id: cp3-rotate-secret-zero-downtime
+nodes:
+  - { id: target, type: step, step: name-the-target }
+  - { id: leak, type: decision, label: "Is this because of a leak?" }
+  - { id: incident, type: stop, label: "Hand over to the incident process" }
+  - { id: kind, type: decision, label: "Certificate or secret?" }
+  - { id: inspect, type: step, step: inspect-secret }
+  - { id: readers, type: step, step: find-readers }
+  - { id: overlap, type: decision, label: "Can old and new credential work at the same time?" }
+  - { id: window, type: step, step: plan-window }
+  - { id: test, type: step, step: test-rotation }
+  - { id: rotate, type: step, step: rotate-now }
+  - { id: verify, type: step, step: verify-readers }
+  - { id: broke, type: decision, label: "Does a reader fail after the rotation?" }
+  - { id: rollback, type: stop, label: "Use the way back in step 6, tell the owners, then investigate" }
+  - { id: retire, type: step, step: retire-old }
+  - { id: second, type: decision, label: "Did step 8 run the rotation a second time, not yet re-checked?" }
+  - { id: cert, type: step, step: check-certificate }
+  - { id: imported, type: decision, label: "Is the certificate imported?" }
+  - { id: reimport, type: step, step: reimport-certificate }
+  - { id: served, type: step, step: verify-certificate }
+  - { id: record, type: step, step: write-record }
+  - { id: done, type: done }
+edges:
+  - { from: target, to: leak }
+  - { from: leak, to: incident, when: "yes" }
+  - { from: leak, to: kind, when: "no" }
+  - { from: kind, to: inspect, when: "secret" }
+  - { from: kind, to: cert, when: "certificate" }
+  - { from: inspect, to: readers }
+  - { from: readers, to: overlap }
+  - { from: overlap, to: test, when: "yes" }
+  - { from: overlap, to: window, when: "no" }
+  - { from: window, to: test }
+  - { from: test, to: rotate }
+  - { from: rotate, to: verify }
+  - { from: verify, to: broke }
+  - { from: broke, to: rollback, when: "yes" }
+  - { from: broke, to: retire, when: "no" }
+  - { from: retire, to: second }
+  - { from: second, to: verify, when: "yes, wait one refresh time and check again" }
+  - { from: second, to: record, when: "no" }
+  - { from: cert, to: imported }
+  - { from: imported, to: reimport, when: "yes" }
+  - { from: imported, to: served, when: "no, ACM renews it" }
+  - { from: reimport, to: served }
+  - { from: served, to: record }
+  - { from: record, to: done }
+drill:
+  wrong_moves:
+    - { at: target, move: "Rotate every copy at once to save time", feedback: "Each copy can have different readers. Name each one, and rotate them one after another." }
+    - { at: readers, move: "Trust the CloudTrail list and skip asking the owners", feedback: "The list covers 90 days and one Region per search. A program that read the secret once at start is not in it." }
+    - { at: test, move: "Skip the test, because the rotation function worked last year", feedback: "Networks, permissions and libraries change. The test run costs minutes and shows the failure before production does." }
+    - { at: rotate, move: "Write the new password into the secret by hand while the rotation runs", feedback: "AWS warns against changing the secret during a rotation. It can break the run." }
+    - { at: verify, move: "Close the ticket as soon as the rotation says success", feedback: "Success means the secret changed. It does not mean every reader picked it up. Wait one refresh time and check each one." }
+    - { at: cert, move: "List certificates with the default command", feedback: "The default filter shows only some key types and hides some certificates. Add the filter for all key types." }

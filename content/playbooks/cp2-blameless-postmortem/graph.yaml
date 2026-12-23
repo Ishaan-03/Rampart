@@ -1,0 +1,43 @@
+id: cp2-blameless-postmortem
+nodes:
+  - { id: trigger, type: step, step: check-trigger }
+  - { id: needed, type: decision, label: "Does the incident meet a trigger?" }
+  - { id: skip, type: stop, label: "Note in the ticket why no postmortem is needed" }
+  - { id: owner, type: step, step: name-owner }
+  - { id: timeline, type: step, step: build-timeline }
+  - { id: impact, type: step, step: measure-impact }
+  - { id: people, type: step, step: talk-to-people }
+  - { id: causes, type: step, step: find-causes }
+  - { id: actions, type: step, step: write-actions }
+  - { id: blame, type: step, step: blame-check }
+  - { id: sensitive, type: decision, label: "Security incident, personal data or legal questions?" }
+  - { id: legal, type: step, step: legal-review }
+  - { id: review, type: step, step: review }
+  - { id: share, type: step, step: share }
+  - { id: follow, type: step, step: follow-up }
+  - { id: done, type: done }
+edges:
+  - { from: trigger, to: needed }
+  - { from: needed, to: skip, when: "no" }
+  - { from: needed, to: owner, when: "yes" }
+  - { from: owner, to: timeline }
+  - { from: timeline, to: impact }
+  - { from: impact, to: people }
+  - { from: people, to: causes }
+  - { from: causes, to: actions }
+  - { from: actions, to: blame }
+  - { from: blame, to: sensitive }
+  - { from: sensitive, to: legal, when: "yes" }
+  - { from: sensitive, to: review, when: "no" }
+  - { from: legal, to: review }
+  - { from: review, to: share }
+  - { from: share, to: follow }
+  - { from: follow, to: done }
+drill:
+  wrong_moves:
+    - { at: owner, move: "Let the whole team own the document together", feedback: "A postmortem with several owners has none. Name one owner, with helpers." }
+    - { at: timeline, move: "Write the timeline from memory and fill in the logs later", feedback: "Memory sorts events to fit a story, and CloudTrail history keeps only 90 days. Take times from records now." }
+    - { at: people, move: "Ask each person why they did not catch the problem sooner", feedback: "That asks for a defence. Ask what they saw and knew at the time instead." }
+    - { at: causes, move: "Write 'human error' as the root cause", feedback: "That is the trigger. Ask what made the error easy and its effect large." }
+    - { at: actions, move: "Add 'everyone must be more careful' as the main action item", feedback: "People cannot be careful all the time. Prefer a check, a limit or a safe default in the system." }
+    - { at: share, move: "Keep the postmortem inside the team to avoid embarrassment", feedback: "The goal is to reach everyone who could learn from it. Share it widely, minus what legal restricted." }

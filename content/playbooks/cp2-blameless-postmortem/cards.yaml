@@ -1,0 +1,8 @@
+cards:
+  - { id: why-blameless, front: "Why write postmortems without blame?", back: "When people fear blame, they hide incidents. You can fix a system, not a person.", section: "The task in plain words" }
+  - { id: triggers, front: "Name three common postmortem triggers.", back: "User-visible downtime beyond a limit, any data loss, a monitoring failure. Also on-call intervention and long resolution time.", section: "Steps" }
+  - { id: trigger-root, front: "Trigger or root cause: what is the difference?", back: "The trigger sets the incident off. The root causes are the weaknesses that let it do harm.", section: "Steps" }
+  - { id: action-rules, front: "What does every action item need?", back: "A type, one owner, a priority, a ticket and a clear end state.", section: "Steps" }
+  - { id: three-lessons, front: "Which three lists go under lessons learned?", back: "What went well, what went badly, and where we got lucky.", section: "Steps" }
+  - { id: one-week, front: "When should a postmortem be published?", back: "While details are fresh. Google's good example was shared within a week.", section: "Steps" }
+  - { id: follow-up, front: "What is a postmortem without follow-up worth?", back: "As little as no postmortem. Track the action items until they close.", section: "Steps" }

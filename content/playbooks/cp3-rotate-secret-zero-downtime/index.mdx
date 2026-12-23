@@ -1,0 +1,596 @@
+---
+code: CP3
+title: "Rotate a secret or certificate with zero downtime"
+summary: "A password, key or certificate must be replaced, and the service must stay up. Find everyone who uses it, put the new one in place while the old one still works, check each user, and only then retire the old one."
+trigger: "A rotation is due, a certificate is close to expiry, or a person who knew the secret has left."
+difficulty: needs-support
+timeBox: "Half a day to prepare, one hour to rotate, one day to watch"
+risk: changes-production
+tools: [AWS CLI, AWS Secrets Manager, AWS Certificate Manager, CloudTrail, jq, openssl]
+access: ["Read access to Secrets Manager, ACM and CloudTrail", "Permission to start a rotation, or a person on call who has it", "A contact in each team that uses the secret"]
+role: [cloud-platform, cloud-security]
+theme: [identity, misconfiguration]
+concept: [secrets.store, logging.audit-trail]
+attack: [T1552, T1078.004]
+defend: [D3-CRO, D3-CR]
+csf: [PR, RC]
+detours: [production-or-freeze, your-change-broke-it, no-owner, bigger-than-the-task]
+cases: [cloudflare-thanksgiving-2023, circleci-2023]
+interview:
+  question: "Tell me how you would rotate the password of a production database without an outage."
+  answer: "First I find every program that uses the password, from the access logs and by asking the owners, because a reader I miss is the outage. Then I check whether the database can hold two valid passwords at once, for example with two users that take turns. If it can, the new password goes live while the old one still works, and nobody notices. If it cannot, I agree a quiet window and make sure the programs retry a failed login. I test the rotation function before the real run. During the run I watch the error rates and the version labels. Afterwards I check that each reader picked up the new version, which can take as long as its cache. I retire the old password only when nobody uses it. I write down what I did, and I fix any reader that needed a manual restart, so the next rotation is boring."
+explainBack:
+  prompt: "A colleague says: rotation is easy, you just change the password and update the secret. Explain what can go wrong and how you avoid it."
+  reference: "Between the change and the moment each program reads the new value, programs still use the old one and fail. You avoid this with an overlap: the new credential works before the old one stops, for example two users that take turns. You also need the list of every reader, a test run first, and a way back that really works."
+  rubric: ["Names the gap between changing the credential and programs reading it", "Explains the overlap of old and new credential", "Mentions finding every reader first", "Mentions caching or restart delays", "Mentions a tested way back"]
+lastVerified: 2026-12-23
+sources:
+  - { id: s1, title: "Lambda function rotation strategies", url: "https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotation-strategy.html", publisher: AWS, tier: primary-doc, opened: 2026-12-23, supports: ["single user and alternating users", "short gap in single user rotation", "open connections are not dropped", "both users valid after rotation"] }
+  - { id: s2, title: "Lambda rotation functions", url: "https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotate-secrets_lambda-functions.html", publisher: AWS, tier: primary-doc, opened: 2026-12-23, supports: ["four steps", "staging labels", "AWSPREVIOUS is the last known good version"] }
+  - { id: s3, title: "AWS CLI reference: update-secret-version-stage", url: "https://docs.aws.amazon.com/cli/latest/reference/secretsmanager/update-secret-version-stage.html", publisher: AWS, tier: primary-doc, opened: 2026-12-23, supports: ["revert to the previous version", "remove a label"] }
+  - { id: s4, title: "AWS CLI reference: rotate-secret", url: "https://docs.aws.amazon.com/cli/latest/reference/secretsmanager/rotate-secret.html", publisher: AWS, tier: primary-doc, opened: 2026-12-23, supports: ["test run without rotating", "a leftover AWSPENDING blocks the next rotation", "rotation is asynchronous"] }
+  - { id: s5, title: "Troubleshoot AWS Secrets Manager rotation", url: "https://docs.aws.amazon.com/secretsmanager/latest/userguide/troubleshoot_rotation.html", publisher: AWS, tier: primary-doc, opened: 2026-12-23, supports: ["check CloudWatch logs first", "clear AWSPENDING and retry"] }
+  - { id: s6, title: "AWS CloudTrail entries for Secrets Manager", url: "https://docs.aws.amazon.com/secretsmanager/latest/userguide/cloudtrail_log_entries.html", publisher: AWS, tier: primary-doc, opened: 2026-12-23, supports: ["GetSecretValue is logged", "rotation events"] }
+  - { id: s7, title: "AWS CLI reference: describe-secret", url: "https://docs.aws.amazon.com/cli/latest/reference/secretsmanager/describe-secret.html", publisher: AWS, tier: primary-doc, opened: 2026-12-23, supports: ["fields of a secret", "replicas in other Regions", "last accessed per Region"] }
+  - { id: s8, title: "AWS CLI reference: list-secret-version-ids", url: "https://docs.aws.amazon.com/cli/latest/reference/secretsmanager/list-secret-version-ids.html", publisher: AWS, tier: primary-doc, opened: 2026-12-23, supports: ["last accessed date has no time"] }
+  - { id: s9, title: "Get a Secrets Manager secret value using Python with client-side caching", url: "https://docs.aws.amazon.com/secretsmanager/latest/userguide/retrieving-secrets_cache-python.html", publisher: AWS, tier: primary-doc, opened: 2026-12-23, supports: ["the cache refreshes every hour by default"] }
+  - { id: s10, title: "Log AWS Secrets Manager events with AWS CloudTrail", url: "https://docs.aws.amazon.com/secretsmanager/latest/userguide/monitoring-cloudtrail.html", publisher: AWS, tier: primary-doc, opened: 2026-12-23, supports: ["event history covers 90 days", "one Region at a time"] }
+  - { id: s11, title: "Rotation recommendations, Secret Manager", url: "https://docs.cloud.google.com/secret-manager/docs/rotation-recommendations", publisher: Google Cloud, tier: primary-doc, opened: 2026-12-23, supports: ["do not invalidate the old secret first", "risk of latest", "disable before destroy"] }
+  - { id: s20, title: "Destroy a secret version", url: "https://docs.cloud.google.com/secret-manager/docs/destroy-secret-version", publisher: Google Cloud, tier: primary-doc, opened: 2026-12-23, supports: ["destroying a version is permanent"] }
+  - { id: s21, title: "Viewing recent management events with the AWS CLI", url: "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events-cli.html", publisher: AWS, tier: primary-doc, opened: 2026-12-23, supports: ["two lookups per second per Region", "throttling error"] }
+  - { id: s12, title: "Create rotation schedules in Secret Manager", url: "https://docs.cloud.google.com/secret-manager/docs/secret-rotation", publisher: Google Cloud, tier: primary-doc, opened: 2026-12-23, supports: ["Secret Manager only sends a notification"] }
+  - { id: s13, title: "Rotation tutorial for resources with two sets of credentials", url: "https://learn.microsoft.com/en-us/azure/key-vault/secrets/tutorial-rotation-dual", publisher: Microsoft, tier: primary-doc, opened: 2026-12-23, supports: ["two keys that take turns", "a full cycle to pick up the new key", "prefer managed identity"] }
+  - { id: s14, title: "Managed certificate renewal in AWS Certificate Manager", url: "https://docs.aws.amazon.com/acm/latest/userguide/managed-renewal.html", publisher: AWS, tier: primary-doc, opened: 2026-12-23, supports: ["imported certificates are not renewed", "ARN stays the same", "certificates are regional"] }
+  - { id: s15, title: "Check a certificate's renewal status", url: "https://docs.aws.amazon.com/acm/latest/userguide/check-certificate-renewal-status.html", publisher: AWS, tier: primary-doc, opened: 2026-12-23, supports: ["renewal status values", "45 and 60 days before expiry"] }
+  - { id: s16, title: "Reimport a certificate", url: "https://docs.aws.amazon.com/acm/latest/userguide/import-reimport.html", publisher: AWS, tier: primary-doc, opened: 2026-12-23, supports: ["reimport keeps the service links", "conditions", "no rollback to a previous import"] }
+  - { id: s17, title: "AWS CLI reference: list-certificates", url: "https://docs.aws.amazon.com/cli/latest/reference/acm/list-certificates.html", publisher: AWS, tier: primary-doc, opened: 2026-12-23, supports: ["default filter hides key types", "ACME and N2 certificates hidden by default"] }
+  - { id: s18, title: "Thanksgiving 2023 security incident", url: "https://blog.cloudflare.com/thanksgiving-2023-security-incident/", publisher: Cloudflare, tier: T1, published: 2024-02-01, supports: ["four credentials not rotated", "believed unused"] }
+  - { id: s19, title: "CircleCI Jan 4, 2023 security incident report", url: "https://circleci.com/blog/jan-4-2023-incident-report/", publisher: CircleCI, tier: T1, published: 2023-01-12, supports: ["customers asked to rotate all secrets"] }
+status: published
+---
+
+## The task in plain words
+
+<Simple>
+
+A shop changes the lock on its back door. If it changes the lock first and hands out keys later, the bakers stand outside in the rain. A good shop gives everyone the new key first, keeps the old lock working for a day, and only then removes it.
+
+</Simple>
+
+A secret is a password or key that a program uses to prove who it is. A certificate proves to visitors that a website is really yours. Both should be replaced from time to time. A leak or a person who leaves can also force it.
+
+Replacing them is easy. Replacing them without an outage is the job. The danger is the gap between "the new value exists" and "every program uses it". This playbook closes that gap.
+
+**This playbook starts when** a rotation is due, a certificate is close to its end date, or your manager asks you to replace a secret that a former colleague knew.
+
+**It is not for a leak.** If somebody outside may have the secret, speed beats comfort. Use the incident process, and for an AWS key the [leaked key playbook](/playbooks/cs3-leaked-access-key/).
+
+## Task card
+
+<Simple>
+
+Most of the work is finding out who uses the secret. The rotation itself takes minutes.
+
+</Simple>
+
+| | |
+|---|---|
+| For | Cloud platform, cloud security |
+| Level | Needs support. Do it with the owner of the service |
+| Time | Half a day to prepare, one hour to rotate, one day to watch |
+| Risk | Changes production from step 5 on |
+| Tools | AWS CLI, Secrets Manager, ACM, CloudTrail, `jq`, `openssl` |
+
+## Before you start
+
+<Simple>
+
+Before you swap a key, ask who holds a copy and when the doors are quiet.
+
+</Simple>
+
+Ask your manager or the service owner:
+
+1. Which secret or certificate, in which account and Region? Is there a copy in another Region?
+2. Why now? Schedule, expiry, a person who left, or a suspected leak?
+3. Who owns each program that uses it? Who answers if one breaks at night?
+4. Is there a change window or a change freeze?
+5. Is the change written up in a ticket, with an approver?
+6. What does "done" mean for you: only rotated, or also an automatic schedule for next time?
+7. What must I not touch?
+
+**Never print the secret value** in a terminal you share, a ticket or a chat. Every command on this page shows names, dates and labels only.
+
+## The map
+
+<Simple>
+
+Two questions shape the path: is it a secret or a certificate, and can the old and new one work at the same time?
+
+</Simple>
+
+<Diagram name="map" title="Decision map" />
+
+## Steps
+
+<Simple>
+
+Look first, then test, then change, then check, then clean up. Each step that changes something says so, and says how to go back.
+
+</Simple>
+
+The phases are Prepare, Understand, Act, Verify and Report. The order is Rampart practice. The AWS commands use a database secret called `prod/orders/db` in `eu-west-1` as the example.
+
+### Prepare
+
+<Step id="name-the-target" title="1. Name the target and the reason" time="15 min">
+
+**Do:** write in the ticket what you will rotate, where it lives, who owns it and why it is due.
+
+**Why:** the reason decides the speed. A schedule allows a careful overlap. A suspected leak does not.
+
+**Check:** the ticket names one owner and one reason.
+
+**Pitfall:** "the secret" is often several. A test copy, a copy in a second Region or a copy in a developer's file are all separate. List each one.
+
+</Step>
+
+### Understand
+
+<Step id="inspect-secret" title="2. Read how the secret rotates today" time="15 min">
+
+**Do:** look at the secret's rotation settings, its versions and its copies in other Regions.
+
+<Evidence caption="AWS CLI, read-only">
+
+```bash
+aws secretsmanager describe-secret --region eu-west-1 --secret-id prod/orders/db \
+  --query '{Rotation:RotationEnabled,Function:RotationLambdaARN,Rules:RotationRules,Last:LastRotatedDate,Next:NextRotationDate,Stages:VersionIdsToStages,Replicas:ReplicationStatus[].Region}'
+```
+
+</Evidence>
+
+**Read it like this:** Secrets Manager marks versions with staging labels. `AWSCURRENT` is the version programs get by default. `AWSPENDING` is the new one during a rotation. `AWSPREVIOUS` is the last known good one [s2, s7]. `Replicas` lists copies in other Regions [s7].
+
+**Check:** one version carries `AWSCURRENT`. If `AWSPENDING` sits on a different version, an older rotation never finished, and a new one will fail with an error [s4]. Fix that first, as in step 5.
+
+**Ask the owner which strategy the rotation function uses.** AWS offers two for databases [s1]:
+
+- **Single user:** one user, and its password changes. There is a short moment when the database already has the new password and the secret does not. A call in that moment can fail. Open connections stay open [s1].
+- **Alternating users:** two users take turns. Each rotation changes the password of the user that is not current. After a rotation, both users work [s1].
+
+<Equivalents concept="secrets.store" />
+
+**Evidence to save:** the output, with the time you ran it.
+
+</Step>
+
+<Step id="find-readers" title="3. Find every program that reads it" time="1 to 2 hours">
+
+**Do:** list who read the secret in the last 90 days. Search the primary Region and every Region from `Replicas`.
+
+**Why:** a reader you miss is the outage you cause.
+
+<Evidence caption="AWS CLI and jq, read-only. Replace the Region list and the start date before you run it">
+
+```bash
+SECRET=prod/orders/db
+# Replace this list: the primary Region plus every Region from Replicas in step 2.
+REGIONS="eu-west-1 eu-central-1"
+for region in $REGIONS; do
+  aws cloudtrail lookup-events --region "$region" --output json \
+    --lookup-attributes AttributeKey=EventName,AttributeValue=GetSecretValue \
+    --start-time 2026-09-25T00:00:00Z > "reads-$region.json" ||
+    { echo "$region: NOT SEARCHED"; continue; }
+  echo "$region: readers of $SECRET"
+  jq -r '.Events[].CloudTrailEvent' "reads-$region.json" | grep -F "$SECRET" |
+    jq -r '.userIdentity.arn' | sort | uniq -c
+done
+```
+
+</Evidence>
+
+The two Regions in the list are only the example from step 2. **Replace them with the primary Region plus every Region that `Replicas` showed.** A Region you leave out is not searched, and the output will not warn you.
+
+Secrets Manager logs each `GetSecretValue` call in CloudTrail [s6]. The command collects all pages, because it has no item limit. On a busy account this takes a while. The start date must be no more than 90 days ago.
+
+**"NOT SEARCHED" means unknown, and not "nobody".** Perhaps you lack the right in that Region. AWS limits lookups to two requests per second, per account, per Region, and a throttling error also ends as "NOT SEARCHED" [s21]. Wait a minute and run that Region again. Do not treat the list of readers as known until every Region that showed "NOT SEARCHED" has been run again and searched.
+
+**Know the limits.** Event history covers 90 days, one Region at a time [s10]. A program that read the secret once at start and has run for months is not in the list. A program in another account may not show up here either, so Rampart practice is to ask. An empty list is never proof.
+
+**Then ask the people.** Post the list in the owners' channel and ask: "Who else uses this? Where is it copied?" Search the code and the deployment files for the secret's name too.
+
+**For each reader, find out how it reads:**
+
+- At each request, or once at start?
+- Through a cache? The AWS caching client for Python refreshes every hour by default [s9].
+- Does it retry a failed login?
+
+**Check:** each reader has an owner and a known refresh time.
+
+**Evidence to save:** a table: reader, owner, how it reads, refresh time.
+
+</Step>
+
+### Act
+
+<Step id="plan-window" title="4. Agree a quiet window and retries" time="30 min">
+
+**Do this when** the service cannot hold two valid credentials at once, for example single user rotation.
+
+**Do:** pick a time with little traffic. Ask the owners to confirm that their programs retry a failed login. AWS names a retry strategy as the way to lower the risk of the short gap [s1].
+
+**Why:** there will be a moment when the old password no longer works and some readers still hold it.
+
+**Check:** the window is in the change ticket, and each owner has said yes.
+
+**Pitfall:** a program that reads the secret only at start keeps the old password until it restarts. Plan who restarts it, and when.
+
+</Step>
+
+<Step id="test-rotation" title="5. Test the rotation without rotating" time="15 min" changesState>
+
+**Do:** ask Secrets Manager to test the rotation setup without a real rotation.
+
+<Evidence caption="AWS CLI, changes state for a moment">
+
+```bash
+aws secretsmanager rotate-secret --region eu-west-1 --secret-id prod/orders/db \
+  --no-rotate-immediately
+```
+
+</Evidence>
+
+**Why:** with this option, Secrets Manager runs the test step of the rotation function. It creates a pending version and removes it again [s4]. This is the closest thing to a dry run.
+
+**Check:** CloudTrail shows `TestRotationSucceeded`, not `TestRotationFailed` [s6]. If it failed, read the CloudWatch logs of the rotation function first [s5]. Run step 2 again: the labels must look as they did before.
+
+**Pitfall:** if you also pass a new schedule with `--rotation-rules`, you change the schedule too. Leave it out for the test.
+
+<Rollback>
+
+The test removes its pending version. If a failed test left `AWSPENDING` on an empty version, remove that label before you retry, as AWS advises [s5]. Use the version ID from step 2:
+
+```bash
+aws secretsmanager update-secret-version-stage --region eu-west-1 \
+  --secret-id prod/orders/db --version-stage AWSPENDING \
+  --remove-from-version-id a1b2c3d4-5678-90ab-cdef-EXAMPLE33333
+```
+
+</Rollback>
+
+</Step>
+
+<Step id="rotate-now" title="6. Rotate" time="15 min, then watch" changesState>
+
+**Do:** tell the owners in their channel, then start the rotation.
+
+<Evidence caption="AWS CLI, changes state">
+
+```bash
+aws secretsmanager rotate-secret --region eu-west-1 --secret-id prod/orders/db
+```
+
+</Evidence>
+
+**Why:** the rotation function now creates the new value, sets it in the database, tests it and moves `AWSCURRENT` to it [s2]. It runs in the background [s4].
+
+**Check:** run step 2 again. `AWSCURRENT` is on a new version, and `AWSPREVIOUS` is on the old one [s2]. CloudTrail shows `RotationSucceeded` [s6]. Watch the error rates of each reader from step 3.
+
+**Pitfall:** do not write a new value into the secret by hand while it rotates. AWS warns against changing the secret during a rotation [s5].
+
+<Rollback>
+
+**Alternating users:** the previous user still works after the rotation [s1]. Move `AWSCURRENT` back to it. This swaps `AWSCURRENT` and `AWSPREVIOUS` [s3]:
+
+```bash
+aws secretsmanager update-secret-version-stage --region eu-west-1 \
+  --secret-id prod/orders/db --version-stage AWSCURRENT \
+  --move-to-version-id a1b2c3d4-5678-90ab-cdef-EXAMPLE22222 \
+  --remove-from-version-id a1b2c3d4-5678-90ab-cdef-EXAMPLE11111
+```
+
+Here `...22222` is the old version and `...11111` the new one. Readers pick it up at their next refresh.
+
+**Single user:** there is no way back to the old password. The rotation changed the password in the database, and new connections use the new one [s1]. Rampart infers that moving the label back would hand out a password the database no longer holds. Go forward instead: make the failing readers fetch the secret again, for example with a restart.
+
+</Rollback>
+
+</Step>
+
+### Verify
+
+<Step id="verify-readers" title="7. Check that every reader moved" time="1 day">
+
+**Do:** wait at least one refresh time from step 3, plus a margin. Then check each reader on your list.
+
+**Why:** a reader that still holds the old value works today and breaks at the next rotation. With single user rotation, new connections use the new password [s1], so Rampart infers that such a reader breaks at its next new connection.
+
+<Evidence caption="AWS CLI, read-only">
+
+```bash
+aws secretsmanager list-secret-version-ids --region eu-west-1 \
+  --secret-id prod/orders/db --output text \
+  --query 'Versions[].[VersionId,join(`,`,VersionStages),LastAccessedDate]'
+```
+
+</Evidence>
+
+**Read it like this:** the last column shows when a version was last read. It shows the day only, not the time [s8]. So "read today" on `AWSPREVIOUS` can mean before or after the rotation. Ask again tomorrow.
+
+**Check, for each reader:** its owner confirms it works, its error rate is normal, and it did a new read after the rotation. Run the search from step 3 again, from the time of the rotation, and compare it with your list.
+
+**Evidence to save:** the table from step 3 with a "moved" column filled in.
+
+</Step>
+
+<Step id="retire-old" title="8. Retire the old credential" time="15 min" changesState>
+
+**Do:** make sure the old credential no longer works, once no reader needs it.
+
+**Why:** rotation is about the old value dying. Until it dies, a copy of it still opens the door.
+
+**How, by case:**
+
+- **Single user:** nothing more to do. The rotation changed the password in the database [s1]. Rampart infers that the old one stopped working then.
+- **Alternating users:** the old user keeps its password until the next rotation changes it [s1]. If it must stop working now, for example because a person who knew it has left, run step 6 a second time. That changes the old user's password [s1]. It also makes the other user current again, so every reader must pick up a new value a second time. Wait one refresh time from step 3 again, plus a margin, and repeat the step 7 check for each reader before you close the ticket.
+- **Google Cloud:** Secret Manager only sends a reminder at rotation time. Your own code does the rotation [s12]. Google advises to disable the old version first, watch, and destroy it last [s11].
+- **Azure:** for a service with two keys, the pattern is the same as alternating users. Each run regenerates the key that is not in use, which gives programs a full cycle to move [s13].
+
+<Evidence caption="gcloud, changes state">
+
+```bash
+gcloud secrets versions list orders-db
+gcloud secrets versions disable 4 --secret=orders-db
+```
+
+</Evidence>
+
+**Check:** the old credential is refused. After a second run, the step 7 check has passed again for every reader.
+
+<Rollback>
+
+**AWS, second rotation:** Rampart infers that this cannot be undone, because the old user's password in the database was changed and nobody kept the old value. If a reader breaks, follow the single user path in step 6: make it fetch the secret again.
+
+**Google Cloud:** `gcloud secrets versions enable 4 --secret=orders-db` brings back a disabled version. Destroying a version is permanent, so keep it disabled until you are sure [s20].
+
+</Rollback>
+
+</Step>
+
+### The certificate path
+
+<Step id="check-certificate" title="9. Find the certificate and who renews it" time="30 min">
+
+**Do:** list your certificates in every Region you use, with their end dates and type.
+
+**Why:** ACM renews the certificates it issued, if it can validate the domain. It does not renew certificates that you imported [s14].
+
+<Evidence caption="AWS CLI, read-only">
+
+```bash
+for region in $(aws ec2 describe-regions --query 'Regions[].RegionName' --output text); do
+  echo "== $region"
+  aws acm list-certificates --region "$region" --output text \
+    --includes keyTypes=RSA_1024,RSA_2048,RSA_3072,RSA_4096,EC_prime256v1,EC_secp384r1,EC_secp521r1 \
+    --certificate-key-pair-origins AWS_MANAGED CUSTOMER_PROVIDED ACME \
+    --query 'CertificateSummaryList[].[CertificateArn,DomainName,Type,NotAfter,InUse]' ||
+    echo "$region: NOT CHECKED"
+done
+```
+
+</Evidence>
+
+**Why the long filter:** by default, this command shows only some RSA key types. It also hides certificates from ACME and Amazon N2 certificates [s17]. The filter adds all key types and ACME. Amazon N2 certificates still need their own call, with `--root-hierarchy-types` [s17]. Each Region has its own certificates [s14].
+
+For each certificate that ends soon, look closer:
+
+<Evidence caption="AWS CLI, read-only">
+
+```bash
+aws acm describe-certificate --region eu-west-1 \
+  --certificate-arn arn:aws:acm:eu-west-1:111122223333:certificate/a1b2c3d4-5678-90ab-cdef-EXAMPLE11111 \
+  --query 'Certificate.[Type,NotAfter,RenewalSummary.RenewalStatus,InUseBy]'
+```
+
+</Evidence>
+
+**Read it like this:**
+
+- `AMAZON_ISSUED` with `PENDING_AUTO_RENEWAL` or `SUCCESS`: ACM is on it [s15].
+- `PENDING_VALIDATION`: ACM could not validate a domain. For DNS validation, check that the record still exists [s15].
+- `IMPORTED`: nobody renews it but you [s14].
+
+ACM starts automatic renewal 45 days before the end for public certificates, and 60 days before for private ones [s15].
+
+</Step>
+
+<Step id="reimport-certificate" title="10. Reimport a renewed certificate" time="30 min" changesState>
+
+**Do this when** the certificate is imported. Get the renewed certificate from your certificate authority first.
+
+**Do:** reimport it under the same ARN.
+
+**Why:** a reimport keeps the links to load balancers and other AWS services that use the certificate [s16]. You do not have to change them one by one.
+
+<Evidence caption="AWS CLI, changes state">
+
+```bash
+aws acm import-certificate --region eu-west-1 \
+  --certificate fileb://Certificate.pem \
+  --certificate-chain fileb://CertificateChain.pem \
+  --private-key fileb://PrivateKey.pem \
+  --certificate-arn arn:aws:acm:eu-west-1:111122223333:certificate/a1b2c3d4-5678-90ab-cdef-EXAMPLE11111
+```
+
+</Evidence>
+
+**Before you press enter:** the key type and size must stay the same [s16]. You cannot remove existing key usage or extended key usage values, with two exceptions: `keyEncipherment` on ECDSA certificates, and the Client Authentication extended key usage [s16]. Check the new file against step 9 with a second person.
+
+**Pitfall:** the private key file is a secret. Delete your local copy when you are done.
+
+<Rollback>
+
+In its note on client authentication, AWS notes that ACM "does not support rollback to previously imported certificates" [s16]. Rampart infers that the same holds for any imported certificate. Keep the old certificate files until the new one is proven. Rampart infers that reimporting the old files works if they are still valid and meet the same rules. Once the old certificate has expired, there is no way back.
+
+</Rollback>
+
+</Step>
+
+<Step id="verify-certificate" title="11. Check what visitors really see" time="15 min">
+
+**Do:** ask the live site for its certificate, and compare the end date with the new one.
+
+<Evidence caption="openssl, read-only">
+
+```bash
+echo | openssl s_client -connect shop.example.com:443 -servername shop.example.com 2>/dev/null |
+  openssl x509 -noout -enddate -serial
+```
+
+</Evidence>
+
+**Check:** the end date and serial match the new certificate, for each name in it.
+
+**Pitfall:** one name can be served by several load balancers or edge locations. Check each entry point that you found in `InUseBy`.
+
+</Step>
+
+### Report
+
+<Step id="write-record" title="12. Write the record and fix the slow parts" time="30 min">
+
+**Do:** fill in the template below. Pick one thing that made this rotation hard, and turn it into a task with an owner.
+
+**Why:** a rotation that needs a hero every time will be skipped. The goal is a boring, automatic one.
+
+**Check:** the next person can repeat the rotation from your record alone.
+
+</Step>
+
+## Branches
+
+<Simple>
+
+Each fork in the map asks one plain question. Answer it with facts from the steps before.
+
+</Simple>
+
+- **Is this because of a leak?**
+  - *Yes:* stop. Hand over to the incident process. Speed comes first there.
+  - *No:* go on.
+- **Is it a certificate or a secret?**
+  - *Certificate:* steps 9 to 11.
+  - *Secret:* steps 2 to 8.
+- **Can old and new credential work at the same time?**
+  - *Yes,* for example alternating users or two keys: rotate in any quiet hour.
+  - *No:* agree a window and retries first (step 4).
+- **After the rotation, does a reader fail?**
+  - *Yes:* use the way back in step 6, then find out why.
+  - *No:* retire the old credential.
+- **Did retiring it mean a second rotation?**
+  - *Yes,* with alternating users: wait one refresh time again and repeat the step 7 check.
+  - *No:* write the record.
+- **Is the certificate imported?**
+  - *Yes:* reimport a renewed one (step 10).
+  - *No:* let ACM renew it, and check what visitors see.
+
+## Stop and escalate if
+
+<Simple>
+
+A rotation is a maintenance job. If it turns into something else, stop and call for help.
+
+</Simple>
+
+- You find signs that someone outside used the secret.
+- A reader has no owner, and nobody can say what breaks without it.
+- Production errors rise after your change. Roll back first where you can.
+- The rotation function fails twice and you cannot see why in its logs.
+- A certificate ends in less than a week and ACM still shows `PENDING_VALIDATION`.
+- You need a permission that you do not have.
+
+## Done means
+
+<Simple>
+
+The new key works everywhere, and the old key works nowhere.
+
+</Simple>
+
+- [ ] Every copy of the secret or certificate is on the list, in every Region.
+- [ ] Every reader has an owner and is confirmed on the new version.
+- [ ] The old credential is refused, or the record says when it will be.
+- [ ] No `AWSPENDING` label is left behind.
+- [ ] The live site serves the new certificate on each entry point.
+- [ ] The next rotation is scheduled, or there is a task to schedule it.
+- [ ] The record is filed with one improvement, one owner and one date.
+
+## Deliverable
+
+<Simple>
+
+A rotation record answers four questions: what changed, who uses it, did each one move, and is the old one dead?
+
+</Simple>
+
+**Template**
+
+```text
+Title:          Rotation of <secret or certificate name>
+Reason:         <schedule / expiry / person left>
+Where:          <account, Regions, copies>
+Strategy:       <single user / alternating users / reimport / ACM renewal>
+Readers:        <reader - owner - how it reads - moved yes/no>
+Timeline (UTC): <time - action - person>
+Old credential: <refused since ... / dies at next rotation on ...>
+Not checked:    <what the searches could not see>
+Next time:      <one change, owner, date>
+```
+
+**Filled-in example (fictional)**
+
+```text
+Title:          Rotation of prod/orders/db
+Reason:         Engineer with access left the team on 2026-12-15
+Where:          Account 111122223333, eu-west-1, replica in eu-central-1
+Strategy:       Alternating users, run twice
+Readers:        orders-api - team Orders - cache 1 h - moved yes, after run 1 and run 2
+                nightly-report - team Data - reads at start - moved yes, after a restart for each run
+Timeline (UTC): 2026-12-23 09:00 test run succeeded - on-call
+                2026-12-23 09:20 rotation 1 succeeded - on-call
+                2026-12-23 11:30 nightly-report restarted, readers checked - team Data, on-call
+                2026-12-23 12:00 rotation 2 succeeded - on-call
+                2026-12-23 14:00 nightly-report restarted again - team Data
+                2026-12-23 14:30 step 7 check repeated, both readers on run 2 - on-call
+Old credential: Refused since 2026-12-23 12:00
+Not checked:    Readers in other accounts. None known, the owners say
+Next time:      nightly-report reads the secret at each run - team Data - 2027-01-15
+```
+
+## Common mistakes
+
+<Simple>
+
+Most outages in a rotation come from a reader that nobody knew about.
+
+</Simple>
+
+- **Changing the password first, telling people later.** Everyone who holds the old one fails at once.
+- **Trusting an empty search.** CloudTrail event history goes back 90 days, one Region at a time [s10]. A quiet reader is not a missing reader.
+- **Forgetting the cache.** A reader with a one-hour cache keeps the old value for up to an hour [s9].
+- **Pointing production at "latest" without care.** Google warns that a bad value then reaches everyone at once [s11].
+- **Moving the label back after a single user rotation.** The password in the database has already changed [s1].
+- **Listing certificates with the default filter.** It hides key types and some certificates [s17].
+- **Keeping the old credential "just in case".** Rotation is done when the old one dies.
+
+## Real breaches where this would have helped
+
+<Simple>
+
+A rotation that skips one key is a lock change that leaves one door on the old lock.
+
+</Simple>
+
+- [Cloudflare (2023)](/cases/cloudflare-thanksgiving-2023/): after a supplier breach leaked thousands of its credentials, Cloudflare rotated them. It says it missed one service token and three service accounts, because it wrongly believed they were unused [s18]. It says the intruder first got in using some of them [s18]. Step 3 of this playbook is about that blind spot: an unknown reader is not proof of no reader.
+- [CircleCI (2023)](/cases/circleci-2023/): after its incident, CircleCI recommended that all customers rotate their secrets [s19]. Rampart practice: a team that has rotated each secret once, calmly, can rotate all of them on a bad day.

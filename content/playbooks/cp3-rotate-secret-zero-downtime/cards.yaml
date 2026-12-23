@@ -1,0 +1,9 @@
+cards:
+  - { id: the-gap, front: "What is the danger in every rotation?", back: "The gap between the new value existing and every program using it.", section: "The task in plain words" }
+  - { id: three-labels, front: "What do AWSCURRENT, AWSPENDING and AWSPREVIOUS mean?", back: "The version programs get now, the new one during a rotation, and the last known good one.", section: "Steps" }
+  - { id: two-strategies, front: "Single user or alternating users: which one keeps the old password working?", back: "Alternating users. After a rotation, both users work.", section: "Steps" }
+  - { id: no-way-back, front: "Why not move AWSCURRENT back after a single user rotation?", back: "The rotation already changed the password in the database. You would hand out a password it no longer holds.", section: "Steps" }
+  - { id: reader-search, front: "Name two limits of the CloudTrail search for readers.", back: "It covers 90 days, and one Region at a time. Quiet readers are missing.", section: "Steps" }
+  - { id: cache-time, front: "How long can a reader with the AWS Python caching client keep an old value by default?", back: "Up to one hour. The cache refreshes every hour by default.", section: "Steps" }
+  - { id: acm-imported, front: "Which ACM certificates do you renew yourself?", back: "Imported ones. Reimport the renewed certificate under the same ARN.", section: "Steps" }
+  - { id: list-filter, front: "Why add a filter to aws acm list-certificates?", back: "By default it shows only some key types and hides ACME and Amazon N2 certificates.", section: "Steps" }

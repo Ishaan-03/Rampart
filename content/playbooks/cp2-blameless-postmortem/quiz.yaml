@@ -1,0 +1,50 @@
+questions:
+  - id: blameless-meaning
+    question: "What does 'blameless' mean in a postmortem?"
+    section: "The task in plain words"
+    options:
+      - { text: "It looks for causes in systems and assumes people acted in good faith", correct: true, why: "You cannot fix a person, but you can fix a system and a process." }
+      - { text: "It leaves out every mistake, so that nobody feels bad", why: "Mistakes are described. The question is what in the system made them possible." }
+      - { text: "It is written by someone who was not part of the incident", why: "The people who took part are the best source. Everyone involved should contribute." }
+  - id: trigger-vs-root
+    question: "A manual rerun of a job deleted data, because the job had no input check. Which is the root cause?"
+    section: "Steps"
+    options:
+      - { text: "The manual rerun of the job", why: "That set the incident off. It is the trigger." }
+      - { text: "The missing input check in the job", correct: true, why: "This weakness let the trigger do harm. It is the root cause." }
+      - { text: "The engineer who started the rerun", why: "A person is never the root cause. Ask what the system allowed." }
+  - id: good-action
+    question: "Which action item is written well?"
+    section: "Steps"
+    options:
+      - { text: "Improve paging and alerting - team Platform", why: "Google's workbook warns that vague words such as \"Improve\" make success hard to measure. There is no end state, and a team is not one owner." }
+      - { text: "Alert when the queue is above 10,000 for 5 minutes - one owner - P1 - ticket", correct: true, why: "It has a clear end state, one owner, a priority and a ticket." }
+      - { text: "Remind everyone to watch the queue during deploys - all engineers", why: "It relies on people being careful, and it has no single owner." }
+  - id: timeline-first
+    question: "Why collect CloudTrail changes early in the postmortem?"
+    section: "Steps"
+    options:
+      - { text: "Event history keeps only the last 90 days", correct: true, why: "After that, the lookup cannot show the changes any more." }
+      - { text: "CloudTrail deletes events once an incident is closed", why: "CloudTrail does not know about your incident. The limit is 90 days." }
+      - { text: "Reviewers reject a postmortem without CloudTrail events", why: "Reviewers look for complete data, from whatever records exist." }
+  - id: interview-question
+    question: "Which question fits a blameless interview?"
+    section: "Steps"
+    options:
+      - { text: "Why didn't you check the setting before you ran it?", why: "It asks for a defence, so people say less." }
+      - { text: "What did the dashboard show you when you decided?", correct: true, why: "It asks what the person saw and knew at the time." }
+      - { text: "Who told you that this command was safe?", why: "It looks for a person to blame, not for the missing signal." }
+  - id: review-why
+    question: "Why does every postmortem need a review?"
+    section: "Steps"
+    options:
+      - { text: "To approve the budget for the action items", why: "Priorities are checked, but the review is about quality, not money." }
+      - { text: "To catch shallow causes, missing data and blame", correct: true, why: "Reviewers check data, impact, depth of the root cause and the action plan." }
+      - { text: "To decide which engineer made the mistake", why: "That is the opposite of blameless." }
+  - id: user-data
+    question: "What may never appear in a postmortem?"
+    section: "Steps"
+    options:
+      - { text: "The names of the systems that failed", why: "Systems should be named. That is how others learn." }
+      - { text: "Information that identifies an end user", correct: true, why: "Count the affected people. Do not list them." }
+      - { text: "The cost of the incident", why: "Impact in numbers, including cost, is part of a good postmortem." }

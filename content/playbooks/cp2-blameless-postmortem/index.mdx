@@ -1,0 +1,436 @@
+---
+code: CP2
+title: "Write a blameless postmortem"
+summary: "An incident is over. Write down what happened, what it cost and why the system let it happen, without blaming a person. Then turn the lessons into owned, tracked fixes, and share them widely."
+trigger: "An incident ended, or someone asks for a postmortem."
+difficulty: intern-ready
+timeBox: "One week from the end of the incident to the published postmortem"
+risk: read-only
+tools: [Incident ticket and chat log, Monitoring dashboards, CloudTrail, Bug tracker, Shared document editor]
+access: ["Read access to the incident ticket, chat and dashboards", "Read access to CloudTrail in the affected accounts", "A slot with each person who took part"]
+role: [cloud-platform, cloud-security, devsecops]
+theme: [misconfiguration]
+concept: [logging.audit-trail, config.inventory]
+attack: []
+defend: []
+csf: [ID, RS, RC]
+detours: [missing-logs, personal-data, conflicting-instructions, one-hour-deadline]
+cases: [cloudflare-thanksgiving-2023, circleci-2023]
+interview:
+  question: "Walk me through how you would write the postmortem for an outage you were part of."
+  answer: "I start within a day, while memories and logs are fresh. One person owns the document. I build a timeline in UTC from the alerts, the chat, the deploy history and the audit logs, and I mark which lines are facts and which are memories. I measure the impact in numbers. I talk to everyone who took part and ask what they saw and what they knew at the time, never why they did not do better. I keep the trigger apart from the root causes, and I list what went well, what went badly and where we were lucky. Each action item has one owner, a priority and a ticket, and I prefer fixes in the system over asking people to be more careful. A senior engineer reviews it for depth and for blame. Then I share it widely and check that the actions get closed."
+explainBack:
+  prompt: "Your manager says: the outage happened because a new engineer ran the wrong command, so write that down and we are done. Explain why that is not a good postmortem."
+  reference: "One wrong command is the trigger, not the root cause. A good postmortem asks why the system let one command cause an outage: no check, no review, no safe default. Naming a person makes people hide mistakes next time. The fix belongs in the system, with an owner and a ticket."
+  rubric: ["Separates trigger from root cause", "Asks what in the system allowed it", "Explains why blame makes people hide incidents", "Ends with an owned fix in the system, not training alone"]
+lastVerified: 2026-12-23
+sources:
+  - { id: s1, title: "Postmortem Culture: Learning from Failure (Site Reliability Engineering)", url: "https://sre.google/sre-book/postmortem-culture/", publisher: Google, tier: primary-doc, opened: 2026-12-23, supports: ["triggers", "blameless means", "review by senior engineers", "share widely", "no user data"] }
+  - { id: s2, title: "Postmortem Culture (The Site Reliability Workbook)", url: "https://sre.google/workbook/postmortem-culture/", publisher: Google, tier: primary-doc, opened: 2026-12-23, supports: ["good and bad postmortem", "quantify impact", "trigger and root cause", "action item rules", "blame language", "publish promptly"] }
+  - { id: s3, title: "Example Postmortem (Site Reliability Engineering)", url: "https://sre.google/sre-book/example-postmortem/", publisher: Google, tier: primary-doc, opened: 2026-12-23, supports: ["section order", "action item columns"] }
+  - { id: s4, title: "SP 800-61 Rev. 3, Incident Response Recommendations and Considerations for Cybersecurity Risk Management", url: "https://csrc.nist.gov/pubs/sp/800/61/r3/final", publisher: NIST, tier: primary-doc, published: 2025-04-03, supports: ["incident response as part of risk management"] }
+  - { id: s5, title: "Viewing recent management events with the AWS CLI", url: "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events-cli.html", publisher: AWS, tier: primary-doc, opened: 2026-12-23, supports: ["90 days", "one Region", "ReadOnly filter", "time range"] }
+  - { id: s6, title: "Thanksgiving 2023 security incident", url: "https://blog.cloudflare.com/thanksgiving-2023-security-incident/", publisher: Cloudflare, tier: T1, published: 2024-02-01, supports: ["public postmortem with timeline", "credentials believed unused"] }
+  - { id: s7, title: "CircleCI Jan 4, 2023 security incident report", url: "https://circleci.com/blog/jan-4-2023-incident-report/", publisher: CircleCI, tier: T1, published: 2023-01-12, supports: ["timeline", "what we learned section"] }
+status: published
+---
+
+## The task in plain words
+
+<Simple>
+
+After a near miss on a building site, the team does not ask "who was clumsy?". They ask "why was the ladder there, and why did nothing stop it from falling?". Then they move the ladder for good.
+
+</Simple>
+
+A postmortem is a written record of an incident. It says what happened, what it cost, why it happened and what will change [s1]. "Blameless" means it looks for causes in systems and processes, and does not punish people [s1]. It assumes that everyone acted in good faith, with the information they had at the time [s1].
+
+Why bother? You cannot fix a person, but you can fix a system [s1]. And when people fear blame, they hide incidents, and the same failure comes back [s1].
+
+**This playbook starts when** an incident is over and your manager says: "Can you write the postmortem?"
+
+## Task card
+
+<Simple>
+
+A postmortem is a small research project with a deadline. Facts first, opinions last.
+
+</Simple>
+
+| | |
+|---|---|
+| For | Cloud platform, cloud security, DevSecOps |
+| Level | Intern-ready, with a senior reviewer |
+| Time | One week from the end of the incident to publication |
+| Risk | Read-only. You change documents and tickets, not systems |
+| Tools | Incident ticket, chat log, dashboards, CloudTrail, bug tracker |
+
+## Before you start
+
+<Simple>
+
+Ask who the story is for, and what you may tell them.
+
+</Simple>
+
+Ask your manager or the incident lead:
+
+1. Am I the owner of this postmortem? Who helps me?
+2. Who took part in the response? I want to talk to each of them.
+3. Who reviews it, and by when?
+4. Who may read it: the team, the whole company, customers?
+5. Was this a security incident, or does it touch personal data? Then legal or privacy may need to read it first.
+6. Which template does our team use?
+7. What must I not put in writing?
+
+## The map
+
+<Simple>
+
+Most of the map is one straight road. The forks are about whether a postmortem is needed, and who must read it before it is shared.
+
+</Simple>
+
+<Diagram name="map" title="Decision map" />
+
+## Steps
+
+<Simple>
+
+Collect, understand, write, check, share, follow up. In that order.
+
+</Simple>
+
+The phases are Prepare, Understand, Act, Verify and Report. NIST says its guide helps organisations incorporate incident response into their cybersecurity risk management [s4]. Rampart practice: treat the postmortem as the point where an incident's lessons go back into that work. The order of the steps is Rampart practice too.
+
+### Prepare
+
+<Step id="check-trigger" title="1. Check that a postmortem is needed" time="10 min">
+
+**Do:** compare the incident with your team's written triggers. Google's SRE book lists common ones [s1]:
+
+- Users saw downtime or slowness beyond a set limit.
+- Any data was lost.
+- An on-call engineer had to step in, for example with a rollback.
+- Resolution took longer than a set limit.
+- Monitoring failed, so a person found the problem by hand.
+
+**Why:** writing one costs time [s1]. Fixed triggers make the choice fair and quick. Anyone involved may still ask for one [s1].
+
+**Check:** the ticket says "postmortem: yes" or "no", with the trigger that applied.
+
+</Step>
+
+<Step id="name-owner" title="2. Name one owner and a date" time="10 min">
+
+**Do:** write the owner, the helpers, the reviewer and the publication date at the top of the document.
+
+**Why:** a postmortem with several owners has none. Google's workbook names this as a sign of a bad postmortem [s2]. Its good example was shared within a week, and its bad one four months later, when details were lost [s2].
+
+**Check:** the document shows one name as owner and a date within a week.
+
+</Step>
+
+### Understand
+
+<Step id="build-timeline" title="3. Build the timeline from records" time="2 to 4 hours">
+
+**Do:** list every event from the first sign to the all-clear. Use UTC. Take the times from records: alerts, the chat, the deploy history, tickets and audit logs. Link the raw data in an appendix [s2].
+
+**Why:** memory is weak and sorts events to fit a story. Records do not.
+
+**Collect cloud changes now.** CloudTrail event history keeps 90 days only, one Region at a time [s5]. The `ReadOnly=false` filter shows only the changes [s5].
+
+<Evidence caption="AWS CLI, read-only. Put in the incident window">
+
+```bash
+for region in $(aws ec2 describe-regions --query 'Regions[].RegionName' --output text); do
+  aws cloudtrail lookup-events --region "$region" --output text \
+    --lookup-attributes AttributeKey=ReadOnly,AttributeValue=false \
+    --start-time 2026-12-18T08:00:00Z --end-time 2026-12-18T12:00:00Z \
+    --query 'Events[].[EventTime,EventSource,EventName,Username]' > "changes-$region.txt" ||
+    { echo "$region: NOT SEARCHED"; continue; }
+  echo "$region: $(wc -l < "changes-$region.txt") changes"
+done
+```
+
+</Evidence>
+
+The command collects all pages, because it has no item limit. "NOT SEARCHED" means unknown. AWS limits lookups to two requests per second, per account, per Region, and a throttling error also ends as "NOT SEARCHED" [s5]. On a busy account, wait a minute and run that Region again. Each `Username` in the files is a person or a program. They stay out of the narrative, which uses roles.
+
+**Pitfall:** this shows changes made through the cloud's API. Changes inside an application, a database or a feature flag tool are not in it. Ask for those logs too. If a record is missing, write "not recorded". Never fill the gap with a guess.
+
+<Equivalents concept="logging.audit-trail" />
+
+**Check:** each line has a time, an event and its source. Lines from memory carry the mark "recalled".
+
+</Step>
+
+<Step id="measure-impact" title="4. Put numbers on the impact" time="1 hour">
+
+**Do:** write how many users were affected, for how long, what it cost and what it meant for the team. Use numbers, or estimates with the reasoning shown. Link to the data [s2].
+
+**Why:** "some users had issues" helps nobody decide how much the fix is worth. Missing numbers are a mark of a bad postmortem [s2].
+
+**Check:** each number has a source, or the label "estimate".
+
+**Pitfall:** never put data that identifies an end user into the postmortem [s1]. Count people. Do not list them.
+
+</Step>
+
+<Step id="talk-to-people" title="5. Talk to everyone who took part" time="2 to 3 hours">
+
+**Do:** hold a short talk with each person. Ask what they saw, what they expected, what they knew at that moment, and what made the next step look right.
+
+**Why:** a postmortem written by one person misses causes. Google's workbook asks for everyone involved to contribute [s2].
+
+**Good questions:**
+
+- "What did the dashboard show you at 09:14?"
+- "What made that command look safe?"
+- "What would have told you sooner?"
+
+**Avoid:** "Why didn't you...?" It asks for a defence, not for information. The workbook suggests asking which warning signs existed, and why they could be missed [s2].
+
+**Check:** each person on the incident has seen and added to the draft.
+
+</Step>
+
+<Step id="find-causes" title="6. Separate the trigger from the root causes" time="1 to 2 hours">
+
+**Do:** name the trigger: the event that set the incident off. Then name the root causes: the weaknesses that let the trigger do harm [s2]. Then list what went well, what went badly and where you got lucky [s2, s3].
+
+**Why:** the trigger is often a person's action. The root causes are in the system. In the workbook's example, the trigger was a manual rerun of a job. The root causes were a missing input check and an operation that was not safe to repeat [s2].
+
+**How to dig:** for each cause, ask "what allowed this?" until the answer is something a team can change. Stop at systems and processes, not at a person.
+
+**Check:** the root causes are deep enough that each one leads to an action item [s2].
+
+**Pitfall:** "human error" is not a root cause. Ask what made the error easy and its effect large.
+
+</Step>
+
+### Act
+
+<Step id="write-actions" title="7. Write action items that get done" time="1 hour">
+
+**Do:** for each root cause, write at least one action item. Give each one type, one owner, a priority and a ticket [s2, s3].
+
+**Types** in Google's examples: mitigate, prevent, detect, repair and investigate [s2]. Do not stop at mitigation. Include prevention [s2].
+
+**Rules from the workbook** [s2]:
+
+- One owner for each item.
+- A priority, so teams know what comes first.
+- A ticket in the tracker, so closure can be followed.
+- A clear end state. The workbook says the first action items in its bad example use vague words such as "Improve" and "Make better", which make success hard to measure [s2].
+- Prefer a change in the system. The workbook says changing human behaviour is less reliable than changing systems and processes [s2].
+
+**Rampart example** of a clear end state: "Alert when the queue is above 10,000 for 5 minutes." Anyone can check whether it exists. A check, a limit or a safe default works on a bad day too.
+
+**Check:** no item without an owner or a ticket. A user-facing outage has at least one item of high priority [s2].
+
+</Step>
+
+<Step id="blame-check" title="8. Read it for blame" time="30 min">
+
+**Do:** read the draft once, only looking for blame and drama. Replace names with roles. Replace feelings with facts.
+
+**Why:** finger pointing and dramatic words are marks of a bad postmortem [s2]. They also teach people to stay away from the next one.
+
+| Instead of | Write |
+|---|---|
+| "the intern ran the wrong command" | "The on-call engineer ran a command that the tool did not check" |
+| "a ridiculous mistake" | the measured impact, with numbers |
+| "the network team failed again" | the system weakness, and the action item that fixes it |
+
+**Check:** no person is named in the narrative. No word judges a person.
+
+</Step>
+
+<Step id="legal-review" title="9. Get the sensitive parts cleared" time="1 to 2 days">
+
+**Do this when** it was a security incident, it touches personal data, or legal or contract questions are open.
+
+**Do:** send the draft to the legal or privacy contact. Ask what must be left out or kept internal, and get the answer in writing.
+
+**Why:** a postmortem can describe weaknesses that are not fixed yet, or facts that regulators or customers must hear first. Rampart practice is to clear these before the wide sharing in step 11.
+
+**Check:** the document notes who cleared it and which parts are restricted.
+
+</Step>
+
+### Verify
+
+<Step id="review" title="10. Have it reviewed" time="1 hour">
+
+**Do:** ask a senior engineer to review the draft. Google's reviewers check that [s1]:
+
+- The key data was collected.
+- The impact is complete.
+- The root cause is deep enough.
+- The action plan fits, with the right priorities.
+- The result goes to the right people.
+
+**Why:** a review catches shallow causes, missing voices and blame. As the SRE book puts it, "An unreviewed postmortem might as well never have existed." [s1]
+
+**Check:** the reviewer's comments are resolved, and the reviewer has said yes in writing.
+
+</Step>
+
+### Report
+
+<Step id="share" title="11. Share it widely" time="30 min">
+
+**Do:** publish the postmortem where others can find it, such as a shared folder or a postmortem library. Announce it in the engineering channel.
+
+**Why:** the goal is to reach everyone who could learn from it [s1]. The workbook's good example was shared with the whole company by default [s2].
+
+**Check:** the link is in the incident ticket and in the library.
+
+**Pitfall:** share only what step 9 cleared.
+
+</Step>
+
+<Step id="follow-up" title="12. Follow the action items to the end" time="15 min a week">
+
+**Do:** check the action items each week until all are closed. Report the status at the team meeting.
+
+**Why:** the workbook quotes a Google leader: a postmortem without follow-up is no different from no postmortem [s2].
+
+**Check:** every item is closed, or moved with a new date and a reason.
+
+**Pitfall:** if the same kind of incident comes back, look at the old postmortems together. Ask whether items close too slowly, or whether the wrong items were chosen [s2].
+
+</Step>
+
+## Branches
+
+<Simple>
+
+There are only two forks. Answer each with the facts in the ticket.
+
+</Simple>
+
+- **Does the incident meet a trigger?**
+  - *Yes:* write the postmortem.
+  - *No:* note in the ticket why not, and close it. Anyone may still ask for one later [s1].
+- **Is it a security incident, or does it touch personal data or legal questions?**
+  - *Yes:* clear the draft with legal or privacy (step 9) before the wide sharing.
+  - *No:* go straight to the review.
+
+## Stop and escalate if
+
+<Simple>
+
+A postmortem looks back. If you find that the danger is still here, the looking back can wait.
+
+</Simple>
+
+- The timeline shows that the cause is still active, or an intruder may still be inside.
+- You find personal data that may have been exposed and that nobody has reported.
+- Someone asks you to leave out a fact, or to blame a person.
+- People refuse to talk, or fear for their jobs. Ask your manager to restate that the process is blameless.
+- Records you need are about to expire, and you lack access to save them.
+
+## Done means
+
+<Simple>
+
+Someone who was not there understands what happened, and the fixes are on their way.
+
+</Simple>
+
+- [ ] The postmortem has one owner and was published within a week, or the delay is explained.
+- [ ] The timeline is in UTC, from records, with gaps marked.
+- [ ] The impact is in numbers, with sources or the label "estimate".
+- [ ] Everyone who took part has added to it.
+- [ ] Trigger and root causes are separate. Each root cause has an action item.
+- [ ] Each action item has a type, one owner, a priority and a ticket.
+- [ ] No person is blamed or named in the narrative.
+- [ ] A senior engineer reviewed it. Sensitive parts were cleared.
+- [ ] It is shared, and the action items are followed until closed.
+
+## Deliverable
+
+<Simple>
+
+The document follows a fixed order, so every reader knows where to look.
+
+</Simple>
+
+**Template.** The headings follow Google's example postmortem [s3], with a "Not known" line added as Rampart practice.
+
+```text
+Title:            <service> outage, <date> (incident <number>)
+Status:           <draft / in review / final>
+Owner:            <role or name of the author>   Reviewer: <senior engineer>
+Summary:          <two sentences>
+Impact:           <users, duration, cost, with links>
+Root causes:      <the weaknesses that let the trigger do harm>
+Trigger:          <the event that set it off>
+Resolution:       <what stopped the harm, and when>
+Detection:        <how we found out, and how long it took>
+Action items:     <item - type - owner - priority - ticket>
+Lessons learned:  Went well: ...  Went badly: ...  Lucky: ...
+Not known:        <questions the records cannot answer>
+Timeline (UTC):   <time - event - source>
+Supporting info:  <links to dashboards, chat export, logs>
+```
+
+**Filled-in example (fictional)**
+
+```text
+Title:            Orders API outage, 2026-12-18 (incident 2041)
+Status:           Final
+Owner:            Platform on-call engineer   Reviewer: Staff engineer, Platform
+Summary:          Orders failed for 47 minutes. A database setting change
+                  reached production without a check and closed most connections.
+Impact:           About 3,100 failed checkouts (from the API error count).
+                  47 minutes. Revenue loss: estimate, see link.
+Root causes:      1. Database settings change outside the reviewed pipeline.
+                  2. No alert on connection errors, only on CPU.
+Trigger:          A manual settings change during routine tuning.
+Resolution:       Setting reverted at 09:58 UTC.
+Detection:        Customer support ticket at 09:23, 12 minutes after the start.
+Action items:     Settings only through the pipeline - prevent - DB team - P1 - OPS-812
+                  Alert on connection errors - detect - Platform - P1 - OPS-813
+                  Runbook for setting rollback - mitigate - DB team - P2 - OPS-814
+Lessons learned:  Went well: rollback took 3 minutes once found.
+                  Went badly: 12 minutes without any alert.
+                  Lucky: it happened outside the evening peak.
+Not known:        Whether any checkout was charged twice. Under review, OPS-815.
+Timeline (UTC):   09:11 settings change (CloudTrail)
+                  09:12 connection errors start (API logs)
+                  09:23 support ticket (ticket system)
+                  09:55 cause found (chat)
+                  09:58 setting reverted (CloudTrail)
+Supporting info:  dashboard link, chat export, changes-eu-west-1.txt
+```
+
+## Common mistakes
+
+<Simple>
+
+Most weak postmortems are late, vague or unfair.
+
+</Simple>
+
+- **Waiting weeks.** Details fade, and the 90-day logs run out [s2, s5].
+- **Stopping at "human error".** That is a trigger, not a root cause.
+- **Action items without owners.** Nobody does them [s2].
+- **Only mitigations.** The same incident returns. Include prevention [s2].
+- **"Be more careful" as the fix.** People cannot be careful all the time. Systems can check every time [s2].
+- **Sharing it only inside the team.** Others make the same mistake next month [s2].
+- **Writing it alone.** You miss what others saw [s2].
+
+## Real breaches where this would have helped
+
+<Simple>
+
+Good postmortems are public gifts. You can learn from other teams' bad days without having them.
+
+</Simple>
+
+- [Cloudflare (2023)](/cases/cloudflare-thanksgiving-2023/): Cloudflare published a detailed account with a dated timeline. It openly says that four credentials were not rotated because they were wrongly believed to be unused [s6]. That kind of honest root cause is only possible in a blameless culture.
+- [CircleCI (2023)](/cases/circleci-2023/): CircleCI's incident report gives a timeline and a section on what it learned and will do next [s7]. Rampart practice: read it with the template above and see which parts you can find.

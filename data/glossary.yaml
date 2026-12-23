@@ -492,3 +492,15 @@
   definition: "The file where Terraform remembers what it has built, and how that matches the code."
   analogy: "The builder's notebook. Lose it, and nobody knows which wall belongs to which plan."
   source: { title: "Terraform documentation", url: "https://developer.hashicorp.com/terraform/language/state" }
+- id: postmortem
+  term: "Postmortem"
+  match: ["postmortem"]
+  definition: "A written record of an incident: what happened, what it cost, why, and what will change."
+  analogy: "The flight report after a near miss. It changes the checklist, not the pilot."
+  source: { title: "Site Reliability Engineering: Postmortem Culture", url: "https://sre.google/sre-book/postmortem-culture/" }
+- id: staging-label
+  term: "Staging label"
+  match: ["staging label", "staging labels"]
+  definition: "A tag in AWS Secrets Manager that marks a version of a secret as current, pending or previous."
+  analogy: "Stickers on keys at a hotel desk: in use, being cut, last one."
+  source: { title: "AWS CLI reference: describe-secret", url: "https://docs.aws.amazon.com/cli/latest/reference/secretsmanager/describe-secret.html" }

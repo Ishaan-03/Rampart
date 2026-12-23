@@ -94,8 +94,8 @@ units:
   - { id: IA10, kind: playbook, title: "Harden the help-desk reset process", frequency: 3, interview: 4, links: 3, launch: false, status: queued }
   - { id: IA11, kind: playbook, title: "Connect a new SaaS app with SSO securely", frequency: 4, interview: 4, links: 3, launch: false, status: queued }
   - { id: CP1, kind: playbook, title: "On call: service down, the first 15 minutes", frequency: 4, interview: 5, links: 2, launch: false, status: queued }
-  - { id: CP2, kind: playbook, title: "Write a blameless postmortem", frequency: 4, interview: 5, links: 4, launch: false, status: blocked, reason: a checked claim is contradicted by its source }
-  - { id: CP3, kind: playbook, title: "Rotate a secret or certificate with zero downtime", frequency: 4, interview: 5, links: 5, launch: false, status: blocked, reason: a checked claim is contradicted by its source }
+  - { id: CP2, kind: playbook, title: "Write a blameless postmortem", frequency: 4, interview: 5, links: 4, launch: false, status: done, retried: true }
+  - { id: CP3, kind: playbook, title: "Rotate a secret or certificate with zero downtime", frequency: 4, interview: 5, links: 5, launch: false, status: done, retried: true }
   - { id: CP4, kind: playbook, title: "Patch a fleet for a critical OS vulnerability", frequency: 4, interview: 4, links: 3, launch: false, status: queued }
   - { id: CP5, kind: playbook, title: "Test backup and restore for ransomware resilience", frequency: 3, interview: 4, links: 3, launch: false, status: queued }
   - { id: CP6, kind: playbook, title: "Bring click-ops resources under infrastructure as code", frequency: 5, interview: 4, links: 1, launch: false, status: queued }

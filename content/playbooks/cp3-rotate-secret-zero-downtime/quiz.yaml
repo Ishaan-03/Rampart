@@ -1,0 +1,50 @@
+questions:
+  - id: real-risk
+    question: "What usually causes an outage during a rotation?"
+    section: "The task in plain words"
+    options:
+      - { text: "A program that still uses the old value after it stops working", correct: true, why: "The gap between the new value and every reader using it is the danger this playbook closes." }
+      - { text: "The new password being too long for the database", why: "That can happen, and the test run catches it. It is not the usual cause." }
+      - { text: "CloudTrail logging the rotation as a change event", why: "Logging records what happens. It does not stop any program." }
+  - id: alternating
+    question: "With alternating users rotation, what is true right after a rotation?"
+    section: "Steps"
+    options:
+      - { text: "Only the new user works, so every reader must restart", why: "The previous user still works. That is the point of two users." }
+      - { text: "Both users work, so readers have time to move", correct: true, why: "AWS says that after rotation both the user and its clone are valid." }
+      - { text: "Neither works until the next scheduled rotation", why: "The rotation tests the new value before it makes it current." }
+  - id: single-rollback
+    question: "A single user rotation succeeded, but one reader fails. What is the way back?"
+    section: "Steps"
+    options:
+      - { text: "Move AWSCURRENT back to the previous version", why: "The rotation changed the password in the database, so this hands out a password the database no longer holds." }
+      - { text: "Make the failing reader fetch the secret again", correct: true, why: "With single user, you go forward. The new password is the only one that works." }
+      - { text: "Delete the secret and create it again with the old value", why: "That breaks every reader at once, and the database still has the new password." }
+  - id: empty-search
+    question: "The CloudTrail search for readers finds two programs. What do you conclude?"
+    section: "Steps"
+    options:
+      - { text: "Exactly two programs use the secret", why: "The search covers 90 days and one Region at a time. A quiet reader is not in it." }
+      - { text: "At least two programs use it, so you ask the owners for the rest", correct: true, why: "The search is a start. Owners, code and deployment files fill the gaps." }
+      - { text: "The search failed, so you must run it again until it shows more", why: "A finished search with two results did not fail. Running it again shows the same records. The gaps are outside CloudTrail, so you ask people." }
+  - id: test-run
+    question: "What does rotate-secret with --no-rotate-immediately do?"
+    section: "Steps"
+    options:
+      - { text: "It tests the rotation setup and removes the test version again", correct: true, why: "It runs the test step, which creates a pending version and then removes it." }
+      - { text: "It rotates the secret but keeps the old value as the current one", why: "No real rotation happens in this mode." }
+      - { text: "It turns automatic rotation off for this secret", why: "Turning rotation off is a different command." }
+  - id: imported-cert
+    question: "A certificate in ACM has the type IMPORTED and ends in 20 days. What happens if you do nothing?"
+    section: "Steps"
+    options:
+      - { text: "ACM renews it 45 days before the end, so it is already renewed", why: "ACM does not renew imported certificates." }
+      - { text: "It expires, because nobody renews it but you", correct: true, why: "Imported certificates have no managed renewal. You reimport a renewed one." }
+      - { text: "ACM waits for DNS validation, then renews it", why: "DNS validation matters for certificates that ACM issued. Imported ones are never renewed by ACM." }
+  - id: done-when
+    question: "When is a rotation done?"
+    section: "Done means"
+    options:
+      - { text: "When the rotation function reports success", why: "Success means the secret changed. Readers may still hold the old value." }
+      - { text: "When every reader uses the new value and the old one is refused", correct: true, why: "The new key works everywhere, and the old key works nowhere." }
+      - { text: "When the ticket has been open for one full day", why: "Time alone proves nothing. Check each reader and the old credential." }
