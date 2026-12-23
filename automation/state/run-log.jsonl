@@ -4,3 +4,4 @@
 {"job":"maintenance-weekly","start":"2026-12-22T21:41:14Z","seconds":26,"result":"ok","items":0}
 {"job":"wire-daily","start":"2026-12-22T23:22:59.467Z","seconds":0,"result":"degraded","items":8,"reason":"Claude step unavailable, headline mode"}
 {"job":"content","start":"2026-12-22T23:24:14Z","seconds":13,"result":"degraded","items":0,"reason":"the writer stopped early"}
+{"job":"content","start":"2026-12-23T07:49:55Z","seconds":1169,"result":"degraded","items":0,"reason":"a checked claim is contradicted by its source"}
