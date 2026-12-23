@@ -364,7 +364,7 @@ gcloud secrets versions disable 4 --secret=orders-db
 
 **Do:** list your certificates in every Region you use, with their end dates and type.
 
-**Why:** ACM renews the certificates it issued, if it can validate the domain. It does not renew certificates that you imported [s14].
+**Why:** ACM renews a certificate that it issued only if another AWS service uses it, or if it was exported since the last renewal [s14]. It must also be able to validate the domain [s15]. It never renews certificates that you imported, that came through ACME, or that have already expired [s14].
 
 <Evidence caption="AWS CLI, read-only">
 
@@ -390,14 +390,16 @@ For each certificate that ends soon, look closer:
 ```bash
 aws acm describe-certificate --region eu-west-1 \
   --certificate-arn arn:aws:acm:eu-west-1:111122223333:certificate/a1b2c3d4-5678-90ab-cdef-EXAMPLE11111 \
-  --query 'Certificate.[Type,NotAfter,RenewalSummary.RenewalStatus,InUseBy]'
+  --query 'Certificate.[Type,NotAfter,RenewalEligibility,RenewalSummary.RenewalStatus,InUseBy]'
 ```
 
 </Evidence>
 
 **Read it like this:**
 
-- `AMAZON_ISSUED` with `PENDING_AUTO_RENEWAL` or `SUCCESS`: ACM is on it [s15].
+- `INELIGIBLE`: ACM will not renew it. Is `InUseBy` empty? Then no AWS service uses it. Find out if anybody needs it at all.
+- `AMAZON_ISSUED` and `ELIGIBLE`: ACM renews it when the time comes. `PENDING_AUTO_RENEWAL` or `SUCCESS` means that it is on it [s15].
+- `FAILED`: the certificate ended before ACM could validate the domain. Request a new one [s15].
 - `PENDING_VALIDATION`: ACM could not validate a domain. For DNS validation, check that the record still exists [s15].
 - `IMPORTED`: nobody renews it but you [s14].
 
@@ -491,9 +493,10 @@ Each fork in the map asks one plain question. Answer it with facts from the step
 - **Did retiring it mean a second rotation?**
   - *Yes,* with alternating users: wait one refresh time again and repeat the step 7 check.
   - *No:* write the record.
-- **Is the certificate imported?**
-  - *Yes:* reimport a renewed one (step 10).
-  - *No:* let ACM renew it, and check what visitors see.
+- **Will ACM renew the certificate?** Look at `RenewalEligibility` in step 9.
+  - *No, it is imported:* reimport a renewed one (step 10).
+  - *No, for another reason:* ask the owner if it is needed. If it is, request a new certificate, or renew it where it came from.
+  - *Yes:* let ACM renew it, and check what visitors see.
 
 ## Stop and escalate if
 

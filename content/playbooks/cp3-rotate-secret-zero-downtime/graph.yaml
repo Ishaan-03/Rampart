@@ -16,7 +16,8 @@ nodes:
   - { id: retire, type: step, step: retire-old }
   - { id: second, type: decision, label: "Did step 8 run the rotation a second time, not yet re-checked?" }
   - { id: cert, type: step, step: check-certificate }
-  - { id: imported, type: decision, label: "Is the certificate imported?" }
+  - { id: imported, type: decision, label: "Will ACM renew the certificate?" }
+  - { id: other, type: stop, label: "Ask the owner if it is needed, then request a new one" }
   - { id: reimport, type: step, step: reimport-certificate }
   - { id: served, type: step, step: verify-certificate }
   - { id: record, type: step, step: write-record }
@@ -41,8 +42,9 @@ edges:
   - { from: second, to: verify, when: "yes, wait one refresh time and check again" }
   - { from: second, to: record, when: "no" }
   - { from: cert, to: imported }
-  - { from: imported, to: reimport, when: "yes" }
-  - { from: imported, to: served, when: "no, ACM renews it" }
+  - { from: imported, to: reimport, when: "no, it is imported" }
+  - { from: imported, to: other, when: "no, for another reason" }
+  - { from: imported, to: served, when: "yes" }
   - { from: reimport, to: served }
   - { from: served, to: record }
   - { from: record, to: done }
