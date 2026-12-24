@@ -1,6 +1,10 @@
 {
- "version": "2026.12.22",
+ "version": "2026.12.23",
  "known": [
+  "CVE-2026-156442",
+  "CVE-2026-156441",
+  "CVE-2026-125615",
+  "CVE-2026-144980",
   "CVE-2026-138442",
   "CVE-2026-145459",
   "CVE-2026-152070",
@@ -1867,6 +1871,42 @@
  ],
  "recent": [
   {
+   "cve": "CVE-2026-156442",
+   "vendor": "Quantum",
+   "product": "CatDV",
+   "name": "Quantum CatDV Server Improper Neutralization of Special Elements used in an SQL Command Vulnerability",
+   "added": "2026-12-23",
+   "due": "2026-12-26",
+   "inStack": false
+  },
+  {
+   "cve": "CVE-2026-156441",
+   "vendor": "Quantum",
+   "product": "CatDV",
+   "name": "Quantum CatDV Server Missing Authentication for Critical Function Vulnerability",
+   "added": "2026-12-23",
+   "due": "2026-12-26",
+   "inStack": false
+  },
+  {
+   "cve": "CVE-2026-125615",
+   "vendor": "Six Apart",
+   "product": "Movable Type",
+   "name": "Six Apart Movable Type OS Command Injection Vulnerability",
+   "added": "2026-12-23",
+   "due": "2026-12-26",
+   "inStack": false
+  },
+  {
+   "cve": "CVE-2026-144980",
+   "vendor": "Six Apart",
+   "product": "Movable Type",
+   "name": "Six Apart Movable Type Observable Discrepancy Vulnerability",
+   "added": "2026-12-23",
+   "due": "2026-12-26",
+   "inStack": false
+  },
+  {
    "cve": "CVE-2026-138442",
    "vendor": "ServiceNow",
    "product": "ServiceNow AI Platform",
@@ -2224,42 +2264,6 @@
    "name": "Vite Improper Encoding or Escaping of Output Vulnerability",
    "added": "2026-12-11",
    "due": "2026-12-14",
-   "inStack": false
-  },
-  {
-   "cve": "CVE-2026-136858",
-   "vendor": "JetBrains",
-   "product": "TeamCity",
-   "name": "JetBrains TeamCity Authorization Bypass Through User-Controlled Key Vulnerability",
-   "added": "2026-12-10",
-   "due": "2026-12-13",
-   "inStack": false
-  },
-  {
-   "cve": "CVE-2026-147577",
-   "vendor": "Fortinet",
-   "product": "FortiAnalyzer and FortiManager",
-   "name": "Fortinet FortiAnalyzer and FortiManager Improper Authentication Vulnerability",
-   "added": "2026-12-10",
-   "due": "2026-12-13",
-   "inStack": false
-  },
-  {
-   "cve": "CVE-2026-0342",
-   "vendor": "Palo Alto Networks",
-   "product": "PAN-OS",
-   "name": "Palo Alto PAN-OS Improper Verification of Cryptographic Signature Vulnerability",
-   "added": "2026-12-10",
-   "due": "2026-12-24",
-   "inStack": false
-  },
-  {
-   "cve": "CVE-2026-105519",
-   "vendor": "Microsoft",
-   "product": "Windows",
-   "name": "Microsoft Windows Improper Resolution of Path Equivalence Vulnerability",
-   "added": "2026-12-10",
-   "due": "2026-12-13",
    "inStack": false
   }
  ]

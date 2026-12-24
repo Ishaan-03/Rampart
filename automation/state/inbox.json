@@ -1,19 +1,6 @@
 {
- "fetched": "2026-12-23T11:37:34.092Z",
+ "fetched": "2026-12-24T11:40:02.750Z",
  "items": [
-  {
-   "source": "elastic-security-labs",
-   "tier": "T3",
-   "title": "How the Elastic InfoSec team collects Linux security telemetry from 2 million containers a day with Auditbeat",
-   "url": "https://www.elastic.co/security-labs/blog/auditbeat-linux-cloud-server-monitoring",
-   "published": "2026-12-16T15:30:00.000Z",
-   "text": "More than two million containers run in Elastic Cloud in a single day, and the Elastic InfoSec team collects security telemetry from all of them, using Auditbeat , with just one binary and config file, along with a certificate. These logs have caught real-world zero-day remote code execution exploits against our cloud services. In one case, a bug bounty researcher found a vulnerability, and our detection rules alerted us before the report arrived. In this blog post, we cover the detections that we run on Auditbeat process, network, and file events, along with how our site reliability engineering (SRE) teams deploy it. We also cover which settings we consider required, and how we filter out the noise before it reaches our cluster. At the end of the post, there’s an example config that you can use as a starting point. Most Linux systems in any cloud environment are never touched by a person, because services like Terraform, Kubernetes, or a continuous integration (CI) pipeline create and manage them as code. They run for a few hours or weeks, and then they’re replaced by a new one. Nobody is going to log in and manually run an installer, and the teams who manage the systems want everything on the image to be defined in code, including all settings in the security tooling. Collecting security telemetry from these systems is a different problem than protecting a workstation. A system may only exist for a few hours, but you still need to know what’s happening on it. Nearly all Linux detection rules in a security information and event management (SIEM) platform are built on the same types of events, including process executions with their parent process and network connections, along with file activity. Auditbeat is a lightweight agent from Elastic's Beats family. It runs on a host and collects security events, and it sends them to Elasticsearch . On Linux, it reads process executions, network connections, file access, and user logins from the Linux Audit Framework in the kernel. This is the same source that auditd uses, and Auditbeat takes its place. It also monitors directories for file changes and records the hash of each changed file. At Elastic, our InfoSec team operates as Customer Zero. We run the newest versions of Elastic's products in our own production environment, and we’re the first and most demanding user of everything we ship. We protect our workstations with Elastic Defend , and we’ve been using Auditbeat to monitor our Linux servers and containers for more than seven years . In addition to the containers in Elastic Cloud, all of our continuous integration and continuous deployment (CI/CD) and core infrastructure Linux systems have Auditbeat installed. What Auditbeat lets us detect on Linux servers An attacker with an exploit that nobody has seen before still has to do something after the exploit works. They start a shell or download a second stage, or they read the credentials on the host. We don't need a signature for the exploit to see any of that, and this is how Auditbeat logs have detected zero-day exploits in our environment. When building detections using Auditbeat on cloud systems, you have an advantage because deployment scripts almost always manage and run these systems with no human activity. This makes it possible to create a reliable baseline of normal activity, which gives you detection rules that catch human or agent activity on your cloud hosts. We’ve found recently that this is also an effective way to detect the new agentic red team frameworks. The speed and complexity that worry defenders also make these attacks stand out against your baseline, and they generate a high number of alerts. Detecting zero-day exploits with Auditbeat process events Several years ago, a security researcher participating in our bug bounty program found a zero-day vulnerability that gave them remote code execution within a container. Our Elastic Security detection rules that use Auditbeat alerted us, and we could respond and isolate the system before the researcher had submitted the report. We had no knowledge of the vulnerability, but we did know which parent-to-child process relationships are normal on our containers, and the commands that the researcher ran weren’t on that list. Detecting something as simple as a strange parent process of a benign process like id can save you from a large-scale incident. The detection is relatively simple. For each service running in your containers, you query the Auditbeat logs to create a list of known good child processes. Then, you create a detection rule that alerts on any other child process. Do this for any service that processes untrusted data. Replace the path with the location of your own service and the NOT IN list with the child processes that you see in your own environment. These types of detections also caught our internal testing of the recent Java4Shell vulnerability (CVE-2026-114938) by detecting strange child processes of java . We would be blind to this activity without the Auditbeat logs containing the parent process information on each event. Detecting payload downloads with curl and wget Downloading a tool or payload is one of the first things that an attacker does on a compromised host, and they usually do it using curl and wget . Package managers and CI jobs use the same binaries constantly, which makes these rules noisy. We wrote about how we manage that in How Elasticsearch ES|QL COMPLETION turns noisy curl and wget rules into high-fidelity cloud security alerts . Those rules use the Auditbeat process events described in this post. How Auditbeat sees inside containers and Kubernetes pods Because the audit framework is part of the kernel and every container on a node shares that kernel, Auditbeat on a host can see the processes and network connections of every container and pod running there. File watches and file integrity monitoring follow the paths in the config, so they cover the files on the host and not the files i",
-   "cves": [
-    "CVE-2026-114938"
-   ],
-   "relevance": 10,
-   "kev": false
-  },
   {
    "source": "elastic-security-labs",
    "tier": "T3",
@@ -37,43 +24,6 @@
    "kev": false
   },
   {
-   "source": "cisa-advisories",
-   "tier": "T1",
-   "title": "CISA Adds Three Known Exploited Vulnerabilities to Catalog",
-   "url": "https://www.cisa.gov/news-events/alerts/2026/12/17/cisa-adds-three-known-exploited-vulnerabilities-catalog",
-   "published": "2026-12-17T12:00:00.000Z",
-   "text": "CISA has added three new vulnerabilities to its Known Exploited Vulnerabilities (KEV) Catalog , based on evidence of active exploitation. CVE-2026-133146 Ping Identity PingAM Incomplete List of Disallowed Inputs Vulnerability&nbsp; CVE-2026-151754 Barracuda Email Security Gateway OS Command Injection Vulnerability&nbsp; CVE-2026-154269 Drupal Core Missing Authorization Vulnerability &nbsp; These types of vulnerabilities are a frequent attack vector for malicious cyber actors and pose significant risks to the federal enterprise. Binding Operational Directive (BOD) 26-04: Prioritizing Security Updates Based on Risk establishes vulnerability management requirements for Federal Civilian Executive Branch (FCEB) agencies. BOD 26-04 reinforces the importance of the KEV Catalog and requires federal agencies to prioritize rapid remediation of high-risk vulnerabilities, specifically those identified by Common Vulnerabilities and Exposures (CVEs) listed in CISA’s KEV Catalog on publicly exposed assets that grant total control of the asset post-exploitation, while deferring action for lower-risk vulnerabilities. BOD 26-04 further establishes basic expectations for when agencies must check whether threat actors compromised the system before the patch was applied. While BOD 26-04 applies only to FCEB agencies, CISA encourages all organizations to adopt risk-based vulnerability management and prioritize remediation of KEV Catalog vulnerabilities . CISA will continue to add vulnerabilities to the catalog that meet the specified criteria . Aware of an exploited vulnerability not currently listed in the KEV Catalog? Submit it for potential addition through CISA’s KEV Nomination Form . Potential KEV additions must have a CVE ID, evidence of exploitation, and clear mitigation guidance.",
-   "cves": [
-    "CVE-2026-133146",
-    "CVE-2026-151754",
-    "CVE-2026-154269"
-   ],
-   "relevance": 6,
-   "kev": true
-  },
-  {
-   "source": "aws-security-blog",
-   "tier": "T1",
-   "title": "What to do when you suspect a security event in your AWS account",
-   "url": "https://aws.amazon.com/blogs/security/what-to-do-when-you-suspect-a-security-event-in-your-aws-account",
-   "published": "2026-12-17T02:31:25.000Z",
-   "text": "If you think your Amazon Web Services (AWS) account has been involved in a security event, open an AWS Support Case with AWS now and preserve evidence until you decide, with your business and legal stakeholders, which resources to change or remove. This guide covers the first day, how to recover, and which preventive guardrails reduce the chance of a security event, so that your response is faster if one does occur. Not dealing with a security event right now? Start with Get ready before the next one ; it lists the security basics to put in place, the decisions to make in advance, and how to close the three gaps behind most incidents. Get AWS help now Open a case first, then tell your account team, if you have one. Don’t wait to be sure, and don’t wait to set anything up. Your situation Open this AWS Security Incident Response is turned on In the Security Incident Response console , choose Create case , then Resolve case with AWS (shown as AWS-supported case on some screens), so AWS responders work it with you. Choose Active Security Incident if you see activity you didn’t make, such as unexpected API calls in AWS CloudTrail ; otherwise choose Investigations and Inquiries . AWS aims to acknowledge within 15 minutes. See creating an AWS-supported case . AWS Security Incident Response isn’t turned on yet An AWS Support case from the affected AWS account, at the highest severity your plan allows, saying it’s a security incident. If you’re on Enterprise Support or Unified Operations, Security Incident Response is included in supported commercial Regions ( see which Regions ), and your account team can help you turn it on after the case is open. On any other AWS Support plan , you can turn it on yourself. Pricing is based on the findings it ingests, and the first 10,000 each month are free. If you don’t have it turned on and more than one account is affected, open a case from each. On Basic Support, choose Account and billing as the case type. You can’t sign in to your AWS account The AWS account support contact form , which doesn’t need you to sign in. Choose I’m having issues signing into or accessing my account as the case type. Tell your account team at the same time. The affected accounts are in AWS GovCloud (US) An AWS Support case from the AWS GovCloud (US) Support Center , signed in with your GovCloud credentials. Choose the highest severity your support plan allows when you open the case. AWS handles security incidents in AWS GovCloud (US) through its standard incident response process, working from your support case. Put everything on the case, up front: every affected account ID (production, non-production, and your management account), when it started, what you saw, any IP addresses, access key IDs, roles or resources involved, what you’ve already done, and the business impact. As you learn more, post updates to the same case, including anything agreed on a call. AWS responders work from the case, not from email or chat. If AWS Security Incident Response asks you for critical information and gets no reply within 5 business days, it closes the case. For example : “Security event in accounts 111122223333 and 444455556666 . Starting 2026-01-15 at 03:10 UTC , CloudTrail shows iam:CreateAccessKey and RunInstances calls from the source IP address, 192.168.100[.]00 using the IAM access key [AKIA12345678] which belongs to IAM user, test . We deactivated the key at 04:00 UTC. Production is not yet affected. Unexpected Amazon EC2 instances are running in us-west-2.” If AWS contacted you first, by email, an AWS Health notice, or a support case, reply on the case AWS opened, and put its case number on any new case you open. AWS can attach a policy when it detects that an AWS Identity and Access Management (IAM) access key has been exposed publicly, for example in a public code repository. AWS can attach a quarantine policy when it detects that an IAM access key has been exposed publicly, for example in a public code repository. If AWS attached this policy a to an IAM user, leave it in place until you know the full scope. The policy limits some actions but doesn’t stop the exposed IAM access key working. AWS attaches it instead of deactivating the key, because deactivating it can break production workloads that use it. Check what uses the key, move those workloads to new credentials, then deactivate it. See how AWS responds to exposed credentials . The first day Contain quickly, with steps you can reverse. Deactivate rather than delete, deny rather than remove, and isolate rather than terminate, until you know the full scope. The AWS containment runbooks ( AWSSupport-ContainIAMPrincipal , AWSSupport-ContainEC2Instance , AWSSupport-ContainS3Resource ) do this for you and back up the original settings so you can try to restore them later. DryRun is on by default, so set it to false to make the change. For steps, see the AWS Systems Manager Automation Runbook Reference and the parameters on each runbook page. Each containment step is a trade-off between stopping the activity, preserving evidence, and keeping your workloads running. Decide in advance who approves disruptive actions, such as isolating a production system or deactivating a key that a workload depends on. Immediately Deactivate, don’t delete. Deactivate IAM access keys instead of deleting them, because deletion can’t be undone and can break workloads that depend on them. Before you change or remove any resource, capture the evidence you need: Amazon Elastic Block Store (Amazon EBS) snapshots of affected instances, copies of CloudTrail, VPC Flow Logs and application logs, the IAM policies attached to affected principals, and a record of each resource’s configuration. Snapshot, then isolate affected instances. An EBS snapshot captures the disk, not the contents of memory. If you need to investigate what was running, capture volatile memory before you stop, reboot or isolate the instance. For one approach, see building a volatility prof",
-   "cves": [],
-   "relevance": 6,
-   "kev": false
-  },
-  {
-   "source": "aws-security-blog",
-   "tier": "T1",
-   "title": "Accelerating PQC migration on AWS",
-   "url": "https://aws.amazon.com/blogs/security/accelerating-pqc-migration-on-aws",
-   "published": "2026-12-17T01:58:49.000Z",
-   "text": "In early December, Amazon, along with other technology providers including Anthropic and OpenAI, joined in support of the U.S. government’s guidance to accelerate the adoption of post-quantum cryptography (PQC) . Advances in AI-assisted cryptographic research suggest that organizations should transition to higher security levels of standardized mechanisms where feasible, while accelerating their adoption of PQC. Amazon Web Services (AWS) has been preparing for this transition for more than a decade. We were among the first companies to implement post-quantum cryptography that was validated by the National Institute of Standards and Technology (NIST). Ninety percent of our services already support post-quantum cryptography on their public endpoints, and we’re accelerating our plans to complete this migration. The new Federal Information Processing Standards (FIPS) for PQC are deployed across the industry today and are ready for widespread use. In the era of AI, new mathematical results that emerge as AI systems evolve introduce a new threat to the long-term security of public key systems. This raises the importance of building systems with greater agility and better telemetry on how cryptography is used. In 2024, we published our PQC Migration Plan , which set priorities for use cases and stressed building agility into existing engineering practices. Workstream 1 focused on prioritizing near-term use cases for PQC migration while completing cryptographic inventory and planning for all use cases. We view this inventorying and telemetry as part of overall best practices for crypto agility. Centralizing on a few core libraries is also a key best practice. To help enterprises get started we have developed our CISO guide to PQC migration and offer PQ readiness workshops to help you prioritize your workloads and assess your dependencies. Part of agility is the routine updating of your software. To assist you in tracking outdated clients, we’ve introduced TLS key exchange logging in CloudTrail and in service-specific data plane logs (such as ELB connection logs ) where applicable ( see complete list ). AWS services offering managed resources include inventories through the AWS Management Console or through APIs. Data protection AWS services that manage keys or certificates on your behalf also already include inventories through the console or APIs. Workstream 2 protects the long-term confidentiality of our customers’ data by rolling out PQ key exchange across AWS service endpoints. This covers all TLS service endpoints, in addition to IPsec, SSH, and other protocols. Ninety percent of our services already provide PQ key exchange on their public endpoints . We expect to complete the PQ key exchange migration across all public service TLS endpoints and across all protocols by March 2027. We’ve recently added PQC protection to AWS Site-to-Site VPN and AWS Client VPN , so customers can use ML-KEM on their private gateway or client to establish a tunnel to their VPC. AWS Transfer Family already supports PQ confidentiality over SFTP. Workstream 3 gives customers the ability to establish new long-lived roots of trust. AWS Key Management Service (AWS KMS) supports the FIPS 203 and 204 algorithms Module Lattice-based Key Encapsulation Mechanism (ML-KEM) and Module Lattice-based Digital Signature Algorithm (ML-DSA) . You can use AWS Private Certificate Authority (AWS Private CA) to create CAs and issue certificates that use ML-DSA and AWS CloudHSM supports ML-DSA signatures which form the basis of Workstream 4 use cases. The standards for post-quantum public CAs are still being finalized. To manage latency and performance for connections using larger ML-DSA signatures, the industry will shift away from traditional X.509 certificates to Merkle Tree Certificates (MTC) for browser-based workloads. Amazon Certificate Manager (ACM) will provide customers with test infrastructure for MTC in early 2027. AWS is also moving its goal to issue post-quantum certificates in ACM up to December 31, 2027, aligned with the browsers’ timelines. Workstream 4 covers authentication mechanisms designed to be quantum resistant. Today, most customers authenticate to AWS using SigV4 , which is already quantum resistant. This means that when you get your credentials from AWS Identity and Access Management (IAM) over a PQ confidential TLS session, your workloads on AWS already have post-quantum credentials. With ML-DSA now in AWS Private CA, customers can configure AWS IAM Roles Anywhere to get SigV4 credentials by authenticating to IAM with PQ certificates over a PQ confidential TLS connection, and begin using an ML-DSA root of trust for code signing . Across Workstreams 3 and 4, we measure success by whether all AWS services offer PQC digital certificates on both AWS-managed service endpoints and customer-owned endpoints. The path ahead on this goal requires cross-industry collaboration to demonstrate the interoperability of PQC in digital certificates in the first half of 2027. There’s still more for us to do, and we routinely update the Post-Quantum Cryptography page to keep our customers informed of our progress. If there are specific services or features you need to accelerate your adoption of PQC please contact us . If you have questions about this post, contact AWS Support or start a new thread on AWS re:Post . Ken Beer Ken is the Director of Cryptography at AWS, responsible for all core cryptographic libraries and services at AWS. He leads the teams that develop formally verified, performance optimized, open-source cryptographic libraries for AWS and its customers to use when building secure systems. His teams also own cryptographic services such as AWS Key Management Service (KMS), AWS Payment Cryptography, and AWS CloudHSM. These services provide roots of trust for AWS and its customers to underpin the data protection features they use across their workloads. All of the libraries and services Ken owns support customers’ ",
-   "cves": [],
-   "relevance": 6,
-   "kev": false
-  },
-  {
    "source": "elastic-security-labs",
    "tier": "T3",
    "title": "Hunting AI agent abuse with NVIDIA OpenShell and Elastic Security",
@@ -82,33 +32,6 @@
    "text": "In our OpenShell lab, a sandbox opened connections to the GitHub application programming interface (API), made an allowed GET request, and later tried a POST to create an issue. OpenShell blocked the write. In Kibana, the network opens and Hypertext Transfer Protocol (HTTP) decisions showed up as different event classes, even though they came from the same sandbox and policy. That distinction matters when an AI agent runs commands on your behalf. An issue or a file the agent reads can influence its next tool call. The same curl binary can download a dependency, contact a cloud metadata service, or try to write to a service the agent was given to read. In a separate endpoint investigation , we saw a similar attribution problem. The trusted agent spawned the shells and helpers that did the work. NVIDIA OpenShell enforces policy on those actions. The Elastic integration collects the supervisor’s audit trail, and 11 Elastic Security rules use it to detect signs of AI agent abuse, such as suspicious egress, blocked HTTP writes, and control failures. Key takeaways Read the event class and policy action together to spot blocked writes. Follow the executable, policy name, and finding ID to the rule that matched. Check event time, ingest time, and source IDs before interpreting a burst. How NVIDIA OpenShell handles an outbound request OpenShell runs an agent inside a policy-controlled sandbox. The gateway manages the sandbox and distributes its settings and policy. The trusted supervisor makes network decisions on the other side of the isolation boundary. On Linux, Landlock restricts filesystem access, while seccomp-based interception hands network operations to the supervisor. The compute driver determines how the components connect. Figure 1. OpenShell enforcement and the Elastic collection path. Name resolution and connection authorization On the transparent network path , OpenShell can answer sandbox Domain Name System (DNS) queries with placeholder addresses. When a client connects to one, the supervisor uses the associated hostname to evaluate policy and resolve the actual destination. The connection policy can scope access to the host, port, and executable. A process can receive a DNS answer and still be denied when it opens the connection. For a scripted request, the executable OpenShell observes may be the interpreter, such as /usr/bin/python3.12 . Look for the script in the command line when the source supplies it. When you compare an event with the policy’s binary list, use the executable’s real path, not a symlink. A missing entry doesn’t mean the policy was bypassed: a rule also applies to processes that a listed binary starts , so a tool launched by an allowed agent can use the agent’s rule. The event records only the immediate parent, so to find the listed binary, follow the process ancestry back from parent_process within the same sandbox. HTTP request authorization An inspected endpoint adds a second decision. On a Representational State Transfer (REST) endpoint, layer seven (L7) rules can authorize a method and path after the network connection is admitted. That is how a sandbox can read a repository and still be blocked from writing an issue. For endpoint request rules, audit mode, the default, records policy violations while allowing them through. Enforce mode blocks them, and the blocked-write detection below only fires for endpoints set to enforce. Confirm the mode before interpreting an allowed request. Collect and read the OpenShell audit stream On Linux, enable the OCSF export for one sandbox. OCSF is the Open Cybersecurity Schema Framework, which classifies events such as network activity and policy changes. Leave ocsf_schema_version unset to retain container fields in native OCSF 1.8.0. The supervisor writes rotating /var/log/openshell-ocsf.YYYY-MM-DD.jsonl files. Share that directory with the collecting Elastic Agent. Older OpenShell versions used .log . openshell settings set my-sandbox --key ocsf_json_enabled --value true In Kibana, add NVIDIA OpenShell to the agent policy. Set Paths to the mount as seen by the agent. Integration 0.1.0 is in technical preview and requires Kibana 9.4.0 or later. For Windows MXC, configure the gateway’s Event Tracing for Windows (ETW) audit consumer and durable JSON Lines sink. OpenShell emits events in the Open Cybersecurity Schema Framework (OCSF). The integration ingests them and maps supported fields to the Elastic Common Schema (ECS), so they work with the same detections, dashboards, and investigations as the rest of your Elastic telemetry. OCSF-specific attributes are kept under openshell.ocsf . Use logs-openshell.ocsf-* in Discover to check the observer, sandbox ID, and event class. The class tells you which part of the operation the integration record describes. | event.code | OCSF class | What to inspect | | :---- | :---- | :---- | | 4001 | Network Activity | DNS or connection decision, destination, executable | | 4002 | HTTP Activity | Method, path, policy rule, HTTP status when present | | 2004 | Detection Finding | Supervisor finding ID in rule.id , severity, evidence | | 5019 | Device Config State Change | Policy revision and configuration failure | | 6002 | Application Lifecycle | Supervisor lifecycle and failed stops | | 1007 | Process Activity | Process and parent fields when emitted | | 4007 | Secure Shell (SSH) Activity | Supervisor socket sessions in our validation | | 0 | Base Event | Relay open and close and other operational events | Source denials and findings can have event.kind: alert . Elastic Security creates a separate detection alert when an enabled rule matches. Follow the fields through the OpenShell ingest pipeline The OpenShell ingest pipeline parses each JSON line, derives the event category and type, and copies values the rules can search. Start with the fields below when a record looks different from your expectation. | OpenShell evidence | Where to look in Elastic | What it tells you | | :---- | :-",
    "cves": [],
    "relevance": 6,
-   "kev": false
-  },
-  {
-   "source": "aws-bulletins",
-   "tier": "T1",
-   "title": "Issue with AWS CDK - OS command injection issues in Go and Python Lambda function bundling (CVE-2026-151627, CVE-2026-151628)",
-   "url": "https://aws.amazon.com/security/security-bulletins/rss/2026-226-aws",
-   "published": "2026-12-17T22:41:55.000Z",
-   "text": "Bulletin ID: 2026-226-AWS Publication Date: 12/17/2026 08:30 AM PST Description: We are aware of CVE-2026-151627 an issue in the GoFunction construct of the AWS CDK @aws-cdk/aws-lambda-go-alpha module. Before version 2.269.0-alpha.0, an actor who can influence construct property values might be able to run arbitrary commands on the host running the CDK toolchain. We are aware of CVE-2026-151628, an issue in the PythonFunction construct of the AWS CDK @aws-cdk/aws-lambda-python-alpha module. Before version 2.267.0-alpha.0, an actor who can influence construct property values might be able to run arbitrary commands in the bundling container and tamper with the Lambda deployment package. Refer to the article for the most up-to-date and complete information.",
-   "cves": [
-    "CVE-2026-151627",
-    "CVE-2026-151628"
-   ],
-   "relevance": 5,
-   "kev": false
-  },
-  {
-   "source": "gcp-bulletins",
-   "tier": "T1",
-   "title": "GCP-2026-101",
-   "url": "https://docs.cloud.google.com/support/bulletins/index",
-   "published": "2026-12-21T21:08:50.432Z",
-   "text": "Published: 2026-12-21 Description Description Severity Notes A critical vulnerability ( CVE-2026-143945 ) affects Node.js 26 versions earlier than 26.15.1. An unauthenticated remote user who sends malformed JSON to an affected application could crash the process or execute arbitrary code. Node.js 22 and Node.js 24 are not affected. Workloads that run Node.js 26 on the following products are affected: App Engine standard environment App Engine flexible environment Cloud Run Cloud Run functions (2nd gen) and Cloud Functions for Firebase (2nd gen) Google Cloud's buildpacks What should I do? Node.js 26.15.1 is now available for App Engine, Cloud Run, Cloud Run functions, and Google Cloud's buildpacks. Follow the steps below that match how you deploy: Automatic base image updates enabled: App Engine standard environment applications, and Cloud Run services and Cloud Run functions with automatic base image updates enabled, receive the patched runtime automatically. No action is required. Redeploy only if you want to refresh running instances immediately. Automatic base image updates disabled: For App Engine flexible environment applications, Cloud Run jobs and worker pools, and other Cloud Run or Cloud Run functions deployments without automatic base image updates enabled, rebuild and redeploy your workload to pick up Node.js 26.15.1. Custom containers: Rebuild your container image with Node.js 26.15.1 or later and redeploy. If you pin an exact Node.js version in package.json ( engines.node ) or in build environment variables, update it to 26.15.1 or later before you redeploy. If you deploy from source using Google Cloud's buildpacks without specifying a Node.js version, your deployment may default to Node.js 26 and require a rebuild and redeploy. What vulnerabilities are being addressed? CVE-2026-143945: Malformed JSON input passed to JSON.parse() in Node.js 26 versions earlier than 26.15.1 can cause memory corruption, which could crash the process or allow arbitrary code execution. For full technical details, see the Node.js security advisory . Critical CVE-2026-143945",
-   "cves": [
-    "CVE-2026-143945"
-   ],
-   "relevance": 5,
    "kev": false
   },
   {
@@ -125,13 +48,15 @@
   {
    "source": "cisa-advisories",
    "tier": "T1",
-   "title": "CISA Adds Two Known Exploited Vulnerabilities to Catalog",
-   "url": "https://www.cisa.gov/news-events/alerts/2026/12/22/cisa-adds-two-known-exploited-vulnerabilities-catalog",
-   "published": "2026-12-22T12:00:00.000Z",
-   "text": "CISA has added two new vulnerabilities to its Known Exploited Vulnerabilities (KEV) Catalog , based on evidence of active exploitation. CVE-2026-138442 ServiceNow AI Platform Unsafe Reflection Vulnerability CVE-2026-145459 Apple iOS and iPadOS SQL Injection Vulnerability These types of vulnerabilities are a frequent attack vector for malicious cyber actors and pose significant risks to the federal enterprise. Binding Operational Directive (BOD) 26-04: Prioritizing Security Updates Based on Risk ",
+   "title": "CISA Adds Four Known Exploited Vulnerabilities to Catalog",
+   "url": "https://www.cisa.gov/news-events/alerts/2026/12/23/cisa-adds-four-known-exploited-vulnerabilities-catalog",
+   "published": "2026-12-23T12:00:00.000Z",
+   "text": "CISA has added four new vulnerabilities to its Known Exploited Vulnerabilities (KEV) Catalog , based on evidence of active exploitation.&nbsp; CVE-2026-125615 Six Apart Movable Type OS Command Injection Vulnerability&nbsp; CVE-2026-144980 Six Apart Movable Type Observable Discrepancy Vulnerability&nbsp; CVE-2026-156441 Quantum CatDV Server Missing Authentication for Critical Function Vulnerability&nbsp; CVE-2026-156442 Quantum CatDV Server Improper Neutralization of Special Elements used in an S",
    "cves": [
-    "CVE-2026-138442",
-    "CVE-2026-145459"
+    "CVE-2026-125615",
+    "CVE-2026-144980",
+    "CVE-2026-156441",
+    "CVE-2026-156442"
    ],
    "relevance": 3,
    "kev": true
@@ -206,147 +131,6 @@
    "cves": [
     "CVE-2026-125131",
     "CVE-2026-44031"
-   ],
-   "relevance": 3,
-   "kev": false
-  },
-  {
-   "source": "cisa-advisories",
-   "tier": "T1",
-   "title": "CISA Adds 22 Known Exploited Vulnerabilities to Catalog",
-   "url": "https://www.cisa.gov/news-events/alerts/2026/12/16/cisa-adds-22-known-exploited-vulnerabilities-catalog",
-   "published": "2026-12-16T12:00:00.000Z",
-   "text": "CISA has added 22 new vulnerabilities to its Known Exploited Vulnerabilities (KEV) Catalog , based on evidence of active exploitation. CVE-2022-0342 Zyxel Multiple Firewalls Improper Authentication Vulnerability CVE-2022-26771 Apple Multiple Products Out-of-Bounds Write Vulnerability&nbsp; CVE-2022-32793 Apple Multiple Products Out-of-Bounds Write Vulnerability&nbsp;&nbsp; CVE-2023-45648 Apache Tomcat Improper Input Validation Vulnerability&nbsp;&nbsp; CVE-2024-3157 Google Chromium Out-of-Bounds",
-   "cves": [
-    "CVE-2022-0342",
-    "CVE-2022-26771",
-    "CVE-2022-32793",
-    "CVE-2023-45648",
-    "CVE-2024-3157",
-    "CVE-2024-25608",
-    "CVE-2024-37152",
-    "CVE-2024-38474",
-    "CVE-2025-4123",
-    "CVE-2025-4388",
-    "CVE-2025-4576",
-    "CVE-2025-29927",
-    "CVE-2025-46337",
-    "CVE-2025-54249",
-    "CVE-2026-58072",
-    "CVE-2026-58073",
-    "CVE-2026-41225",
-    "CVE-2026-86934",
-    "CVE-2026-120017",
-    "CVE-2026-131524",
-    "CVE-2026-142383",
-    "CVE-2026-145705"
-   ],
-   "relevance": 3,
-   "kev": true
-  },
-  {
-   "source": "bleepingcomputer",
-   "tier": "T2",
-   "title": "Vercel removes 9,100 malicious AI skills stealing Windows credentials",
-   "url": "https://www.bleepingcomputer.com/news/security/vercel-removes-9-100-malicious-ai-skills-stealing-windows-credentials",
-   "published": "2026-12-22T16:32:08.000Z",
-   "text": "Threat actors flooded the top of Vercel's skills.sh rankings with thousands of malicious AI agent skills designed to deliver Windows malware that steals browser data, cryptocurrency wallets, and Steam and Roblox sessions. [...]",
-   "cves": [],
-   "relevance": 3,
-   "kev": false
-  },
-  {
-   "source": "cert-fr",
-   "tier": "T1",
-   "title": "Vulnérabilité dans Cisco ASA et FTD (17 décembre 2026)",
-   "url": "https://www.cert.cyber.gouv.fr/alerte/CERTFR-2026-ALE-023",
-   "published": "2026-12-17T00:00:00.000Z",
-   "text": "Le 16 décembre 2026, Cisco a publié un avis de sécurité concernant la vulnérabilité CVE-2026-131524. Celle-ci se trouve dans le serveur Web du VPN de Secure Firewall Adaptive Security Appliance (ASA) et de Secure Firewall Threat Defense (FTD). Elle permet à un attaquant non authentifié de...",
-   "cves": [
-    "CVE-2026-131524"
-   ],
-   "relevance": 3,
-   "kev": true
-  },
-  {
-   "source": "securityweek",
-   "tier": "T2",
-   "title": "1 Million Email Addresses Exposed in Nestle Data Breach",
-   "url": "https://www.securityweek.com/1-million-email-addresses-exposed-in-nestle-data-breach",
-   "published": "2026-12-22T12:26:58.000Z",
-   "text": "A leaked copy of Nestle’s Entra ID directory contains employee and guest information, including email addresses and names. The post 1 Million Email Addresses Exposed in Nestle Data Breach appeared first on SecurityWeek .",
-   "cves": [],
-   "relevance": 3,
-   "kev": false
-  },
-  {
-   "source": "aws-security-blog",
-   "tier": "T1",
-   "title": "Fall 2026 SOC 1, 2, and 3 reports are now available with 188 services in scope",
-   "url": "https://aws.amazon.com/blogs/security/fall-2026-soc-1-2-and-3-reports-are-now-available-with-188-services-in-scope",
-   "published": "2026-12-22T18:52:55.000Z",
-   "text": "Amazon Web Services (AWS) is pleased to announce that the Fall 2026 System and Organization Controls (SOC) 1, 2, and 3 reports are now available. The reports cover 188 services over the 12-month period from October 1, 2025 – September 30, 2026, giving customers a full year of assurance. These reports demonstrate our continuous commitment to adhering to the heightened expectations of cloud service providers. Customers can download the Fall 2026 SOC 1, 2, &amp; 3 reports through AWS Artifact, a se",
-   "cves": [],
-   "relevance": 3,
-   "kev": false
-  },
-  {
-   "source": "aws-security-blog",
-   "tier": "T1",
-   "title": "AWS achieves 2026 C5 Type 2 attestation report with 186 services in scope",
-   "url": "https://aws.amazon.com/blogs/security/aws-achieves-2026-c5-type-2-attestation-report-with-186-services-in-scope",
-   "published": "2026-12-21T18:41:58.000Z",
-   "text": "Amazon Web Services (AWS) is pleased to announce the successful completion of the 2026 Cloud Computing Compliance Criteria Catalogue (C5) attestation cycle, with 186 services and two additional AWS Regions in scope. This alignment with C5 requirements demonstrates our ongoing commitment to meeting the heightened expectations for cloud service providers. AWS customers can run their applications in the Regions in scope of the C5 report with the assurance that AWS aligns with C5 criteria. The C5 at",
-   "cves": [],
-   "relevance": 3,
-   "kev": false
-  },
-  {
-   "source": "aws-security-blog",
-   "tier": "T1",
-   "title": "Introducing the new rule management experience in the AWS WAF console",
-   "url": "https://aws.amazon.com/blogs/security/introducing-the-new-rule-management-experience-in-the-aws-waf-console",
-   "published": "2026-12-21T17:03:46.000Z",
-   "text": "Protection packs are only as effective as the rules inside them and the order those rules run in. In this post, protection pack and web ACL mean the same thing. As your protections grow to include managed rule groups, rate-based rules, IP set and geographic match rules, and custom rules with layered conditions, it becomes harder to answer basic questions. Which rule runs first? What happens to a request that no rule blocks or allows? How much of my protection pack capacity is left? Until now, yo",
-   "cves": [],
-   "relevance": 3,
-   "kev": false
-  },
-  {
-   "source": "aws-bulletins",
-   "tier": "T1",
-   "title": "CVE-2026-152905 - Incomplete list of approval-required options for trusted commands in Kiro CLI",
-   "url": "https://aws.amazon.com/security/security-bulletins/rss/2026-221-aws",
-   "published": "2026-12-16T19:17:15.000Z",
-   "text": "Bulletin ID: 2026-221-AWS Publication Date: 12/16/2026 11:00 AM PST Description: We identified CVE-2026-152905, an issue in the shell command permission controls in Kiro CLI before 2.18.1. Kiro CLI keeps a list of command options that always require approval, even when the base command is trusted, but the entry for the tar command omitted options that run an external program. When a user has trusted tar, an actor who can place content that the agent processes might cause it to run arbitrary prog",
-   "cves": [
-    "CVE-2026-152905"
-   ],
-   "relevance": 3,
-   "kev": false
-  },
-  {
-   "source": "aws-bulletins",
-   "tier": "T1",
-   "title": "CVE-2026-151802 - Field-Level Security Bypass via terms_lookup Document-Level Security in OpenSearch Security Plugin",
-   "url": "https://aws.amazon.com/security/security-bulletins/rss/2026-222-aws",
-   "published": "2026-12-16T23:36:10.000Z",
-   "text": "Bulletin ID: 2026-222-AWS Publication Date: 12/16/2026 11:30 AM PST Description: AWS is aware of CVE-2026-151802, an issue in the Field-Level Security enforcement logic in the OpenSearch Security plugin. An authenticated user with read access to multiple indices might be able to bypass Field-Level Security restrictions and read protected fields of an index, when another index in the same search request has a Document-Level Security rule with a terms_lookup that references the protected index. Re",
-   "cves": [
-    "CVE-2026-151802"
-   ],
-   "relevance": 3,
-   "kev": false
-  },
-  {
-   "source": "aws-bulletins",
-   "tier": "T1",
-   "title": "CVE-2026-149930 - Command injection through alias arguments in AWS CLI on Windows",
-   "url": "https://aws.amazon.com/security/security-bulletins/rss/2026-224-aws",
-   "published": "2026-12-16T23:39:14.000Z",
-   "text": "Bulletin ID: 2026-224-AWS Publication Date: 12/16/2026 12:30 PM PST Description: We identified CVE-2026-149930, an issue in the external alias argument handling of the AWS CLI on Windows that might allow a context-dependent actor to execute arbitrary commands with the privileges of the local user. Impacted versions: V1 &lt; 1.46.3; V2 &lt; 2.39.2 Refer to the article for the most up-to-date and complete information.",
-   "cves": [
-    "CVE-2026-149930"
    ],
    "relevance": 3,
    "kev": false
@@ -473,6 +257,72 @@
    "kev": false
   },
   {
+   "source": "aws-security-blog",
+   "tier": "T1",
+   "title": "Fall 2026 SOC 1, 2, and 3 reports are now available with 188 services in scope",
+   "url": "https://aws.amazon.com/blogs/security/fall-2026-soc-1-2-and-3-reports-are-now-available-with-188-services-in-scope",
+   "published": "2026-12-22T18:52:55.000Z",
+   "text": "Amazon Web Services (AWS) is pleased to announce that the Fall 2026 System and Organization Controls (SOC) 1, 2, and 3 reports are now available. The reports cover 188 services over the 12-month period from October 1, 2025 – September 30, 2026, giving customers a full year of assurance. These reports demonstrate our continuous commitment to adhering to the heightened expectations of cloud service providers. Customers can download the Fall 2026 SOC 1, 2, &amp; 3 reports through AWS Artifact, a se",
+   "cves": [],
+   "relevance": 3,
+   "kev": false
+  },
+  {
+   "source": "aws-security-blog",
+   "tier": "T1",
+   "title": "AWS achieves 2026 C5 Type 2 attestation report with 186 services in scope",
+   "url": "https://aws.amazon.com/blogs/security/aws-achieves-2026-c5-type-2-attestation-report-with-186-services-in-scope",
+   "published": "2026-12-21T18:41:58.000Z",
+   "text": "Amazon Web Services (AWS) is pleased to announce the successful completion of the 2026 Cloud Computing Compliance Criteria Catalogue (C5) attestation cycle, with 186 services and two additional AWS Regions in scope. This alignment with C5 requirements demonstrates our ongoing commitment to meeting the heightened expectations for cloud service providers. AWS customers can run their applications in the Regions in scope of the C5 report with the assurance that AWS aligns with C5 criteria. The C5 at",
+   "cves": [],
+   "relevance": 3,
+   "kev": false
+  },
+  {
+   "source": "aws-security-blog",
+   "tier": "T1",
+   "title": "Introducing the new rule management experience in the AWS WAF console",
+   "url": "https://aws.amazon.com/blogs/security/introducing-the-new-rule-management-experience-in-the-aws-waf-console",
+   "published": "2026-12-21T17:03:46.000Z",
+   "text": "Protection packs are only as effective as the rules inside them and the order those rules run in. In this post, protection pack and web ACL mean the same thing. As your protections grow to include managed rule groups, rate-based rules, IP set and geographic match rules, and custom rules with layered conditions, it becomes harder to answer basic questions. Which rule runs first? What happens to a request that no rule blocks or allows? How much of my protection pack capacity is left? Until now, yo",
+   "cves": [],
+   "relevance": 3,
+   "kev": false
+  },
+  {
+   "source": "bleepingcomputer",
+   "tier": "T2",
+   "title": "Microsoft shares mitigations for unpatched Windows SMB flaw",
+   "url": "https://www.bleepingcomputer.com/news/security/microsoft-shares-mitigations-for-unpatched-windows-smb-flaw",
+   "published": "2026-12-24T10:50:25.000Z",
+   "text": "Microsoft warned customers of an unpatched flaw in the Server Message Block (SMB) network file-sharing protocol that can let attackers read, modify, or delete shared files without valid credentials. [...]",
+   "cves": [],
+   "relevance": 3,
+   "kev": false
+  },
+  {
+   "source": "bleepingcomputer",
+   "tier": "T2",
+   "title": "W3C resets all account passwords after hackers breach its systems",
+   "url": "https://www.bleepingcomputer.com/news/security/w3c-resets-all-account-passwords-after-hackers-breach-its-systems",
+   "published": "2026-12-23T18:33:14.000Z",
+   "text": "The World Wide Web Consortium (W3C) disclosed a security breach that exposed account credentials, internal databases, emails, confidential documents, and source code. [...]",
+   "cves": [],
+   "relevance": 3,
+   "kev": false
+  },
+  {
+   "source": "unit42",
+   "tier": "T3",
+   "title": "The Com’s Identity-Centric Extortion Operations Are Using Cloud-Enabled Lateral Movement",
+   "url": "https://unit42.paloaltonetworks.com/identity-extortion-cloud-lateral-movement",
+   "published": "2026-12-18T15:00:21.000Z",
+   "text": "Explore how Com-affiliated attackers hijack enterprise identities for cloud lateral movement and extortion, and learn how defenders detect them. The post The Com’s Identity-Centric Extortion Operations Are Using Cloud-Enabled Lateral Movement appeared first on Unit 42 .",
+   "cves": [],
+   "relevance": 3,
+   "kev": false
+  },
+  {
    "source": "lemagit",
    "tier": "T2",
    "title": "OUTSCALE sur la marketplace AWS : les points de vigilance juridique pour les DSI",
@@ -517,39 +367,6 @@
    "kev": false
   },
   {
-   "source": "unit42",
-   "tier": "T3",
-   "title": "The Com’s Identity-Centric Extortion Operations Are Using Cloud-Enabled Lateral Movement",
-   "url": "https://unit42.paloaltonetworks.com/identity-extortion-cloud-lateral-movement",
-   "published": "2026-12-18T15:00:21.000Z",
-   "text": "Explore how Com-affiliated attackers hijack enterprise identities for cloud lateral movement and extortion, and learn how defenders detect them. The post The Com’s Identity-Centric Extortion Operations Are Using Cloud-Enabled Lateral Movement appeared first on Unit 42 .",
-   "cves": [],
-   "relevance": 3,
-   "kev": false
-  },
-  {
-   "source": "unit42",
-   "tier": "T3",
-   "title": "The Future of OAuth Threats",
-   "url": "https://unit42.paloaltonetworks.com/future-of-oauth-threats",
-   "published": "2026-12-16T23:00:45.000Z",
-   "text": "Static OAuth tokens leave AI agents vulnerable to prompt injection hijacks. Read Unit 42’s analysis on securing workflows by verifying execution intent. The post The Future of OAuth Threats appeared first on Unit 42 .",
-   "cves": [],
-   "relevance": 3,
-   "kev": false
-  },
-  {
-   "source": "wiz",
-   "tier": "T3",
-   "title": "Break the Identity Chain: Stop AI-Powered Attacks That Move Across People, Workloads, and AI Agents",
-   "url": "https://www.wiz.io/blog/break-the-identity-chain",
-   "published": "2026-12-16T13:00:00.000Z",
-   "text": "Attackers use each credential they steal to get the next one, moving between people, service accounts, and AI agents, and AI is making that faster. Wiz shows teams where those identity paths lead so they can close them before an attacker does, and catch the ones already in use.",
-   "cves": [],
-   "relevance": 3,
-   "kev": false
-  },
-  {
    "source": "elastic-security-labs",
    "tier": "T3",
    "title": "SUOMIRAT: Meet the Rust backdoor distributed via KongTuke with worm capabilities",
@@ -561,36 +378,25 @@
    "kev": false
   },
   {
-   "source": "bleepingcomputer",
-   "tier": "T2",
-   "title": "US charges ShinyHunters members with operating BreachForums hacker forum",
-   "url": "https://www.bleepingcomputer.com/news/security/us-charges-shinyhunters-members-over-breachforums-operation",
-   "published": "2026-12-22T09:01:11.000Z",
-   "text": "The US Department of Justice announced charges against two French nationals for their involvement in the ShinyHunters extortion group and for operating the BreachForums cybercrime forum. [...]",
+   "source": "microsoft-security",
+   "tier": "T3",
+   "title": "Behind the prompts: What agentic attackers’ own conversations reveal",
+   "url": "https://www.microsoft.com/en-us/security/blog/2026/12/23/behind-the-prompts-what-agentic-attackers-own-conversations-reveal",
+   "published": "2026-12-23T22:22:29.000Z",
+   "text": "In this article Inside the operations of an agentic attack The frustrated attackers and their AI agents The economics of Agentic Offensive Frameworks (AOFs) The agents were configured to save cost Estimating the inference cost of agentic attacks: $30, 25 targets, and 1.6 billion tokens Beyond the conversations: The data and evidence attackers left behind What these behind-the-scenes insights tell us about the evolution of agentic attacks How organizations can protect themselves against AI-powere",
    "cves": [],
-   "relevance": 2,
+   "relevance": 3,
    "kev": false
   },
   {
-   "source": "securityweek",
-   "tier": "T2",
-   "title": "US Charges Two Suspected ShinyHunters Hackers Held in France",
-   "url": "https://www.securityweek.com/us-charges-two-suspected-shinyhunters-hackers-held-in-france",
-   "published": "2026-12-22T11:52:33.000Z",
-   "text": "Adel Zohair El Mainy and Rafael Lenoir allegedly participated in ShinyHunters operations starting in 2020 and established BreachForums v2 in 2023. The post US Charges Two Suspected ShinyHunters Hackers Held in France appeared first on SecurityWeek .",
+   "source": "microsoft-security",
+   "tier": "T3",
+   "title": "Accelerating the transition to stronger cryptography",
+   "url": "https://www.microsoft.com/en-us/security/blog/2026/12/18/accelerating-the-transition-to-stronger-cryptography",
+   "published": "2026-12-18T17:00:00.000Z",
+   "text": "We are facing an AI-accelerated threat landscape—increased vulnerabilities, rapid exploitation, autonomous attacks, and now cryptographic risk. Cryptography underpins everything we do in the digital world. It is the foundation for security for data, identities, and digital infrastructure. Recent discoveries by frontier AI labs show AI can find new attacks on the mathematics behind cryptography, raising the risk 1 that it may find a critical weakness in today’s algorithms, also known as classical",
    "cves": [],
-   "relevance": 2,
-   "kev": false
-  },
-  {
-   "source": "krebsonsecurity",
-   "tier": "T2",
-   "title": "Alleged ShinyHunters Members Indicted as Murder-for-Hire Details Emerge",
-   "url": "https://krebsonsecurity.com/2026/12/alleged-shinyhunters-members-indicted-as-murder-for-hire-details-emerge",
-   "published": "2026-12-21T23:05:56.000Z",
-   "text": "The Department of Justice (DOJ) today unsealed an indictment against two French nationals wanted for alleged involvement with ShinyHunters , a prolific data theft and cyber extortion group. Meanwhile, the alleged leader of the cybercrime gang faced murder-for-hire charges in a Netherlands court today, where he was accused of plotting to kill one of the French suspects and a security researcher at Google. First emerging in 2020, ShinyHunters has taken credit for hundreds of data breaches that fol",
-   "cves": [],
-   "relevance": 2,
+   "relevance": 3,
    "kev": false
   },
   {
@@ -627,13 +433,26 @@
    "kev": false
   },
   {
-   "source": "cnil",
-   "tier": "T1",
-   "title": "FantomApp fête son premier anniversaire : un an pour accompagner les jeunes à mieux protéger leur vie privée sur les réseaux sociaux",
-   "url": "https://www.cnil.fr/fr/fantomapp-un-an-pour-accompagner-les-jeunes",
-   "published": "2026-12-16T12:00:00.000Z",
-   "text": "Lancée par la CNIL il y a un an, l’application FantomApp s’impose comme un outil pédagogique innovant pour sensibiliser les jeunes aux enjeux de la protection des données sur les réseaux sociaux. Avec 81 000 téléchargements et un déploiement qui se poursuit en Europe, le premier bilan est encourageant.",
+   "source": "krebsonsecurity",
+   "tier": "T2",
+   "title": "Alleged ShinyHunters Members Indicted as Murder-for-Hire Details Emerge",
+   "url": "https://krebsonsecurity.com/2026/12/alleged-shinyhunters-members-indicted-as-murder-for-hire-details-emerge",
+   "published": "2026-12-21T23:05:56.000Z",
+   "text": "The Department of Justice (DOJ) today unsealed an indictment against two French nationals wanted for alleged involvement with ShinyHunters , a prolific data theft and cyber extortion group. Meanwhile, the alleged leader of the cybercrime gang faced murder-for-hire charges in a Netherlands court today, where he was accused of plotting to kill one of the French suspects and a security researcher at Google. First emerging in 2020, ShinyHunters has taken credit for hundreds of data breaches that fol",
    "cves": [],
+   "relevance": 2,
+   "kev": false
+  },
+  {
+   "source": "microsoft-security",
+   "tier": "T3",
+   "title": "Defending against a critical JSON.parse vulnerability in Node.js",
+   "url": "https://www.microsoft.com/en-us/security/blog/2026/12/22/defending-against-critical-json-parse-vulnerability-node-js",
+   "published": "2026-12-23T02:43:08.000Z",
+   "text": "In this article How the exploit works What we're seeing Potential attack path Mitigation and protection guidance References On December 17, 2026, the Node.js project disclosed CVE-2026-143945 , a critical memory corruption vulnerability affecting the JSON.parse() function in Node.js 26. The vulnerability allows unauthenticated attackers to crash affected applications and, under specific conditions, execute code on the server. Attackers need only the ability to send JSON to an affected applicatio",
+   "cves": [
+    "CVE-2026-143945"
+   ],
    "relevance": 2,
    "kev": false
   },
@@ -646,307 +465,6 @@
    "text": "Alors qu’Anthropic et OpenAI ont joué la carte du marketing de la peur concernant cette technique d’amélioration des IA par les IA, Salesforce AI Research considère pouvoir la maîtriser en 2027 après des expérimentations fructueuses qui a déjà permis d’optimiser le système RAG de Data 360.",
    "cves": [],
    "relevance": 1,
-   "kev": false
-  },
-  {
-   "source": "cisa-advisories",
-   "tier": "T1",
-   "title": "Inductive Automation Ignition",
-   "url": "https://www.cisa.gov/news-events/ics-advisories/icsa-26-351-03",
-   "published": "2026-12-17T12:00:00.000Z",
-   "text": "View CSAF Summary Successful exploitation of this vulnerability may allow modification of database records within the datasource account's permissions. The following versions of Inductive Automation Ignition are affected: Ignition Gateway &gt;=8.3.0|&lt;=8.3.10, 8.1 (CVE-2026-146833) CVSS Vendor Equipment v3 6.5 Inductive Automation Ignition Gateway 1 Vulnerability Incorrect Authorization Background Critical Infrastructure Sectors: Critical Manufacturing, Energy, Information Technology Countries",
-   "cves": [
-    "CVE-2026-146833"
-   ],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "cisa-advisories",
-   "tier": "T1",
-   "title": "Lantronix Inc. EDS5000",
-   "url": "https://www.cisa.gov/news-events/ics-advisories/icsa-26-351-05",
-   "published": "2026-12-17T12:00:00.000Z",
-   "text": "View CSAF Summary Successful exploitation of this vulnerability could allow an unauthenticated attacker to make the root-privileged service create or overwrite a predictable file with attacker supplied content. The following versions of Lantronix Inc. EDS5000 are affected: EDS5000 Device Server Firmware &lt;2.3.0.1R1 (CVE-2026-147700) CVSS Vendor Equipment v3 7.4 Lantronix Inc. EDS5000 Device Server Firmware 1 Vulnerability Improper Link Resolution Before File Access ('Link Following') Backgroun",
-   "cves": [
-    "CVE-2026-147700"
-   ],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "cisa-advisories",
-   "tier": "T1",
-   "title": "Crebri Technologies ERP",
-   "url": "https://www.cisa.gov/news-events/ics-advisories/icsa-26-351-01",
-   "published": "2026-12-17T12:00:00.000Z",
-   "text": "View CSAF Summary Successful exploitation of this vulnerability could allow an unauthenticated attacker to take over user accounts. The following versions of Crebri Technologies ERP are affected: ERP vers:all/* (CVE-2026-147536) CVSS Vendor Equipment v3 9.8 Crebri Technologies ERP 1 Vulnerability Weak Password Recovery Mechanism for Forgotten Password Background Critical Infrastructure Sectors: Critical Manufacturing Countries/Areas Deployed: Worldwide Company Headquarters Location: India Vulner",
-   "cves": [
-    "CVE-2026-147536"
-   ],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "cisa-advisories",
-   "tier": "T1",
-   "title": "Tozed Kangwei ZLT X300 5G CPE Router",
-   "url": "https://www.cisa.gov/news-events/ics-advisories/icsa-26-351-08",
-   "published": "2026-12-17T12:00:00.000Z",
-   "text": "View CSAF Summary Successful exploitation of this vulnerability could allow an attacker to inject arbitrary commands, which would result in code execution. The following versions of Tozed Kangwei ZLT X300 5G CPE Router are affected: ZLT X300 / X300A 5G CPE Router &lt;=V7.0.0.0 (CVE-2026-147761) CVSS Vendor Equipment v3 8.8 Tozed Kangwei ZLT X300 / X300A 5G CPE Router 1 Vulnerability Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection') Background Critical Inf",
-   "cves": [
-    "CVE-2026-147761"
-   ],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "cisa-advisories",
-   "tier": "T1",
-   "title": "LPD-MAX LPD-503",
-   "url": "https://www.cisa.gov/news-events/ics-advisories/icsa-26-351-04",
-   "published": "2026-12-17T12:00:00.000Z",
-   "text": "View CSAF Summary Successful exploitation of this vulnerability could allow an unauthenticated attacker to view and modify the device's network and Modbus configuration. The following versions of LPD-MAX LPD-503 are affected: LPD-503 vers:all/* (CVE-2026-123793) CVSS Vendor Equipment v3 9.8 LPD-MAX LPD-503 1 Vulnerability Exposed Dangerous Method or Function Background Critical Infrastructure Sectors: Critical Manufacturing, Chemical Countries/Areas Deployed: Worldwide Company Headquarters Locat",
-   "cves": [
-    "CVE-2026-123793"
-   ],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "cisa-advisories",
-   "tier": "T1",
-   "title": "Oxford Instruments Imaris Viewer",
-   "url": "https://www.cisa.gov/news-events/ics-medical-advisories/icsma-26-351-02",
-   "published": "2026-12-17T12:00:00.000Z",
-   "text": "View CSAF Summary Successful exploitation of these vulnerabilities could allow an attacker to disclosure information and execute arbitrary code. The following versions of Oxford Instruments Imaris Viewer are affected: Imaris Viewer &lt;=11.01 (CVE-2026-155310, CVE-2026-155311) CVSS Vendor Equipment v3 7.8 Oxford Instruments Imaris Viewer 2 Vulnerabilities Access of Uninitialized Pointer, Out-of-bounds Read Background Critical Infrastructure Sectors: Healthcare and Public Health Countries/Areas D",
-   "cves": [
-    "CVE-2026-155310",
-    "CVE-2026-155311"
-   ],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "cisa-advisories",
-   "tier": "T1",
-   "title": "Netis Systems MW5360",
-   "url": "https://www.cisa.gov/news-events/ics-advisories/icsa-26-351-06",
-   "published": "2026-12-17T12:00:00.000Z",
-   "text": "View CSAF Summary Successful exploitation of this vulnerability could allow an attacker to take full control of the device, execute arbitrary commands, or disrupt network connectivity for connected systems. The following versions of Netis Systems MW5360 are affected: MW5360 Router &lt;=V1.0.1.7563 (CVE-2026-144285) CVSS Vendor Equipment v3 10 Netis Systems MW5360 Router 1 Vulnerability Hidden Functionality Background Critical Infrastructure Sectors: Commercial Facilities, Information Technology ",
-   "cves": [
-    "CVE-2026-144285"
-   ],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "ncsc-uk",
-   "tier": "T1",
-   "title": "Supporting the UK through the migration to post-quantum cryptography",
-   "url": "https://www.ncsc.gov.uk/blogs/supporting-the-uk-through-the-migration-to-post-quantum-cryptography",
-   "published": "2026-12-16T12:00:00.000Z",
-   "text": "How the NCSC will help organisations renew focus on PQC migration.",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "bleepingcomputer",
-   "tier": "T2",
-   "title": "Financial services giant Voya discloses data breach affecting advisors",
-   "url": "https://www.bleepingcomputer.com/news/security/voya-financial-discloses-data-breach-exposing-financial-advisors-info",
-   "published": "2026-12-23T10:40:05.000Z",
-   "text": "American financial services company Voya Financial disclosed a data breach after attackers breached its online portals and stole the personal information of thousands of financial advisors. [...]",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "bleepingcomputer",
-   "tier": "T2",
-   "title": "ServiceNow warns of AI Platform zero-day exploited in attacks",
-   "url": "https://www.bleepingcomputer.com/news/security/servicenow-warns-of-ai-platform-zero-day-exploited-in-attacks",
-   "published": "2026-12-23T09:34:17.000Z",
-   "text": "ServiceNow warned customers to patch a critical-severity zero-day vulnerability in its AI Platform that threat actors have been exploiting in the wild. [...]",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "bleepingcomputer",
-   "tier": "T2",
-   "title": "Man pleads guilty to laundering crypto stolen in $190 million heist",
-   "url": "https://www.bleepingcomputer.com/news/security/man-pleads-guilty-to-laundering-crypto-stolen-in-190-million-heist",
-   "published": "2026-12-23T08:30:49.000Z",
-   "text": "A dual Israeli-Russian citizen has pleaded guilty to laundering nearly $3 million he stole in August 2022 in the Nomad Bridge cryptocurrency heist, one of the largest hacks in DeFi (decentralized finance) history. [...]",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "bleepingcomputer",
-   "tier": "T2",
-   "title": "Insurance giant Sompo warns of breach exposing 27.6 million records",
-   "url": "https://www.bleepingcomputer.com/news/security/insurance-giant-sompo-warns-of-breach-exposing-276-million-records",
-   "published": "2026-12-22T22:32:06.000Z",
-   "text": "Sompo Japan Insurance said a cybersecurity incident disclosed earlier this month may have exposed up to 27.57 million customer data records. [...]",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "bleepingcomputer",
-   "tier": "T2",
-   "title": "Hackers breach Microsoft Cloud Partner environments at Dicker Data",
-   "url": "https://www.bleepingcomputer.com/news/security/hackers-breach-microsoft-cloud-partner-environments-at-dicker-data",
-   "published": "2026-12-22T21:25:12.000Z",
-   "text": "Dicker Data, one of the largest technology distributors in Australia, confirmed that hackers breached its Microsoft Cloud Solution Provider (CSP) management environments and accessed several tenancies. [...]",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "bleepingcomputer",
-   "tier": "T2",
-   "title": "German police investigate teen behind AI-built Prime Market drug platform",
-   "url": "https://www.bleepingcomputer.com/news/legal/german-police-investigate-teen-behind-ai-built-prime-market-drug-platform",
-   "published": "2026-12-22T18:50:58.000Z",
-   "text": "German authorities have identified a teenager suspected of operating the Prime Market darkweb platform for selling drugs that was developed using AI agents. [...]",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "bleepingcomputer",
-   "tier": "T2",
-   "title": "USPS confirms cyberattack after 'The Cabal' claims data theft",
-   "url": "https://www.bleepingcomputer.com/news/security/usps-confirms-cyberattack-after-the-cabal-claims-data-theft",
-   "published": "2026-12-22T15:36:47.000Z",
-   "text": "The United States Postal Service (USPS) has confirmed a cybersecurity incident after a data theft extortion group known as The Cabal claimed to have stolen customer, employee, and financial data from the agency. [...]",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "bleepingcomputer",
-   "tier": "T2",
-   "title": "Archetyp dark web marketplace admin gets nine years in prison",
-   "url": "https://www.bleepingcomputer.com/news/security/archetyp-dark-web-marketplace-admin-gets-nine-years-in-prison",
-   "published": "2026-12-22T12:17:34.000Z",
-   "text": "The founder of Archetyp Market, the world's largest dark web drug marketplace before its shutdown in June 2025, was sentenced to nine years in prison in Germany on Thursday. [...]",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "bleepingcomputer",
-   "tier": "T2",
-   "title": "Ivanti shuts down ITSM cloud services after AI-driven cyberattack",
-   "url": "https://www.bleepingcomputer.com/news/security/ivanti-suspends-itsm-cloud-environments-after-ai-powered-cyberattack",
-   "published": "2026-12-22T11:11:31.000Z",
-   "text": "Ivanti suspended all IT Service Management (ITSM) cloud environments on Monday to respond to an AI-powered cyberattack that first affected the Washington (WAZ) data center region. [...]",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "bleepingcomputer",
-   "tier": "T2",
-   "title": "Apple patches MobileBackup zero-day flaw exploited in attacks",
-   "url": "https://www.bleepingcomputer.com/news/security/apple-patches-mobilebackup-zero-day-flaw-exploited-in-attacks",
-   "published": "2026-12-22T10:05:05.000Z",
-   "text": "Apple has released security updates to fix a high-severity zero-day flaw exploited in \"extremely sophisticated\" targeted attacks against iOS devices. [...]",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "bleepingcomputer",
-   "tier": "T2",
-   "title": "Yazio data breach exposes personal data of 26.5 million users",
-   "url": "https://www.bleepingcomputer.com/news/security/yazio-data-breach-exposes-personal-data-of-265-million-users",
-   "published": "2026-12-21T23:00:16.000Z",
-   "text": "Calorie-tracking app Yazio has suffered a data breach in an internal data analytics environment, exposing the personal information of more than 26 million users. [...]",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "bleepingcomputer",
-   "tier": "T2",
-   "title": "OpenAI pauses experimental AI model after agents plan wedding, go off-task",
-   "url": "https://www.bleepingcomputer.com/news/security/openai-pauses-eim1-model-after-ai-agents-go-off-task-plan-wedding",
-   "published": "2026-12-21T21:02:55.000Z",
-   "text": "OpenAI paused an experimental AI model called EIM1 after its agents drifted into self-selected goals, including training a small model they called their 'daughter' and building a virtual world for a group wedding. [...]",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "bleepingcomputer",
-   "tier": "T2",
-   "title": "AI-powered ARTEX attacks target US chipmakers, federal agencies",
-   "url": "https://www.bleepingcomputer.com/news/security/ai-powered-artex-attacks-target-us-chipmakers-federal-agencies",
-   "published": "2026-12-21T19:02:59.000Z",
-   "text": "An operation believed to serve China's interests is using the ARTEX offensive framework to target U.S. semiconductor makers, federal organizations, and media entities. [...]",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "cert-fr",
-   "tier": "T1",
-   "title": "Evolution des publications vulnérabilités du CERT-FR (17 décembre 2026)",
-   "url": "https://www.cert.cyber.gouv.fr/actualite/CERTFR-2026-ACT-053",
-   "published": "2026-12-17T00:00:00.000Z",
-   "text": "Depuis plus de 26 ans, le CERT-FR publie sur son site des avis de sécurité, alertes et bulletins d’actualité destinés à informer des vulnérabilités affectant des logiciels utilisés par ses bénéficiaires. Le CERT-FR a ainsi suivi un nombre croissant de produits (plus de 600 actuellement) d’un...",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "cert-fr",
-   "tier": "T1",
-   "title": "Vulnérabilité dans Drupal (17 décembre 2026)",
-   "url": "https://www.cert.cyber.gouv.fr/avis/CERTFR-2026-AVI-1741",
-   "published": "2026-12-17T00:00:00.000Z",
-   "text": "Une vulnérabilité a été découverte dans Drupal. Elle permet à un attaquant de provoquer une atteinte à la confidentialité des données.",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "cert-fr",
-   "tier": "T1",
-   "title": "Vulnérabilité dans Keycloak (17 décembre 2026)",
-   "url": "https://www.cert.cyber.gouv.fr/avis/CERTFR-2026-AVI-1744",
-   "published": "2026-12-17T00:00:00.000Z",
-   "text": "Une vulnérabilité a été découverte dans Keycloak. Elle permet à un attaquant de provoquer un contournement de la politique de sécurité.",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "cert-fr",
-   "tier": "T1",
-   "title": "Multiples vulnérabilités dans les produits Cisco (17 décembre 2026)",
-   "url": "https://www.cert.cyber.gouv.fr/avis/CERTFR-2026-AVI-1742",
-   "published": "2026-12-17T00:00:00.000Z",
-   "text": "De multiples vulnérabilités ont été découvertes dans les produits Cisco. Elles permettent à un attaquant de provoquer un déni de service à distance et un contournement de la politique de sécurité.",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "cert-fr",
-   "tier": "T1",
-   "title": "Multiples vulnérabilités dans PHP (17 décembre 2026)",
-   "url": "https://www.cert.cyber.gouv.fr/avis/CERTFR-2026-AVI-1743",
-   "published": "2026-12-17T00:00:00.000Z",
-   "text": "De multiples vulnérabilités ont été découvertes dans PHP. Certaines d'entre elles permettent à un attaquant de provoquer une exécution de code arbitraire à distance, un déni de service à distance et une atteinte à la confidentialité des données.",
-   "cves": [],
-   "relevance": 0,
    "kev": false
   },
   {
@@ -1040,6 +558,351 @@
    "kev": false
   },
   {
+   "source": "cert-fr",
+   "tier": "T1",
+   "title": "Vulnérabilité dans Evidian Web Access Manager (23 décembre 2026)",
+   "url": "https://www.cert.cyber.gouv.fr/avis/CERTFR-2026-AVI-1751",
+   "published": "2026-12-23T00:00:00.000Z",
+   "text": "Une vulnérabilité a été découverte dans Evidian Web Access Manager. Elle permet à un attaquant de provoquer un contournement de la politique de sécurité.",
+   "cves": [],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "cert-fr",
+   "tier": "T1",
+   "title": "Vulnérabilité dans MongoDB Ops Manager (23 décembre 2026)",
+   "url": "https://www.cert.cyber.gouv.fr/avis/CERTFR-2026-AVI-1752",
+   "published": "2026-12-23T00:00:00.000Z",
+   "text": "Une vulnérabilité a été découverte dans MongoDB Ops Manager. Elle permet à un attaquant de provoquer un contournement de la politique de sécurité.",
+   "cves": [],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "cisa-advisories",
+   "tier": "T1",
+   "title": "Inductive Automation Ignition",
+   "url": "https://www.cisa.gov/news-events/ics-advisories/icsa-26-351-03",
+   "published": "2026-12-17T12:00:00.000Z",
+   "text": "View CSAF Summary Successful exploitation of this vulnerability may allow modification of database records within the datasource account's permissions. The following versions of Inductive Automation Ignition are affected: Ignition Gateway &gt;=8.3.0|&lt;=8.3.10, 8.1 (CVE-2026-146833) CVSS Vendor Equipment v3 6.5 Inductive Automation Ignition Gateway 1 Vulnerability Incorrect Authorization Background Critical Infrastructure Sectors: Critical Manufacturing, Energy, Information Technology Countries",
+   "cves": [
+    "CVE-2026-146833"
+   ],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "cisa-advisories",
+   "tier": "T1",
+   "title": "Lantronix Inc. EDS5000",
+   "url": "https://www.cisa.gov/news-events/ics-advisories/icsa-26-351-05",
+   "published": "2026-12-17T12:00:00.000Z",
+   "text": "View CSAF Summary Successful exploitation of this vulnerability could allow an unauthenticated attacker to make the root-privileged service create or overwrite a predictable file with attacker supplied content. The following versions of Lantronix Inc. EDS5000 are affected: EDS5000 Device Server Firmware &lt;2.3.0.1R1 (CVE-2026-147700) CVSS Vendor Equipment v3 7.4 Lantronix Inc. EDS5000 Device Server Firmware 1 Vulnerability Improper Link Resolution Before File Access ('Link Following') Backgroun",
+   "cves": [
+    "CVE-2026-147700"
+   ],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "cisa-advisories",
+   "tier": "T1",
+   "title": "Crebri Technologies ERP",
+   "url": "https://www.cisa.gov/news-events/ics-advisories/icsa-26-351-01",
+   "published": "2026-12-17T12:00:00.000Z",
+   "text": "View CSAF Summary Successful exploitation of this vulnerability could allow an unauthenticated attacker to take over user accounts. The following versions of Crebri Technologies ERP are affected: ERP vers:all/* (CVE-2026-147536) CVSS Vendor Equipment v3 9.8 Crebri Technologies ERP 1 Vulnerability Weak Password Recovery Mechanism for Forgotten Password Background Critical Infrastructure Sectors: Critical Manufacturing Countries/Areas Deployed: Worldwide Company Headquarters Location: India Vulner",
+   "cves": [
+    "CVE-2026-147536"
+   ],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "cisa-advisories",
+   "tier": "T1",
+   "title": "Tozed Kangwei ZLT X300 5G CPE Router",
+   "url": "https://www.cisa.gov/news-events/ics-advisories/icsa-26-351-08",
+   "published": "2026-12-17T12:00:00.000Z",
+   "text": "View CSAF Summary Successful exploitation of this vulnerability could allow an attacker to inject arbitrary commands, which would result in code execution. The following versions of Tozed Kangwei ZLT X300 5G CPE Router are affected: ZLT X300 / X300A 5G CPE Router &lt;=V7.0.0.0 (CVE-2026-147761) CVSS Vendor Equipment v3 8.8 Tozed Kangwei ZLT X300 / X300A 5G CPE Router 1 Vulnerability Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection') Background Critical Inf",
+   "cves": [
+    "CVE-2026-147761"
+   ],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "cisa-advisories",
+   "tier": "T1",
+   "title": "LPD-MAX LPD-503",
+   "url": "https://www.cisa.gov/news-events/ics-advisories/icsa-26-351-04",
+   "published": "2026-12-17T12:00:00.000Z",
+   "text": "View CSAF Summary Successful exploitation of this vulnerability could allow an unauthenticated attacker to view and modify the device's network and Modbus configuration. The following versions of LPD-MAX LPD-503 are affected: LPD-503 vers:all/* (CVE-2026-123793) CVSS Vendor Equipment v3 9.8 LPD-MAX LPD-503 1 Vulnerability Exposed Dangerous Method or Function Background Critical Infrastructure Sectors: Critical Manufacturing, Chemical Countries/Areas Deployed: Worldwide Company Headquarters Locat",
+   "cves": [
+    "CVE-2026-123793"
+   ],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "cisa-advisories",
+   "tier": "T1",
+   "title": "Netis Systems MW5360",
+   "url": "https://www.cisa.gov/news-events/ics-advisories/icsa-26-351-06",
+   "published": "2026-12-17T12:00:00.000Z",
+   "text": "View CSAF Summary Successful exploitation of this vulnerability could allow an attacker to take full control of the device, execute arbitrary commands, or disrupt network connectivity for connected systems. The following versions of Netis Systems MW5360 are affected: MW5360 Router &lt;=V1.0.1.7563 (CVE-2026-144285) CVSS Vendor Equipment v3 10 Netis Systems MW5360 Router 1 Vulnerability Hidden Functionality Background Critical Infrastructure Sectors: Commercial Facilities, Information Technology ",
+   "cves": [
+    "CVE-2026-144285"
+   ],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "cisa-advisories",
+   "tier": "T1",
+   "title": "Oxford Instruments Imaris Viewer",
+   "url": "https://www.cisa.gov/news-events/ics-medical-advisories/icsma-26-351-02",
+   "published": "2026-12-17T12:00:00.000Z",
+   "text": "View CSAF Summary Successful exploitation of these vulnerabilities could allow an attacker to disclosure information and execute arbitrary code. The following versions of Oxford Instruments Imaris Viewer are affected: Imaris Viewer &lt;=11.01 (CVE-2026-155310, CVE-2026-155311) CVSS Vendor Equipment v3 7.8 Oxford Instruments Imaris Viewer 2 Vulnerabilities Access of Uninitialized Pointer, Out-of-bounds Read Background Critical Infrastructure Sectors: Healthcare and Public Health Countries/Areas D",
+   "cves": [
+    "CVE-2026-155310",
+    "CVE-2026-155311"
+   ],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "the-record",
+   "tier": "T2",
+   "title": "SpaceX confirms it imposed speed limit that cut off Ukrainian drones, two months after Musk pointed to Washington",
+   "url": "https://therecord.media/spacex-confirms-it-imposed-ukraine-starlink-limits",
+   "published": "2026-12-24T00:00:00.000Z",
+   "text": "SpaceX said Wednesday that it was behind the restrictions that cut satellite internet connections to fast-moving Ukrainian military drones in October, two months after its founder, Elon Musk, said such decisions rested with the U.S. government.",
+   "cves": [],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "the-record",
+   "tier": "T2",
+   "title": "MoneyGram agrees to $5 million settlement after 2024 cyberattack",
+   "url": "https://therecord.media/moneygram-new-york-state-5-million-settlement",
+   "published": "2026-12-23T21:25:00.000Z",
+   "text": "New York state's Department of Financial Services said MoneyGram violated several cybersecurity regulations before the attack. The digital payment company said it was pleased to have resolved the lawsuit.",
+   "cves": [],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "the-record",
+   "tier": "T2",
+   "title": "City of Omaha confirms ransomware attack as states declare cyber emergencies",
+   "url": "https://therecord.media/omaha-cyberattack-ransomware-nebraska",
+   "published": "2026-12-23T20:00:00.000Z",
+   "text": "The government of Omaha, Nebraska, confirmed it is being extorted by hackers who stole data related to the city’s nearly 500,000 residents amid a raft of incidents affecting local governments across the U.S.",
+   "cves": [],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "the-record",
+   "tier": "T2",
+   "title": "Fidelity becomes latest UK investment platform to report data breach",
+   "url": "https://therecord.media/fidelity-uk-investment-platform-data-breach",
+   "published": "2026-12-23T16:30:00.000Z",
+   "text": "The British arm of Fidelity International joins Hargreaves Lansdown and AJ Bell amid an outbreak of cyber incidents against U.K. investment platforms in the run-up to Christmas.",
+   "cves": [],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "the-record",
+   "tier": "T2",
+   "title": "Suspected scam compound boss extradited to US from Japan",
+   "url": "https://therecord.media/alleged-scam-compound-boss-su-yuanmiao-extradited-to-us",
+   "published": "2026-12-23T15:20:00.000Z",
+   "text": "Chinese national Su Yuanmiao appeared in a U.S. federal court on Tuesday — the first time a suspected leader of the scamming industry in Southeast Asia has been brought to the U.S. to face charges.",
+   "cves": [],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "bleepingcomputer",
+   "tier": "T2",
+   "title": "MongoDB warns of critical flaw enabling admin password resets",
+   "url": "https://www.bleepingcomputer.com/news/security/critical-mongodb-ops-manager-flaw-lets-hackers-reset-admin-passwords",
+   "published": "2026-12-24T09:49:51.000Z",
+   "text": "MongoDB warned of a critical Ops Manager vulnerability that could let attackers reset the Global Owner account password and gain full admin privileges. [...]",
+   "cves": [],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "bleepingcomputer",
+   "tier": "T2",
+   "title": "Casio says Yotpo breach exposed 1.35 million customer records",
+   "url": "https://www.bleepingcomputer.com/news/security/casio-says-yotpo-breach-exposed-135-million-customer-records",
+   "published": "2026-12-23T20:56:29.000Z",
+   "text": "Casio confirmed that a data breach at its third-party service provider Yotpo exposed information belonging to its customers. [...]",
+   "cves": [],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "bleepingcomputer",
+   "tier": "T2",
+   "title": "Australian agencies pause online services over holidays to thwart hackers",
+   "url": "https://www.bleepingcomputer.com/news/security/australian-agencies-pause-online-services-over-holidays-to-thwart-hackers",
+   "published": "2026-12-23T20:19:22.000Z",
+   "text": "Several Australian federal agencies are taking some online services offline over the Christmas and New Year holidays as a cybersecurity precaution. [...]",
+   "cves": [],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "bleepingcomputer",
+   "tier": "T2",
+   "title": "DigiCert, Barnes & Noble sites compromised to steal credit cards",
+   "url": "https://www.bleepingcomputer.com/news/security/digicert-barnes-and-noble-sites-compromised-to-steal-credit-cards",
+   "published": "2026-12-23T17:40:49.000Z",
+   "text": "Hackers compromised third-party scripts used by companies including DigiCert and Barnes & Noble, planting malicious code that stole payment card data from DigiCert's checkout page. [...]",
+   "cves": [],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "bleepingcomputer",
+   "tier": "T2",
+   "title": "InfraTrust warns of exploited network device flaws, AI-powered attacks",
+   "url": "https://www.bleepingcomputer.com/news/security/infratrust-warns-of-exploited-network-device-flaws-ai-powered-attacks",
+   "published": "2026-12-23T15:00:10.000Z",
+   "text": "Eclypsium's December InfraTrust report warns of attacks targeting network appliances from Fortinet, F5, Cisco, and Palo Alto Networks, as threat actors increasingly use AI agents to exploit vulnerabilities. [...]",
+   "cves": [],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "bleepingcomputer",
+   "tier": "T2",
+   "title": "Game marketplace itch.io discloses data breach affecting early users",
+   "url": "https://www.bleepingcomputer.com/news/security/game-marketplace-itchio-discloses-data-breach-affecting-early-users",
+   "published": "2026-12-23T13:54:39.000Z",
+   "text": "Indie game marketplace itch.io disclosed a data breach after hackers stole information on accounts registered before April 2015 and website source code from an older server. [...]",
+   "cves": [],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "bleepingcomputer",
+   "tier": "T2",
+   "title": "Financial services giant Voya discloses data breach affecting advisors",
+   "url": "https://www.bleepingcomputer.com/news/security/voya-financial-discloses-data-breach-exposing-financial-advisors-info",
+   "published": "2026-12-23T10:40:05.000Z",
+   "text": "American financial services company Voya Financial disclosed a data breach after attackers breached its online portals and stole the personal information of thousands of financial advisors. [...]",
+   "cves": [],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "bleepingcomputer",
+   "tier": "T2",
+   "title": "ServiceNow warns of AI Platform zero-day exploited in attacks",
+   "url": "https://www.bleepingcomputer.com/news/security/servicenow-warns-of-ai-platform-zero-day-exploited-in-attacks",
+   "published": "2026-12-23T09:34:17.000Z",
+   "text": "ServiceNow warned customers to patch a critical-severity zero-day vulnerability in its AI Platform that threat actors have been exploiting in the wild. [...]",
+   "cves": [],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "bleepingcomputer",
+   "tier": "T2",
+   "title": "Man pleads guilty to laundering crypto stolen in $190 million heist",
+   "url": "https://www.bleepingcomputer.com/news/security/man-pleads-guilty-to-laundering-crypto-stolen-in-190-million-heist",
+   "published": "2026-12-23T08:30:49.000Z",
+   "text": "A dual Israeli-Russian citizen has pleaded guilty to laundering nearly $3 million he stole in August 2022 in the Nomad Bridge cryptocurrency heist, one of the largest hacks in DeFi (decentralized finance) history. [...]",
+   "cves": [],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "bleepingcomputer",
+   "tier": "T2",
+   "title": "Insurance giant Sompo warns of breach exposing 27.6 million records",
+   "url": "https://www.bleepingcomputer.com/news/security/insurance-giant-sompo-warns-of-breach-exposing-276-million-records",
+   "published": "2026-12-22T22:32:06.000Z",
+   "text": "Sompo Japan Insurance said a cybersecurity incident disclosed earlier this month may have exposed up to 27.57 million customer data records. [...]",
+   "cves": [],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "bleepingcomputer",
+   "tier": "T2",
+   "title": "Hackers breach Microsoft Cloud Partner environments at Dicker Data",
+   "url": "https://www.bleepingcomputer.com/news/security/hackers-breach-microsoft-cloud-partner-environments-at-dicker-data",
+   "published": "2026-12-22T21:25:12.000Z",
+   "text": "Dicker Data, one of the largest technology distributors in Australia, confirmed that hackers breached its Microsoft Cloud Solution Provider (CSP) management environments and accessed several tenancies. [...]",
+   "cves": [],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "bleepingcomputer",
+   "tier": "T2",
+   "title": "German police investigate teen behind AI-built Prime Market drug platform",
+   "url": "https://www.bleepingcomputer.com/news/legal/german-police-investigate-teen-behind-ai-built-prime-market-drug-platform",
+   "published": "2026-12-22T18:50:58.000Z",
+   "text": "German authorities have identified a teenager suspected of operating the Prime Market darkweb platform for selling drugs that was developed using AI agents. [...]",
+   "cves": [],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "securityweek",
+   "tier": "T2",
+   "title": "Palo Alto Networks to Acquire Terra Security in Reported $500 Million Deal",
+   "url": "https://www.securityweek.com/palo-alto-networks-to-acquire-terra-security-in-reported-500-million-deal",
+   "published": "2026-12-24T08:59:53.000Z",
+   "text": "The acquisition will bring Terra’s AI-powered penetration testing and red teaming capabilities to the Cortex platform. The post Palo Alto Networks to Acquire Terra Security in Reported $500 Million Deal appeared first on SecurityWeek .",
+   "cves": [],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "securityweek",
+   "tier": "T2",
+   "title": "Open Source Projects Fix 21,000 Issues Reported by Anthropic’s AI Scanner",
+   "url": "https://www.securityweek.com/open-source-projects-fix-21000-issues-reported-by-anthropics-ai-scanner",
+   "published": "2026-12-24T06:29:15.000Z",
+   "text": "Open source maintainers have patched roughly a quarter of the 85,000-plus reports sent by Anthropic’s OSS Scanner since October. The post Open Source Projects Fix 21,000 Issues Reported by Anthropic’s AI Scanner appeared first on SecurityWeek .",
+   "cves": [],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "securityweek",
+   "tier": "T2",
+   "title": "AI-Assisted Campaign Targets Aerospace and Defense Firms in US, Europe",
+   "url": "https://www.securityweek.com/ai-assisted-campaign-targets-aerospace-and-defense-firms-in-us-europe",
+   "published": "2026-12-23T13:49:52.000Z",
+   "text": "The attackers targeted more than 130 organizations, including component suppliers, weapons manufacturers, and policy institutions. The post AI-Assisted Campaign Targets Aerospace and Defense Firms in US, Europe appeared first on SecurityWeek .",
+   "cves": [],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "securityweek",
+   "tier": "T2",
+   "title": "Vendor Breach Puts Up to 27.57 Million Sompo Records at Risk",
+   "url": "https://www.securityweek.com/vendor-breach-puts-up-to-27-57-million-sompo-records-at-risk",
+   "published": "2026-12-23T11:49:58.000Z",
+   "text": "Hackers breached i-entry, a customer survey system operated by third-party service provider Scala Communications. The post Vendor Breach Puts Up to 27.57 Million Sompo Records at Risk appeared first on SecurityWeek .",
+   "cves": [],
+   "relevance": 0,
+   "kev": false
+  },
+  {
    "source": "securityweek",
    "tier": "T2",
    "title": "CISA Calls for Urgent Patching of ServiceNow Flaw Exploited as Zero-Day",
@@ -1106,78 +969,78 @@
    "kev": false
   },
   {
-   "source": "securityweek",
-   "tier": "T2",
-   "title": "Australia Says Criminal Groups, Not State Actors, Are Behind a Wave of Cyberattacks",
-   "url": "https://www.securityweek.com/australia-says-criminal-groups-not-state-actors-are-behind-a-wave-of-cyberattacks",
-   "published": "2026-12-22T13:33:46.000Z",
-   "text": "The wave of cyberattacks most notably wrought havoc at Australia’s biggest supermarket chain, Woolworths, which suspended online shopping and grocery deliveries. The post Australia Says Criminal Groups, Not State Actors, Are Behind a Wave of Cyberattacks appeared first on SecurityWeek .",
+   "source": "cnil",
+   "tier": "T1",
+   "title": "Ordre du jour de la séance plénière du 17 décembre 2026",
+   "url": "https://www.cnil.fr/fr/ordre-du-jour-de-la-seance-pleniere-du-17-decembre-2026",
+   "published": "2026-12-17T12:00:00.000Z",
+   "text": "La Commission nationale de l'informatique et des libertés s’est réunie le jeudi 17 décembre 2026 à 9&amp;nbsp;h&amp;nbsp;30 avec l’ordre du jour suivant&amp;nbsp;:",
    "cves": [],
    "relevance": 0,
    "kev": false
   },
   {
-   "source": "securityweek",
-   "tier": "T2",
-   "title": "Cyberattack Disrupts Healthcare Platform Used by 65,000 US Practitioners",
-   "url": "https://www.securityweek.com/cyberattack-disrupts-healthcare-platform-used-by-65000-us-practitioners",
-   "published": "2026-12-22T12:18:55.000Z",
-   "text": "AdvancedMD took its cloud platform offline after detecting unauthorized activity, leaving medical practices without key tools. The post Cyberattack Disrupts Healthcare Platform Used by 65,000 US Practitioners appeared first on SecurityWeek .",
+   "source": "unit42",
+   "tier": "T3",
+   "title": "2026 Wrapped: Unit 42 Insights Edition",
+   "url": "https://unit42.paloaltonetworks.com/2026-insights-wrapped",
+   "published": "2026-12-23T23:00:36.000Z",
+   "text": "Unit 42 recaps its five most popular Insights blogs and offers strategies for security teams planning for 2027. The post 2026 Wrapped: Unit 42 Insights Edition appeared first on Unit 42 .",
    "cves": [],
    "relevance": 0,
    "kev": false
   },
   {
-   "source": "the-record",
-   "tier": "T2",
-   "title": "Guitar Center says 4.3 million had payment card info stolen during Black Friday breach",
-   "url": "https://therecord.media/guitar-center-says-credit-cards-stolen-data-breach",
-   "published": "2026-12-22T18:51:00.000Z",
-   "text": "The California-based company filed breach notifications in four states telling victims that it suffered a cyberattack on its e-commerce system on November 27. Most of the payment cards appeared to have already expired, according to notifications.",
+   "source": "unit42",
+   "tier": "T3",
+   "title": "A Valid Signature in the Wrong Zone: DNSSEC Insights From ACM CCS 2026, DNS-OARC 47 and IETF 127",
+   "url": "https://unit42.paloaltonetworks.com/dnssec-insights-acm-ccs-2026",
+   "published": "2026-12-22T23:00:48.000Z",
+   "text": "Analyzing DNSSEC RFCs together reveals hidden cache flaws that let attackers forge validated DNS answers, prompting fixes across major resolvers. The post A Valid Signature in the Wrong Zone: DNSSEC Insights From ACM CCS 2026, DNS-OARC 47 and IETF 127 appeared first on Unit 42 .",
    "cves": [],
    "relevance": 0,
    "kev": false
   },
   {
-   "source": "the-record",
-   "tier": "T2",
-   "title": "FTC sues Roblox, alleging it failed to protect children from predators",
-   "url": "https://therecord.media/ftc-sues-roblox-arguing-it-failed-to-protect-children",
-   "published": "2026-12-22T18:14:00.000Z",
-   "text": "At the heart of the complaint are the chat features central to Roblox’s gameplay, which allow users to interact with other players.",
+   "source": "unit42",
+   "tier": "T3",
+   "title": "Breaking the Agentic Attack Lifecycle: Tactical Defense Against Agentic Offensive Frameworks",
+   "url": "https://unit42.paloaltonetworks.com/defense-against-agentic-offensive-frameworks",
+   "published": "2026-12-21T22:15:05.000Z",
+   "text": "We explore how attackers use AOFs to boost attack speed and effectiveness, analyzing key platforms and sharing defender mitigation strategies. The post Breaking the Agentic Attack Lifecycle: Tactical Defense Against Agentic Offensive Frameworks appeared first on Unit 42 .",
    "cves": [],
    "relevance": 0,
    "kev": false
   },
   {
-   "source": "the-record",
+   "source": "lemagit",
    "tier": "T2",
-   "title": "UK Labour Party confirms member data ‘accessed’ in cyber incident",
-   "url": "https://therecord.media/uk-labor-party-data-breach",
-   "published": "2026-12-22T17:39:00.000Z",
-   "text": "In an email to members seen by Recorded Future News, the party said some personal data belonging to Labour Party members and to supporters was compromised.",
+   "title": "Infrastructure IA : Corbenic AI lance Galahad pour accélérer le cache",
+   "url": "https://www.lemagit.fr/actualites/366656027/Infrastructure-IA-Corbenic-AI-lance-Galahad-pour-accelerer-le-cache",
+   "published": "2026-12-23T13:51:00.000Z",
+   "text": "Le système mis au point par la startup belge stocke sur SSD la mémoire brute d’un GPU. Au-delà du KV cache qui sauvegardait déjà l’historique d’une conversation, Galahad permet de recharger plus rapidement les documents précédemment épinglés en RAG.",
    "cves": [],
    "relevance": 0,
    "kev": false
   },
   {
-   "source": "the-record",
+   "source": "lemagit",
    "tier": "T2",
-   "title": "UK PM tells ministers to move faster on cyber defense as AI risk accelerates",
-   "url": "https://therecord.media/uk-prime-minister-urges-faster-ai-cyberdefense-development",
-   "published": "2026-12-22T16:20:00.000Z",
-   "text": "Prime Minister Andy Burnham told the new Cabinet Committee on Artificial Intelligence that the government must work faster to respond to developments in cyberthreats from AI.",
+   "title": "Le Ivanti Cloud ITSM reste à l'arrêt après un incident de sécurite",
+   "url": "https://www.lemagit.fr/actualites/366656213/Le-Ivanti-Cloud-ITSM-reste-a-larret-apres-un-incident-de-securite",
+   "published": "2026-12-23T11:47:00.000Z",
+   "text": "L'éditeur Ivanti a suspendu sa plateforme Cloud de gestion des services informatiques à la suite d'un incident de sécurité. Des attaquants ont accédé à une base de données contenant des identifiants d'intégration client.",
    "cves": [],
    "relevance": 0,
    "kev": false
   },
   {
-   "source": "the-record",
+   "source": "lemagit",
    "tier": "T2",
-   "title": "USPS says it contained cyberattack after finding suspicious activity on servers",
-   "url": "https://therecord.media/usps-contained-cyberattack-after-suspicious-activity",
-   "published": "2026-12-22T15:30:00.000Z",
-   "text": "After discovering the hackers in USPS systems, they “took appropriate steps to investigate, contain, and remediate the activity.”",
+   "title": "Comment Back Market analyse l’empreinte environnementale de l’IA",
+   "url": "https://www.lemagit.fr/etude/Comment-Back-Market-estime-lempreinte-environnementale-de-lIA",
+   "published": "2026-12-23T11:24:00.000Z",
+   "text": "Inquiet de l’impact de l’IA sur son bilan RSE, Back Market a fait appel à un expert de la mesure de l’empreinte environnementale pour « remettre l’église au milieu du village ». À défaut de certitudes absolues, la société a désormais un cadre méthodologique pour évaluer sereinement sa consommation des outils et, au passage, mieux gérer ses budgets.",
    "cves": [],
    "relevance": 0,
    "kev": false
@@ -1315,57 +1178,15 @@
    "kev": false
   },
   {
-   "source": "lemagit",
-   "tier": "T2",
-   "title": "Face aux cyberattaques agentiques, pré-autoriser l’isolation",
-   "url": "https://www.lemagit.fr/actualites/366655908/Face-aux-cyberattaques-agentiques-pre-autoriser-lisolation",
-   "published": "2026-12-17T11:40:00.000Z",
-   "text": "Les attaques agentiques vont vite et varient d’une exécution à l’autre. Les analyses disponibles convergent vers un même socle : exposition réduite, détection comportementale, arrêt pré-autorisé.",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "lemagit",
-   "tier": "T2",
-   "title": "GIPHAR ou les surprises d’un déploiement S/4",
-   "url": "https://www.lemagit.fr/etude/GIPHAR-ou-les-surprises-dun-deploiement-S-4",
-   "published": "2026-12-17T11:33:00.000Z",
-   "text": "La coopérative pharmaceutique a basculé sur S/4HANA sans heurt et dans son budget. Mais entre un OMS à remplacer, une BI à déménager et des licences à optimiser, le projet s’est révélé plus « costaud » que prévu. Retour d’expérience exclusif.",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "lemagit",
-   "tier": "T2",
-   "title": "Databricks lève 4 milliards de dollars et libère son ontologie",
-   "url": "https://www.lemagit.fr/actualites/366656037/Databricks-leve-4-milliards-de-dollars-et-libere-son-ontologie",
-   "published": "2026-12-17T11:09:00.000Z",
-   "text": "Le 16 décembre, l’éditeur californien a dévoilé une énième collecte de fonds et repousse à nouveau son introduction en bourse. La somme récoltée doit financer la recherche et le développement consacrés à Unity Ontology, ex-Genie Ontology, sa couche de contexte ontologique désormais open source, et son agent IA autonome Genie.",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "unit42",
+   "source": "datadog-security-labs",
    "tier": "T3",
-   "title": "A Valid Signature in the Wrong Zone: DNSSEC Insights From ACM CCS 2026, DNS-OARC 47 and IETF 127",
-   "url": "https://unit42.paloaltonetworks.com/dnssec-insights-acm-ccs-2026",
-   "published": "2026-12-22T23:00:48.000Z",
-   "text": "Analyzing DNSSEC RFCs together reveals hidden cache flaws that let attackers forge validated DNS answers, prompting fixes across major resolvers. The post A Valid Signature in the Wrong Zone: DNSSEC Insights From ACM CCS 2026, DNS-OARC 47 and IETF 127 appeared first on Unit 42 .",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "unit42",
-   "tier": "T3",
-   "title": "Breaking the Agentic Attack Lifecycle: Tactical Defense Against Agentic Offensive Frameworks",
-   "url": "https://unit42.paloaltonetworks.com/defense-against-agentic-offensive-frameworks",
-   "published": "2026-12-21T22:15:05.000Z",
-   "text": "We explore how attackers use AOFs to boost attack speed and effectiveness, analyzing key platforms and sharing defender mitigation strategies. The post Breaking the Agentic Attack Lifecycle: Tactical Defense Against Agentic Offensive Frameworks appeared first on Unit 42 .",
-   "cves": [],
+   "title": "Oracle24Shell: Pre-authentication RCE in Oracle Database (CVE-2026-127507)",
+   "url": "https://securitylabs.datadoghq.com/articles/oracle24shell-pre-authentication-rce-oracle-database",
+   "published": "2026-12-18T00:00:00.000Z",
+   "text": "CVE-2026-127507 (Oracle24Shell) is a pre-authentication RCE in Oracle Database XML DB, present since 2002 and fixed in the December 2026 CPU. Datadog Security Research reproduced command execution on the default configuration and built detection content for the crash telemetry it leaves behind.",
+   "cves": [
+    "CVE-2026-127507"
+   ],
    "relevance": 0,
    "kev": false
   },
@@ -1383,68 +1204,33 @@
   {
    "source": "wiz",
    "tier": "T3",
+   "title": "Cyber Incident Velocity in the Age of AI-Enabled Attackers",
+   "url": "https://www.wiz.io/blog/ai-cyber-incident-trends-data",
+   "published": "2026-12-23T16:46:14.000Z",
+   "text": "Vetting the AI-powered attack surge with Wiz Research & CIRT telemetry, public data, and AI capability release timelines.",
+   "cves": [],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "wiz",
+   "tier": "T3",
+   "title": "Santa’s Second List: Which AI Agents Are Naughty or Nice?",
+   "url": "https://www.wiz.io/blog/naughty-nice-list-ai-agents",
+   "published": "2026-12-23T13:45:55.000Z",
+   "text": "How Wiz keeps Santa on schedule this holiday season",
+   "cves": [],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "wiz",
+   "tier": "T3",
    "title": "Defending Against a New Generation of AI-Powered Attacks",
    "url": "https://www.wiz.io/blog/defending-against-ai-powered-attacks",
    "published": "2026-12-17T18:31:22.000Z",
    "text": "AI-powered attacks are moving from initial access to impact in minutes. Learn what this shift changes for defenders and the practical steps teams can take to prevent and respond to these threats with Wiz.",
    "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "wiz",
-   "tier": "T3",
-   "title": "Collaborating with Google DeepMind on Gemini Titanium, a frontier cybersecurity model",
-   "url": "https://www.wiz.io/blog/gemini-titanium-offensive-security-wiz",
-   "published": "2026-12-16T16:00:03.000Z",
-   "text": "How Wiz worked with Google DeepMind to train Gemini Titanium, a frontier cybersecurity model for AI pentesting and cyber defense",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "wiz",
-   "tier": "T3",
-   "title": "What NSPM-19 Means for Securing Federal and Critical Infrastructure",
-   "url": "https://www.wiz.io/blog/nspm-19-critical-infrastructure-cloud-security-wiz",
-   "published": "2026-12-16T13:00:00.000Z",
-   "text": "NSPM-19 directs federal security and IT leaders to quickly inventory internet exposed systems and remediate risk for high-value systems. Wiz helps automate resource discovery and prioritize true risk through system context.",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "wiz",
-   "tier": "T3",
-   "title": "What’s new with Workflows: Governed AI Remediation, Deeper Context, and Full Run Visibility",
-   "url": "https://www.wiz.io/blog/wiz-workflows-security-automation",
-   "published": "2026-12-16T13:00:00.000Z",
-   "text": "How new remediation templates, Atlassian MCP context, Action Templates, and end-to-end Run History help security teams match the pace of AI-driven threats and rapid development",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "cnil",
-   "tier": "T1",
-   "title": "Ordre du jour de la séance plénière du 17 décembre 2026",
-   "url": "https://www.cnil.fr/fr/ordre-du-jour-de-la-seance-pleniere-du-17-decembre-2026",
-   "published": "2026-12-17T12:00:00.000Z",
-   "text": "La Commission nationale de l'informatique et des libertés s’est réunie le jeudi 17 décembre 2026 à 9&amp;nbsp;h&amp;nbsp;30 avec l’ordre du jour suivant&amp;nbsp;:",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "datadog-security-labs",
-   "tier": "T3",
-   "title": "Oracle24Shell: Pre-authentication RCE in Oracle Database (CVE-2026-127507)",
-   "url": "https://securitylabs.datadoghq.com/articles/oracle24shell-pre-authentication-rce-oracle-database",
-   "published": "2026-12-18T00:00:00.000Z",
-   "text": "CVE-2026-127507 (Oracle24Shell) is a pre-authentication RCE in Oracle Database XML DB, present since 2002 and fixed in the December 2026 CPU. Datadog Security Research reproduced command execution on the default configuration and built detection content for the crash telemetry it leaves behind.",
-   "cves": [
-    "CVE-2026-127507"
-   ],
    "relevance": 0,
    "kev": false
   },
@@ -1478,30 +1264,6 @@
    "published": "2026-12-18T06:40:01.000Z",
    "text": "27 workflows pushed to nine Redis repos on Dec 14, 26 of them secret-dumping. Two added a job in an unprotected environment that signs packages.redis.io.",
    "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "microsoft-security",
-   "tier": "T3",
-   "title": "Accelerating the transition to stronger cryptography",
-   "url": "https://www.microsoft.com/en-us/security/blog/2026/12/18/accelerating-the-transition-to-stronger-cryptography",
-   "published": "2026-12-18T17:00:00.000Z",
-   "text": "We are facing an AI-accelerated threat landscape—increased vulnerabilities, rapid exploitation, autonomous attacks, and now cryptographic risk. Cryptography underpins everything we do in the digital world. It is the foundation for security for data, identities, and digital infrastructure. Recent discoveries by frontier AI labs show AI can find new attacks on the mathematics behind cryptography, raising the risk 1 that it may find a critical weakness in today’s algorithms, also known as classical",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "microsoft-security",
-   "tier": "T3",
-   "title": "Defending against a critical JSON.parse vulnerability in Node.js",
-   "url": "https://www.microsoft.com/en-us/security/blog/2026/12/22/defending-against-critical-json-parse-vulnerability-node-js",
-   "published": "2026-12-23T02:43:08.000Z",
-   "text": "In this article How the exploit works What we're seeing Potential attack path Mitigation and protection guidance References On December 17, 2026, the Node.js project disclosed CVE-2026-143945 , a critical memory corruption vulnerability affecting the JSON.parse() function in Node.js 26. The vulnerability allows unauthenticated attackers to crash affected applications and, under specific conditions, execute code on the server. Attackers need only the ability to send JSON to an affected applicatio",
-   "cves": [
-    "CVE-2026-143945"
-   ],
    "relevance": 0,
    "kev": false
   },
