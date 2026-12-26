@@ -1,28 +1,6 @@
 {
- "fetched": "2026-12-25T11:38:12.386Z",
+ "fetched": "2026-12-26T11:04:35.387Z",
  "items": [
-  {
-   "source": "stepsecurity",
-   "tier": "T3",
-   "title": "AdalFlow Compromised on PyPI: Versions 1.1.5 to 1.1.13 Ship a Credential Stealer That Runs on Import",
-   "url": "https://www.stepsecurity.io/blog/adalflow-pypi-supply-chain-attack",
-   "published": "2026-12-25T00:26:55.000Z",
-   "text": "StepSecurity detected a malicious release of AdalFlow, a Python framework for building LLM applications, within minutes of publication. The attacker went on to publish nine backdoored versions, 1.1.5 to 1.1.13. Importing any of them downloads and runs a credential stealer that targets AI API keys, cloud credentials, SSH keys and other developer secrets. Version 1.1.4 is the last clean release.",
-   "cves": [],
-   "relevance": 6,
-   "kev": false
-  },
-  {
-   "source": "stepsecurity",
-   "tier": "T3",
-   "title": "Adoptium CI Incident: Two Bot Accounts Exposed Release Secrets, Reached Azure, and Re-Signed a Temurin Marketplace Listing",
-   "url": "https://www.stepsecurity.io/blog/adoptium-ci-compromise-bot-accounts-release-secrets-azure-temurin",
-   "published": "2026-12-24T17:33:41.000Z",
-   "text": "Two Adoptium bot accounts pushed workflows that exposed release secrets in public GitHub Actions logs, reached Azure, and re-signed a Temurin marketplace listing. Who is exposed and what to do.",
-   "cves": [],
-   "relevance": 6,
-   "kev": false
-  },
   {
    "source": "elastic-security-labs",
    "tier": "T3",
@@ -49,49 +27,6 @@
    ],
    "relevance": 3,
    "kev": true
-  },
-  {
-   "source": "aws-bulletins",
-   "tier": "T1",
-   "title": "Issue with Deep Java Library (DJL) - Model loading and remote URL loading issues (CVE-2026-155221, CVE-2026-155222)",
-   "url": "https://aws.amazon.com/security/security-bulletins/rss/2026-233-aws",
-   "published": "2026-12-18T22:21:35.000Z",
-   "text": "Bulletin ID: 2026-233-AWS Publication Date: 12/18/2026 11:30 AM PST Description: We are aware of CVE-2026-155221, an issue in model loading in Deep Java Library (DJL) before 0.37.0. Loading a model package that bundles Java source files might allow an actor who controls the package to run arbitrary code in the process that loads the model. Version 0.37.0 disables compilation of bundled Java sources by default. We are aware of CVE-2026-155222, an issue in remote URL loading in Deep Java Library (",
-   "cves": [
-    "CVE-2026-155221",
-    "CVE-2026-155222"
-   ],
-   "relevance": 3,
-   "kev": false
-  },
-  {
-   "source": "aws-bulletins",
-   "tier": "T1",
-   "title": "Issue with FreeRTOS-Plus-TCP - TCP, NetBIOS and DHCP packet handling issues (CVE-2026-154233, CVE-2026-154234, CVE-2026-154235)",
-   "url": "https://aws.amazon.com/security/security-bulletins/rss/2026-235-aws",
-   "published": "2026-12-18T22:21:56.000Z",
-   "text": "Bulletin ID: 2026-235-AWS Publication Date: 12/18/2026 12:30 PM PST Description: We are aware of CVE-2026-154233, an issue in TCP reply option handling in FreeRTOS-Plus-TCP versions 4.0.0 through 4.4.2. On builds with IPv6 support enabled that use buffer allocation scheme 2 with a network driver that sizes receive buffers to the received frame, a remote unauthenticated actor might corrupt heap memory adjacent to a network buffer and stop the device's networking task by sending IPv6 TCP segments ",
-   "cves": [
-    "CVE-2026-154233",
-    "CVE-2026-154234",
-    "CVE-2026-154235",
-    "CVE-2025-11618"
-   ],
-   "relevance": 3,
-   "kev": false
-  },
-  {
-   "source": "aws-bulletins",
-   "tier": "T1",
-   "title": "CVE-2026-144287 - Use after free in the TCP listen handler in FreeRTOS-Plus-TCP",
-   "url": "https://aws.amazon.com/security/security-bulletins/rss/2026-236-aws",
-   "published": "2026-12-18T22:22:05.000Z",
-   "text": "Bulletin ID: 2026-236-AWS Publication Date: 12/18/2026 12:30 PM PST Description: We are aware of CVE-2026-144287, an issue in the TCP listen handler in FreeRTOS-Plus-TCP. A remote unauthenticated actor who can exhaust the device's heap and then send a TCP connection request might crash the device or corrupt heap memory. Impacted versions: &gt;= 4.2.0 AND &lt;= 4.4.2 Refer to the article for the most up-to-date and complete information.",
-   "cves": [
-    "CVE-2026-144287"
-   ],
-   "relevance": 3,
-   "kev": false
   },
   {
    "source": "aws-bulletins",
@@ -140,28 +75,6 @@
    "kev": false
   },
   {
-   "source": "securityweek",
-   "tier": "T2",
-   "title": "ScyllaDB Cloud Breach Exposes Customer Data and Source Code",
-   "url": "https://www.securityweek.com/scylladb-cloud-breach-exposes-customer-data-and-source-code",
-   "published": "2026-12-24T12:19:04.000Z",
-   "text": "A threat actor exploited a zero-day vulnerability and gained access to ScyllaDB’s development, CI/CD, and production environments. The post ScyllaDB Cloud Breach Exposes Customer Data and Source Code appeared first on SecurityWeek .",
-   "cves": [],
-   "relevance": 3,
-   "kev": false
-  },
-  {
-   "source": "unit42",
-   "tier": "T3",
-   "title": "The Com’s Identity-Centric Extortion Operations Are Using Cloud-Enabled Lateral Movement",
-   "url": "https://unit42.paloaltonetworks.com/identity-extortion-cloud-lateral-movement",
-   "published": "2026-12-18T15:00:21.000Z",
-   "text": "Explore how Com-affiliated attackers hijack enterprise identities for cloud lateral movement and extortion, and learn how defenders detect them. The post The Com’s Identity-Centric Extortion Operations Are Using Cloud-Enabled Lateral Movement appeared first on Unit 42 .",
-   "cves": [],
-   "relevance": 3,
-   "kev": false
-  },
-  {
    "source": "lemagit",
    "tier": "T2",
    "title": "OUTSCALE sur la marketplace AWS : les points de vigilance juridique pour les DSI",
@@ -195,25 +108,14 @@
    "kev": false
   },
   {
-   "source": "lemagit",
+   "source": "krebsonsecurity",
    "tier": "T2",
-   "title": "IAM : 6 tendances à surveiller en 2027",
-   "url": "https://www.lemagit.fr/actualites/366655947/IAM-6-tendances-a-surveiller-en-2027",
-   "published": "2026-12-18T11:59:00.000Z",
-   "text": "La gestion des identités et des accès, composante historique de la sécurité d’entreprise, est plus critique que jamais à l’heure de l’IA et de la multiplication des identités non humaines.",
+   "title": "Alleged ShinyHunters Members Indicted as Murder-for-Hire Details Emerge",
+   "url": "https://krebsonsecurity.com/2026/12/alleged-shinyhunters-members-indicted-as-murder-for-hire-details-emerge",
+   "published": "2026-12-21T23:05:56.000Z",
+   "text": "The Department of Justice (DOJ) today unsealed an indictment against two French nationals wanted for alleged involvement with ShinyHunters , a prolific data theft and cyber extortion group. Meanwhile, the alleged leader of the cybercrime gang faced murder-for-hire charges in a Netherlands court today, where he was accused of plotting to kill one of the French suspects and a security researcher at Google. First emerging in 2020, ShinyHunters has taken credit for hundreds of data breaches that fol",
    "cves": [],
-   "relevance": 3,
-   "kev": false
-  },
-  {
-   "source": "elastic-security-labs",
-   "tier": "T3",
-   "title": "SUOMIRAT: Meet the Rust backdoor distributed via KongTuke with worm capabilities",
-   "url": "https://www.elastic.co/security-labs/threat-command/suomirat-rust-backdoor-clickfix-kongtuke",
-   "published": "2026-12-18T23:42:23.000Z",
-   "text": "Elastic Security Labs Threat Command is tracking SUOMIRAT, a new Rust-based backdoor distributed through ClickFix social engineering lures delivered via KongTuke , a Traffic Distribution System (TDS). Unit 42 published indicators for an earlier version of this family in August; since then, the family has evolved by adding new capabilities, including a worming module, a persistence management framework, and a Node.js monitoring component. SUOMIRAT is delivered as a malicious loader DLL that decry",
-   "cves": [],
-   "relevance": 3,
+   "relevance": 2,
    "kev": false
   },
   {
@@ -228,47 +130,126 @@
    "kev": false
   },
   {
-   "source": "cnil",
+   "source": "stepsecurity",
+   "tier": "T3",
+   "title": "Proxmox VE CVE-2026-157312: Console Flaw Lets Container Users Run Commands as Root on the Host",
+   "url": "https://www.stepsecurity.io/blog/proxmox-cve-2026-157312-spiceterm-console-root",
+   "published": "2026-12-25T17:52:36.000Z",
+   "text": "spiceterm 3.4.3 fixes a Proxmox VE console flaw that lets a user with access to one container run commands as root on the host. See what we reproduced, what the fix changes, and how to find, patch and hunt for it.",
+   "cves": [
+    "CVE-2026-157312"
+   ],
+   "relevance": 2,
+   "kev": false
+  },
+  {
+   "source": "cert-fr",
    "tier": "T1",
-   "title": "Revoir le webinaire - La procédure de sanction simplifiée",
-   "url": "https://www.cnil.fr/fr/webinaire-sanction-simplifiee",
-   "published": "2026-12-18T12:00:00.000Z",
-   "text": "La CNIL vous propose de décrypter un sujet ou une actualité en lien avec la protection des données à travers&amp;nbsp;une série de webinaires. Retrouvez ce nouvel épisode consacré à la procédure de sanction simplifiée.",
+   "title": "Menace associée aux environnements agentiques offensifs et recommandations (21 décembre 2026)",
+   "url": "https://www.cert.cyber.gouv.fr/cti/CERTFR-2026-CTI-011",
+   "published": "2026-12-21T00:00:00.000Z",
+   "text": "Les membres du Centre de Coordination des Crises Cyber (C4*) ont connaissance de plusieurs incidents de sécurité liés à l’utilisation par les attaquants d’outils exploitant le potentiel de l’intelligence artificielle (IA). Le C4 observe globalement en 2026 une augmentation des compromissions de...",
    "cves": [],
-   "relevance": 2,
+   "relevance": 0,
    "kev": false
   },
   {
-   "source": "cnil",
+   "source": "cert-fr",
    "tier": "T1",
-   "title": "Actualité du CEPD : avis sur les données d’infractions pénales et approbation des critères de certification « sous-traitant » de la CNIL",
-   "url": "https://www.cnil.fr/fr/cepd-avis-donnees-infractions-penales",
-   "published": "2026-12-18T12:00:00.000Z",
-   "text": "Les 15 et 16 décembre 2026, le Comité européen de la protection des données (CEPD) a adopté un avis sur l’article&amp;nbsp;10 du RGPD à la suite d’une demande adressée au CEPD par l’autorité suédoise et a approuvé les critères de certification «&amp;nbsp;sous-traitant&amp;nbsp;» élaborés par la CNIL en tant que label européen de protection des données.",
+   "title": "Multiples vulnérabilités dans les produits Apple (22 décembre 2026)",
+   "url": "https://www.cert.cyber.gouv.fr/avis/CERTFR-2026-AVI-1748",
+   "published": "2026-12-22T00:00:00.000Z",
+   "text": "De multiples vulnérabilités ont été découvertes dans les produits Apple. Elles permettent à un attaquant de provoquer une exécution de code arbitraire à distance et une atteinte à la confidentialité des données.",
    "cves": [],
-   "relevance": 2,
+   "relevance": 0,
    "kev": false
   },
   {
-   "source": "krebsonsecurity",
-   "tier": "T2",
-   "title": "Alleged ShinyHunters Members Indicted as Murder-for-Hire Details Emerge",
-   "url": "https://krebsonsecurity.com/2026/12/alleged-shinyhunters-members-indicted-as-murder-for-hire-details-emerge",
-   "published": "2026-12-21T23:05:56.000Z",
-   "text": "The Department of Justice (DOJ) today unsealed an indictment against two French nationals wanted for alleged involvement with ShinyHunters , a prolific data theft and cyber extortion group. Meanwhile, the alleged leader of the cybercrime gang faced murder-for-hire charges in a Netherlands court today, where he was accused of plotting to kill one of the French suspects and a security researcher at Google. First emerging in 2020, ShinyHunters has taken credit for hundreds of data breaches that fol",
+   "source": "cert-fr",
+   "tier": "T1",
+   "title": "Vulnérabilité dans les produits Carel (22 décembre 2026)",
+   "url": "https://www.cert.cyber.gouv.fr/avis/CERTFR-2026-AVI-1750",
+   "published": "2026-12-22T00:00:00.000Z",
+   "text": "Une vulnérabilité a été découverte dans les produits Carel. Elle permet à un attaquant de provoquer un contournement de la politique de sécurité.",
    "cves": [],
-   "relevance": 2,
+   "relevance": 0,
    "kev": false
   },
   {
-   "source": "lemagit",
-   "tier": "T2",
-   "title": "Le laboratoire d’IA de Salesforce parie sur l’amélioration auto-récursive",
-   "url": "https://www.lemagit.fr/actualites/366656095/Le-laboratoire-dIA-de-Salesforce-parie-sur-lamelioration-auto-recursive",
-   "published": "2026-12-18T14:55:00.000Z",
-   "text": "Alors qu’Anthropic et OpenAI ont joué la carte du marketing de la peur concernant cette technique d’amélioration des IA par les IA, Salesforce AI Research considère pouvoir la maîtriser en 2027 après des expérimentations fructueuses qui a déjà permis d’optimiser le système RAG de Data 360.",
+   "source": "cert-fr",
+   "tier": "T1",
+   "title": "Vulnérabilité dans PingIdentity PingAM (22 décembre 2026)",
+   "url": "https://www.cert.cyber.gouv.fr/avis/CERTFR-2026-AVI-1747",
+   "published": "2026-12-22T00:00:00.000Z",
+   "text": "Une vulnérabilité a été découverte dans PingIdentity PingAM. Elle permet à un attaquant de provoquer un contournement de la politique de sécurité.",
    "cves": [],
-   "relevance": 1,
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "cert-fr",
+   "tier": "T1",
+   "title": "Vulnérabilité dans les produits Vitejs (22 décembre 2026)",
+   "url": "https://www.cert.cyber.gouv.fr/avis/CERTFR-2026-AVI-1749",
+   "published": "2026-12-22T00:00:00.000Z",
+   "text": "Une vulnérabilité a été découverte dans les produits Vitejs. Elle permet à un attaquant de provoquer une exécution de code arbitraire à distance.",
+   "cves": [],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "cert-fr",
+   "tier": "T1",
+   "title": "Vulnérabilité dans Evidian Web Access Manager (23 décembre 2026)",
+   "url": "https://www.cert.cyber.gouv.fr/avis/CERTFR-2026-AVI-1751",
+   "published": "2026-12-23T00:00:00.000Z",
+   "text": "Une vulnérabilité a été découverte dans Evidian Web Access Manager. Elle permet à un attaquant de provoquer un contournement de la politique de sécurité.",
+   "cves": [],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "cert-fr",
+   "tier": "T1",
+   "title": "Vulnérabilité dans MongoDB Ops Manager (23 décembre 2026)",
+   "url": "https://www.cert.cyber.gouv.fr/avis/CERTFR-2026-AVI-1752",
+   "published": "2026-12-23T00:00:00.000Z",
+   "text": "Une vulnérabilité a été découverte dans MongoDB Ops Manager. Elle permet à un attaquant de provoquer un contournement de la politique de sécurité.",
+   "cves": [],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "cert-fr",
+   "tier": "T1",
+   "title": "Vulnérabilité dans Apache Tomcat (24 décembre 2026)",
+   "url": "https://www.cert.cyber.gouv.fr/avis/CERTFR-2026-AVI-1753",
+   "published": "2026-12-24T00:00:00.000Z",
+   "text": "Une vulnérabilité a été découverte dans Apache Tomcat. Elle permet à un attaquant de provoquer un contournement de la politique de sécurité.",
+   "cves": [],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "cert-fr",
+   "tier": "T1",
+   "title": "Multiples vulnérabilités dans les produits Papercut (24 décembre 2026)",
+   "url": "https://www.cert.cyber.gouv.fr/alerte/CERTFR-2026-ALE-025",
+   "published": "2026-12-24T00:00:00.000Z",
+   "text": "Le 24 décembre 2026, l'éditeur PaperCut a publié une annonce anticipée d'une mise à jour de sécurité importante des produits PaperCut NG et MF, planifiée le 29 décembre 2026. Les identifiants CVE ainsi que les détails techniques des vulnérabilités correspondantes seront publiés avec cette mise à...",
+   "cves": [],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "bleepingcomputer",
+   "tier": "T2",
+   "title": "Google finds year-old Anacron backdoor affecting Debian, Ubuntu, Kali Linux",
+   "url": "https://www.bleepingcomputer.com/news/security/google-finds-year-old-anacron-backdoor-affecting-debian-ubuntu-kali-linux",
+   "published": "2026-12-25T15:21:32.000Z",
+   "text": "Google security researchers discovered a backdoor planted a year ago in Debian's Anacron packages that could let threat actors with limited access to a Linux system elevate their privileges to root. [...]",
+   "cves": [],
+   "relevance": 0,
    "kev": false
   },
   {
@@ -404,111 +385,12 @@
    "kev": false
   },
   {
-   "source": "bleepingcomputer",
+   "source": "securityweek",
    "tier": "T2",
-   "title": "Insurance giant Sompo warns of breach exposing 27.6 million records",
-   "url": "https://www.bleepingcomputer.com/news/security/insurance-giant-sompo-warns-of-breach-exposing-276-million-records",
-   "published": "2026-12-22T22:32:06.000Z",
-   "text": "Sompo Japan Insurance said a cybersecurity incident disclosed earlier this month may have exposed up to 27.57 million customer data records. [...]",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "cert-fr",
-   "tier": "T1",
-   "title": "Menace associée aux environnements agentiques offensifs et recommandations (21 décembre 2026)",
-   "url": "https://www.cert.cyber.gouv.fr/cti/CERTFR-2026-CTI-011",
-   "published": "2026-12-21T00:00:00.000Z",
-   "text": "Les membres du Centre de Coordination des Crises Cyber (C4*) ont connaissance de plusieurs incidents de sécurité liés à l’utilisation par les attaquants d’outils exploitant le potentiel de l’intelligence artificielle (IA). Le C4 observe globalement en 2026 une augmentation des compromissions de...",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "cert-fr",
-   "tier": "T1",
-   "title": "Multiples vulnérabilités dans les produits Apple (22 décembre 2026)",
-   "url": "https://www.cert.cyber.gouv.fr/avis/CERTFR-2026-AVI-1748",
-   "published": "2026-12-22T00:00:00.000Z",
-   "text": "De multiples vulnérabilités ont été découvertes dans les produits Apple. Elles permettent à un attaquant de provoquer une exécution de code arbitraire à distance et une atteinte à la confidentialité des données.",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "cert-fr",
-   "tier": "T1",
-   "title": "Vulnérabilité dans les produits Carel (22 décembre 2026)",
-   "url": "https://www.cert.cyber.gouv.fr/avis/CERTFR-2026-AVI-1750",
-   "published": "2026-12-22T00:00:00.000Z",
-   "text": "Une vulnérabilité a été découverte dans les produits Carel. Elle permet à un attaquant de provoquer un contournement de la politique de sécurité.",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "cert-fr",
-   "tier": "T1",
-   "title": "Vulnérabilité dans PingIdentity PingAM (22 décembre 2026)",
-   "url": "https://www.cert.cyber.gouv.fr/avis/CERTFR-2026-AVI-1747",
-   "published": "2026-12-22T00:00:00.000Z",
-   "text": "Une vulnérabilité a été découverte dans PingIdentity PingAM. Elle permet à un attaquant de provoquer un contournement de la politique de sécurité.",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "cert-fr",
-   "tier": "T1",
-   "title": "Vulnérabilité dans les produits Vitejs (22 décembre 2026)",
-   "url": "https://www.cert.cyber.gouv.fr/avis/CERTFR-2026-AVI-1749",
-   "published": "2026-12-22T00:00:00.000Z",
-   "text": "Une vulnérabilité a été découverte dans les produits Vitejs. Elle permet à un attaquant de provoquer une exécution de code arbitraire à distance.",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "cert-fr",
-   "tier": "T1",
-   "title": "Vulnérabilité dans Evidian Web Access Manager (23 décembre 2026)",
-   "url": "https://www.cert.cyber.gouv.fr/avis/CERTFR-2026-AVI-1751",
-   "published": "2026-12-23T00:00:00.000Z",
-   "text": "Une vulnérabilité a été découverte dans Evidian Web Access Manager. Elle permet à un attaquant de provoquer un contournement de la politique de sécurité.",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "cert-fr",
-   "tier": "T1",
-   "title": "Vulnérabilité dans MongoDB Ops Manager (23 décembre 2026)",
-   "url": "https://www.cert.cyber.gouv.fr/avis/CERTFR-2026-AVI-1752",
-   "published": "2026-12-23T00:00:00.000Z",
-   "text": "Une vulnérabilité a été découverte dans MongoDB Ops Manager. Elle permet à un attaquant de provoquer un contournement de la politique de sécurité.",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "cert-fr",
-   "tier": "T1",
-   "title": "Vulnérabilité dans Apache Tomcat (24 décembre 2026)",
-   "url": "https://www.cert.cyber.gouv.fr/avis/CERTFR-2026-AVI-1753",
-   "published": "2026-12-24T00:00:00.000Z",
-   "text": "Une vulnérabilité a été découverte dans Apache Tomcat. Elle permet à un attaquant de provoquer un contournement de la politique de sécurité.",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "cert-fr",
-   "tier": "T1",
-   "title": "Multiples vulnérabilités dans les produits Papercut (24 décembre 2026)",
-   "url": "https://www.cert.cyber.gouv.fr/alerte/CERTFR-2026-ALE-025",
-   "published": "2026-12-24T00:00:00.000Z",
-   "text": "Le 24 décembre 2026, l'éditeur PaperCut a publié une annonce anticipée d'une mise à jour de sécurité importante des produits PaperCut NG et MF, planifiée le 29 décembre 2026. Les identifiants CVE ainsi que les détails techniques des vulnérabilités correspondantes seront publiés avec cette mise à...",
+   "title": "In Other News: RSA Quantum Research, Polish Energy Firms Hacked, Unpatched Windows SMB Flaw",
+   "url": "https://www.securityweek.com/in-other-news-rsa-quantum-research-polish-energy-firms-hacked-unpatched-windows-smb-flaw",
+   "published": "2026-12-25T12:33:46.000Z",
+   "text": "Other noteworthy stories that might have slipped under the radar: USPS cyber incident, Chinese espionage targets The Intercept, MOTT.ADB botnet targets Android devices. The post In Other News: RSA Quantum Research, Polish Energy Firms Hacked, Unpatched Windows SMB Flaw appeared first on SecurityWeek .",
    "cves": [],
    "relevance": 0,
    "kev": false
@@ -597,17 +479,6 @@
    "url": "https://www.securityweek.com/voya-financial-discloses-data-breach-impacting-thousands",
    "published": "2026-12-23T09:15:10.000Z",
    "text": "Hackers accessed two Voya portals in October and stole financial advisors’ personal data, including Social Security numbers. The post Voya Financial Discloses Data Breach Impacting Thousands appeared first on SecurityWeek .",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "securityweek",
-   "tier": "T2",
-   "title": "Critical Trellix Vulnerabilities Linked to Zero-Day Attacks",
-   "url": "https://www.securityweek.com/critical-trellix-vulnerabilities-linked-to-zero-day-attacks",
-   "published": "2026-12-23T06:47:22.000Z",
-   "text": "The cybersecurity firm has patched three HX appliance flaws, but it’s unclear how many of them were exploited before fixes arrived. The post Critical Trellix Vulnerabilities Linked to Zero-Day Attacks appeared first on SecurityWeek .",
    "cves": [],
    "relevance": 0,
    "kev": false
@@ -844,17 +715,6 @@
    "kev": false
   },
   {
-   "source": "lemagit",
-   "tier": "T2",
-   "title": "CetraFS, un stockage pour Proxmox équivalant à VMFS pour VMware",
-   "url": "https://www.lemagit.fr/actualites/366655948/CetraFS-un-stockage-pour-Proxmox-equivalant-a-VMFS-pour-VMware",
-   "published": "2026-12-18T12:24:00.000Z",
-   "text": "Encore à l’état de projet personnel, CetraFS est un système de fichiers partagé Open source. Il permet à des clusters Proxmox ou KVM d’utiliser une baie SAN comme le faisait VMFS sous VMware, sans réseau de coordination. Il se pose en alternative à Ceph, à GFS2 et à OCFS2.",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
    "source": "wiz",
    "tier": "T3",
    "title": "Cyber Incident Velocity in the Age of AI-Enabled Attackers",
@@ -912,17 +772,6 @@
   {
    "source": "microsoft-security",
    "tier": "T3",
-   "title": "Accelerating the transition to stronger cryptography",
-   "url": "https://www.microsoft.com/en-us/security/blog/2026/12/18/accelerating-the-transition-to-stronger-cryptography",
-   "published": "2026-12-18T17:00:00.000Z",
-   "text": "We are facing an AI-accelerated threat landscape—increased vulnerabilities, rapid exploitation, autonomous attacks, and now cryptographic risk. Cryptography underpins everything we do in the digital world. It is the foundation for security for data, identities, and digital infrastructure. Recent discoveries by frontier AI labs show AI can find new attacks on the mathematics behind cryptography, raising the risk 1 that it may find a critical weakness in today’s algorithms, also known as classical",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "microsoft-security",
-   "tier": "T3",
    "title": "Defending against a critical JSON.parse vulnerability in Node.js",
    "url": "https://www.microsoft.com/en-us/security/blog/2026/12/22/defending-against-critical-json-parse-vulnerability-node-js",
    "published": "2026-12-23T02:43:08.000Z",
@@ -930,17 +779,6 @@
    "cves": [
     "CVE-2026-143945"
    ],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "microsoft-security",
-   "tier": "T3",
-   "title": "MDASH helps teams strengthen cryptography in source code",
-   "url": "https://www.microsoft.com/en-us/security/blog/2026/12/18/mdash-helps-teams-strengthen-cryptography-in-source-code",
-   "published": "2026-12-18T17:00:00.000Z",
-   "text": "Moving toward post-quantum cryptography (PQC) starts with a practical question: where does your software depend on cryptography that needs to change? On December 2, 2026, the National Security Agency (NSA) urged owners, operators, and vendors of National Security Systems to accelerate their transition to post-quantum cryptography. Its accompanying advisory, Immediate Actions to Push Toward Post-Quantum , begins with visibility: identify where cryptography is used and use that inventory to priori",
-   "cves": [],
    "relevance": 0,
    "kev": false
   }
