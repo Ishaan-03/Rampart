@@ -17,7 +17,7 @@ concept:
   - posture.cspm
 cves: []
 kev: false
-summary: CERT-FR lists a vulnerability in MongoDB Ops Manager that lets an attacker bypass a security control. BleepingComputer reports that MongoDB rates it critical and that an attacker could reset the Global Owner password and gain full admin rights. Rampart has not read MongoDB's own notice, so versions and fixes are not listed here, and no exploitation has been reported.
+summary: CERT-FR lists a vulnerability in MongoDB Ops Manager that lets an attacker bypass a security control. BleepingComputer reports that MongoDB rates it critical and that an attacker could reset the Global Owner password and gain full admin rights. Rampart has not read MongoDB's own notice, so versions and fixes are not listed here. The two sources mention no attacks.
 whyItMatters: Ops Manager controls backups and monitoring for many database clusters. Whoever owns it can reach the data and the settings of everything it manages.
 whatToDo:
   - "Check whether you run MongoDB Ops Manager and which version."

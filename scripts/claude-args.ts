@@ -12,7 +12,7 @@ const hosts = (urls: string[]) => [...new Set(urls.map((u) => new URL(u).hostnam
 const edits = (fence: keyof typeof FENCES) => FENCES[fence].flatMap((p) => { const g = p.endsWith("/") ? `${p}**` : p; return [`Edit(${g})`, `Write(${g})`]; });
 // The KEV file sits on raw.githubusercontent.com, which also serves anyone's code. Only the fetch script needs it.
 const read = ["Read", "Glob", "Grep"];
-const web = hosts(sources.flatMap((s) => (s.type === "kev" ? [s.homepage] : [s.homepage, s.feed]))).map((h) => `WebFetch(domain:${h})`);
+const web = hosts(sources.flatMap((s) => (s.type === "kev" ? [s.homepage] : [s.homepage, s.feed]))).flatMap((h) => [`WebFetch(domain:${h})`, `WebFetch(domain:www.${h.replace(/^www\./, "")})`]);
 const research = [...web, ...cited.flatMap((d) => [`WebFetch(domain:${d})`, `WebFetch(domain:*.${d})`]), "WebSearch"];
 
 const JOBS = {

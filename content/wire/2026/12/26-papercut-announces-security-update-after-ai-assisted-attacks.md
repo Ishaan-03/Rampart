@@ -4,7 +4,7 @@ firstSeen: 2026-12-26T14:00:00.000Z
 published: 2026-12-24T12:00:00.000Z
 trust: official
 stage: developing
-relevance: 5
+relevance: 8
 top: false
 role:
   - cloud-security
@@ -16,12 +16,13 @@ concept:
   - posture.cspm
 cves: []
 kev: false
-summary: France's CERT-FR says PaperCut announced in advance a major security update for PaperCut NG and MF, planned for December 29. CVE numbers and technical details come with that release. BleepingComputer reports that PaperCut warns attackers are using AI tools against internet-facing NG and MF servers. Rampart has not read PaperCut's own notice, so the scope of the attacks is unconfirmed.
+summary: France's CERT-FR warns that PaperCut NG and MF servers are under attack. PaperCut plans the fix for December 29, in versions 26.0.8 and 25.0.15. The update of December 10 (26.0.7 and 25.0.14) is not enough. According to PaperCut, targeted attacks on servers open to the internet have been seen, with attack chains built by AI. It also says that the campaign is timed for the holidays.
 whyItMatters: Print servers often sit inside the network with wide reach. A server open to the internet during an announced but unfixed flaw is the exposure to reduce first.
 whatToDo:
   - "Find every PaperCut NG and MF server and check whether it is reachable from the internet."
-  - "Restrict access to trusted networks until the December 29 update is applied."
-  - "Plan to apply the update the day it ships, then check the vendor's notes for indicators."
+  - "Block all connections from the internet to these servers now, also through a reverse proxy. Use a VPN for remote work. A new port or a hidden address does not protect."
+  - "Look for signs of a break-in: unknown admin or user accounts, plugin files in server/lib-ext that nobody installed, a missing or shortened server.log, restarts without a reason."
+  - "Install 26.0.8 or 25.0.15 on December 29."
 sources:
   - id: s1
     title: Multiples vulnérabilités dans les produits Papercut (24 décembre 2026)
@@ -41,5 +42,6 @@ sources:
     supports:
       - summary
 story: papercut-announces-security-update-after-ai-assisted-attacks
-updates: []
+updates:
+  - { date: 2026-12-26, note: "Added the advice from the full CERT-FR alert: block access from the internet now, what to look for, and which versions bring the fix." }
 ---

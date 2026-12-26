@@ -17,8 +17,8 @@ Read this first, update it last. Last update: 2026-12-26.
 | 3 Wire | Done. Good runs on 23, 24, 25 and 26 December, all started by the schedule. The run on GitHub without the owner's token publishes in headline mode (2026-12-22) | |
 | 4 Launch content | Done. 12 of 12 cases and 12 of 12 playbooks passed the review | |
 | 5 Drills | Built and tested, weekly quiz included | |
-| 6 Self-running | Workflows written, linted and tested in parts on this machine. `ci`, `wire-daily`, `maintenance-weekly` and `attack-sync-monthly` have run on GitHub | |
-| 7 Handover | Runbook written | Owner steps, launch issue |
+| 6 Self-running | Done. All five workflows have run on GitHub. CP2 and CP3 (23 December) and IA6 and IA7 (26 December, started by the schedule) were written, reviewed and published without a person. Bad drafts are blocked | |
+| 7 Handover | Done. Runbook, owner steps and a user guide for the owner | Public launch, whenever the owner wants it |
 
 ## Known gaps
 - In one writer session on 2026-12-23, all edits to a playbook were refused for a reason the log did not show. It did not happen again on 2026-12-26, and the log now prints the reason. The gates were tested by hand on 2026-12-22: one good draft and eleven bad ones went through the real gates, and only the good one passed. The publish step ran against a throwaway repository for the results pass, paused, blocked and a forbidden file.
