@@ -34,5 +34,7 @@ sources:
       - summary
       - whatToDo
 story: cisa-adds-servicenow-ai-platform-and-apple-ios-to-kev
-updates: []
+updates:
+  - date: 2026-12-26
+    note: BleepingComputer reports that ServiceNow warned customers to patch the critical AI Platform zero-day, which attackers have used in the wild. SecurityWeek adds that it is a sandbox escape that could let a remote, unauthenticated attacker run code. Rampart read only the outlets' summaries, as both pages refused to open.
 ---
