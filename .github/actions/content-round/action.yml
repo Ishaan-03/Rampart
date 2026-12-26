@@ -98,4 +98,6 @@ runs:
           changed=$(git diff --name-only "$(cat "$RUNNER_TEMP/draft-tree")"; git ls-files --others --exclude-standard)
           if grep -vxE 'automation/state/review\.json|' <<<"$changed"; then echo "::error::The reviewer changed the draft."; exit 1; fi
           { echo finished=true; npx tsx scripts/backlog.ts gate; } | tee -a "$GITHUB_OUTPUT"
+          # A page can pass with small remarks left. They stay readable here.
+          jq -r '.fixes[]? | "Remark: \(tostring)"' automation/state/review.json || true
         fi

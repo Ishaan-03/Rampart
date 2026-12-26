@@ -3,7 +3,7 @@ import { globSync, readFileSync } from "node:fs";
 import { parse } from "yaml";
 import { kevDiff, parseFeed, type FeedItem, type FeedSource, type KevEntry } from "./lib/feeds";
 import { readState, writeState } from "./lib/state";
-import { relevance } from "./lib/wire";
+import { related, relevance } from "./lib/wire";
 
 interface Health { etag?: string; modified?: string; lastOk?: string; failures: number; lastError?: string }
 const MAX_BYTES = 12_000_000;
@@ -68,7 +68,10 @@ const exploited = new Set(kev.known);
 const fresh = found
   .filter((i) => !seen[i.url] && now.getTime() - Date.parse(i.published) < MAX_AGE_DAYS * 86_400_000)
   .filter((i, n, all) => all.findIndex((x) => x.url === i.url) === n)
-  .map((i) => ({ ...i, relevance: relevance(i, exploited), kev: i.cves.some((c) => exploited.has(c)) }))
+  .map((i) => {
+    const others = related(i, found).slice(0, 3).map(({ source, title, url }) => ({ source, title, url }));
+    return { ...i, relevance: relevance(i, exploited, others.length > 0), kev: i.cves.some((c) => exploited.has(c)), ...(others.length && { related: others }) };
+  })
   .sort((a, b) => b.relevance - a.relevance)
   .map((i) => (i.relevance >= 5 ? i : { ...i, text: i.text.slice(0, 500) }));
 for (const p of pending) p.text ||= found.find((i) => i.url === p.url)?.text ?? "";

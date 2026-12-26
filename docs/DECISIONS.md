@@ -146,3 +146,8 @@ One short entry per decision: context, choice, reason.
 - Context: the first automatic pages passed the review with 90 points, although one wrong claim was still in them. The first reviewer had found it, the writer's edits were refused, and the second reviewer overlooked it. The page was corrected by hand within the hour.
 - Choice: if a review asks for changes and the draft comes out identical, the round does not count and nothing is published. Each new reviewer first goes through the findings of the one before. The log names each refused tool with the reason.
 - Reason: a fresh pair of eyes is good, but it must not make a known error disappear.
+
+## 2026-12-26: The relevance score sees attacks, not only cloud words
+- Context: after four days, stories such as an exploited ServiceNow flaw, reported by two outlets, had a score of 0. The score only knew words such as "cloud" or "OAuth", and the writer skipped what was low.
+- Choice: active exploitation in the words of a story counts like a KEV entry. Passwords, backdoors, supplier breaches and more SaaS names count too. A script marks other outlets with the same rare name in the title (`related`), which adds two points to a story that already has three. The writer goes through the whole inbox.
+- Reason: the rules for publishing stay the same. Only the chance to be looked at is fairer.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { canonicalUrl, kevDiff, parseFeed, plain, type FeedSource } from "../../scripts/lib/feeds";
-import { headline, headlines, judge, matchStory, outsideFence, relevance, sweepQueue, type Report } from "../../scripts/lib/wire";
+import { headline, headlines, judge, matchStory, outsideFence, related, relevance, sweepQueue, type Report } from "../../scripts/lib/wire";
 
 const source: FeedSource = { id: "x", name: "X", tier: "T1", type: "rss", feed: "https://x.gov/f", homepage: "https://x.gov", lang: "en", licence: "", verified: "2026-01-01" };
 
@@ -48,6 +48,21 @@ describe("relevance", () => {
   it("passes a cloud identity story", () => expect(r("Stolen OAuth credentials opened AWS accounts")).toBeGreaterThanOrEqual(5));
   it("holds back an unrelated flaw", () => expect(r("Printer driver crash fixed")).toBeLessThan(5));
   it("lifts a flaw under active exploitation", () => expect(r("Docker flaw", ["CVE-1"], ["CVE-1"])).toBeGreaterThanOrEqual(5));
+  it("sees active exploitation in the words, and counts a second outlet", () => {
+    const title = "ServiceNow warns of AI Platform zero-day exploited in attacks";
+    expect(r(title)).toBeLessThan(5);
+    expect(relevance({ title, text: "", cves: [] }, new Set(), true)).toBeGreaterThanOrEqual(5);
+  });
+  it("does not lift gossip because two outlets have it", () => expect(relevance({ title: "Vendor hires a new CEO", text: "", cves: [] }, new Set(), true)).toBeLessThan(5));
+});
+
+describe("related", () => {
+  const i = (source: string, title: string, published = "2026-12-23T10:00:00Z", cves: string[] = []) => ({ source, title, url: `https://${source}.com/${title.length}`, published, cves });
+  const [a, b] = [i("a", "ServiceNow warns of zero-day exploited in attacks"), i("b", "CISA Calls for Urgent Patching of ServiceNow Flaw Exploited as Zero-Day")];
+  it("finds the same name at another outlet", () => expect(related(a, [a, b])).toEqual([b]));
+  it("ignores the same outlet, common words and old stories", () =>
+    expect(related(b, [b, i("b", "ServiceNow fixes it"), i("c", "Three Flaws Exploited as Zero-Day"), i("d", "ServiceNow grows", "2026-12-01T10:00:00Z")])).toEqual([]));
+  it("matches a shared CVE", () => expect(related(i("a", "One", undefined, ["CVE-2026-1234"]), [i("b", "Two", undefined, ["CVE-2026-1234"])])).toHaveLength(1));
 });
 
 describe("judge", () => {

@@ -1,5 +1,5 @@
 ---
-title: Microsoft counts 12,551 hosts tied to the ARTEX attack framework in 71 countries
+title: "Microsoft finds 12,551 hosts that may belong to the ARTEX attack framework"
 firstSeen: 2026-12-24T12:00:00.000Z
 published: 2026-12-22T02:00:00.000Z
 trust: research
@@ -23,6 +23,8 @@ whatToDo:
   - "Check exposure first: which of your internet-facing web apps are unpatched, especially ASP.NET and IIS."
   - "Base detections on behaviour, such as repeated script runs and changes, not only on indicator lists."
   - "Be ready to find and replace compromised service principal credentials quickly."
+corrections:
+  - { date: 2026-12-26, note: "The title said that the hosts are tied to ARTEX. Microsoft says potentially associated, so the title now says may belong." }
 sources:
   - id: s1
     title: "Meeting the pace of AI-powered attacks: New agentic defenses against ARTEX"

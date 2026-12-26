@@ -19,18 +19,35 @@ export function matchStory(item: Pick<FeedItem, "title" | "url" | "cves">, stori
 
 const TOPICS: [RegExp, number][] = [
   [/\b(aws|azure|gcp|google cloud|cloudtrail|s3 bucket|ec2|lambda|entra|cloud (account|storage|security))\b/i, 3],
-  [/\b(iam|identity|oauth|saml|oidc|sso|mfa|passkeys?|okta|credentials?|session tokens?|access tokens?)\b/i, 3],
-  [/\b(ci\/cd|pipeline|github actions|supply[- ]chain|npm|pypi|malicious packages?|terraform|build system)\b/i, 3],
+  [/\b(iam|identity|oauth|saml|oidc|sso|mfa|passkeys?|okta|credentials?|passwords?|account takeovers?|phishing|session tokens?|access tokens?)\b/i, 3],
+  [/\b(ci\/cd|pipeline|github actions|supply[- ]chain|npm|pypi|malicious packages?|backdoor(ed)?|third[- ]party|vendor breach|terraform|build system)\b/i, 3],
   [/\b(kubernetes|docker|containers?|trivy|helm)\b/i, 2],
-  [/\b(saas|salesforce|snowflake|slack|integrations?)\b/i, 1],
+  [/\b(saas|salesforce|snowflake|slack|servicenow|workday|zendesk|hubspot|atlassian|confluence|jira|microsoft 365|itsm|integrations?)\b/i, 1],
+  [/\b(breach(es|ed)?|ransomware|stolen data|data leak)\b/i, 1],
   [/\b(france|french|cnil|anssi|gdpr|european union|nis ?2)\b/i, 2],
 ];
-/** 0 to 10. Items at 5 or more can publish. Being exploited right now is worth three points. */
-export function relevance(item: Pick<FeedItem, "title" | "text" | "cves">, kev: Set<string>): number {
+const EXPLOITED = /\b(zero[- ]days?|0[- ]days?|actively exploit(ed|ing)|exploited (in|as|by)|under (active )?(attack|exploitation)|exploitation active|faille exploitée)\b/i;
+/** 0 to 10. Items at 5 or more can publish. Being exploited right now is worth three points, and a second outlet with the same story two. */
+export function relevance(item: Pick<FeedItem, "title" | "text" | "cves">, kev: Set<string>, reportedElsewhere = false): number {
   const text = `${item.title} ${item.text}`;
   const topic = TOPICS.reduce((n, [re, points]) => n + (re.test(text) ? points : 0), 0);
-  const exploited = item.cves.some((c) => kev.has(c)) ? 3 : 0;
-  return Math.min(10, topic + exploited);
+  const exploited = item.cves.some((c) => kev.has(c)) || EXPLOITED.test(text) ? 3 : 0;
+  const score = topic + exploited;
+  // Two outlets make a story safer to publish, but not relevant on their own.
+  return Math.min(10, score + (reportedElsewhere && score >= 3 ? 2 : 0));
+}
+
+type Titled = Pick<FeedItem, "source" | "title" | "url" | "published" | "cves">;
+/** Words that some outlets write with a capital letter, but that name nobody. */
+const COMMON = new Set("access attack attacks breach breaches campaign cloud code critical customer customers data dans defense december exploited firms flaw flaws group hackers hacked impacting issues january launches million multiples november october open other over patch patching platform projects records release reports risk security server servers services source system systems targets this three type types urgent users vendor vulnerabilities vulnerability vulnérabilité vulnérabilités warns with zero-day zero-days".split(" "));
+const names = (title: string) => new Set(title.match(/(?<![\w-])\p{Lu}[\p{L}\w-]{3,}/gu)?.map((n) => n.toLowerCase()).filter((n) => !COMMON.has(n)) ?? []);
+/** Other outlets that seem to report the same story: the same CVE, or the same rare name in the title within five days. Only a hint for the writer. */
+export function related<T extends Titled>(item: T, all: T[]): T[] {
+  const mine = names(item.title);
+  // A name in more than four titles, such as Microsoft, says nothing about the story.
+  const rare = [...mine].filter((n) => all.filter((x) => names(x.title).has(n)).length <= 4);
+  return all.filter((x) => x.source !== item.source && Math.abs(Date.parse(x.published) - Date.parse(item.published)) < 5 * 86_400_000
+    && (x.cves.some((c) => item.cves.includes(c)) || rare.some((n) => names(x.title).has(n))));
 }
 
 export interface Report { publisher: string; tier: "T1" | "T2" | "T3"; url: string; basedOn?: string; victim?: boolean; denies?: boolean; ownFindings?: boolean }
