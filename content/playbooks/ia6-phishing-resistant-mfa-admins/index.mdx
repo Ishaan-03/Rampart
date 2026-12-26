@@ -1,0 +1,513 @@
+---
+code: IA6
+title: "Roll out phishing-resistant MFA for admins"
+summary: "Admins still sign in with text codes or push prompts, and a fake login page can steal both. List every admin, give each one a passkey or security key, test the rule in report-only mode, then switch it on without locking anyone out."
+trigger: "An audit or a manager notices that admins still use SMS codes, app codes or push prompts."
+difficulty: needs-support
+timeBox: "One day to prepare, two to four weeks until every admin has enrolled"
+risk: changes-production
+tools: [Microsoft Entra ID, Microsoft Graph PowerShell, AWS IAM console, AWS CLI, a spreadsheet]
+access: ["Global Reader to list admins and their sign-in methods", "For the changes: a Conditional Access Administrator, an Authentication Policy Administrator and a Privileged Authentication Administrator, or people who hold these roles", "Microsoft Entra ID P1 for Conditional Access"]
+role: [iam, cloud-security, cloud-platform]
+theme: [identity]
+concept: [identity.mfa, identity.human-sso, logging.audit-trail]
+attack: [T1566, T1557, T1111, T1621, T1078.004]
+defend: [D3-MFA, D3-CBAN, D3-CH]
+csf: [PR, ID]
+detours: [no-permission, production-or-freeze, your-change-broke-it, conflicting-instructions]
+cases: [twilio-cloudflare-0ktapus-2022, snowflake-customers-2024, circleci-2023]
+interview:
+  question: "Our admins use push notifications for MFA. How would you move them to phishing-resistant MFA without locking anybody out?"
+  answer: "First I make a full list of admins, including people who are only eligible for a role, because they become admins when they activate it. Then I check which sign-in methods each one has registered. Before I change any rule, I make sure we have two emergency access accounts with their own security keys, and that they are excluded from the new policy. I enable passkeys for the admin group and help each admin register one, with a one-time Temporary Access Pass where needed. Then I create a Conditional Access policy that requires the phishing-resistant authentication strength for admin roles, in report-only mode. I read the results for a week, fix every admin who would fail, and only then switch it on. Finally I check other doors, such as the AWS root user, and I test the emergency accounts."
+explainBack:
+  prompt: "A colleague says: we already have MFA for admins, with push notifications. Why spend money on security keys?"
+  reference: "A fake login page can pass on a password and a code, and an admin can be tricked into accepting a push. A passkey or security key only answers the real site, so a copy of the page gets nothing useful. Admins are the accounts that attackers want most, because one admin can open everything. CISA calls this kind of MFA the gold standard, and it asks admins to move first."
+  rubric: ["Says that codes and push can be phished or approved by mistake", "Explains that the key checks which site asks", "Says why admins come first", "Names an official source or a real case"]
+lastVerified: 2026-12-26
+sources:
+  - { id: s1, title: "Implementing Phishing-Resistant MFA", url: "https://www.cisa.gov/sites/default/files/publications/fact-sheet-implementing-phishing-resistant-mfa-508c.pdf", publisher: CISA, tier: T1, opened: 2026-12-26, supports: ["forms of MFA from strongest to weakest", "admins as the first group", "FIDO/WebAuthn and PKI are phishing-resistant"] }
+  - { id: s2, title: "Require phishing-resistant multifactor authentication for Microsoft Entra administrator roles", url: "https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-admin-phish-resistant-mfa", publisher: Microsoft, tier: primary-doc, opened: 2026-12-26, supports: ["roles to include", "lockout warning", "exclude emergency accounts", "report-only first", "custom and scoped roles not covered"] }
+  - { id: s3, title: "Overview of Conditional Access authentication strengths", url: "https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-strengths", publisher: Microsoft, tier: primary-doc, opened: 2026-12-26, supports: ["methods in the phishing-resistant strength", "P1 licence", "Windows Hello limitation", "password can still be typed first"] }
+  - { id: s4, title: "Manage emergency access admin accounts", url: "https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/security-emergency-access", publisher: Microsoft, tier: primary-doc, opened: 2026-12-26, supports: ["two or more cloud-only accounts", "passkey for emergency accounts", "exclude from blocking policies", "alert on every sign-in", "test every 90 days"] }
+  - { id: s5, title: "List methods (Microsoft Graph)", url: "https://learn.microsoft.com/en-us/graph/api/authentication-list-methods?view=graph-rest-1.0", publisher: Microsoft, tier: primary-doc, opened: 2026-12-26, supports: ["list a user's sign-in methods", "roles and permissions needed", "lastUsedDateTime is best effort"] }
+  - { id: s6, title: "Configure a Temporary Access Pass", url: "https://learn.microsoft.com/en-us/entra/identity/authentication/howto-authentication-temporary-access-pass", publisher: Microsoft, tier: primary-doc, opened: 2026-12-26, supports: ["lifetime and one-time use", "who can create a pass for admins", "10 minutes to register", "delete a pass"] }
+  - { id: s7, title: "How to enable passkeys (FIDO2) in Microsoft Entra ID", url: "https://learn.microsoft.com/en-us/entra/identity/authentication/how-to-authentication-passkeys-fido2", publisher: Microsoft, tier: primary-doc, opened: 2026-12-26, supports: ["passkey profiles", "device-bound with attestation for admins", "free in all editions", "synced passkeys cannot be attested"] }
+  - { id: s8, title: "Conditional Access policy insights: report-only mode", url: "https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-conditional-access-report-only", publisher: Microsoft, tier: primary-doc, opened: 2026-12-26, supports: ["report-only results", "policy impact view"] }
+  - { id: s9, title: "conditionalAccessPolicy resource type", url: "https://learn.microsoft.com/en-us/graph/api/resources/conditionalaccesspolicy?view=graph-rest-1.0", publisher: Microsoft, tier: primary-doc, opened: 2026-12-26, supports: ["values of the state property"] }
+  - { id: s10, title: "List unifiedRoleAssignments", url: "https://learn.microsoft.com/en-us/graph/api/rbacapplication-list-roleassignments?view=graph-rest-1.0", publisher: Microsoft, tier: primary-doc, opened: 2026-12-26, supports: ["list active role assignments", "permissions needed"] }
+  - { id: s11, title: "List roleEligibilityScheduleInstances", url: "https://learn.microsoft.com/en-us/graph/api/rbacapplication-list-roleeligibilityscheduleinstances?view=graph-rest-1.0", publisher: Microsoft, tier: primary-doc, opened: 2026-12-26, supports: ["list eligible role assignments"] }
+  - { id: s12, title: "AWS Multi-factor authentication in IAM", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_mfa.html", publisher: AWS, tier: primary-doc, opened: 2026-12-26, supports: ["passkeys and security keys are phishing-resistant", "eight devices per user", "TOTP as an interim step"] }
+  - { id: s13, title: "Check MFA status", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_mfa_checking-status.html", publisher: AWS, tier: primary-doc, opened: 2026-12-26, supports: ["MFA column shows the device type"] }
+  - { id: s14, title: "Multi-factor authentication for AWS account root user", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/enable-mfa-for-root.html", publisher: AWS, tier: primary-doc, opened: 2026-12-26, supports: ["root needs MFA in all account types", "passkey recommended for root"] }
+  - { id: s15, title: "The mechanics of a sophisticated phishing scam and how we stopped it", url: "https://blog.cloudflare.com/2022-07-sms-phishing-attacks/", publisher: Cloudflare, tier: T1, published: 2022-08-09, supports: ["three employees typed credentials", "hardware keys stopped the attacker"] }
+  - { id: s16, title: "Microsoft Entra authentication methods API overview", url: "https://learn.microsoft.com/en-us/graph/api/resources/authenticationmethods-overview?view=graph-rest-1.0", publisher: Microsoft, tier: primary-doc, opened: 2026-12-26, supports: ["method types", "certificate-based authentication is managed elsewhere"] }
+  - { id: s17, title: "Assign a passkey or security key in the AWS Management Console", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_mfa_enable_fido.html", publisher: AWS, tier: primary-doc, opened: 2026-12-26, supports: ["console only, not CLI", "register more than one device"] }
+status: published
+---
+
+## The task in plain words
+
+<Simple>
+
+Imagine the master keys of an office building. Today they open with a code that anyone can read over your shoulder. You want locks that only open for a key that sits in the admin's pocket, and that ignore a perfect copy of the door.
+
+</Simple>
+
+Many admins sign in with a password plus a code from a text message, a code from an app, or a push prompt. These are all **MFA**, and they are much better than a password alone. But a fake login page can ask for the code and pass it on at once. A tired admin can also press "Accept" on a push that somebody else started.
+
+**Phishing-resistant MFA** closes that gap. A passkey or a security key checks which site is asking. A fake site gets nothing it can use. CISA calls it "the gold standard for MFA" [s1].
+
+**This playbook starts when** somebody notices that admins still use text codes, app codes or push prompts.
+
+## Task card
+
+<Simple>
+
+Looking is safe. Changing the sign-in rule can lock people out, so you build the safety net first.
+
+</Simple>
+
+| | |
+|---|---|
+| For | IAM, cloud security, cloud platform |
+| Level | Needs support. The rule changes need senior roles |
+| Time | One day to prepare, two to four weeks until every admin has enrolled |
+| Risk | Changes production from step 4 |
+| Tools | Microsoft Entra ID, Graph PowerShell, AWS IAM console, AWS CLI |
+
+The steps show Microsoft Entra ID, because many companies use it as the front door for everything. Step 8 covers the AWS root user and IAM users, which do not pass through that door. The order of the steps is Rampart practice.
+
+## Before you start
+
+<Simple>
+
+Ask who holds the master keys, who may change the locks, and what happens if a lock jams.
+
+</Simple>
+
+1. **Do we have Microsoft Entra ID P1 or higher?** The rule uses Conditional Access, and that needs P1 [s3]. Without it, stop and tell your manager.
+2. **Who may change the rules?** Creating the policy needs at least a Conditional Access Administrator [s2]. Setting up passkeys needs an Authentication Policy Administrator [s7].
+3. **Who owns the emergency access accounts?** You will need them if something goes wrong.
+4. **Which budget pays for security keys?** Ask now. Delivery can take weeks.
+5. **When is a change window?** The switch in step 7 should happen on a quiet working day, with people around.
+6. **What does "done" mean for you?** Usually: every admin signs in with a phishing-resistant method, and nobody was locked out.
+
+## The map
+
+<Simple>
+
+List the admins. Check their keys. Build the safety net. Hand out keys. Test the rule quietly. Switch it on. Close the side doors.
+
+</Simple>
+
+<Diagram name="map" title="Decision map" />
+
+## Steps
+
+<Simple>
+
+Steps 1 to 3 only look. Steps 4 to 8 change settings, and each one has a way back.
+
+</Simple>
+
+### Prepare
+
+<Step id="list-admins" title="1. List every admin, active and eligible" time="1 hour">
+
+**Do:** export all role assignments in Entra. Include people who are only **eligible** for a role. Rampart practice: count them as admins, because they become admins as soon as they activate the role.
+
+<Evidence caption="Microsoft Graph PowerShell, read-only. All active and eligible directory role assignments">
+
+```powershell
+Connect-MgGraph -Scopes "RoleManagement.Read.Directory", "RoleEligibilitySchedule.Read.Directory", "Directory.Read.All"
+$defs = @{}
+Get-MgRoleManagementDirectoryRoleDefinition -All | ForEach-Object { $defs[$_.Id] = $_ }
+
+$active = Get-MgRoleManagementDirectoryRoleAssignment -All |
+  Select-Object @{n='Kind';e={'active'}}, PrincipalId, RoleDefinitionId, DirectoryScopeId
+$eligible = Get-MgRoleManagementDirectoryRoleEligibilityScheduleInstance -All |
+  Select-Object @{n='Kind';e={'eligible'}}, PrincipalId, RoleDefinitionId, DirectoryScopeId
+
+@($active) + @($eligible) | ForEach-Object {
+  $who = Get-MgDirectoryObject -DirectoryObjectId $_.PrincipalId
+  [pscustomobject]@{
+    Kind = $_.Kind; Role = $defs[$_.RoleDefinitionId].DisplayName
+    BuiltIn = $defs[$_.RoleDefinitionId].IsBuiltIn; Scope = $_.DirectoryScopeId
+    Type = $who.AdditionalProperties['@odata.type']
+    Name = $who.AdditionalProperties['userPrincipalName']; PrincipalId = $_.PrincipalId
+  }
+} | Export-Csv admins.csv -NoTypeInformation
+```
+
+</Evidence>
+
+The first call lists active assignments [s10]. The second lists eligible ones [s11]. Both need a reader role such as Global Reader [s10, s11].
+
+**Read three columns with care:**
+
+- **Type is a group.** Some roles are given to a group. List its members too, and add them.
+- **Type is a service principal.** That is an app, not a person. A policy for users does not cover it [s2]. Leave it for [the playbook on non-human identities](/playbooks/ia7-non-human-identities-cleanup/).
+- **BuiltIn is False, or Scope is not "/".** Microsoft warns that the policy is not enforced for custom roles or for roles scoped to an administrative unit [s2]. Write these people down separately. You will add them by group in step 6.
+
+**Check:** the number of Global Administrators in your file matches the number in the admin center under **Roles and admins**.
+
+**Pitfall:** if a call fails with "access denied", the file is incomplete. Write "not checked" in your notes and ask for the role. Never present a partial list as the full one.
+
+</Step>
+
+<Step id="check-methods" title="2. Check which sign-in methods each admin has" time="1 hour">
+
+**Do:** for each person in `admins.csv`, list the registered methods. Then mark who is ready.
+
+<Evidence caption="Microsoft Graph PowerShell, read-only. Run it in the same window as step 1">
+
+```powershell
+Connect-MgGraph -Scopes "UserAuthenticationMethod.Read.All"
+$strong = 'fido2AuthenticationMethod', 'windowsHelloForBusinessAuthenticationMethod', 'platformCredentialAuthenticationMethod'
+
+Import-Csv admins.csv | Where-Object Type -eq '#microsoft.graph.user' |
+  Sort-Object PrincipalId -Unique | ForEach-Object {
+    $types = Get-MgUserAuthenticationMethod -UserId $_.PrincipalId |
+      ForEach-Object { $_.AdditionalProperties['@odata.type'] -replace '#microsoft.graph.', '' }
+    [pscustomobject]@{
+      Admin = $_.Name; Methods = ($types -join ' ')
+      Ready = [bool]($types | Where-Object { $_ -in $strong })
+    }
+  } | Export-Csv methods.csv -NoTypeInformation
+```
+
+</Evidence>
+
+Listing the methods of other users needs Global Reader, Authentication Administrator or Privileged Authentication Administrator [s5].
+
+**What counts.** The built-in phishing-resistant strength accepts three things: a FIDO2 security key or passkey, Windows Hello for Business or a platform credential, and certificate-based authentication [s3]. Text messages, voice calls, app codes, push and the Temporary Access Pass do not count [s3].
+
+**Three traps:**
+
+- **Certificates do not show up here.** Microsoft's list of method types has no entry for certificate-based authentication, which is set up in a separate configuration [s16]. If your company uses smart cards, check them with the person who runs them.
+- **Windows Hello only counts when it was used to sign in.** If the admin signed in with a password first, Entra does not ask for Windows Hello later [s3]. Rampart practice: give every admin a security key as well, so they have two strong methods.
+- **"Last used" can be empty.** Microsoft fills it on a best-effort basis. An empty value does not mean the method was never used [s5].
+
+**Check:** each admin from step 1 has a row, and each row says ready or not ready.
+
+</Step>
+
+<Step id="check-breakglass" title="3. Check the emergency access accounts" time="30 min">
+
+**Do:** find the **emergency access accounts** (also called break-glass accounts). These are spare admin accounts for the day when nobody else can sign in. Compare them with Microsoft's list [s4]:
+
+| Check | Microsoft's guidance [s4] |
+|---|---|
+| How many | Two or more |
+| What kind | Cloud-only, on the `onmicrosoft.com` domain, not synchronised or federated |
+| Sign-in method | A passkey (FIDO2), or certificates if you already run a PKI |
+| Same method as normal admins? | No, a different one |
+| Conditional Access | Excluded from policies that block or restrict sign-in |
+| Monitoring | An alert on every sign-in |
+| Testing | At least every 90 days |
+
+**Why now:** Microsoft warns that a policy like this one can lock you out of your own tenant if the admins are not ready [s2]. The emergency accounts are your way back in.
+
+**Check:** you know the names of two working emergency accounts, and somebody signed in with one of them in the last 90 days. If not, stop. Fixing them comes first.
+
+</Step>
+
+### Act
+
+<Step id="enable-passkeys" title="4. Switch on passkeys for the admin group" time="1 hour" changesState>
+
+**Do:** ask an Authentication Policy Administrator to set up passkeys for a group that holds all admins. Passkeys are free in every edition of Entra [s7].
+
+1. Open **Entra ID**, **Authentication methods**, **Policies**, **Passkey (FIDO2)** [s7].
+2. Create a passkey profile for admins. Microsoft's example for highly privileged accounts allows device-bound passkeys only, with attestation enforced [s7].
+3. Apply the profile to the admin group under **Enable and Target** [s7].
+
+**Why device-bound:** attestation lets Entra check the make and model of the key. Synced passkeys cannot be attested [s7]. Microsoft says to treat them as phishing-resistant, but like other keys it cannot check [s7]. Rampart practice: device-bound keys for admins.
+
+**One-way door:** Microsoft says you cannot opt out of passkey profiles after you opt in [s7]. Tell the Entra owner before you click.
+
+**Dry run:** add a test admin account to the group first. Register a key for it. Only then add the real admins.
+
+**Check:** the test account can register a security key at **Security info**.
+
+<Rollback>
+
+Remove the admin group from the passkey profile target, or set the target back to its old value. Write down the old target before you change it. The opt-in to profiles itself stays, as described above.
+
+</Rollback>
+
+</Step>
+
+<Step id="enrol-admins" title="5. Help each admin register a key" time="15 min per admin" changesState>
+
+**Do:** book a short call with each admin who is not ready. They register the key themselves at **Security info**.
+
+An admin who has no usable method gets a **Temporary Access Pass**. That is a one-time code with a short life [s6]. Only a Privileged Authentication Administrator can create one for an admin [s6].
+
+<Evidence caption="Microsoft Graph PowerShell. Creates a one-time pass that lasts one hour">
+
+```powershell
+Connect-MgGraph -Scopes "UserAuthenticationMethod.ReadWrite.All"
+$admin = "admin@example.com"
+Get-MgUser -UserId $admin | Select-Object DisplayName, UserPrincipalName, Id
+$body = @{ isUsableOnce = $true; lifetimeInMinutes = 60 }
+New-MgUserAuthenticationTemporaryAccessPassMethod -UserId $admin -BodyParameter $body
+```
+
+</Evidence>
+
+**Dry run:** run only the first three lines. Read the name aloud. It must be the admin on your call.
+
+**Check who it is first.** You see the admin on video, or in person. A pass handed to the wrong person is a master key. Give the code on the call, never by mail or chat (Rampart practice).
+
+**Be quick:** with a one-time pass, the admin must finish registering within 10 minutes [s6].
+
+**Two keys each** (Rampart practice). One for daily use, one locked away as a spare.
+
+**Check:** run step 2 again for this admin. `Ready` is now `True`.
+
+<Rollback>
+
+**A pass that was not used:** delete it with `Remove-MgUserAuthenticationTemporaryAccessPassMethod` and its ID [s6]. Read the ID with `Get-MgUserAuthenticationTemporaryAccessPassMethod -UserId $admin`.
+
+**A key registered by mistake:** open the user in the admin center, **Authentication methods**, and delete that passkey [s7]. The old methods are still there, so the admin can still sign in.
+
+</Rollback>
+
+</Step>
+
+<Step id="report-only" title="6. Create the rule in report-only mode" time="1 hour, then one week of watching" changesState>
+
+**Do:** ask a Conditional Access Administrator to create the policy. Microsoft gives the steps [s2]:
+
+1. **Entra ID**, **Conditional Access**, **Policies**, **New policy**.
+2. **Users**, **Include**, **Directory roles**: at least the 14 roles that Microsoft lists, such as Global Administrator, Privileged Role Administrator and Security Administrator [s2].
+3. **Exclude**: the emergency access accounts.
+4. **Target resources**: all resources.
+5. **Grant**: require authentication strength, **Phishing-resistant MFA strength**.
+6. **Enable policy**: **Report-only**.
+
+**Custom or scoped roles from step 1:** the role list does not reach them [s2]. Put these people in a group and include that group as well (Rampart practice).
+
+**Report-only is the dry run.** The policy is checked at each sign-in, but it blocks nobody [s8]. Each sign-in shows one of these results [s8]:
+
+| Result | Meaning for you |
+|---|---|
+| Report-only: Success | This admin already passes |
+| Report-only: User action required | This admin would be asked for a key. Do they have one? |
+| Report-only: Failure | This sign-in would be blocked. Find out why |
+| Report-only: Not applied | The policy did not cover it, for example an emergency account |
+
+Look at **Policy impact** in the policy, or the **Report-only** tab of each sign-in [s8].
+
+**Check:** after one week, every admin from step 1 shows success, or you have a plan for them.
+
+<Rollback>
+
+Set the policy to **Off**, or delete it. In report-only mode it never blocked anyone [s8].
+
+</Rollback>
+
+</Step>
+
+<Step id="enforce" title="7. Switch the rule on" time="30 min, then one day of watching" changesState>
+
+**Do:** on a quiet working day, change **Enable policy** from **Report-only** to **On** [s2].
+
+<Evidence caption="Microsoft Graph PowerShell. Look first, then change">
+
+```powershell
+Connect-MgGraph -Scopes "Policy.Read.All", "Policy.ReadWrite.ConditionalAccess"
+$p = Get-MgIdentityConditionalAccessPolicy -All |
+  Where-Object DisplayName -eq "Admins: phishing-resistant MFA"
+$p | Select-Object DisplayName, Id, State
+Update-MgIdentityConditionalAccessPolicy -ConditionalAccessPolicyId $p.Id -State "enabled"
+```
+
+</Evidence>
+
+**Dry run:** run the first four lines. You must see exactly one policy, with `State` set to `enabledForReportingButNotEnforced` [s9].
+
+**Straight after:**
+
+1. One admin signs out and back in with the key.
+2. One emergency account signs in. It must work, and the alert must fire [s4].
+3. Watch the sign-in log for admin failures for one day.
+
+**Note what still works.** Entra checks the policy after the first step. An admin can still type a password, but must then use the key to go on [s3].
+
+**Check:** two test sign-ins worked, and the log shows no unexplained admin failures.
+
+<Rollback>
+
+Set the state back to report-only. This undoes the switch at once.
+
+```powershell
+Update-MgIdentityConditionalAccessPolicy -ConditionalAccessPolicyId $p.Id -State "enabledForReportingButNotEnforced"
+```
+
+If no normal admin can sign in, an emergency access account makes this change.
+
+</Rollback>
+
+</Step>
+
+### Close the side doors
+
+<Step id="other-doors" title="8. Cover the AWS root user and IAM users" time="1 hour per AWS account" changesState>
+
+**Do:** find admins who sign in to AWS without the company login. The Entra policy does not reach them.
+
+**The root user.** Every AWS account type needs MFA for root [s14]. AWS recommends a passkey or security key for it [s14]. Open the root user's **Security credentials** page and check the MFA section [s13].
+
+**IAM users.** In the IAM console, show the **MFA** column. It says **Virtual**, **Security key**, **Hardware** or **SMS** [s13]. Only a security key or passkey is phishing-resistant [s12].
+
+<Evidence caption="AWS CLI, read-only. IAM users who have an app-code device. Run it in each account">
+
+```bash
+aws iam list-virtual-mfa-devices --assignment-status Assigned \
+  --query 'VirtualMFADevices[].[User.UserName,EnableDate]' --output text
+```
+
+</Evidence>
+
+This list shows app codes only. It does not show hardware code tokens, so read the console column too. Run it once in every AWS account. An account you did not run it in is "not checked", not "clean".
+
+**Register the key in the console.** The CLI and API cannot do it [s17]. A user can hold up to eight MFA devices, so add the key next to the old one [s12].
+
+**Then remove the old device** after two sign-ins with the key (Rampart practice).
+
+**Check:** the MFA column shows **Security key** for every IAM user with admin rights, and the root page shows a passkey or security key.
+
+<Rollback>
+
+**Added a key:** nothing to undo. The old device still works next to it.
+
+**Removed the old app device too early:** if the app still holds the token, attach the device again with `aws iam enable-mfa-device` and codes from the app [s12]. If not, assign a new virtual device in the console. So remove the old device only after the key has worked.
+
+</Rollback>
+
+</Step>
+
+### Verify and report
+
+<Step id="verify-report" title="9. Prove it, then write it down" time="1 hour">
+
+**Do:** run steps 1 and 2 again and compare with the first files.
+
+- Every admin row says `Ready = True`.
+- No new admin appeared without a key.
+- Custom and scoped role holders are in the extra group.
+- The policy state is `enabled`.
+- An emergency account was tested, and the alert reached a person.
+
+**Check:** you can answer "who is still not covered, and why?" in one sentence.
+
+</Step>
+
+## Branches
+
+<Simple>
+
+Three questions decide: is there a licence, is the safety net ready, and is any failure left that you cannot fix?
+
+</Simple>
+
+- **Do we have Entra ID P1 or higher?**
+  - *No:* stop. Explain the risk to your manager. The policy cannot be built [s3].
+  - *Yes:* go on.
+- **Are there two working emergency access accounts?**
+  - *No:* stop and fix them with the Entra owner first.
+  - *Yes:* switch on passkeys.
+- **After a week in report-only, is there a failure you cannot fix?**
+  - *Yes,* for example a tool that cannot use keys: escalate to the risk owner. CISA advises to start with the systems that support phishing-resistant MFA. It also says to raise the risk of systems without MFA support to senior leadership [s1].
+  - *No:* switch the rule on.
+
+## Stop and escalate if
+
+<Simple>
+
+If a master key turns up that nobody can explain, this is no longer a rollout.
+
+</Simple>
+
+- An admin account shows a method or a device that the admin does not know.
+- A Temporary Access Pass appears that nobody on your team created.
+- An emergency account signed in, and nobody can say why [s4].
+- Somebody asks to exclude a normal admin from the policy "for a while".
+- A sign-in tool or app breaks for admins and you cannot roll back.
+
+## Done means
+
+<Simple>
+
+Every master key now needs a real key in a real pocket.
+
+</Simple>
+
+- [ ] One list of all admins, active and eligible, with the method of each.
+- [ ] Every admin has at least one phishing-resistant method, best two.
+- [ ] Two emergency accounts work, are excluded, and raise an alert.
+- [ ] The policy is on, and report-only results were read before.
+- [ ] Custom and scoped role holders are covered by a group.
+- [ ] The AWS root user and admin IAM users use a security key or passkey.
+- [ ] Unused Temporary Access Passes are deleted.
+
+## Deliverable
+
+<Simple>
+
+One short note for your manager, one table for the next person.
+
+</Simple>
+
+**Template**
+
+```text
+Phishing-resistant MFA for admins, <tenant>, <date>
+Admins in scope:      <n> active, <n> eligible
+Ready before:         <n>      Ready now: <n>
+Policy:               <name>, report-only from <date>, on since <date>
+Emergency accounts:   <n>, last tested <date>, alert reached <team>
+AWS:                  root <key / not yet>, IAM admins with key <n of n>
+Open items:           <who, why, by when>
+```
+
+**Filled-in example (fictional)**
+
+```text
+Phishing-resistant MFA for admins, Contoso, 2026-12-26
+Admins in scope:      23 active, 9 eligible
+Ready before:         4        Ready now: 32
+Policy:               Admins: phishing-resistant MFA, report-only from 2026-12-12, on since 2026-12-19
+Emergency accounts:   2, last tested 2026-12-19, alert reached the SOC in 3 minutes
+AWS:                  root key in 3 of 3 accounts, IAM admins with key 2 of 2
+Open items:           1 custom role holder, added to the extra group, check on 2027-01-09
+```
+
+## Common mistakes
+
+<Simple>
+
+Most lockouts come from rushing the switch, not from the keys themselves.
+
+</Simple>
+
+- **Switching on before everyone enrolled.** Microsoft warns this can lock you out [s2].
+- **Forgetting eligible admins.** They become admins with one click.
+- **Trusting the role list for custom roles.** The policy does not reach them [s2].
+- **One key per admin.** A lost key then means a help desk call. Register two.
+- **Emergency accounts with the same method as everyone else.** Microsoft asks for a different one [s4].
+- **Thinking keys stop everything.** They protect the sign-in. A session stolen later from an infected laptop still works.
+
+## Real breaches where this would have helped
+
+<Simple>
+
+In one case the key held. In the others, a password or a session was enough.
+
+</Simple>
+
+- [Twilio and Cloudflare (2022)](/cases/twilio-cloudflare-0ktapus-2022/): three Cloudflare employees typed their credentials into a fake page. The hardware keys stopped the attacker [s15].
+- [Snowflake customers (2024)](/cases/snowflake-customers-2024/): stolen passwords opened accounts that had no second factor. Rampart infers that phishing-resistant MFA would have stopped those sign-ins.
+- [CircleCI (2023)](/cases/circleci-2023/): malware stole a session that had already passed the second factor. This shows the limit of this playbook: protect the laptop and the session as well.

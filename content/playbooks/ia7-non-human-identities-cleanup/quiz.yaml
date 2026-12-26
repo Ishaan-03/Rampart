@@ -1,0 +1,43 @@
+questions:
+  - id: what-nhi
+    question: "Which of these is a non-human identity?"
+    section: "The task in plain words"
+    options:
+      - { text: "An Entra app that signs in with a client secret", correct: true, why: "It is an account for a program, and it signs in with a secret." }
+      - { text: "A new colleague's account on their first day", why: "That account belongs to a person." }
+      - { text: "A guest account for an external auditor", why: "A guest is still a person who signs in." }
+  - id: report-gap
+    question: "What does the AWS credential report not show?"
+    section: "Steps"
+    options:
+      - { text: "Whether a user has MFA switched on", why: "The report has an mfa_active column." }
+      - { text: "Service-specific credentials and keys beyond the first two", correct: true, why: "AWS says to check those with separate calls." }
+      - { text: "When an access key was last used", why: "The report has a last-used date for each of the first two keys." }
+  - id: na-means
+    question: "The credential report shows N/A as the last-used date of an active key. What does that tell you?"
+    section: "Steps"
+    options:
+      - { text: "The key is safe to delete today", why: "It may have been used before 2015-04-22, and the owner may still need it." }
+      - { text: "Never used, or not used since tracking started", correct: true, why: "AWS gives both meanings. Ask the owner before you act." }
+      - { text: "The key belongs to the root user", why: "N/A is about use, not about who owns the key." }
+  - id: order
+    question: "What is the right order for an unused key?"
+    section: "Steps"
+    options:
+      - { text: "Delete it, then tell the owner", why: "A deleted key cannot be recovered, and the owner may need it." }
+      - { text: "Rotate it, then wait a year", why: "Rotation gives an unused key a new life. Remove it instead." }
+      - { text: "Switch it off, wait 30 days, then delete it", correct: true, why: "You can switch it back on in a minute if something breaks." }
+  - id: gcp-disable
+    question: "You disable a Google Cloud service account key. What still works?"
+    section: "Steps"
+    options:
+      - { text: "Short-lived credentials already made from that key", correct: true, why: "Google says disabling a key does not revoke them." }
+      - { text: "Nothing at all, everything stops at once", why: "Short-lived credentials made earlier stay valid until they expire." }
+      - { text: "The key itself, until it is deleted", why: "A disabled key cannot be used to sign in." }
+  - id: not-checked
+    question: "Your loop could not read two Google Cloud projects. How do you report them?"
+    section: "Steps"
+    options:
+      - { text: "As clean, because no keys were found", why: "An empty answer from a project you could not read is no proof." }
+      - { text: "As not checked, with the reason", correct: true, why: "Then nobody mistakes a gap for an all-clear." }
+      - { text: "Leave them out of the report", why: "The next reader would think they were covered." }

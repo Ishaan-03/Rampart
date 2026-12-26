@@ -87,8 +87,8 @@ units:
   - { id: IA3, kind: playbook, title: "Review the joiner, mover and leaver process", frequency: 4, interview: 4, links: 3, launch: false, status: queued }
   - { id: IA4, kind: playbook, title: "Run an access recertification campaign", frequency: 4, interview: 4, links: 2, launch: false, status: queued }
   - { id: IA5, kind: playbook, title: "Find and remove dormant accounts and unused privileges", frequency: 5, interview: 4, links: 4, launch: false, status: queued }
-  - { id: IA6, kind: playbook, title: "Roll out phishing-resistant MFA for admins", frequency: 4, interview: 5, links: 5, launch: false, status: queued }
-  - { id: IA7, kind: playbook, title: "Inventory and clean up non-human identities", frequency: 4, interview: 5, links: 5, launch: false, status: queued }
+  - { id: IA6, kind: playbook, title: "Roll out phishing-resistant MFA for admins", frequency: 4, interview: 5, links: 5, launch: false, status: done }
+  - { id: IA7, kind: playbook, title: "Inventory and clean up non-human identities", frequency: 4, interview: 5, links: 5, launch: false, status: done }
   - { id: IA8, kind: playbook, title: "Review Entra ID Conditional Access policies", frequency: 3, interview: 4, links: 3, launch: false, status: queued }
   - { id: IA9, kind: playbook, title: "Onboard privileged access with just-in-time admin", frequency: 3, interview: 4, links: 3, launch: false, status: queued }
   - { id: IA10, kind: playbook, title: "Harden the help-desk reset process", frequency: 3, interview: 4, links: 3, launch: false, status: queued }

@@ -1,0 +1,9 @@
+cards:
+  - { id: three-methods, front: "Which methods pass the built-in phishing-resistant strength in Entra?", back: "A passkey or security key, Windows Hello for Business or a platform credential, and certificate-based authentication.", section: "Steps" }
+  - { id: not-count, front: "Do text codes, app codes, push or a Temporary Access Pass pass the phishing-resistant strength?", back: "No.", section: "Steps" }
+  - { id: breakglass-count, front: "How many emergency access accounts does Microsoft advise?", back: "Two or more, cloud-only, with a different strong method from normal admins.", section: "Steps" }
+  - { id: test-90, front: "How often should emergency accounts be tested?", back: "At least every 90 days.", section: "Steps" }
+  - { id: tap-ten, front: "How long does an admin have to register a key after signing in with a one-time pass?", back: "10 minutes.", section: "Steps" }
+  - { id: who-tap-admin, front: "Who can create a Temporary Access Pass for an admin?", back: "A Privileged Authentication Administrator.", section: "Steps" }
+  - { id: custom-gap, front: "Which roles does the admin policy not reach?", back: "Custom roles and roles scoped to an administrative unit. Add those people with a group.", section: "Steps" }
+  - { id: aws-console, front: "Can you register an AWS security key with the CLI?", back: "No, only in the console.", section: "Steps" }

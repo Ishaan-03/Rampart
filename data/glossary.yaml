@@ -504,3 +504,17 @@
   definition: "A tag in AWS Secrets Manager that marks a version of a secret as current, pending or previous."
   analogy: "Stickers on keys at a hotel desk: in use, being cut, last one."
   source: { title: "AWS CLI reference: describe-secret", url: "https://docs.aws.amazon.com/cli/latest/reference/secretsmanager/describe-secret.html" }
+- id: passkey
+  term: "Passkey"
+  match: ["passkey", "passkeys"]
+  definition: "A sign-in key based on the FIDO2 standard. It lives on a security key, a phone or a laptop, and only answers the real site."
+  analogy: "A house key that refuses to turn in any lock except your own front door."
+  concept: identity.mfa
+  source: { title: "Microsoft Learn: enable passkeys (FIDO2) in Microsoft Entra ID", url: "https://learn.microsoft.com/en-us/entra/identity/authentication/how-to-authentication-passkeys-fido2" }
+- id: conditional-access
+  term: "Conditional Access"
+  match: ["Conditional Access"]
+  definition: "Rules in Microsoft Entra ID that decide, at each sign-in, what a user must show before they get in."
+  analogy: "A doorman with a list: staff need a badge, managers need a badge and a fingerprint."
+  concept: identity.human-sso
+  source: { title: "Microsoft Learn: Conditional Access report-only mode", url: "https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-conditional-access-report-only" }

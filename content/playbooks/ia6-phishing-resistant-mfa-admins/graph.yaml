@@ -1,0 +1,40 @@
+id: ia6-phishing-resistant-mfa-admins
+nodes:
+  - { id: list, type: step, step: list-admins }
+  - { id: licence, type: decision, label: "Entra ID P1 or higher?" }
+  - { id: no-licence, type: stop, label: "Escalate: the policy needs a licence" }
+  - { id: methods, type: step, step: check-methods }
+  - { id: breakglass, type: step, step: check-breakglass }
+  - { id: bg-ok, type: decision, label: "Two working emergency accounts?" }
+  - { id: fix-bg, type: stop, label: "Stop: fix the emergency accounts first" }
+  - { id: passkeys, type: step, step: enable-passkeys }
+  - { id: enrol, type: step, step: enrol-admins }
+  - { id: report, type: step, step: report-only }
+  - { id: gaps, type: decision, label: "A failure you cannot fix?" }
+  - { id: exception, type: stop, label: "Escalate the exception to the risk owner" }
+  - { id: enforce, type: step, step: enforce }
+  - { id: aws, type: step, step: other-doors }
+  - { id: verify, type: step, step: verify-report }
+  - { id: done, type: done }
+edges:
+  - { from: list, to: licence }
+  - { from: licence, to: no-licence, when: "no" }
+  - { from: licence, to: methods, when: "yes" }
+  - { from: methods, to: breakglass }
+  - { from: breakglass, to: bg-ok }
+  - { from: bg-ok, to: fix-bg, when: "no" }
+  - { from: bg-ok, to: passkeys, when: "yes" }
+  - { from: passkeys, to: enrol }
+  - { from: enrol, to: report }
+  - { from: report, to: gaps }
+  - { from: gaps, to: exception, when: "yes" }
+  - { from: gaps, to: enforce, when: "no" }
+  - { from: enforce, to: aws }
+  - { from: aws, to: verify }
+  - { from: verify, to: done }
+drill:
+  wrong_moves:
+    - { at: list, move: "Only list the Global Administrators", feedback: "Many other roles can reset passwords or change rules. Microsoft lists 14 roles to cover." }
+    - { at: breakglass, move: "Skip the emergency accounts, the policy is only for admins", feedback: "If the policy goes wrong, the emergency accounts are your only way back in." }
+    - { at: enrol, move: "Mail the Temporary Access Pass to the admin", feedback: "Anyone who reads that mail gets a master key. Check who it is on video and give the code there." }
+    - { at: report, move: "Switch the policy straight to On to save a week", feedback: "Report-only shows who would be locked out, without locking anyone out." }

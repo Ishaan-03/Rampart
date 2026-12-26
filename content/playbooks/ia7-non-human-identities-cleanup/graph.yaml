@@ -1,0 +1,36 @@
+id: ia7-non-human-identities-cleanup
+nodes:
+  - { id: aws, type: step, step: aws-keys }
+  - { id: entra, type: step, step: entra-creds }
+  - { id: gcp, type: step, step: gcp-keys }
+  - { id: judge, type: step, step: owner-use }
+  - { id: attacker, type: decision, label: "Looks like an attacker made it?" }
+  - { id: escalate, type: stop, label: "Call the incident contact" }
+  - { id: used, type: decision, label: "Still used, with an owner?" }
+  - { id: off, type: step, step: switch-off }
+  - { id: broke, type: decision, label: "Did something break within 30 days?" }
+  - { id: remove, type: step, step: remove }
+  - { id: replace, type: step, step: replace }
+  - { id: keep, type: step, step: keep-clean }
+  - { id: done, type: done }
+edges:
+  - { from: aws, to: entra }
+  - { from: entra, to: gcp }
+  - { from: gcp, to: judge }
+  - { from: judge, to: attacker }
+  - { from: attacker, to: escalate, when: "yes" }
+  - { from: attacker, to: used, when: "no" }
+  - { from: used, to: replace, when: "yes" }
+  - { from: used, to: off, when: "no, or no answer" }
+  - { from: off, to: broke }
+  - { from: broke, to: replace, when: "yes, switched back on" }
+  - { from: broke, to: remove, when: "no" }
+  - { from: remove, to: keep }
+  - { from: replace, to: keep }
+  - { from: keep, to: done }
+drill:
+  wrong_moves:
+    - { at: aws, move: "Check the main AWS account and assume the others look the same", feedback: "The forgotten key is usually in the account nobody opened. Run it in each one, or list it as not checked." }
+    - { at: judge, move: "Mark every key without a sign-in in 30 days as unused", feedback: "Entra keeps 7 or 30 days of logs, and yearly jobs exist. Ask the owner." }
+    - { at: off, move: "Delete the unused keys straight away to save time", feedback: "A deleted key cannot be recovered. Switch it off and wait 30 days first." }
+    - { at: replace, move: "Rotate an unused key so that it is fresh again", feedback: "A key nobody needs should go, not get a new secret." }

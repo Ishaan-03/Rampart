@@ -1,0 +1,9 @@
+cards:
+  - { id: nhi, front: "What is a non-human identity?", back: "An account for a program, such as a script, a pipeline or an app, that signs in with a key or a secret.", section: "The task in plain words" }
+  - { id: report-four-hours, front: "How often can AWS make a new credential report?", back: "At most every four hours.", section: "Steps" }
+  - { id: two-keys, front: "How many access keys can an AWS IAM user have?", back: "Two.", section: "Steps" }
+  - { id: entra-unused, front: "When does Entra's recommendation call an app credential unused?", back: "When it has not been used in the past 30 days.", section: "Steps" }
+  - { id: entra-secret, front: "Can you read an Entra client secret again later?", back: "No. Only at the moment it is created.", section: "Steps" }
+  - { id: off-wait, front: "How long does this playbook wait between switching off and deleting?", back: "30 days.", section: "Steps" }
+  - { id: aws-delete, front: "Can a deleted AWS access key be recovered?", back: "No.", section: "Steps" }
+  - { id: gcp-constraints, front: "Which Google Cloud constraints stop new keys?", back: "Disable service account key creation, and disable service account key upload.", section: "Steps" }

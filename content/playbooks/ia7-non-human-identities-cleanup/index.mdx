@@ -1,0 +1,486 @@
+---
+code: IA7
+title: "Inventory and clean up non-human identities"
+summary: "Scripts, pipelines and apps sign in with keys and secrets that nobody remembers. Find them in AWS, Entra ID and Google Cloud, give each one an owner, switch off what is unused, and replace long-lived keys where you can."
+trigger: "Your manager asks how many service accounts and keys exist, and nobody knows."
+difficulty: intern-ready
+timeBox: "Two days for the first list, then 30 days of waiting before anything is deleted"
+risk: changes-production
+tools: [AWS CLI, Microsoft Graph PowerShell, gcloud CLI, a spreadsheet]
+access: ["Read access to IAM in each AWS account", "Application.Read.All in Entra ID, for example as Global Reader", "View Service Accounts and Activity Analysis Viewer in each Google Cloud project", "For the changes: the owner of each identity, or an administrator who acts with the owner's written OK"]
+role: [iam, cloud-security, devsecops, cloud-platform]
+theme: [identity, misconfiguration]
+concept: [identity.workload-role, identity.access-analysis, secrets.store, config.inventory]
+attack: [T1078.004, T1552.001, T1098.001, T1528]
+defend: [D3-CI, D3-CR, D3-CRO]
+csf: [ID, PR]
+detours: [no-owner, many-accounts, your-change-broke-it, bigger-than-the-task, missing-logs]
+cases: [cloudflare-thanksgiving-2023, asyncapi-2026, salesloft-drift-2025]
+interview:
+  question: "Nobody knows how many service accounts and keys we have. How would you get control of them?"
+  answer: "I start with an inventory per platform, because each cloud keeps these identities in a different place. In AWS I use the credential report and look at access keys and when they were last used. In Entra ID I list every app and service principal that holds a secret or a certificate. In Google Cloud I list the keys that people created for service accounts, and I check their last use with Activity Analyzer. I write down what each search could not see, such as accounts I had no access to. Then every identity gets an owner, a purpose and a last-use date. Unused ones are switched off first, not deleted, and I wait 30 days. Only then do I delete them. Identities that are still used get a plan to move to short-lived credentials, such as roles or managed identities."
+explainBack:
+  prompt: "A colleague says: this old service account key is harmless, the app that used it was shut down last year. What would you check, and what would you do?"
+  reference: "Shut down does not mean the key stopped working. Whoever holds a copy can still use it, and nobody watches an account with no owner. I would check when the key was last used and who owns it. If it is unused, I switch it off first, so that I can switch it back on if something breaks. After 30 days without complaints I delete it. Cloudflare left a few such credentials in place in 2023 because it thought they were unused, and that is how attackers got in."
+  rubric: ["Says that an old key still works until it is switched off", "Checks last use and owner", "Switches off before deleting", "Names a waiting period", "Mentions a real case or the risk of no owner"]
+lastVerified: 2026-12-26
+sources:
+  - { id: s1, title: "Generate credential reports for your AWS account", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_getting-report.html", publisher: AWS, tier: primary-doc, opened: 2026-12-26, supports: ["columns of the report", "every four hours", "what the report leaves out", "N/A values"] }
+  - { id: s2, title: "Manage access keys for IAM users", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html", publisher: AWS, tier: primary-doc, opened: 2026-12-26, supports: ["prefer temporary credentials", "two keys per user", "never create root keys"] }
+  - { id: s3, title: "How an IAM administrator can manage IAM user access keys", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/access-keys-admin-managed.html", publisher: AWS, tier: primary-doc, opened: 2026-12-26, supports: ["deactivate and activate a key", "a deleted key cannot be recovered"] }
+  - { id: s4, title: "Recommendation to remove unused credentials from apps", url: "https://learn.microsoft.com/en-us/entra/identity/monitoring-health/recommendation-remove-unused-credential-from-apps", publisher: Microsoft, tier: primary-doc, opened: 2026-12-26, supports: ["unused means 30 days", "Workload ID licence", "remove in Certificates and secrets"] }
+  - { id: s5, title: "passwordCredential resource type", url: "https://learn.microsoft.com/en-us/graph/api/resources/passwordcredential?view=graph-rest-1.0", publisher: Microsoft, tier: primary-doc, opened: 2026-12-26, supports: ["a secret can only be read when it is created", "endDateTime and keyId"] }
+  - { id: s6, title: "Service principal sign-in logs", url: "https://learn.microsoft.com/en-us/entra/identity/monitoring-health/concept-service-principal-sign-ins", publisher: Microsoft, tier: primary-doc, opened: 2026-12-26, supports: ["apps that sign in with a secret or certificate", "managed identities in a separate log"] }
+  - { id: s7, title: "Microsoft Entra data retention", url: "https://learn.microsoft.com/en-us/entra/identity/monitoring-health/reference-reports-data-retention", publisher: Microsoft, tier: primary-doc, opened: 2026-12-26, supports: ["7 or 30 days of sign-in logs"] }
+  - { id: s8, title: "Disable user sign-in for application", url: "https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/disable-user-sign-in-portal", publisher: Microsoft, tier: primary-doc, opened: 2026-12-26, supports: ["no tokens for a disabled service principal", "roles needed", "how to restore"] }
+  - { id: s9, title: "Remove-MgApplicationPassword", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.graph.applications/remove-mgapplicationpassword?view=graph-powershell-1.0", publisher: Microsoft, tier: primary-doc, opened: 2026-12-26, supports: ["remove one secret by keyId", "WhatIf parameter"] }
+  - { id: s10, title: "Best practices for managing service account keys", url: "https://docs.cloud.google.com/iam/docs/best-practices-for-managing-service-account-keys", publisher: Google Cloud, tier: primary-doc, opened: 2026-12-26, supports: ["avoid user-managed keys", "disable, then delete", "expiry for new keys only", "constraints against key creation"] }
+  - { id: s11, title: "Disable and enable service account keys", url: "https://docs.cloud.google.com/iam/docs/keys-disable-enable", publisher: Google Cloud, tier: primary-doc, opened: 2026-12-26, supports: ["disable and enable commands", "short-lived credentials stay valid"] }
+  - { id: s12, title: "List and get service account keys", url: "https://docs.cloud.google.com/iam/docs/keys-list-get", publisher: Google Cloud, tier: primary-doc, opened: 2026-12-26, supports: ["list command and columns", "user-managed and system-managed keys"] }
+  - { id: s13, title: "Activity Analyzer: service account authentication", url: "https://docs.cloud.google.com/policy-intelligence/docs/activity-analyzer-service-account-authentication", publisher: Google Cloud, tier: primary-doc, opened: 2026-12-26, supports: ["last use of keys", "limits of the data", "pre-GA"] }
+  - { id: s14, title: "Thanksgiving 2023 security incident", url: "https://blog.cloudflare.com/thanksgiving-2023-security-incident/", publisher: Cloudflare, tier: T1, opened: 2026-12-26, supports: ["one token and three service accounts were not rotated", "believed to be unused"] }
+  - { id: s15, title: "Require phishing-resistant multifactor authentication for Microsoft Entra administrator roles", url: "https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-admin-phish-resistant-mfa", publisher: Microsoft, tier: primary-doc, opened: 2026-12-26, supports: ["replace service accounts in scripts with managed identities", "user policies do not block service principals"] }
+status: published
+---
+
+## The task in plain words
+
+<Simple>
+
+Imagine an office where every delivery robot, printer and vending machine has its own key card. People leave, robots are scrapped, but the cards keep working. Nobody misses a card that a robot carries. You walk through the building, list every card, find who is responsible, and collect the ones nobody needs.
+
+</Simple>
+
+A **non-human identity** is an account for a program instead of a person. Examples are an AWS IAM user that a script uses, an Entra app with a client secret, or a Google Cloud service account key. They sign in with a key or a secret, not with a person who notices something odd.
+
+AWS calls access keys long-term credentials [s2]. Such a key works until somebody switches it off, deletes it or lets it expire. No MFA prompt reminds anyone that it exists.
+
+**This playbook starts when** your manager asks how many of these exist, and nobody knows.
+
+## Task card
+
+<Simple>
+
+Counting is safe. Switching off can stop a program, so you ask first and keep a way back.
+
+</Simple>
+
+| | |
+|---|---|
+| For | IAM, cloud security, DevSecOps, cloud platform |
+| Level | Intern-ready. Switching off needs the owner's written OK |
+| Time | Two days for the list, then 30 days before deleting |
+| Risk | Changes production from step 5 |
+| Tools | AWS CLI, Graph PowerShell, gcloud CLI, a spreadsheet |
+
+The steps cover AWS, Microsoft Entra ID and Google Cloud. Code hosting tokens, SaaS API keys and Kubernetes service accounts are left out. Say so in your report, and list them as the next round.
+
+## Before you start
+
+<Simple>
+
+Agree on what you count, where you look, and who decides when a key goes.
+
+</Simple>
+
+1. **Which AWS accounts, Entra tenants and Google Cloud projects are in scope?** Ask for the full list. You will compare it with what you could see.
+2. **Do I get read access to all of them?** An account you cannot open is "not checked", never "clean".
+3. **Who may switch a key off?** Usually the owner. Without an owner, your manager decides.
+4. **Is there a change freeze?** Then you only collect and judge, and switch off after it.
+5. **Who handles a key that looks stolen?** You need the incident contact before you start.
+
+## The map
+
+<Simple>
+
+Collect from each cloud. Find owner and last use. Switch off the unused ones. Wait. Delete. Replace the long-lived ones that stay.
+
+</Simple>
+
+<Diagram name="map" title="Decision map" />
+
+## Steps
+
+<Simple>
+
+Steps 1 to 4 only read. Steps 5 and 6 switch off and delete. Step 8 changes a rule for the future.
+
+</Simple>
+
+### Collect
+
+<Step id="aws-keys" title="1. List access keys in each AWS account" time="15 min per account">
+
+**Do:** download the IAM credential report. It lists every IAM user in the account with passwords, access keys and MFA [s1].
+
+<Evidence caption="AWS CLI, read-only. Run it in each account">
+
+```bash
+aws iam generate-credential-report
+aws iam get-credential-report --query Content --output text | base64 --decode > creds-ACCOUNT_ID.csv
+cut -d, -f1,4,9,11,14,16 creds-ACCOUNT_ID.csv
+```
+
+</Evidence>
+
+The last line prints six columns: `user`, `password_enabled`, `access_key_1_active`, `access_key_1_last_used_date`, `access_key_2_active` and `access_key_2_last_used_date` [s1]. Check the header line. If the names differ, use the header and not the numbers.
+
+If the report is not ready yet, wait a minute and run the second line again. AWS makes a new report at most every four hours [s1].
+
+**Which rows are programs?** Rampart practice: treat a user with an active key and no password as a probable script. Mark it, and confirm in step 4.
+
+**What the report leaves out.** It shows only the first two access keys of a user. It does not show service-specific credentials, such as CodeCommit passwords or Bedrock API keys [s1]. Check those users too:
+
+<Evidence caption="AWS CLI, read-only. Extra credentials of one user">
+
+```bash
+aws iam list-access-keys --user-name report-bot
+aws iam list-service-specific-credentials --user-name report-bot
+```
+
+</Evidence>
+
+**A root user with an active key is urgent.** AWS says never to create access keys with root credentials [s2]. Tell your manager the same day.
+
+**Check:** you have one file per account, and a list of the accounts you could not open.
+
+</Step>
+
+<Step id="entra-creds" title="2. List apps with secrets and certificates in Entra" time="1 hour">
+
+**Do:** export every app registration and service principal that holds a secret or a certificate.
+
+<Evidence caption="Microsoft Graph PowerShell, read-only">
+
+```powershell
+Connect-MgGraph -Scopes "Application.Read.All"
+$props = "Id", "AppId", "DisplayName", "PasswordCredentials", "KeyCredentials"
+$rows = foreach ($kind in "app", "sp") {
+  $list = if ($kind -eq "app") { Get-MgApplication -All -Property $props } else { Get-MgServicePrincipal -All -Property $props }
+  foreach ($o in $list) {
+    foreach ($c in $o.PasswordCredentials) {
+      [pscustomobject]@{ On = $kind; Name = $o.DisplayName; AppId = $o.AppId; ObjectId = $o.Id; Type = "secret"; KeyId = $c.KeyId; Ends = $c.EndDateTime }
+    }
+    foreach ($c in $o.KeyCredentials) {
+      [pscustomobject]@{ On = $kind; Name = $o.DisplayName; AppId = $o.AppId; ObjectId = $o.Id; Type = "certificate"; KeyId = $c.KeyId; Ends = $c.EndDateTime }
+    }
+  }
+}
+$rows | Export-Csv entra-credentials.csv -NoTypeInformation
+```
+
+</Evidence>
+
+**Why both lists:** a credential can sit on the app registration or on the service principal [s4]. A certificate on a service principal can be for SAML single sign-on [s4]. So it is not always a program's key. Ask the owner.
+
+**Read the `Ends` column.** It is the expiry date of the secret [s5]. An expired one cannot sign in, but still clean it up.
+
+**Check:** pick two apps in the admin center under **App registrations**, **Certificates & secrets**. You find the same rows in your file.
+
+</Step>
+
+<Step id="gcp-keys" title="3. List service account keys in Google Cloud" time="1 hour">
+
+**Do:** in each project, list the service accounts and the keys that people created for them. Google calls these user-managed keys [s12].
+
+<Evidence caption="gcloud CLI, read-only. Prints &quot;not checked&quot; for each project or account it cannot read">
+
+```bash
+for p in $(gcloud projects list --format='value(projectId)'); do
+  echo "== $p"
+  accounts=$(gcloud iam service-accounts list --project="$p" --format='value(email)') || { echo "not checked: $p"; continue; }
+  for sa in $accounts; do
+    echo "-- $sa"
+    gcloud iam service-accounts keys list --iam-account="$sa" --project="$p" \
+      --filter='keyType=USER_MANAGED' || echo "not checked: $sa"
+  done
+done | tee gcp-keys.txt
+```
+
+</Evidence>
+
+Each key row shows `KEY_ID`, `CREATED_AT`, `EXPIRES_AT` and `DISABLED` [s12]. The filter hides keys that Google manages itself [s12].
+
+**What the loop leaves out.** `gcloud projects list` shows only projects that you may see. Compare the count with the list from your manager. Each missing project is "not checked".
+
+**Check:** every project from your manager's list appears in `gcp-keys.txt`, or on your "not checked" list.
+
+</Step>
+
+### Judge
+
+<Step id="owner-use" title="4. Add owner, last use and power to each identity" time="1 day">
+
+**Do:** put all three lists into one sheet. Add four columns: owner, purpose, last use, and what it can reach.
+
+**Last use, per cloud:**
+
+| Cloud | Where to look | What it cannot tell you |
+|---|---|---|
+| AWS | `access_key_1_last_used_date` in the credential report [s1] | `N/A` can mean "never used", or "last used before 2015-04-22" [s1] |
+| Entra ID | **Sign-in logs**, **Service principal sign-ins**, filtered by app ID [s6] | The log covers 30 days, or 7 days in the free edition [s7] |
+| Entra ID | The recommendation **Remove unused credentials from applications**. It flags credentials unused for 30 days [s4] | It needs a Workload ID licence [s4] |
+| Google Cloud | Activity Analyzer, below [s13] | It skips disabled keys, may miss recent use, and does not track domain-wide delegation [s13] |
+
+<Evidence caption="gcloud CLI, read-only. Last use of each key in one project">
+
+```bash
+gcloud policy-intelligence query-activity \
+  --activity-type=serviceAccountKeyLastAuthentication \
+  --project=PROJECT_ID --limit=5000
+```
+
+</Evidence>
+
+The default limit is 1000 results [s13]. Raise it, or you miss keys in a big project. A key that was never used has no `lastAuthenticatedTime` [s13]. Activity Analyzer is a pre-GA feature [s13]. Google suggests cross-checking with Cloud Monitoring before you disable anything [s13].
+
+**An empty answer is no proof.** "No sign-in in 30 days" means "none in the period the log keeps". A yearly report job can look unused for eleven months. Ask the owner.
+
+**Owner:** look at tags, at the app's owners in Entra (`Get-MgApplicationOwner`), and at who created it. Ask in the team channel. A name is an owner. "IT" is not.
+
+**Check:** every row has a last-use value or "unknown", and an owner or "nobody".
+
+</Step>
+
+### Act
+
+<Step id="switch-off" title="5. Switch off what nobody uses" time="10 min per key" changesState>
+
+**Do:** with the owner's written OK, switch off each unused key. Do not delete yet. Google gives the same order: disable, then delete [s10].
+
+<Evidence caption="AWS CLI. Look first, then change">
+
+```bash
+aws iam list-access-keys --user-name report-bot
+aws iam update-access-key --user-name report-bot --access-key-id AKIAIOSFODNN7EXAMPLE --status Inactive
+aws iam list-access-keys --user-name report-bot
+```
+
+</Evidence>
+
+A deactivated AWS key can no longer be used by API calls [s3].
+
+<Evidence caption="gcloud CLI. Look first, then change">
+
+```bash
+gcloud iam service-accounts keys list --iam-account=report-bot@PROJECT_ID.iam.gserviceaccount.com --project=PROJECT_ID
+gcloud iam service-accounts keys disable KEY_ID \
+  --iam-account=report-bot@PROJECT_ID.iam.gserviceaccount.com --project=PROJECT_ID
+```
+
+</Evidence>
+
+**Careful in Google Cloud:** disabling a key does not revoke short-lived credentials already made from it [s11]. If you suspect misuse, that is an incident, not a cleanup.
+
+<Evidence caption="Microsoft Graph PowerShell. Switches off a whole app in this tenant">
+
+```powershell
+Connect-MgGraph -Scopes "Application.ReadWrite.All"
+$sp = Get-MgServicePrincipal -Filter "appId eq '00001111-aaaa-2222-bbbb-3333cccc4444'"
+$sp | Select-Object DisplayName, AppId, Id, AccountEnabled
+Update-MgServicePrincipal -ServicePrincipalId $sp.Id -AccountEnabled:$false
+```
+
+</Evidence>
+
+A disabled service principal gets no new tokens [s8]. This switch works on the whole app, not on one secret. If only one secret of a busy app is unused, skip to step 6 with the owner.
+
+**Dry run:** run only the "look" lines. You must see exactly one key or app, and the right one.
+
+**Then wait 30 days** (Rampart practice). Put the date in the calendar and in the sheet.
+
+**Check:** the AWS key shows `Inactive`, the Google key shows `DISABLED` as `True`, and the Entra app shows `AccountEnabled` as `False`.
+
+<Rollback>
+
+**AWS:** run the same command with `--status Active` [s3].
+
+**Google Cloud:** `gcloud iam service-accounts keys enable KEY_ID` with the same flags [s11].
+
+**Entra:** run the update line with `-AccountEnabled:$true` [s8].
+
+Each takes a minute. Tell the owner when it is back.
+
+</Rollback>
+
+</Step>
+
+<Step id="remove" title="6. Delete after 30 quiet days" time="10 min per key" changesState>
+
+**Do:** after 30 days without complaints, delete the key or secret. Check the sheet one last time first.
+
+<Evidence caption="AWS CLI. Deletes one inactive key">
+
+```bash
+aws iam list-access-keys --user-name report-bot
+aws iam delete-access-key --user-name report-bot --access-key-id AKIAIOSFODNN7EXAMPLE
+```
+
+</Evidence>
+
+<Evidence caption="Microsoft Graph PowerShell. Shows what would happen, then removes one secret">
+
+```powershell
+$app = Get-MgApplication -Filter "appId eq '00001111-aaaa-2222-bbbb-3333cccc4444'"
+$app.PasswordCredentials | Select-Object DisplayName, KeyId, EndDateTime
+Remove-MgApplicationPassword -ApplicationId $app.Id -KeyId "KEY_ID" -WhatIf
+```
+
+</Evidence>
+
+`-WhatIf` only reports what would happen [s9]. Run it again without `-WhatIf` when the output names the right secret. For a certificate, remove it under **Certificates & secrets** in the app registration [s4].
+
+In Google Cloud, delete the disabled key with `gcloud iam service-accounts keys delete` and the same flags as in step 5.
+
+**Check:** the key or secret is gone from the list, and the sheet says "deleted" with the date.
+
+<Rollback>
+
+There is no undo. AWS says a deleted key cannot be recovered [s3]. An Entra secret can only be read at the moment it is created [s5]. The only way back is a new credential, handed to the owner and stored in a secrets manager. That is why step 5 waits 30 days first.
+
+</Rollback>
+
+</Step>
+
+<Step id="replace" title="7. Plan a replacement for keys that stay" time="30 min per identity">
+
+**Do:** for each identity that is still used, write down how it could stop using a long-lived key.
+
+| Cloud | Instead of a stored key |
+|---|---|
+| AWS | Temporary credentials, such as an IAM role. AWS names this a best practice [s2] |
+| Entra ID | A managed identity. Microsoft says to replace service accounts in scripts with one [s15] |
+| Google Cloud | Another way to sign in. Google says to avoid user-managed keys where you can [s10] |
+
+Until then, the key needs an owner, a place in a secrets manager and a rotation date. [The rotation playbook](/playbooks/cp3-rotate-secret-zero-downtime/) shows how to change it without downtime.
+
+**Check:** each remaining key has a row with owner, replacement plan and a date.
+
+</Step>
+
+### Keep it clean
+
+<Step id="keep-clean" title="8. Make new keys rare and visible" time="1 hour" changesState>
+
+**Do:** propose rules to the owners of each platform.
+
+- **Google Cloud:** apply the constraints "Disable service account key creation" and "Disable service account key upload" at the organisation root [s10]. Allow exceptions for single projects only. For organisations created on or after 2024-05-03, Google enforces them by default [s10]. An expiry time can also be set, but it covers new keys only, not existing ones [s10].
+- **Entra ID:** review the recommendation from step 4 each month, if you have the licence [s4].
+- **AWS:** run step 1 every quarter (Rampart practice).
+- **Everywhere:** no new identity without an owner and a purpose in the sheet (Rampart practice).
+
+**Dry run:** apply the Google constraint to one test project first, then to the organisation.
+
+**Check:** a test user cannot create a key in a project without an exception.
+
+<Rollback>
+
+Override the constraint for the project that needs keys, as Google describes [s10]. Write down the reason and an end date.
+
+</Rollback>
+
+</Step>
+
+## Branches
+
+<Simple>
+
+Three questions decide: does it look like an attacker made it, is it still used, and did anything break after you switched it off?
+
+</Simple>
+
+- **Does the identity look like an attacker made it?** Unknown name, created recently, strong rights, no owner.
+  - *Yes:* stop and call the incident contact. Do not switch it off yourself.
+  - *No:* go on.
+- **Is it still used, and does it have an owner?**
+  - *Yes:* keep it, and plan a replacement in step 7.
+  - *No, or nobody answers by the date:* switch it off in step 5.
+- **Did something break within the 30 days?**
+  - *Yes:* switch it back on, give it an owner, and go to step 7.
+  - *No:* delete it in step 6.
+
+## Stop and escalate if
+
+<Simple>
+
+A key card that opens the vault, carried by nobody you know, is a job for security.
+
+</Simple>
+
+- A key was used recently from a place or service that does not fit its purpose.
+- An identity has admin rights and no owner.
+- A root user in AWS has an active access key [s2].
+- You find a key in code, a ticket or a chat.
+- An owner refuses to switch off a key with strong rights and gives no reason.
+
+## Done means
+
+<Simple>
+
+For every key card, you can say who carries it, why, and until when.
+
+</Simple>
+
+- [ ] One sheet with every identity from AWS, Entra ID and Google Cloud.
+- [ ] A "not checked" list of accounts, tenants and projects you could not read.
+- [ ] Every row has an owner or "nobody", and a last use or "unknown".
+- [ ] Unused keys are switched off, with a delete date 30 days later.
+- [ ] Remaining keys have a replacement plan or a rotation date.
+- [ ] The next review has a date.
+
+## Deliverable
+
+<Simple>
+
+One table for the next reviewer, five lines for your manager.
+
+</Simple>
+
+**Template**
+
+```text
+Non-human identity review, <date>
+In scope:          <n> AWS accounts, <n> Entra tenants, <n> Google Cloud projects
+Not checked:       <list and reason>
+Found:             <n> AWS keys, <n> Entra secrets and certificates, <n> Google keys
+Switched off:      <n>, delete on <date>     Kept: <n>, with owner
+Biggest risk now:  <identity, what it can reach, who decides>
+```
+
+**Filled-in example (fictional)**
+
+```text
+Non-human identity review, 2026-12-26
+In scope:          6 AWS accounts, 1 Entra tenant, 14 Google Cloud projects
+Not checked:       2 Google projects, no access yet. Asked the platform team.
+Found:             19 AWS keys, 41 Entra secrets and certificates, 12 Google keys
+Switched off:      23, delete on 2027-01-25     Kept: 49, with owner
+Biggest risk now:  A billing export key with admin rights. Owner: finance tech lead. Move to a role by March.
+```
+
+## Common mistakes
+
+<Simple>
+
+The dangerous key is the one everybody thinks somebody else looks after.
+
+</Simple>
+
+- **Deleting first.** Switch off, wait, then delete.
+- **Trusting "no recent use".** Logs keep 7 to 30 days in Entra [s7]. Yearly jobs exist.
+- **Checking one account.** The forgotten key is in the account nobody opened.
+- **Calling an empty search clean.** A project you could not read is "not checked".
+- **Rotating instead of removing.** An unused key should go, not get a fresh secret.
+- **Writing "IT" as owner.** A team cannot answer a question at night. A person can.
+
+## Real breaches where this would have helped
+
+<Simple>
+
+In each case a key for a program outlived the reason it was made.
+
+</Simple>
+
+- [Cloudflare (2023)](/cases/cloudflare-thanksgiving-2023/): after a supplier breach, one service token and three service account credentials were not rotated. Cloudflare says it wrongly believed they were unused [s14]. Rampart infers that an owner and a last-use check for each one would have forced a decision.
+- [AsyncAPI (2026)](/cases/asyncapi-2026/): the key of a robot account was stolen from a pipeline. Rampart infers that a short-lived credential would have limited what the thief could do with it.
+- [Salesloft Drift (2025)](/cases/salesloft-drift-2025/): attackers took stored tokens from the maker of a connected tool. A list of such connections tells you at once which ones to cut.

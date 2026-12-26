@@ -1,0 +1,43 @@
+questions:
+  - id: why-keys
+    question: "Why does a security key resist a fake login page when an app code does not?"
+    section: "The task in plain words"
+    options:
+      - { text: "The key checks which site is asking, so a copy gets nothing useful", correct: true, why: "A code can be typed into any page and passed on. The key only answers the real site." }
+      - { text: "The key changes the password every time the admin signs in", why: "The key does not touch the password. It proves possession for the right site." }
+      - { text: "The key makes the connection faster than an attacker can react", why: "Speed is not the point. A fake page can relay a code within seconds." }
+  - id: eligible
+    question: "Why do you count admins who are only eligible for a role?"
+    section: "Steps"
+    options:
+      - { text: "They pay for a separate licence", why: "Eligibility is about access, not about billing." }
+      - { text: "They become admins as soon as they activate the role", correct: true, why: "One click turns them into a real admin, so they need a key too." }
+      - { text: "Microsoft blocks them from signing in", why: "Eligible users sign in normally. They just hold no active role yet." }
+  - id: breakglass-first
+    question: "What do you check before you create the new policy?"
+    section: "Steps"
+    options:
+      - { text: "That two emergency accounts work and are excluded", correct: true, why: "Microsoft warns that the policy can lock you out. These accounts are the way back." }
+      - { text: "That every admin has changed their password", why: "A new password does not help when the problem is the second factor." }
+      - { text: "That the help desk can reset any admin", why: "Help desk resets are a target for attackers. They are not a safety net." }
+  - id: report-only
+    question: "What does report-only mode do?"
+    section: "Steps"
+    options:
+      - { text: "It blocks admins without a key, but only on weekdays", why: "Report-only never blocks anyone." }
+      - { text: "It sends each admin a report of their sign-ins", why: "The results go to the sign-in log, not to the admins." }
+      - { text: "It checks the policy at each sign-in and blocks nobody", correct: true, why: "You see who would fail before anybody is locked out." }
+  - id: custom-roles
+    question: "An admin holds a custom role. Does the role-based policy cover them?"
+    section: "Steps"
+    options:
+      - { text: "Yes, every role in the tenant is covered", why: "Microsoft says custom and scoped roles are not enforced by this policy." }
+      - { text: "No, so you add them with a group", correct: true, why: "A group in the policy reaches the people the role list misses." }
+      - { text: "Only if the role was created before the policy", why: "The creation date does not matter. The role type does." }
+  - id: aws-side-door
+    question: "Why does step 8 look at AWS separately?"
+    section: "Steps"
+    options:
+      - { text: "The root user and IAM users do not sign in through Entra", correct: true, why: "The Entra policy cannot reach a door that does not pass through Entra." }
+      - { text: "AWS does not support security keys", why: "AWS supports passkeys and security keys, and recommends them." }
+      - { text: "The AWS CLI must register every key", why: "AWS says keys can be registered in the console only." }
