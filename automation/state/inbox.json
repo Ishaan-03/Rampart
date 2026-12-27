@@ -1,93 +1,16 @@
 {
- "fetched": "2026-12-26T14:11:25.796Z",
+ "fetched": "2026-12-27T11:15:00.667Z",
  "items": [
-  {
-   "source": "bleepingcomputer",
-   "tier": "T2",
-   "title": "ServiceNow warns of AI Platform zero-day exploited in attacks",
-   "url": "https://www.bleepingcomputer.com/news/security/servicenow-warns-of-ai-platform-zero-day-exploited-in-attacks",
-   "published": "2026-12-23T09:34:17.000Z",
-   "text": "ServiceNow warned customers to patch a critical-severity zero-day vulnerability in its AI Platform that threat actors have been exploiting in the wild. [...]",
-   "cves": [],
-   "relevance": 6,
-   "kev": false,
-   "related": [
-    {
-     "source": "securityweek",
-     "title": "CISA Calls for Urgent Patching of ServiceNow Flaw Exploited as Zero-Day",
-     "url": "https://www.securityweek.com/cisa-calls-for-urgent-patching-of-servicenow-flaw-exploited-as-zero-day"
-    }
-   ]
-  },
   {
    "source": "securityweek",
    "tier": "T2",
-   "title": "CISA Calls for Urgent Patching of ServiceNow Flaw Exploited as Zero-Day",
-   "url": "https://www.securityweek.com/cisa-calls-for-urgent-patching-of-servicenow-flaw-exploited-as-zero-day",
-   "published": "2026-12-23T09:22:29.000Z",
-   "text": "The sandbox escape could allow remote, unauthenticated attackers to execute arbitrary code on affected instances. The post CISA Calls for Urgent Patching of ServiceNow Flaw Exploited as Zero-Day appeared first on SecurityWeek .",
+   "title": "Vendor Breach Puts Up to 27.57 Million Sompo Records at Risk",
+   "url": "https://www.securityweek.com/vendor-breach-puts-up-to-27-57-million-sompo-records-at-risk",
+   "published": "2026-12-23T11:49:58.000Z",
+   "text": "Hackers breached i-entry, a customer survey system operated by third-party service provider Scala Communications. The post Vendor Breach Puts Up to 27.57 Million Sompo Records at Risk appeared first on SecurityWeek .",
    "cves": [],
-   "relevance": 6,
-   "kev": false,
-   "related": [
-    {
-     "source": "bleepingcomputer",
-     "title": "ServiceNow warns of AI Platform zero-day exploited in attacks",
-     "url": "https://www.bleepingcomputer.com/news/security/servicenow-warns-of-ai-platform-zero-day-exploited-in-attacks"
-    }
-   ]
-  },
-  {
-   "source": "elastic-security-labs",
-   "tier": "T3",
-   "title": "Hunting AI agent abuse with NVIDIA OpenShell and Elastic Security",
-   "url": "https://www.elastic.co/security-labs/threat-command/nvidia-openshell-ai-agent-abuse",
-   "published": "2026-12-22T15:20:07.000Z",
-   "text": "In our OpenShell lab, a sandbox opened connections to the GitHub application programming interface (API), made an allowed GET request, and later tried a POST to create an issue. OpenShell blocked the write. In Kibana, the network opens and Hypertext Transfer Protocol (HTTP) decisions showed up as different event classes, even though they came from the same sandbox and policy. That distinction matters when an AI agent runs commands on your behalf. An issue or a file the agent reads can influence its next tool call. The same curl binary can download a dependency, contact a cloud metadata service, or try to write to a service the agent was given to read. In a separate endpoint investigation , we saw a similar attribution problem. The trusted agent spawned the shells and helpers that did the work. NVIDIA OpenShell enforces policy on those actions. The Elastic integration collects the supervisor’s audit trail, and 11 Elastic Security rules use it to detect signs of AI agent abuse, such as suspicious egress, blocked HTTP writes, and control failures. Key takeaways Read the event class and policy action together to spot blocked writes. Follow the executable, policy name, and finding ID to the rule that matched. Check event time, ingest time, and source IDs before interpreting a burst. How NVIDIA OpenShell handles an outbound request OpenShell runs an agent inside a policy-controlled sandbox. The gateway manages the sandbox and distributes its settings and policy. The trusted supervisor makes network decisions on the other side of the isolation boundary. On Linux, Landlock restricts filesystem access, while seccomp-based interception hands network operations to the supervisor. The compute driver determines how the components connect. Figure 1. OpenShell enforcement and the Elastic collection path. Name resolution and connection authorization On the transparent network path , OpenShell can answer sandbox Domain Name System (DNS) queries with placeholder addresses. When a client connects to one, the supervisor uses the associated hostname to evaluate policy and resolve the actual destination. The connection policy can scope access to the host, port, and executable. A process can receive a DNS answer and still be denied when it opens the connection. For a scripted request, the executable OpenShell observes may be the interpreter, such as /usr/bin/python3.12 . Look for the script in the command line when the source supplies it. When you compare an event with the policy’s binary list, use the executable’s real path, not a symlink. A missing entry doesn’t mean the policy was bypassed: a rule also applies to processes that a listed binary starts , so a tool launched by an allowed agent can use the agent’s rule. The event records only the immediate parent, so to find the listed binary, follow the process ancestry back from parent_process within the same sandbox. HTTP request authorization An inspected endpoint adds a second decision. On a Representational State Transfer (REST) endpoint, layer seven (L7) rules can authorize a method and path after the network connection is admitted. That is how a sandbox can read a repository and still be blocked from writing an issue. For endpoint request rules, audit mode, the default, records policy violations while allowing them through. Enforce mode blocks them, and the blocked-write detection below only fires for endpoints set to enforce. Confirm the mode before interpreting an allowed request. Collect and read the OpenShell audit stream On Linux, enable the OCSF export for one sandbox. OCSF is the Open Cybersecurity Schema Framework, which classifies events such as network activity and policy changes. Leave ocsf_schema_version unset to retain container fields in native OCSF 1.8.0. The supervisor writes rotating /var/log/openshell-ocsf.YYYY-MM-DD.jsonl files. Share that directory with the collecting Elastic Agent. Older OpenShell versions used .log . openshell settings set my-sandbox --key ocsf_json_enabled --value true In Kibana, add NVIDIA OpenShell to the agent policy. Set Paths to the mount as seen by the agent. Integration 0.1.0 is in technical preview and requires Kibana 9.4.0 or later. For Windows MXC, configure the gateway’s Event Tracing for Windows (ETW) audit consumer and durable JSON Lines sink. OpenShell emits events in the Open Cybersecurity Schema Framework (OCSF). The integration ingests them and maps supported fields to the Elastic Common Schema (ECS), so they work with the same detections, dashboards, and investigations as the rest of your Elastic telemetry. OCSF-specific attributes are kept under openshell.ocsf . Use logs-openshell.ocsf-* in Discover to check the observer, sandbox ID, and event class. The class tells you which part of the operation the integration record describes. | event.code | OCSF class | What to inspect | | :---- | :---- | :---- | | 4001 | Network Activity | DNS or connection decision, destination, executable | | 4002 | HTTP Activity | Method, path, policy rule, HTTP status when present | | 2004 | Detection Finding | Supervisor finding ID in rule.id , severity, evidence | | 5019 | Device Config State Change | Policy revision and configuration failure | | 6002 | Application Lifecycle | Supervisor lifecycle and failed stops | | 1007 | Process Activity | Process and parent fields when emitted | | 4007 | Secure Shell (SSH) Activity | Supervisor socket sessions in our validation | | 0 | Base Event | Relay open and close and other operational events | Source denials and findings can have event.kind: alert . Elastic Security creates a separate detection alert when an enabled rule matches. Follow the fields through the OpenShell ingest pipeline The OpenShell ingest pipeline parses each JSON line, derives the event category and type, and copies values the rules can search. Start with the fields below when a record looks different from your expectation. | OpenShell evidence | Where to look in Elastic | What it tells you | | :---- | :-",
-   "cves": [],
-   "relevance": 6,
+   "relevance": 4,
    "kev": false
-  },
-  {
-   "source": "bleepingcomputer",
-   "tier": "T2",
-   "title": "PaperCut NG, MF servers targeted in AI-assisted zero-day attacks",
-   "url": "https://www.bleepingcomputer.com/news/security/papercut-ng-mf-servers-targeted-in-ai-assisted-zero-day-attacks",
-   "published": "2026-12-24T13:02:50.000Z",
-   "text": "Printing software company PaperCut is warning that hackers are using AI tools to exploit complex chains of vulnerabilities in internet-facing NG and MF servers. [...]",
-   "cves": [],
-   "relevance": 5,
-   "kev": false,
-   "related": [
-    {
-     "source": "cert-fr",
-     "title": "Multiples vulnérabilités dans les produits Papercut (24 décembre 2026)",
-     "url": "https://www.cert.cyber.gouv.fr/alerte/CERTFR-2026-ALE-025"
-    },
-    {
-     "source": "securityweek",
-     "title": "AI-Assisted Campaign Targets Aerospace and Defense Firms in US, Europe",
-     "url": "https://www.securityweek.com/ai-assisted-campaign-targets-aerospace-and-defense-firms-in-us-europe"
-    }
-   ]
-  },
-  {
-   "source": "bleepingcomputer",
-   "tier": "T2",
-   "title": "MongoDB warns of critical flaw enabling admin password resets",
-   "url": "https://www.bleepingcomputer.com/news/security/critical-mongodb-ops-manager-flaw-lets-hackers-reset-admin-passwords",
-   "published": "2026-12-24T09:49:51.000Z",
-   "text": "MongoDB warned of a critical Ops Manager vulnerability that could let attackers reset the Global Owner account password and gain full admin privileges. [...]",
-   "cves": [],
-   "relevance": 5,
-   "kev": false,
-   "related": [
-    {
-     "source": "cert-fr",
-     "title": "Vulnérabilité dans MongoDB Ops Manager (23 décembre 2026)",
-     "url": "https://www.cert.cyber.gouv.fr/avis/CERTFR-2026-AVI-1752"
-    }
-   ]
   },
   {
    "source": "bleepingcomputer",
@@ -109,61 +32,6 @@
    "text": "Casio confirmed that a data breach at its third-party service provider Yotpo exposed information belonging to its customers. [...]",
    "cves": [],
    "relevance": 4,
-   "kev": false
-  },
-  {
-   "source": "securityweek",
-   "tier": "T2",
-   "title": "Vendor Breach Puts Up to 27.57 Million Sompo Records at Risk",
-   "url": "https://www.securityweek.com/vendor-breach-puts-up-to-27-57-million-sompo-records-at-risk",
-   "published": "2026-12-23T11:49:58.000Z",
-   "text": "Hackers breached i-entry, a customer survey system operated by third-party service provider Scala Communications. The post Vendor Breach Puts Up to 27.57 Million Sompo Records at Risk appeared first on SecurityWeek .",
-   "cves": [],
-   "relevance": 4,
-   "kev": false
-  },
-  {
-   "source": "bleepingcomputer",
-   "tier": "T2",
-   "title": "Google finds year-old Anacron backdoor affecting Debian, Ubuntu, Kali Linux",
-   "url": "https://www.bleepingcomputer.com/news/security/google-finds-year-old-anacron-backdoor-affecting-debian-ubuntu-kali-linux",
-   "published": "2026-12-25T15:21:32.000Z",
-   "text": "Google security researchers discovered a backdoor planted a year ago in Debian's Anacron packages that could let threat actors with limited access to a Linux system elevate their privileges to root. [...]",
-   "cves": [],
-   "relevance": 3,
-   "kev": false
-  },
-  {
-   "source": "bleepingcomputer",
-   "tier": "T2",
-   "title": "DigiCert, Barnes & Noble sites compromised to steal credit cards",
-   "url": "https://www.bleepingcomputer.com/news/security/digicert-barnes-and-noble-sites-compromised-to-steal-credit-cards",
-   "published": "2026-12-23T17:40:49.000Z",
-   "text": "Hackers compromised third-party scripts used by companies including DigiCert and Barnes & Noble, planting malicious code that stole payment card data from DigiCert's checkout page. [...]",
-   "cves": [],
-   "relevance": 3,
-   "kev": false
-  },
-  {
-   "source": "securityweek",
-   "tier": "T2",
-   "title": "CISA Orders Urgent Fixes for Two Quantum CatDV Zero-Days",
-   "url": "https://www.securityweek.com/cisa-orders-urgent-fixes-for-two-quantum-catdv-zero-days",
-   "published": "2026-12-24T12:34:14.000Z",
-   "text": "The vulnerabilities could allow attackers to create administrator accounts and use them to access the application. The post CISA Orders Urgent Fixes for Two Quantum CatDV Zero-Days appeared first on SecurityWeek .",
-   "cves": [],
-   "relevance": 3,
-   "kev": false
-  },
-  {
-   "source": "securityweek",
-   "tier": "T2",
-   "title": "Three Movable Type Vulnerabilities Exploited in Attacks",
-   "url": "https://www.securityweek.com/three-movable-type-vulnerabilities-exploited-in-attacks",
-   "published": "2026-12-24T12:25:47.000Z",
-   "text": "The vulnerabilities allow attackers to execute OS commands and obtain sensitive information. The post Three Movable Type Vulnerabilities Exploited in Attacks appeared first on SecurityWeek .",
-   "cves": [],
-   "relevance": 3,
    "kev": false
   },
   {
@@ -213,6 +81,28 @@
    "kev": false
   },
   {
+   "source": "securityweek",
+   "tier": "T2",
+   "title": "CISA Orders Urgent Fixes for Two Quantum CatDV Zero-Days",
+   "url": "https://www.securityweek.com/cisa-orders-urgent-fixes-for-two-quantum-catdv-zero-days",
+   "published": "2026-12-24T12:34:14.000Z",
+   "text": "The vulnerabilities could allow attackers to create administrator accounts and use them to access the application. The post CISA Orders Urgent Fixes for Two Quantum CatDV Zero-Days appeared first on SecurityWeek .",
+   "cves": [],
+   "relevance": 3,
+   "kev": false
+  },
+  {
+   "source": "securityweek",
+   "tier": "T2",
+   "title": "Three Movable Type Vulnerabilities Exploited in Attacks",
+   "url": "https://www.securityweek.com/three-movable-type-vulnerabilities-exploited-in-attacks",
+   "published": "2026-12-24T12:25:47.000Z",
+   "text": "The vulnerabilities allow attackers to execute OS commands and obtain sensitive information. The post Three Movable Type Vulnerabilities Exploited in Attacks appeared first on SecurityWeek .",
+   "cves": [],
+   "relevance": 3,
+   "kev": false
+  },
+  {
    "source": "krebsonsecurity",
    "tier": "T2",
    "title": "Alleged ShinyHunters Members Indicted as Murder-for-Hire Details Emerge",
@@ -257,6 +147,17 @@
    "kev": false
   },
   {
+   "source": "stepsecurity",
+   "tier": "T3",
+   "title": "Open Mercato CI Incident: A Compromised Maintainer Account Targeted Six Repositories and Exposed 32 Stored CI Secrets, Including npm and Signing Keys",
+   "url": "https://www.stepsecurity.io/blog/open-mercato-ci-incident-maintainer-account-ci-secrets-npm",
+   "published": "2026-12-27T01:22:41.000Z",
+   "text": "Short-lived pull requests in six Open Mercato repositories printed 32 stored CI secrets, including npm tokens and signing keys, into public GitHub Actions logs. Who is exposed and what to do.",
+   "cves": [],
+   "relevance": 3,
+   "kev": false
+  },
+  {
    "source": "cnil",
    "tier": "T1",
    "title": "Certification « Sous-traitant RGPD » : le futur label européen de confiance",
@@ -279,46 +180,6 @@
    ],
    "relevance": 2,
    "kev": false
-  },
-  {
-   "source": "bleepingcomputer",
-   "tier": "T2",
-   "title": "Singapore healthcare data breach impacts 1.1 million people",
-   "url": "https://www.bleepingcomputer.com/news/security/singapore-healthcare-data-breach-impacts-11-million-people",
-   "published": "2026-12-24T20:35:45.000Z",
-   "text": "Singapore's NHG Health has disclosed a data breach affecting approximately 1.1 million people, with the country's health minister indicating that threat actors may have used AI tools in the attack. [...]",
-   "cves": [],
-   "relevance": 1,
-   "kev": false
-  },
-  {
-   "source": "bleepingcomputer",
-   "tier": "T2",
-   "title": "Game marketplace itch.io discloses data breach affecting early users",
-   "url": "https://www.bleepingcomputer.com/news/security/game-marketplace-itchio-discloses-data-breach-affecting-early-users",
-   "published": "2026-12-23T13:54:39.000Z",
-   "text": "Indie game marketplace itch.io disclosed a data breach after hackers stole information on accounts registered before April 2015 and website source code from an older server. [...]",
-   "cves": [],
-   "relevance": 1,
-   "kev": false
-  },
-  {
-   "source": "bleepingcomputer",
-   "tier": "T2",
-   "title": "Financial services giant Voya discloses data breach affecting advisors",
-   "url": "https://www.bleepingcomputer.com/news/security/voya-financial-discloses-data-breach-exposing-financial-advisors-info",
-   "published": "2026-12-23T10:40:05.000Z",
-   "text": "American financial services company Voya Financial disclosed a data breach after attackers breached its online portals and stole the personal information of thousands of financial advisors. [...]",
-   "cves": [],
-   "relevance": 1,
-   "kev": false,
-   "related": [
-    {
-     "source": "securityweek",
-     "title": "Voya Financial Discloses Data Breach Impacting Thousands",
-     "url": "https://www.securityweek.com/voya-financial-discloses-data-breach-impacting-thousands"
-    }
-   ]
   },
   {
    "source": "securityweek",
@@ -356,6 +217,28 @@
    "url": "https://therecord.media/fidelity-uk-investment-platform-data-breach",
    "published": "2026-12-23T16:30:00.000Z",
    "text": "The British arm of Fidelity International joins Hargreaves Lansdown and AJ Bell amid an outbreak of cyber incidents against U.K. investment platforms in the run-up to Christmas.",
+   "cves": [],
+   "relevance": 1,
+   "kev": false
+  },
+  {
+   "source": "bleepingcomputer",
+   "tier": "T2",
+   "title": "Singapore healthcare data breach impacts 1.1 million people",
+   "url": "https://www.bleepingcomputer.com/news/security/singapore-healthcare-data-breach-impacts-11-million-people",
+   "published": "2026-12-24T20:35:45.000Z",
+   "text": "Singapore's NHG Health has disclosed a data breach affecting approximately 1.1 million people, with the country's health minister indicating that threat actors may have used AI tools in the attack. [...]",
+   "cves": [],
+   "relevance": 1,
+   "kev": false
+  },
+  {
+   "source": "bleepingcomputer",
+   "tier": "T2",
+   "title": "Game marketplace itch.io discloses data breach affecting early users",
+   "url": "https://www.bleepingcomputer.com/news/security/game-marketplace-itchio-discloses-data-breach-affecting-early-users",
+   "published": "2026-12-23T13:54:39.000Z",
+   "text": "Indie game marketplace itch.io disclosed a data breach after hackers stole information on accounts registered before April 2015 and website source code from an older server. [...]",
    "cves": [],
    "relevance": 1,
    "kev": false
@@ -440,79 +323,10 @@
   {
    "source": "cert-fr",
    "tier": "T1",
-   "title": "Vulnérabilité dans MongoDB Ops Manager (23 décembre 2026)",
-   "url": "https://www.cert.cyber.gouv.fr/avis/CERTFR-2026-AVI-1752",
-   "published": "2026-12-23T00:00:00.000Z",
-   "text": "Une vulnérabilité a été découverte dans MongoDB Ops Manager. Elle permet à un attaquant de provoquer un contournement de la politique de sécurité.",
-   "cves": [],
-   "relevance": 0,
-   "kev": false,
-   "related": [
-    {
-     "source": "bleepingcomputer",
-     "title": "MongoDB warns of critical flaw enabling admin password resets",
-     "url": "https://www.bleepingcomputer.com/news/security/critical-mongodb-ops-manager-flaw-lets-hackers-reset-admin-passwords"
-    }
-   ]
-  },
-  {
-   "source": "cert-fr",
-   "tier": "T1",
    "title": "Vulnérabilité dans Apache Tomcat (24 décembre 2026)",
    "url": "https://www.cert.cyber.gouv.fr/avis/CERTFR-2026-AVI-1753",
    "published": "2026-12-24T00:00:00.000Z",
    "text": "Une vulnérabilité a été découverte dans Apache Tomcat. Elle permet à un attaquant de provoquer un contournement de la politique de sécurité.",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "cert-fr",
-   "tier": "T1",
-   "title": "Multiples vulnérabilités dans les produits Papercut (24 décembre 2026)",
-   "url": "https://www.cert.cyber.gouv.fr/alerte/CERTFR-2026-ALE-025",
-   "published": "2026-12-24T00:00:00.000Z",
-   "text": "Le 24 décembre 2026, l'éditeur PaperCut a publié une annonce anticipée d'une mise à jour de sécurité importante des produits PaperCut NG et MF, planifiée le 29 décembre 2026. Les identifiants CVE ainsi que les détails techniques des vulnérabilités correspondantes seront publiés avec cette mise à...",
-   "cves": [],
-   "relevance": 0,
-   "kev": false,
-   "related": [
-    {
-     "source": "bleepingcomputer",
-     "title": "PaperCut NG, MF servers targeted in AI-assisted zero-day attacks",
-     "url": "https://www.bleepingcomputer.com/news/security/papercut-ng-mf-servers-targeted-in-ai-assisted-zero-day-attacks"
-    }
-   ]
-  },
-  {
-   "source": "bleepingcomputer",
-   "tier": "T2",
-   "title": "Australian agencies pause online services over holidays to thwart hackers",
-   "url": "https://www.bleepingcomputer.com/news/security/australian-agencies-pause-online-services-over-holidays-to-thwart-hackers",
-   "published": "2026-12-23T20:19:22.000Z",
-   "text": "Several Australian federal agencies are taking some online services offline over the Christmas and New Year holidays as a cybersecurity precaution. [...]",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "bleepingcomputer",
-   "tier": "T2",
-   "title": "InfraTrust warns of exploited network device flaws, AI-powered attacks",
-   "url": "https://www.bleepingcomputer.com/news/security/infratrust-warns-of-exploited-network-device-flaws-ai-powered-attacks",
-   "published": "2026-12-23T15:00:10.000Z",
-   "text": "Eclypsium's December InfraTrust report warns of attacks targeting network appliances from Fortinet, F5, Cisco, and Palo Alto Networks, as threat actors increasingly use AI agents to exploit vulnerabilities. [...]",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "bleepingcomputer",
-   "tier": "T2",
-   "title": "Man pleads guilty to laundering crypto stolen in $190 million heist",
-   "url": "https://www.bleepingcomputer.com/news/security/man-pleads-guilty-to-laundering-crypto-stolen-in-190-million-heist",
-   "published": "2026-12-23T08:30:49.000Z",
-   "text": "A dual Israeli-Russian citizen has pleaded guilty to laundering nearly $3 million he stole in August 2022 in the Nomad Bridge cryptocurrency heist, one of the largest hacks in DeFi (decentralized finance) history. [...]",
    "cves": [],
    "relevance": 0,
    "kev": false
@@ -576,6 +390,39 @@
    ]
   },
   {
+   "source": "unit42",
+   "tier": "T3",
+   "title": "2026 Wrapped: Unit 42 Insights Edition",
+   "url": "https://unit42.paloaltonetworks.com/2026-insights-wrapped",
+   "published": "2026-12-23T23:00:36.000Z",
+   "text": "Unit 42 recaps its five most popular Insights blogs and offers strategies for security teams planning for 2027. The post 2026 Wrapped: Unit 42 Insights Edition appeared first on Unit 42 .",
+   "cves": [],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "unit42",
+   "tier": "T3",
+   "title": "A Valid Signature in the Wrong Zone: DNSSEC Insights From ACM CCS 2026, DNS-OARC 47 and IETF 127",
+   "url": "https://unit42.paloaltonetworks.com/dnssec-insights-acm-ccs-2026",
+   "published": "2026-12-22T23:00:48.000Z",
+   "text": "Analyzing DNSSEC RFCs together reveals hidden cache flaws that let attackers forge validated DNS answers, prompting fixes across major resolvers. The post A Valid Signature in the Wrong Zone: DNSSEC Insights From ACM CCS 2026, DNS-OARC 47 and IETF 127 appeared first on Unit 42 .",
+   "cves": [],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "unit42",
+   "tier": "T3",
+   "title": "Breaking the Agentic Attack Lifecycle: Tactical Defense Against Agentic Offensive Frameworks",
+   "url": "https://unit42.paloaltonetworks.com/defense-against-agentic-offensive-frameworks",
+   "published": "2026-12-21T22:15:05.000Z",
+   "text": "We explore how attackers use AOFs to boost attack speed and effectiveness, analyzing key platforms and sharing defender mitigation strategies. The post Breaking the Agentic Attack Lifecycle: Tactical Defense Against Agentic Offensive Frameworks appeared first on Unit 42 .",
+   "cves": [],
+   "relevance": 0,
+   "kev": false
+  },
+  {
    "source": "the-record",
    "tier": "T2",
    "title": "Pentagon turns to private sector to bolster offensive cyber capabilities",
@@ -609,34 +456,56 @@
    "kev": false
   },
   {
-   "source": "unit42",
-   "tier": "T3",
-   "title": "2026 Wrapped: Unit 42 Insights Edition",
-   "url": "https://unit42.paloaltonetworks.com/2026-insights-wrapped",
-   "published": "2026-12-23T23:00:36.000Z",
-   "text": "Unit 42 recaps its five most popular Insights blogs and offers strategies for security teams planning for 2027. The post 2026 Wrapped: Unit 42 Insights Edition appeared first on Unit 42 .",
+   "source": "bleepingcomputer",
+   "tier": "T2",
+   "title": "Orlando Health confirms disruption caused by AI-powered ARTEX cyberattack",
+   "url": "https://www.bleepingcomputer.com/news/security/orlando-health-confirms-ai-powered-artex-cyberattack",
+   "published": "2026-12-26T16:49:38.000Z",
+   "text": "Florida healthcare system Orlando Health has confirmed that it's recent disruptions were caused by an ARTEX AI-powered cyberattack that forced the organization to take IT systems offline. [...]",
    "cves": [],
    "relevance": 0,
    "kev": false
   },
   {
-   "source": "unit42",
-   "tier": "T3",
-   "title": "A Valid Signature in the Wrong Zone: DNSSEC Insights From ACM CCS 2026, DNS-OARC 47 and IETF 127",
-   "url": "https://unit42.paloaltonetworks.com/dnssec-insights-acm-ccs-2026",
-   "published": "2026-12-22T23:00:48.000Z",
-   "text": "Analyzing DNSSEC RFCs together reveals hidden cache flaws that let attackers forge validated DNS answers, prompting fixes across major resolvers. The post A Valid Signature in the Wrong Zone: DNSSEC Insights From ACM CCS 2026, DNS-OARC 47 and IETF 127 appeared first on Unit 42 .",
+   "source": "bleepingcomputer",
+   "tier": "T2",
+   "title": "Coinbase confirms Christmas Day exploit after $80 million in crypto withdrawals",
+   "url": "https://www.bleepingcomputer.com/news/security/coinbase-confirms-christmas-day-exploit-after-80-million-in-crypto-withdrawals",
+   "published": "2026-12-26T15:32:34.000Z",
+   "text": "Cryptocurrency exchange Coinbase has confirmed that threat actors exploited a vulnerability in its platform on Christmas Day to steal corporate funds, following reports of over $86 million in suspicious cryptocurrency withdrawals. [...]",
    "cves": [],
    "relevance": 0,
    "kev": false
   },
   {
-   "source": "unit42",
-   "tier": "T3",
-   "title": "Breaking the Agentic Attack Lifecycle: Tactical Defense Against Agentic Offensive Frameworks",
-   "url": "https://unit42.paloaltonetworks.com/defense-against-agentic-offensive-frameworks",
-   "published": "2026-12-21T22:15:05.000Z",
-   "text": "We explore how attackers use AOFs to boost attack speed and effectiveness, analyzing key platforms and sharing defender mitigation strategies. The post Breaking the Agentic Attack Lifecycle: Tactical Defense Against Agentic Offensive Frameworks appeared first on Unit 42 .",
+   "source": "bleepingcomputer",
+   "tier": "T2",
+   "title": "Kali Linux 2026.4 released with 5 new tools, GNOME 51",
+   "url": "https://www.bleepingcomputer.com/news/security/kali-linux-20264-released-with-5-new-tools-gnome-51",
+   "published": "2026-12-26T14:31:40.000Z",
+   "text": "Kali Linux released version 2026.4, its final update of the year, introducing five new hacking tools, the GNOME 51 desktop environment, numerous security updates, and improved Kali NetHunter support for smartwatches. [...]",
+   "cves": [],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "bleepingcomputer",
+   "tier": "T2",
+   "title": "Australian agencies pause online services over holidays to thwart hackers",
+   "url": "https://www.bleepingcomputer.com/news/security/australian-agencies-pause-online-services-over-holidays-to-thwart-hackers",
+   "published": "2026-12-23T20:19:22.000Z",
+   "text": "Several Australian federal agencies are taking some online services offline over the Christmas and New Year holidays as a cybersecurity precaution. [...]",
+   "cves": [],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "bleepingcomputer",
+   "tier": "T2",
+   "title": "InfraTrust warns of exploited network device flaws, AI-powered attacks",
+   "url": "https://www.bleepingcomputer.com/news/security/infratrust-warns-of-exploited-network-device-flaws-ai-powered-attacks",
+   "published": "2026-12-23T15:00:10.000Z",
+   "text": "Eclypsium's December InfraTrust report warns of attacks targeting network appliances from Fortinet, F5, Cisco, and Palo Alto Networks, as threat actors increasingly use AI agents to exploit vulnerabilities. [...]",
    "cves": [],
    "relevance": 0,
    "kev": false
@@ -809,17 +678,6 @@
    "url": "https://www.stepsecurity.io/blog/fake-ai-agent-skills-topped-skills-sh-and-dropped-a-windows-infostealer",
    "published": "2026-12-22T17:53:40.000Z",
    "text": "Thousands of fake agent skills on skills.sh delivered a Windows infostealer. How they looked popular, what they do, takedown status and how to check.",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "stepsecurity",
-   "tier": "T3",
-   "title": "Twenty Pull Requests, Eleven Projects: How One Account Ran Code in gemini-cli's CI and in Vercel and Netlify Preview Builds",
-   "url": "https://www.stepsecurity.io/blog/massimotest2028-pull-request-ci-attack",
-   "published": "2026-12-20T07:28:21.000Z",
-   "text": "One GitHub account opened 20 pull requests against 11 projects. Its code ran in gemini-cli and genesis-world CI and in Vercel and Netlify preview builds.",
    "cves": [],
    "relevance": 0,
    "kev": false
