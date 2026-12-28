@@ -34,7 +34,7 @@ units:
   - { id: xz-utils-2024, kind: case, title: "xz utils (2024): a patient backdoor caught in time", relevance: 4, evidence: 4, recency: 3, uniqueness: 5, launch: false, status: queued }
   - { id: ultralytics-2024, kind: case, title: "Ultralytics on PyPI (2024): Actions cache poisoning", relevance: 5, evidence: 4, recency: 3, uniqueness: 4, launch: false, status: queued }
   - { id: pytorch-nightly-2022, kind: case, title: "PyTorch nightly (2022): dependency confusion", relevance: 4, evidence: 4, recency: 1, uniqueness: 4, launch: false, status: queued }
-  - { id: npm-worms-2025-2026, kind: case, title: "Shai-Hulud and later npm compromises (2025 to 2026)", relevance: 5, evidence: 4, recency: 5, uniqueness: 4, launch: false, status: queued }
+  - { id: npm-worms-2025-2026, kind: case, title: "Shai-Hulud and later npm compromises (2025 to 2026)", relevance: 5, evidence: 4, recency: 5, uniqueness: 4, launch: false, status: done }
   - { id: litellm-2026, kind: case, title: "LiteLLM on PyPI (2026): an AI gateway compromised twice", relevance: 5, evidence: 3, recency: 5, uniqueness: 4, launch: false, status: queued }
   - { id: log4shell-2021, kind: case, title: "Log4Shell (2021): finding every affected system fast", relevance: 4, evidence: 5, recency: 1, uniqueness: 4, launch: false, status: queued }
   - { id: moveit-2023, kind: case, title: "MOVEit (2023): mass exploitation of file transfer", relevance: 3, evidence: 4, recency: 2, uniqueness: 3, launch: false, status: queued }

@@ -1,0 +1,9 @@
+cards:
+  - { id: worm, front: "What made Shai-Hulud a worm?", back: "It used stolen npm tokens to publish more bad versions by itself.", section: "How the defences failed, layer by layer" }
+  - { id: install-runs-code, front: "What can happen when you run npm install?", back: "Packages can run their own scripts, with access to what the job can see.", section: "The estate before the breach" }
+  - { id: ignore-scripts, front: "What does npm ci --ignore-scripts do?", back: "Installs only the lock file versions and skips install scripts.", section: "The fixed design" }
+  - { id: trusted-publishing, front: "What is npm trusted publishing?", back: "Publishing from CI with a short-lived login instead of a stored token.", section: "The fixed design" }
+  - { id: staged, front: "What does staged publishing add?", back: "A maintainer approves each release with 2FA before it goes live.", section: "The fixed design" }
+  - { id: revoke-all, front: "A bad package ran on a build machine. Which secrets do you replace?", back: "Every secret that machine could reach, not only the ones you saw used.", section: "Lessons as principles" }
+  - { id: provenance-limit, front: "Does valid provenance prove a package is safe?", back: "No. It shows where it was built, not what it does.", section: "Root cause analysis" }
+  - { id: empty-search, front: "Your search finds no strange repositories. Are you clear?", back: "No. The worm deleted some traces, and you may not see every account.", section: "Detection engineering" }

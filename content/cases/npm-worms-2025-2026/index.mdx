@@ -1,0 +1,494 @@
+---
+title: "Shai-Hulud and later npm compromises (2025 to 2026): stolen tokens that publish themselves"
+summary: "In September 2025 a worm spread through npm. Each infected install stole the tokens that could publish the next bad version. Two months later it came back bigger. In 2026 axios and others were hit: one taken-over account, millions of installs."
+org: "npm package maintainers and their users"
+sector: tech
+region: global
+incident: { firstAccess: 2025-09-15, detected: 2025-09-15, disclosed: 2025-09-16 }
+discoveredBy: researcher
+platforms: [npm, GitHub, GitHub Actions, AWS, Azure, Google Cloud]
+role: [devsecops, cloud-security, iam, consulting]
+theme: [supply-chain, ci-cd, identity]
+concept: [identity.ci-federation, secrets.store, supply.signing, identity.mfa]
+attack: [T1195.001, T1078, T1552.001, T1528, T1567.001, T1485]
+defend: [D3-CR, D3-CRO, D3-TL, D3-SWI, D3-OTF, D3-ACH, D3-UAP]
+csf: [GV, ID, PR, DE, RS]
+confidence: mostly-confirmed
+layers:
+  - { layer: identity, outcome: failed, why: "A stolen npm token was enough to publish a new version as the maintainer.", sources: [s1, s2] }
+  - { layer: process, outcome: absent, why: "Users' installs took new versions at once and ran their install scripts.", sources: [s5, s8] }
+  - { layer: data, outcome: failed, why: "Developer machines and build jobs held tokens and cloud keys that any install script could read.", sources: [s2, s4] }
+  - { layer: network, outcome: absent, why: "Build machines could send data to public sites and to GitHub without limits.", sources: [s1, s4] }
+  - { layer: detection, outcome: held, why: "Researchers and vendors spotted each wave within hours, and bad versions were removed.", sources: [s3, s4, s7] }
+  - { layer: response, outcome: failed, why: "A week after the second wave, most leaked npm tokens still worked.", sources: [s5] }
+rewind:
+  - situation: "It is 24 November 2025. A colleague says a popular package you use was poisoned overnight. Your build ran 40 times since then. What do you do first?"
+    choices: ["Delete node_modules on your laptop and carry on", "Find every job and machine that installed it, then revoke and replace every secret they could reach", "Wait for the package owner to publish a fixed version"]
+    best: 1
+    feedback: "The bad code ran during install, so it may already have taken what those jobs could see. A new version does not take a token back. Find where it ran, then revoke."
+  - situation: "Your team publishes a small npm library from CI. The publish token has no expiry and sits in the CI settings. What would you change first?"
+    choices: ["Move the token into a password manager", "Switch to trusted publishing, then disallow tokens for the package", "Rotate the token once a year"]
+    best: 1
+    feedback: "Trusted publishing gives each release a short-lived login from the CI system. Nothing long-lived is left to steal. Then switch off token publishing, so an old token cannot be used."
+  - situation: "A new minor version of a library you use appeared one hour ago. Your build would pick it up automatically. Should it?"
+    choices: ["Yes, new versions fix bugs", "No, take only versions from the lock file and update on purpose after a short wait", "Yes, if the package has a lot of downloads"]
+    best: 1
+    feedback: "The axios versions were online for about three hours. A build that waits and updates on purpose would not have taken them."
+explainBack:
+  prompt: "In 60 seconds, explain to a manager why one stolen npm token could hurt thousands of companies, and the one change that matters most."
+  reference: "A package is like a recipe that thousands of kitchens copy every morning. The person with the token can change the recipe. When the thief has the token, every kitchen copies the bad recipe, and the bad recipe steals the next kitchen's keys. The worm grows by itself. The fix that matters most is that no long-lived publishing token exists: releases come from the CI system with a short-lived login, and a person approves each one. Users add a second guard: they do not run install scripts in jobs that hold secrets."
+  rubric: ["Says that a token is enough to publish as the maintainer", "Explains that the install runs code automatically", "Explains that stolen tokens publish more bad versions", "Names trusted publishing or removing long-lived tokens", "Mentions a user-side guard such as no scripts or no secrets during install"]
+interview:
+  - "A package you depend on was poisoned two hours ago. Walk me through the first hour."
+  - "How would you publish an npm package from CI without a stored token?"
+  - "Why is a valid provenance badge not proof that a package is safe?"
+playbooks: [ds4-compromised-dependency, ds2-secret-scanning, ds3-harden-github-actions, cp3-rotate-secret-zero-downtime, ia7-non-human-identities-cleanup]
+lastVerified: 2026-12-28
+sources:
+  - { id: s1, title: "Widespread Supply Chain Compromise Impacting npm Ecosystem", url: "https://www.cisa.gov/news-events/alerts/2025/09/23/widespread-supply-chain-compromise-impacting-npm-ecosystem", publisher: CISA, tier: T1, published: 2025-09-23, supports: ["more than 500 packages", "credentials targeted", "how the worm spread", "recommendations"] }
+  - { id: s2, title: "\"Shai-Hulud\" Worm Compromises npm Ecosystem in Supply Chain Attack", url: "https://unit42.paloaltonetworks.com/npm-supply-chain-attack/", publisher: Palo Alto Networks Unit 42, tier: T3, opened: 2026-12-28, supports: ["possible phishing start", "what was stolen", "second wave runs before install", "runner persistence", "destructive fallback"] }
+  - { id: s3, title: "Shai-Hulud: Ongoing Package Supply Chain Worm Delivering Data-Stealing Malware", url: "https://www.wiz.io/blog/shai-hulud-npm-supply-chain-attack", publisher: Wiz, tier: T3, published: 2025-09-16, supports: ["first wave date", "link to s1ngularity", "private repos made public", "workflow pushed to repos"] }
+  - { id: s4, title: "Shai-Hulud 2.0 Supply Chain Attack: 25K+ Repos Exposing Secrets", url: "https://www.wiz.io/blog/shai-hulud-2-0-ongoing-supply-chain-attack", publisher: Wiz, tier: T3, published: 2025-11-24, supports: ["second wave timeline", "package and repo counts", "cloud secret stores", "GitHub clean-up", "recommendations"] }
+  - { id: s5, title: "Shai-Hulud 2.0 Aftermath: Trends, Victimology and Impact", url: "https://www.wiz.io/blog/shai-hulud-2-0-aftermath-ongoing-supply-chain-attack", publisher: Wiz, tier: T3, published: 2025-12-01, supports: ["share on CI and laptops", "preinstall", "tokens still valid", "PostHog entry point"] }
+  - { id: s6, title: "Shai-Hulud 2.0: Guidance for detecting, investigating, and defending against the supply chain attack", url: "https://www.microsoft.com/en-us/security/blog/2025/12/09/shai-hulud-2-0-guidance-for-detecting-investigating-and-defending-against-the-supply-chain-attack/", publisher: Microsoft, tier: T3, published: 2025-12-09, supports: ["preinstall script", "maintainer accounts", "May 2026 resurgence", "recommendations"] }
+  - { id: s7, title: "North Korea-Nexus Threat Actor Compromises Widely Used Axios NPM Package in Supply Chain Attack", url: "https://cloud.google.com/blog/topics/threat-intelligence/north-korea-threat-actor-targets-axios-npm-package/", publisher: Google Threat Intelligence Group, tier: T3, published: 2026-03-31, supports: ["axios window", "versions", "email change", "UNC1069", "advice"] }
+  - { id: s8, title: "Mitigating the Axios npm supply chain compromise", url: "https://www.microsoft.com/en-us/security/blog/2026/04/01/mitigating-the-axios-npm-supply-chain-compromise/", publisher: Microsoft, tier: T3, published: 2026-04-01, supports: ["clean seed version", "no trusted publisher binding", "Sapphire Sleet", "advice"] }
+  - { id: s9, title: "Mini Shai Hulud: Compromised @antv npm packages enable CI/CD credential theft", url: "https://www.microsoft.com/en-us/security/blog/2026/05/20/mini-shai-hulud-compromised-antv-npm-packages-enable-ci-cd-credential-theft/", publisher: Microsoft, tier: T3, published: 2026-05-20, supports: ["@antv maintainer", "CI-only payload", "provenance abuse", "GitHub removed packages and tokens"] }
+  - { id: s10, title: "Trusted publishing for npm packages", url: "https://docs.npmjs.com/trusted-publishers", publisher: npm, tier: primary-doc, opened: 2026-12-28, supports: ["trusted publishing", "staged publishing", "disallow tokens"] }
+  - { id: s11, title: "About access tokens", url: "https://docs.npmjs.com/about-access-tokens", publisher: npm, tier: primary-doc, opened: 2026-12-28, supports: ["classic tokens removed", "bypass-2FA limits", "stage-only tokens"] }
+  - { id: s12, title: "npm ci", url: "https://docs.npmjs.com/cli/v11/commands/npm-ci", publisher: npm, tier: primary-doc, opened: 2026-12-28, supports: ["lock file is required", "ignore-scripts"] }
+  - { id: s13, title: "Generating provenance statements", url: "https://docs.npmjs.com/generating-provenance-statements", publisher: npm, tier: primary-doc, opened: 2026-12-28, supports: ["what provenance proves", "npm audit signatures"] }
+  - { id: s14, title: "The NIST Cybersecurity Framework (CSF) 2.0", url: "https://csrc.nist.gov/pubs/cswp/29/the-nist-cybersecurity-framework-csf-20/final", publisher: NIST, tier: primary-doc, published: 2024-02-26, supports: ["standards broken by each weak spot"] }
+status: published
+---
+
+## The story in 60 seconds
+
+<Simple>
+
+Think of a bakery chain that copies one recipe card every morning. A thief steals the pen that may write on the card. The thief adds one line: "copy the keys of this shop and post them outside". Every shop follows the new card. Some of those keys open other recipe cards, so the thief's line spreads by itself.
+
+- npm is the public shop where JavaScript code is shared. Millions of builds download from it every day.
+- In September 2025 a worm called Shai-Hulud stole publishing tokens and used them to publish more bad versions.
+- In November 2025 a second wave hit about 700 packages and posted secrets to more than 25,000 GitHub repositories.
+- In 2026 the same weak spot hit axios, one of the most used packages, and later more waves followed.
+
+</Simple>
+
+This page covers one family of incidents, not one company. The common thread is a stolen login that may publish, and installs that run code with secrets nearby [s1, s7].
+
+## The estate before the breach
+
+<Simple>
+
+Picture a market where any stall holder with a key may restock any shelf they own, at any hour. Shoppers take the newest box without looking.
+
+</Simple>
+
+No single company published its design. Rampart reconstructs a typical maintainer and a typical user from the reports, and marks the guessed parts as inferred.
+
+<Diagram name="before" title="The estate before the breach" inferred>
+
+1. A maintainer's laptop holds an npm token and a GitHub token on disk.
+2. The maintainer's CI runner holds a publishing token and often cloud keys.
+3. The npm registry accepts a new version from anyone with a valid token.
+4. A user's build runs npm install and takes the newest version that its rules allow.
+5. Install scripts in that version run inside the job, next to the job's secrets.
+6. From the job, GitHub and cloud accounts are reachable.
+
+</Diagram>
+
+| Component | Job | Controls in place | Confidence |
+|---|---|---|---|
+| Maintainer laptop | Writes and sometimes publishes code | npm and GitHub tokens in files and settings [s1, s2] | <Confidence level="confirmed" /> |
+| Maintainer CI runner | Builds and publishes releases | Stored publishing tokens. Wiz saw second-wave infections on CI/CD runners, with GitHub Actions the leading platform [s5] | <Confidence level="reported" /> |
+| npm registry | Stores and serves packages | Token or password with 2FA. Classic tokens still existed in 2025 [s11] | <Confidence level="confirmed" /> |
+| User's install step | Downloads dependencies | The `ignore-scripts` setting is off by default [s12] | <Confidence level="confirmed" /> |
+| Cloud and GitHub accounts | Hosting, code, secrets | Reachable with whatever keys the job holds | <Confidence level="inferred" /> |
+
+A lifecycle script is a command that a package asks npm to run while it is installed. `preinstall` runs before the files are in place, and `postinstall` runs after.
+
+## The weak spots
+
+<Simple>
+
+The lock on the shelf was a single key, and that key lived in many pockets. Shoppers also opened every new box in the room where they kept their own keys.
+
+</Simple>
+
+| Weak spot | Type | Why it was there | Standard it breaks | Confidence |
+|---|---|---|---|---|
+| Long-lived npm tokens, including bypass-2FA tokens, could publish without a second check [s10, s11] | Identity | Automation needs to publish without a person present | NIST CSF PR.AA-01: credentials are managed [s14] | <Confidence level="confirmed" /> |
+| Install scripts of any new version ran automatically [s2, s5] | Design | Some packages need to compile code during install | NIST CSF PR.PS-06: secure development practices [s14] | <Confidence level="confirmed" /> |
+| Builds took the newest version within minutes of release [s7, s8] | Process | Version ranges such as `^1.14.0` are the npm default style | NIST CSF ID.AM-02: software inventory is maintained [s14] | <Confidence level="reported" /> |
+| Build jobs and laptops held many secrets during install [s4, s5] | Configuration | One job that does everything is simple to set up | NIST CSF PR.AA-05: least privilege [s14] | <Confidence level="reported" /> |
+| Leaked tokens were not revoked quickly [s5] | Process | Nobody had a full list of which tokens were where | NIST CSF RS.MI-02: incidents are eradicated [s14] | <Confidence level="reported" /> |
+
+Rampart infers the reasons in the third column. The sources describe what was weak, not why each team built it that way.
+
+## How the defences failed, layer by layer
+
+<Simple>
+
+Follow one stolen pen. It writes one bad recipe. Each shop that follows the recipe hands over more pens. Soon the thief does not need to do anything at all.
+
+</Simple>
+
+<Diagram name="attack-path" title="The path through the defences">
+
+1. A maintainer's token is stolen.
+2. The attacker publishes a bad version with that token.
+3. Users install it, and its install script runs.
+4. The script collects secrets and posts them to public GitHub repositories.
+5. Stolen npm tokens are used to publish more bad versions, and the loop starts again.
+6. Days later, many leaked tokens still work.
+7. Researchers spot each wave within hours, and bad versions are removed.
+
+</Diagram>
+
+### Step 1: the first stolen login (T1078)
+
+- **What happened:** Unit 42 says the first wave may have started with phishing that posed as npm and asked developers to update their MFA [s2]. Wiz assesses that the campaign grew out of the s1ngularity compromise of the Nx project in late August 2025, which also stole tokens [s3].
+- **Defence that should have stopped it:** phishing-resistant MFA on npm and GitHub accounts [s1], and no long-lived publishing tokens [s10, s11].
+- **Outcome:** <Outcome value="failed" />. The attacker gained a working token [s1].
+- **Evidence that would exist:** a sign-in or token use from a new place, and a publish that no CI run explains.
+
+### Step 2: a bad version, published as the maintainer (T1195.001)
+
+- **What happened:** the worm authenticated to npm as the compromised developer and published new versions with its own code inside [s1]. In the first wave the code ran as a `postinstall` script [s2].
+- **Defence that should have stopped it:** a release that needs a person to approve it, or a publishing method that has no stored token [s10].
+- **Outcome:** <Outcome value="failed" />. The registry accepted the token as the maintainer [s1].
+- **Evidence that would exist:** a new version without a matching tag or commit in the source repository. Microsoft names exactly this gap for the later axios releases [s8].
+
+### Step 3: the install runs the code
+
+- **What happened:** users' builds and laptops installed the new version and ran its script without a prompt. In the second wave the script moved to `preinstall`, so it ran before anything else [s2, s6]. Wiz found that about 99% of second-wave infections ran through that step [s5].
+- **Defence that should have stopped it:** installs that skip scripts, and builds that take only versions from a reviewed lock file [s12].
+- **Outcome:** <Outcome value="absent" /> for most users, as far as the reports show.
+- **Evidence that would exist:** a node process that starts a shell or downloads a new program during install.
+
+### Step 4: secrets collected and posted (T1552.001, T1528, T1567.001)
+
+- **What happened:** the code searched files and environment variables for GitHub tokens and AWS, Azure and Google Cloud keys [s1, s2]. Unit 42 says it also took npm tokens [s2]. It posted what it found to a public GitHub repository [s1]. In the first wave it also pushed a workflow file into repositories to collect their secrets [s3]. Wiz saw private repositories made public under a "Shai-Hulud Migration" description [s3].
+- **Second wave:** the code also read cloud secret stores such as AWS Secrets Manager and Azure Key Vault [s4]. It registered infected machines as GitHub self-hosted runners named `SHA1HULUD`, and added a `discussion.yaml` workflow that lets the attacker send those machines commands [s2, s4]. Wiz says it has not seen that discussion workflow backdoor used in the wild. It did see leaked AWS keys and GitHub tokens used from 26 November [s4]. When it could not steal or send anything, Unit 42 says it tried to destroy files in the user's home folder (T1485) [s2].
+- **Defence that should have stopped it:** build machines that may reach only trusted domains, and short-lived, scoped automation tokens [s4]. Keeping all secrets out of the install job is Rampart practice.
+- **Outcome:** <Outcome value="absent" />. Afterwards, CISA advised blocking outbound connections to a public webhook site [s1].
+- **Evidence that would exist:** a repository that nobody in the company created, a new self-hosted runner, and outbound traffic from a build to an address it never used before.
+
+### Step 5: the worm feeds itself
+
+- **What happened:** with each stolen npm token, the code found the other packages that token could publish and published bad versions of them too [s1, s3]. Wiz counted about 700 packages in the second wave, and more than 25,000 repositories that held stolen data [s4].
+- **Defence that should have stopped it:** tokens limited to one package, with a short life and 2FA for publishing [s11].
+- **Outcome:** <Outcome value="failed" />.
+- **Evidence that would exist:** many new versions from one account within minutes.
+
+### Step 6: the clean-up lagged
+
+- **What happened:** on 1 December 2025, a week after the second wave began, Wiz found that more than 60% of leaked npm tokens still worked [s5].
+- **Defence that should have stopped it:** an inventory of tokens and a habit of revoking everything that a compromised machine could reach.
+- **Outcome:** <Outcome value="failed" />.
+- **Evidence that would exist:** token use after the alert date.
+
+### What held
+
+- **Fast detection by outsiders.** Wiz published within a day of the first wave [s3]. From 26 November 2025, GitHub began revoking leaked tokens, making malicious repositories private and notifying users [s4].
+- **Removal of bad versions.** The axios versions were online for about three hours [s7].
+- **Lock files, for the patient.** Google told axios users to pin known good versions in the lock file [s7]. A build that does not update by itself does not take a version published one hour ago. This last point is Rampart's reading.
+
+### The later waves, briefly
+
+- **axios, 31 March 2026.** Somebody took over the maintainer's npm account and changed its email address [s7]. Two versions added a new dependency, `plain-crypto-js`, whose install hook downloaded a backdoor [s7, s8]. Microsoft notes that these releases had no trusted publisher binding and no matching tag in the repository [s8]. Google attributes the attack to UNC1069, and Microsoft to Sapphire Sleet. Both describe a North Korean actor [s7, s8].
+- **Mini Shai-Hulud, May 2026.** Microsoft reports a resurgence that touched more than 170 npm packages and 2 PyPI packages [s6]. A separate Microsoft report covers the `@antv` packages. There the code ran only inside Linux GitHub Actions jobs. It exchanged the job's OIDC token for npm publishing rights. Microsoft says it also forged SLSA provenance attestations to look legitimate [s9]. A provenance badge therefore did not prove a safe package.
+
+## Detection and response timeline
+
+<Simple>
+
+Each wave was found in hours. The keys it stole kept working for days. The fire was out fast. The doors stayed open.
+
+</Simple>
+
+Times are in UTC.
+
+<Timeline>
+
+- **Late August 2025** The s1ngularity compromise of Nx steals tokens. Wiz links the later worm to it [s3].
+- **2025-09-15** Bad versions of several popular npm packages appear [s3].
+- **2025-09-16** Wiz publishes its first analysis [s3]. CISA later uses this date as the cut-off for safe versions [s1].
+- **2025-09-23** CISA warns that more than 500 packages are affected [s1].
+- **November 2025** npm removes classic tokens [s11].
+- **2025-11-24, 01:22** The first public repositories with stolen secrets appear [s4].
+- **2025-11-24, about 03:00** The first second-wave versions reach npm, by Wiz's count [s4].
+- **2025-11-26, about 09:00** GitHub begins revoking leaked tokens, making malicious repositories private and notifying users [s4].
+- **2025-12-01** Wiz finds that more than 60% of leaked npm tokens still work [s5].
+- **2026-03-31, 00:21 to 03:20** Bad axios versions are online [s7].
+- **2026-05-11** Microsoft identifies the Mini Shai-Hulud resurgence [s6].
+- **2026-05-20** Microsoft reports that GitHub removed 640 packages and invalidated 61,274 write tokens that could bypass 2FA [s9].
+
+</Timeline>
+
+**Dwell time.** For the package releases, hours. For the stolen tokens, at least a week in many cases [s5]. **Who found it:** outside researchers and vendors, each time [s3, s4, s7]. **What went well:** GitHub's mass revocation, and public lists of bad versions that users could check against [s4, s9]. **What slowed users down:** finding every machine that had run an install in the window. Wiz found that only about 23% of second-wave infections were on developer machines. Among CI/CD runners, GitHub Actions was the leading platform [s5]. Rampart infers that many teams had no list of which jobs install which packages.
+
+## Root cause analysis
+
+<Simple>
+
+The pen that writes the recipe was easy to steal, and the kitchens followed any new recipe at once. Either guard alone would have slowed the worm.
+
+</Simple>
+
+**Proximate cause.** Bad versions published with stolen maintainer tokens, which then ran on install [s1, s7].
+
+**Technical factors**
+
+- A token alone was enough to publish. No person approved the release [s1, s11].
+- npm's `ignore-scripts` setting is off by default [s12]. Code from a new version could run during install before anyone saw it [s2, s5].
+- Install jobs and laptops held tokens for npm, GitHub and the cloud at the same time [s2, s4].
+
+**Process factors**
+
+- Builds updated within version ranges by themselves. Microsoft's advice after axios was to remove `^` and `~` and update by hand [s8].
+- Leaked tokens were revoked slowly. More than 60% of npm tokens still worked a week later [s5].
+
+**Organisational factors**
+
+- One maintainer may control a package used by millions. Their account security protects everyone downstream. This is Rampart's reading.
+- In one second-wave case, Wiz cites PostHog's postmortem: the first entry point was a [pwn request](/glossary/pwn-request/) in GitHub Actions [s5]. Process gaps in one project became credentials for many.
+
+<GoDeeper title="The five whys">
+
+1. **Why did users lose secrets?** Their install ran a script from a bad version [s1, s2].
+2. **Why was there a bad version?** Somebody published it with a maintainer's stolen token [s1].
+3. **Why could a token publish alone?** npm allowed write tokens that could skip 2FA [s9, s11].
+4. **Why were the tokens there to steal?** They lived on laptops and CI runners, next to other code that ran on install [s2, s5].
+5. **Why did that seem fine?** The sources do not say. Rampart infers that publishing from CI with a stored token was the normal, documented way for years.
+
+</GoDeeper>
+
+**What was not the cause**
+
+- **A bug in the npm registry.** The registry accepted valid tokens, as designed [s1].
+- **Careless users.** Installing a well-known package such as axios was normal practice. The attack abused exactly that trust.
+- **Missing provenance alone.** In May 2026 Microsoft reports malware that forged SLSA provenance attestations to look legitimate [s9]. Provenance shows where a package was built. It does not prove the package is safe [s13].
+
+## The fixed design
+
+<Simple>
+
+Lock the pen in the bakery, so it only works there and only with a manager watching. In each shop, read a new card once before you follow it, and do it in a room without keys.
+
+</Simple>
+
+<Diagram name="after" title="The better design">
+
+1. The maintainer publishes with trusted publishing. No long-lived token exists.
+2. A person approves each release with 2FA before it goes live.
+3. The user installs only versions in the lock file, and waits before taking new ones.
+4. Install runs without scripts, in a job that holds no secrets.
+5. Build machines reach only known addresses.
+6. An inventory lists every token, so all can be revoked together after an alert.
+
+</Diagram>
+
+| Fix | Layer | Weak spot it closes | D3FEND | CSF | Effort | When |
+|---|---|---|---|---|---|---|
+| Publish with trusted publishing, then disallow tokens [s10] | Identity | Long-lived publish tokens | D3-CR | PR | Small | Quick win |
+| Use staged publishing so a maintainer approves each release [s10, s11] | Process | Publishing without a second check | D3-UAP | PR | Small | Quick win |
+| Install with `npm ci` and a reviewed lock file [s12] | Process | Builds take new versions at once | D3-TL | PR | Small | Quick win |
+| Turn off install scripts where possible [s8, s12] | Data | Scripts run on install | D3-ACH | PR | Medium | First 30 days |
+| Keep secrets out of install jobs (Rampart practice) | Data | Secrets near installs | D3-UAP | PR | Medium | First 30 days |
+| Keep a list of all tokens, with owners | Response | Slow revocation | D3-CRO | ID, RS | Medium | First 30 days |
+| Inventory which jobs install which packages [s7] | Process | No list of where it ran | D3-SWI | ID | Medium | Strategic |
+| Allow build machines only known addresses [s4] | Network | Silent data theft | D3-OTF | PR, DE | Large | Strategic |
+
+Trusted publishing gives each release a short-lived login from GitHub Actions, GitLab or CircleCI, through [OIDC](/glossary/oidc/). After it works, npm recommends that you disallow token publishing for the package [s10]. Microsoft also recommends trusted publishing over tokens [s6].
+
+`npm ci --ignore-scripts` installs from the lock file only and skips scripts. It stops with an error when the lock file and `package.json` disagree [s12]. Some packages need their scripts. Test this per project, and run the few that need it in a job without secrets.
+
+**Short-lived identities for CI, by platform:**
+
+<Equivalents concept="identity.ci-federation" />
+
+## Detection engineering
+
+<Simple>
+
+Three questions: did a bad version reach us, did something new appear in our GitHub, and is a stolen key being used?
+
+</Simple>
+
+### Detection 1: did we install a bad version?
+
+**Idea.** Search every lock file and every build log for the bad versions. Start with axios, where the list is short and exact.
+
+| Package | Bad | Online, in UTC | Known good |
+|---|---|---|---|
+| axios 1.x | 1.14.1 | 2026-03-31, 00:21 to 03:20 | 1.14.0 or earlier |
+| axios 0.x | 0.30.4 | Same window | 0.30.3 or earlier |
+| plain-crypto-js | 4.2.1 carried the payload. 4.2.0 was a clean seed published first. Treat any copy as a sign | Not stated | none, remove it |
+
+The axios rows come from Google's report [s7]. The plain-crypto-js row uses both reports: Google's audit list names 4.2.0 and 4.2.1, and Microsoft says only 4.2.1 carried the payload [s7, s8].
+
+**Data source.** Lock files in each repository, the npm cache on build machines, and CI logs from the window.
+
+<Evidence caption="Shell, read-only. Example, adapt to your repositories">
+
+```bash
+# Any trace of the dropper package in any lock file:
+grep -rnI --exclude-dir=node_modules -e "plain-crypto-js" \
+  --include=package-lock.json --include=yarn.lock --include=pnpm-lock.yaml .
+# Installed versions in one project that has node_modules:
+npm ls axios plain-crypto-js --all
+# Known malware advisories for one project:
+npm audit
+```
+
+</Evidence>
+
+What this leaves out: repositories you did not clone, and builds that ran `npm install` without a lock file. Those builds resolved versions at run time. For them, read the CI logs from 31 March, 00:21 to 03:20 UTC. Search shared caches too, because Google warns they can reinstall a bad copy [s7].
+
+For the Shai-Hulud waves the list has hundreds of packages, so use the advisories. For the `@antv` wave, Microsoft reports that GitHub published advisories and alerted users through Dependabot and `npm audit` [s9]. A clean `npm audit` covers only the projects you ran it in, and only advisories that exist on that day.
+
+**False positives.** The word `plain-crypto-js` in a document or a test fixture.
+
+**Safe test.** Add a fake lock file with that word in a test folder and run the search.
+
+### Detection 2: repositories and runners that nobody made
+
+**Idea.** The worms posted secrets to new public repositories and registered new self-hosted runners [s2, s3, s4]. List everything new and ask the owner.
+
+**Data source.** Your GitHub organisation, and the accounts of people whose tokens were on an affected machine.
+
+<Evidence caption="GitHub CLI, read-only. Every page of results">
+
+```bash
+# Repositories created in the window, newest first:
+gh api --paginate "orgs/YOUR-ORG/repos?type=all&sort=created&direction=desc&per_page=100" \
+  --jq '.[] | select(.created_at >= "2025-09-15") | "\(.created_at) \(.visibility) \(.full_name) \(.description // "")"'
+# Self-hosted runners registered at organisation level:
+gh api --paginate "orgs/YOUR-ORG/actions/runners?per_page=100" \
+  --jq '.runners[] | "\(.name) \(.os) \(.status)"'
+```
+
+</Evidence>
+
+Read the whole list, not only names with "Hulud". Each wave used a different description, and the May 2026 wave used reversed text [s9]. A runner named `SHA1HULUD` is a clear sign [s2, s4]. Runners registered on one repository do not show in the organisation list. Check them with `gh api "repos/OWNER/REPO/actions/runners"` for each repository. A person's account shows only public repositories to you. Ask the person to check private ones.
+
+An empty list is not proof. The second wave deleted its own branches and workflows after use [s4], and somebody may have deleted a repository.
+
+**False positives.** Normal new projects and real build runners. Ask the owner.
+
+**Safe test.** Create a test repository in the organisation and confirm that it appears.
+
+### Detection 3: a stolen cloud key in use
+
+**Idea.** A key from a build job should be used only from your build machines. A call from anywhere else is worth a look.
+
+**Data source.** AWS CloudTrail in Athena.
+
+<Evidence caption="Athena SQL. Example, adapt to your log schema">
+
+```sql
+SELECT useridentity.accesskeyid, sourceipaddress, useragent,
+       count(*) AS calls, min(eventtime) AS first_seen
+FROM cloudtrail_logs
+WHERE eventtime >= '2025-11-24T00:00:00Z'
+  AND useridentity.accesskeyid IN ('AKIAIOSFODNN7EXAMPLE')
+GROUP BY useridentity.accesskeyid, sourceipaddress, useragent
+ORDER BY first_seen;
+```
+
+</Evidence>
+
+Put every key that was on an affected machine in the list. Compare each address with your build machines' addresses. The query sees only regions and accounts that your trail records. A trail in one region misses calls in the others, so mark those as not checked.
+
+**False positives.** A developer who used the same key from home. That is itself a finding.
+
+**Safe test.** Make one harmless call, such as `aws sts get-caller-identity`, with a test key from a new network. Then find it with the query, after the usual delivery delay.
+
+### Detection 4: install scripts that start new programs
+
+**Idea.** The second wave named its files `setup_bun.js` and `bun_environment.js` [s2, s4]. A process with those names in its command line is a strong signal.
+
+<Evidence caption="Sigma rule. Example, adapt to your log schema">
+
+```yaml
+title: Shai-Hulud 2.0 file names in a command line
+status: experimental
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection:
+    CommandLine|contains:
+      - 'setup_bun.js'
+      - 'bun_environment.js'
+  condition: selection
+falsepositives:
+  - A project that uses the same file names on purpose
+level: high
+```
+
+</Evidence>
+
+The names change between waves. A broader rule looks for a node process that starts a shell, which then downloads a program. Expect more noise from it.
+
+**Safe test.** Create an empty file named `setup_bun.js` in a sandbox and run `node setup_bun.js`. The rule should fire.
+
+## If you had been on that team
+
+<Simple>
+
+On the day a package goes bad, one person asks one question every hour: which of our machines ran an install since then?
+
+</Simple>
+
+- **DevSecOps at a user.** Run installs with `npm ci` in a job without secrets. Then follow [the compromised dependency playbook](/playbooks/ds4-compromised-dependency/) to find where a bad version ran.
+- **DevSecOps at a maintainer.** Move publishing to trusted publishing and switch tokens off. [Harden GitHub Actions](/playbooks/ds3-harden-github-actions/) covers the workflow side.
+- **Cloud security.** Treat each key on an affected machine as exposed. [Rotate a secret without downtime](/playbooks/cp3-rotate-secret-zero-downtime/) shows the order.
+- **IAM.** Keep a list of non-human identities with owners. [The cleanup playbook](/playbooks/ia7-non-human-identities-cleanup/) helps you build it before you need it.
+- **Consulting.** Ask a client to search for leaked tokens with [secret scanning](/playbooks/ds2-secret-scanning/). Then ask how fast they could revoke all of them.
+
+## Lessons as principles
+
+<Simple>
+
+If you remember one line: a token that can publish is a key to every house that installs your code.
+
+</Simple>
+
+1. A publishing token is a production credential. Do not store one when a short-lived login can do the job.
+2. Installing a package runs someone else's code. Do it where there is nothing to steal.
+3. Take new versions on purpose, not the minute they appear.
+4. After an incident, revoke every token the machine could reach, not only the ones you saw used.
+5. Provenance tells you where a package was built. It does not tell you it is safe.
+
+## Consequences
+
+<Simple>
+
+The registry's rules changed more in a few months than in years before.
+
+</Simple>
+
+- CISA published an alert about the first wave on 2025-09-23 [s1].
+- npm now supports only granular tokens. Classic tokens were removed in November 2025 [s11].
+- From August 2026, tokens that bypass 2FA can no longer change account settings. Direct publishing with them is due to end in January 2027 [s11].
+- In May 2026, GitHub removed 640 bad packages and invalidated 61,274 write tokens that could bypass 2FA, Microsoft reports [s9].
+- Wiz estimates that thousands of critical secrets across hundreds of companies leaked in the second wave [s5]. Google estimates that hundreds of thousands of stolen secrets from recent attacks could be in circulation [s7].
+
+## What we don't know
+
+<Simple>
+
+The release times are exact. How the first token of each wave was stolen is mostly not.
+
+</Simple>
+
+- **How the first wave began.** Unit 42 says it may have begun with phishing [s2]. Wiz links it to the s1ngularity tokens [s3]. Neither is confirmed.
+- **How the axios account was taken.** Neither Google nor Microsoft describes the method [s7, s8].
+- **When the second wave started.** Wiz gives 21 to 23 November in one place and about 03:00 on 24 November in another [s4]. Unit 42 says it was first reported in early November [s2].
+- **How large the second wave was.** Wiz gives about 700 packages in one place and nearly 800 in another. It counts about 350 or about 500 users [s4].
+- **Who is behind Shai-Hulud.** Wiz says no attribution is confirmed, and the second wave may involve other actors [s4]. Only axios has an official attribution [s7, s8].
+- **Whether the May 2026 reports are one campaign.** Microsoft describes a resurgence on 11 May and the `@antv` case on 20 May [s6, s9]. The counts differ, and the link between them is not stated.
+- **How many stolen secrets were used.** Wiz saw leaked AWS keys and GitHub tokens used to download private code [s4]. There is no total.

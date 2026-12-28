@@ -1,0 +1,15 @@
+flowchart TB
+  subgraph M["Trust boundary: a maintainer"]
+    O["1. Trusted publishing<br/>no stored token"]:::good
+    H["2. A person approves<br/>each staged release"]:::good
+    O --> H
+  end
+  H --> R["npm registry"]
+  subgraph U["Trust boundary: a user of the package"]
+    Q["3. Lock file and a waiting<br/>period for new versions"]:::good
+    N["4. Install without scripts,<br/>in a job without secrets"]:::good
+    E["5. Build machines reach<br/>only known addresses"]:::good
+    Q --> N --> E
+  end
+  R --> Q
+  E --> V["6. Inventory of every token,<br/>revoked together after an alert"]:::good

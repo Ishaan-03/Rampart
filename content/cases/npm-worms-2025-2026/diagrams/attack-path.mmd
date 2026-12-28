@@ -1,0 +1,9 @@
+flowchart TB
+  A["Attacker"]:::attacker --> T["1. A maintainer token<br/>is stolen ⊗"]:::fail
+  T --> P["2. A bad version is published<br/>with that token ⊗"]:::fail
+  P --> I["3. Users install it, and its<br/>install script runs ⊗"]:::fail
+  I --> X["4. Secrets are collected and<br/>posted to public repos ⊗"]:::fail
+  X --> W["5. Stolen npm tokens publish<br/>more bad versions ⊗"]:::fail
+  W --> I
+  X --> K["6. Old tokens still work<br/>days later ⊗"]:::fail
+  P --> D["7. Researchers spot it<br/>within hours"]:::good

@@ -1,0 +1,14 @@
+flowchart TB
+  subgraph M["Trust boundary: a maintainer"]
+    L["1. Laptop<br/>npm and GitHub tokens on disk"]
+    C["2. CI runner<br/>publish token and cloud keys"]
+  end
+  L --> R["3. npm registry<br/>accepts any valid token"]
+  C --> R
+  subgraph U["Trust boundary: a user of the package"]
+    I["4. npm install<br/>takes the newest allowed version"]
+    S["5. Install scripts run<br/>with the job's secrets"]
+    I --> S
+  end
+  R --> I
+  S --> G["6. GitHub and cloud accounts<br/>reachable from the job"]:::inferred

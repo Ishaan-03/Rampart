@@ -1,0 +1,50 @@
+questions:
+  - id: token-publishes
+    question: "Why could the worm publish new bad versions without the attacker doing anything?"
+    section: "How the defences failed, layer by layer"
+    options:
+      - { text: "It used the npm tokens it stole on each infected machine", correct: true, why: "Each stolen token could publish the packages its owner maintained." }
+      - { text: "It found a bug in the npm registry that skips logins", why: "The registry accepted valid tokens, as designed." }
+      - { text: "It guessed the passwords of popular maintainers", why: "The sources describe stolen tokens, not guessed passwords." }
+  - id: preinstall
+    question: "In the second wave, the code ran in the preinstall step. Why does that matter?"
+    section: "How the defences failed, layer by layer"
+    options:
+      - { text: "It runs only on the maintainer's own laptop", why: "It runs wherever the package is installed." }
+      - { text: "It runs before anything else, as soon as the package is installed", correct: true, why: "No test or check runs before it." }
+      - { text: "It runs only when the app starts in production", why: "Install steps run at build time, not at app start." }
+  - id: where-ran
+    question: "Wiz found that only about 23% of second-wave infections were on developer machines. Where else did Wiz see the code run?"
+    section: "Detection and response timeline"
+    options:
+      - { text: "On CI/CD runners, with GitHub Actions the most common platform", correct: true, why: "Wiz names GitHub Actions as the leading CI/CD platform among infected runners." }
+      - { text: "On the npm registry servers themselves", why: "The registry stored the package. It did not run it." }
+      - { text: "On end users' phones", why: "npm installs run on developer and build machines." }
+  - id: slow-revoke
+    question: "What did Wiz find about leaked npm tokens on 1 December 2025?"
+    section: "How the defences failed, layer by layer"
+    options:
+      - { text: "All of them had been revoked by GitHub", why: "GitHub revoked many, but Wiz still found working ones." }
+      - { text: "More than 60% of them still worked", correct: true, why: "A week after the wave, most leaked npm tokens still worked." }
+      - { text: "None of them had ever been valid", why: "Many were valid. That is why they mattered." }
+  - id: trusted-publishing
+    question: "Which change removes the long-lived token that the worms stole?"
+    section: "The fixed design"
+    options:
+      - { text: "Store the token in a password manager", why: "The token still exists and still works if it is stolen." }
+      - { text: "Rotate the token once a year", why: "A stolen token works until the next rotation." }
+      - { text: "Publish with trusted publishing and disallow tokens", correct: true, why: "Each release gets a short-lived login from the CI system." }
+  - id: provenance
+    question: "In May 2026 Microsoft reports malware that forged provenance attestations to look legitimate. What does that teach?"
+    section: "Root cause analysis"
+    options:
+      - { text: "Provenance shows where a package was built, not that it is safe", correct: true, why: "npm says provenance does not mean a package is free of malicious code." }
+      - { text: "Provenance is useless and should be ignored", why: "It still shows where a package was built. Use it as one check among several." }
+      - { text: "Only packages without provenance can be bad", why: "Microsoft reports bad versions that came with forged provenance." }
+  - id: axios-window
+    question: "The bad axios versions were online for about three hours. Which build was safe?"
+    section: "Detection engineering"
+    options:
+      - { text: "A build that installed with npm ci from an older lock file", correct: true, why: "It installs only the versions recorded in the lock file." }
+      - { text: "A build that ran npm install with a ^ version range", why: "It could pick up 1.14.1 during the window." }
+      - { text: "A build that ran on a fast machine", why: "Speed does not change which version is installed." }
