@@ -43,5 +43,6 @@ sources:
       - summary
 story: papercut-announces-security-update-after-ai-assisted-attacks
 updates:
+  - { date: 2026-12-28, note: "SecurityWeek's summary says patches arrive on December 28. CERT-FR, reread today, still says December 29 (versions 26.0.8 and 25.0.15). The date stays December 29 until PaperCut's own notice says otherwise." }
   - { date: 2026-12-26, note: "Added the advice from the full CERT-FR alert: block access from the internet now, what to look for, and which versions bring the fix." }
 ---

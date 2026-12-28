@@ -1,38 +1,23 @@
 {
- "fetched": "2026-12-27T11:15:00.667Z",
+ "fetched": "2026-12-28T13:20:51.172Z",
  "items": [
   {
    "source": "securityweek",
    "tier": "T2",
-   "title": "Vendor Breach Puts Up to 27.57 Million Sompo Records at Risk",
-   "url": "https://www.securityweek.com/vendor-breach-puts-up-to-27-57-million-sompo-records-at-risk",
-   "published": "2026-12-23T11:49:58.000Z",
-   "text": "Hackers breached i-entry, a customer survey system operated by third-party service provider Scala Communications. The post Vendor Breach Puts Up to 27.57 Million Sompo Records at Risk appeared first on SecurityWeek .",
+   "title": "PaperCut NG/MF Zero-Days Exploited in AI-Assisted Attacks",
+   "url": "https://www.securityweek.com/papercut-ng-mf-zero-days-exploited-in-ai-assisted-attacks",
+   "published": "2026-12-28T07:27:09.000Z",
+   "text": "PaperCut recommends disconnecting servers from the internet until patches are released on December 28. The post PaperCut NG/MF Zero-Days Exploited in AI-Assisted Attacks appeared first on SecurityWeek .",
    "cves": [],
-   "relevance": 4,
-   "kev": false
-  },
-  {
-   "source": "bleepingcomputer",
-   "tier": "T2",
-   "title": "KFC Japan warns of data breach affecting up to 17.45 million customers",
-   "url": "https://www.bleepingcomputer.com/news/security/kfc-japan-warns-of-data-breach-affecting-up-to-1745-million-customers",
-   "published": "2026-12-24T14:00:43.000Z",
-   "text": "KFC Japan disclosed that hackers breached a third-party cloud-based data analytics service used by the company, exposing personal information belonging to KFC app users. [...]",
-   "cves": [],
-   "relevance": 4,
-   "kev": false
-  },
-  {
-   "source": "bleepingcomputer",
-   "tier": "T2",
-   "title": "Casio says Yotpo breach exposed 1.35 million customer records",
-   "url": "https://www.bleepingcomputer.com/news/security/casio-says-yotpo-breach-exposed-135-million-customer-records",
-   "published": "2026-12-23T20:56:29.000Z",
-   "text": "Casio confirmed that a data breach at its third-party service provider Yotpo exposed information belonging to its customers. [...]",
-   "cves": [],
-   "relevance": 4,
-   "kev": false
+   "relevance": 5,
+   "kev": false,
+   "related": [
+    {
+     "source": "bleepingcomputer",
+     "title": "PaperCut NG, MF servers targeted in AI-assisted zero-day attacks",
+     "url": "https://www.bleepingcomputer.com/news/security/papercut-ng-mf-servers-targeted-in-ai-assisted-zero-day-attacks"
+    }
+   ]
   },
   {
    "source": "aws-bulletins",
@@ -81,34 +66,23 @@
    "kev": false
   },
   {
-   "source": "securityweek",
-   "tier": "T2",
-   "title": "CISA Orders Urgent Fixes for Two Quantum CatDV Zero-Days",
-   "url": "https://www.securityweek.com/cisa-orders-urgent-fixes-for-two-quantum-catdv-zero-days",
-   "published": "2026-12-24T12:34:14.000Z",
-   "text": "The vulnerabilities could allow attackers to create administrator accounts and use them to access the application. The post CISA Orders Urgent Fixes for Two Quantum CatDV Zero-Days appeared first on SecurityWeek .",
-   "cves": [],
-   "relevance": 3,
-   "kev": false
-  },
-  {
-   "source": "securityweek",
-   "tier": "T2",
-   "title": "Three Movable Type Vulnerabilities Exploited in Attacks",
-   "url": "https://www.securityweek.com/three-movable-type-vulnerabilities-exploited-in-attacks",
-   "published": "2026-12-24T12:25:47.000Z",
-   "text": "The vulnerabilities allow attackers to execute OS commands and obtain sensitive information. The post Three Movable Type Vulnerabilities Exploited in Attacks appeared first on SecurityWeek .",
-   "cves": [],
-   "relevance": 3,
-   "kev": false
-  },
-  {
    "source": "krebsonsecurity",
    "tier": "T2",
    "title": "Alleged ShinyHunters Members Indicted as Murder-for-Hire Details Emerge",
    "url": "https://krebsonsecurity.com/2026/12/alleged-shinyhunters-members-indicted-as-murder-for-hire-details-emerge",
    "published": "2026-12-21T23:05:56.000Z",
    "text": "The Department of Justice (DOJ) today unsealed an indictment against two French nationals wanted for alleged involvement with ShinyHunters , a prolific data theft and cyber extortion group. Meanwhile, the alleged leader of the cybercrime gang faced murder-for-hire charges in a Netherlands court today, where he was accused of plotting to kill one of the French suspects and a security researcher at Google. First emerging in 2020, ShinyHunters has taken credit for hundreds of data breaches that fol",
+   "cves": [],
+   "relevance": 3,
+   "kev": false
+  },
+  {
+   "source": "stepsecurity",
+   "tier": "T3",
+   "title": "0chain CI Incident: Secret Dumping Workflows Targeted Self Hosted Runners Across 13 Repositories",
+   "url": "https://www.stepsecurity.io/blog/0chain-ci-incident-self-hosted-runner-secrets",
+   "published": "2026-12-28T05:36:46.000Z",
+   "text": "17 GitHub Actions jobs in 13 0chain repositories wrote CI secrets to files on self hosted runners, followed by two attempts to plant SSH keys.",
    "cves": [],
    "relevance": 3,
    "kev": false
@@ -136,39 +110,6 @@
    "kev": false
   },
   {
-   "source": "lemagit",
-   "tier": "T2",
-   "title": "Pernod Ricard passe ses agents IA à l’alambic",
-   "url": "https://www.lemagit.fr/actualites/366656099/Pernod-Ricard-passe-ses-agents-IA-a-lalambic",
-   "published": "2026-12-21T09:22:00.000Z",
-   "text": "Quatre mois après le déploiement de Copilot, le groupe de spiritueux estime que 88 % de ses collaborateurs utilisent l’IA, et cela sans jamais avoir rendu la formation obligatoire. Aujourd’hui, Pernod Ricard constate une ruée vers les agents, qu’il tente de canaliser par un pipeline de cas d’usage, baptisé « Alambic ».",
-   "cves": [],
-   "relevance": 3,
-   "kev": false
-  },
-  {
-   "source": "stepsecurity",
-   "tier": "T3",
-   "title": "Open Mercato CI Incident: A Compromised Maintainer Account Targeted Six Repositories and Exposed 32 Stored CI Secrets, Including npm and Signing Keys",
-   "url": "https://www.stepsecurity.io/blog/open-mercato-ci-incident-maintainer-account-ci-secrets-npm",
-   "published": "2026-12-27T01:22:41.000Z",
-   "text": "Short-lived pull requests in six Open Mercato repositories printed 32 stored CI secrets, including npm tokens and signing keys, into public GitHub Actions logs. Who is exposed and what to do.",
-   "cves": [],
-   "relevance": 3,
-   "kev": false
-  },
-  {
-   "source": "cnil",
-   "tier": "T1",
-   "title": "Certification « Sous-traitant RGPD » : le futur label européen de confiance",
-   "url": "https://www.cnil.fr/fr/approbation-certification-sous-traitant-rgpd",
-   "published": "2026-12-21T12:00:00.000Z",
-   "text": "Le Comité européen de la protection des données (CEPD) vient d’approuver une certification destinée aux sous-traitants établis en Europe. Cette certification, initiée par la CNIL, a vocation à devenir une marque de confiance européenne, gage de conformité au RGPD.",
-   "cves": [],
-   "relevance": 2,
-   "kev": false
-  },
-  {
    "source": "stepsecurity",
    "tier": "T3",
    "title": "Proxmox VE CVE-2026-157312: Console Flaw Lets Container Users Run Commands as Root on the Host",
@@ -182,44 +123,40 @@
    "kev": false
   },
   {
-   "source": "securityweek",
+   "source": "bleepingcomputer",
    "tier": "T2",
-   "title": "Voya Financial Discloses Data Breach Impacting Thousands",
-   "url": "https://www.securityweek.com/voya-financial-discloses-data-breach-impacting-thousands",
-   "published": "2026-12-23T09:15:10.000Z",
-   "text": "Hackers accessed two Voya portals in October and stole financial advisors’ personal data, including Social Security numbers. The post Voya Financial Discloses Data Breach Impacting Thousands appeared first on SecurityWeek .",
+   "title": "Vodafone data breach exposes banking details of some UK customers",
+   "url": "https://www.bleepingcomputer.com/news/security/vodafone-data-breach-exposes-banking-details-of-some-uk-customers",
+   "published": "2026-12-27T16:40:59.000Z",
+   "text": "Vodafone has confirmed a data breach affecting fewer than 25,000 UK customers, potentially exposing personal information, bank account details, and partial payment card information. [...]",
    "cves": [],
    "relevance": 1,
    "kev": false,
    "related": [
     {
-     "source": "bleepingcomputer",
-     "title": "Financial services giant Voya discloses data breach affecting advisors",
-     "url": "https://www.bleepingcomputer.com/news/security/voya-financial-discloses-data-breach-exposing-financial-advisors-info"
+     "source": "securityweek",
+     "title": "UK Telecommunications Company Vodafone Says Digital Business Hit by a Cyberattack",
+     "url": "https://www.securityweek.com/uk-telecommunications-company-vodafone-says-digital-business-hit-by-a-cyberattack"
     }
    ]
   },
   {
-   "source": "the-record",
+   "source": "bleepingcomputer",
    "tier": "T2",
-   "title": "City of Omaha confirms ransomware attack as states declare cyber emergencies",
-   "url": "https://therecord.media/omaha-cyberattack-ransomware-nebraska",
-   "published": "2026-12-23T20:00:00.000Z",
-   "text": "The government of Omaha, Nebraska, confirmed it is being extorted by hackers who stole data related to the city’s nearly 500,000 residents amid a raft of incidents affecting local governments across the U.S.",
+   "title": "Rogers warns of data breach impacting internet and TV customers",
+   "url": "https://www.bleepingcomputer.com/news/security/rogers-warns-of-data-breach-impacting-internet-and-tv-customers",
+   "published": "2026-12-27T15:37:46.000Z",
+   "text": "Canadian telecommunications giant Rogers Communications is warning customers of a data breach after attackers gained access to an internal system containing customer information. [...]",
    "cves": [],
    "relevance": 1,
-   "kev": false
-  },
-  {
-   "source": "the-record",
-   "tier": "T2",
-   "title": "Fidelity becomes latest UK investment platform to report data breach",
-   "url": "https://therecord.media/fidelity-uk-investment-platform-data-breach",
-   "published": "2026-12-23T16:30:00.000Z",
-   "text": "The British arm of Fidelity International joins Hargreaves Lansdown and AJ Bell amid an outbreak of cyber incidents against U.K. investment platforms in the run-up to Christmas.",
-   "cves": [],
-   "relevance": 1,
-   "kev": false
+   "kev": false,
+   "related": [
+    {
+     "source": "securityweek",
+     "title": "Canadian Telecom Giant Rogers Discloses Second Data Breach of 2026",
+     "url": "https://www.securityweek.com/canadian-telecom-giant-rogers-discloses-second-data-breach-of-2026"
+    }
+   ]
   },
   {
    "source": "bleepingcomputer",
@@ -233,15 +170,71 @@
    "kev": false
   },
   {
-   "source": "bleepingcomputer",
+   "source": "the-record",
    "tier": "T2",
-   "title": "Game marketplace itch.io discloses data breach affecting early users",
-   "url": "https://www.bleepingcomputer.com/news/security/game-marketplace-itchio-discloses-data-breach-affecting-early-users",
-   "published": "2026-12-23T13:54:39.000Z",
-   "text": "Indie game marketplace itch.io disclosed a data breach after hackers stole information on accounts registered before April 2015 and website source code from an older server. [...]",
+   "title": "City of Omaha confirms ransomware attack as states declare cyber emergencies",
+   "url": "https://therecord.media/omaha-cyberattack-ransomware-nebraska",
+   "published": "2026-12-23T20:00:00.000Z",
+   "text": "The government of Omaha, Nebraska, confirmed it is being extorted by hackers who stole data related to the city’s nearly 500,000 residents amid a raft of incidents affecting local governments across the U.S.",
    "cves": [],
    "relevance": 1,
    "kev": false
+  },
+  {
+   "source": "securityweek",
+   "tier": "T2",
+   "title": "Mistral AI Discloses Security Breach Affecting Vibe Users",
+   "url": "https://www.securityweek.com/mistral-ai-discloses-security-breach-affecting-vibe-users",
+   "published": "2026-12-28T12:15:22.000Z",
+   "text": "An intruder accessed some Vibe sandboxes in early November, potentially exposing customer source code, files and session histories. The post Mistral AI Discloses Security Breach Affecting Vibe Users appeared first on SecurityWeek .",
+   "cves": [],
+   "relevance": 1,
+   "kev": false
+  },
+  {
+   "source": "securityweek",
+   "tier": "T2",
+   "title": "Blackboard Breach Triggers Global Learning Platform Outage",
+   "url": "https://www.securityweek.com/blackboard-breach-triggers-global-learning-platform-outage",
+   "published": "2026-12-28T09:04:53.000Z",
+   "text": "The outage hit customers in the Americas, Europe, the Middle East, Africa, and Asia Pacific, and also affected the company’s US government cloud. The post Blackboard Breach Triggers Global Learning Platform Outage appeared first on SecurityWeek .",
+   "cves": [],
+   "relevance": 1,
+   "kev": false
+  },
+  {
+   "source": "securityweek",
+   "tier": "T2",
+   "title": "Dutch Court Bans Sales of Meta Glasses in the Netherlands Over Privacy Concerns",
+   "url": "https://www.securityweek.com/dutch-court-bans-sales-of-meta-glasses-in-the-netherlands-over-privacy-concerns",
+   "published": "2026-12-28T07:50:08.000Z",
+   "text": "The court said the use of the smart glasses with built-in cameras can lead to “large-scale and structural” privacy breaches. The post Dutch Court Bans Sales of Meta Glasses in the Netherlands Over Privacy Concerns appeared first on SecurityWeek .",
+   "cves": [],
+   "relevance": 1,
+   "kev": false
+  },
+  {
+   "source": "securityweek",
+   "tier": "T2",
+   "title": "Canadian Telecom Giant Rogers Discloses Second Data Breach of 2026",
+   "url": "https://www.securityweek.com/canadian-telecom-giant-rogers-discloses-second-data-breach-of-2026",
+   "published": "2026-12-28T05:41:08.000Z",
+   "text": "Hackers gained access to an internal Rogers system that stores data on some internet and TV customers in three Canadian provinces. The post Canadian Telecom Giant Rogers Discloses Second Data Breach of 2026 appeared first on SecurityWeek .",
+   "cves": [],
+   "relevance": 1,
+   "kev": false,
+   "related": [
+    {
+     "source": "bleepingcomputer",
+     "title": "Rogers warns of data breach impacting internet and TV customers",
+     "url": "https://www.bleepingcomputer.com/news/security/rogers-warns-of-data-breach-impacting-internet-and-tv-customers"
+    },
+    {
+     "source": "wiz",
+     "title": "Santa’s Second List: Which AI Agents Are Naughty or Nice?",
+     "url": "https://www.wiz.io/blog/naughty-nice-list-ai-agents"
+    }
+   ]
   },
   {
    "source": "lemagit",
@@ -252,17 +245,6 @@
    "text": "L'éditeur Ivanti a suspendu sa plateforme Cloud de gestion des services informatiques à la suite d'un incident de sécurité. Des attaquants ont accédé à une base de données contenant des identifiants d'intégration client.",
    "cves": [],
    "relevance": 1,
-   "kev": false
-  },
-  {
-   "source": "cert-fr",
-   "tier": "T1",
-   "title": "Menace associée aux environnements agentiques offensifs et recommandations (21 décembre 2026)",
-   "url": "https://www.cert.cyber.gouv.fr/cti/CERTFR-2026-CTI-011",
-   "published": "2026-12-21T00:00:00.000Z",
-   "text": "Les membres du Centre de Coordination des Crises Cyber (C4*) ont connaissance de plusieurs incidents de sécurité liés à l’utilisation par les attaquants d’outils exploitant le potentiel de l’intelligence artificielle (IA). Le C4 observe globalement en 2026 une augmentation des compromissions de...",
-   "cves": [],
-   "relevance": 0,
    "kev": false
   },
   {
@@ -332,95 +314,55 @@
    "kev": false
   },
   {
-   "source": "securityweek",
+   "source": "bleepingcomputer",
    "tier": "T2",
-   "title": "In Other News: RSA Quantum Research, Polish Energy Firms Hacked, Unpatched Windows SMB Flaw",
-   "url": "https://www.securityweek.com/in-other-news-rsa-quantum-research-polish-energy-firms-hacked-unpatched-windows-smb-flaw",
-   "published": "2026-12-25T12:33:46.000Z",
-   "text": "Other noteworthy stories that might have slipped under the radar: USPS cyber incident, Chinese espionage targets The Intercept, MOTT.ADB botnet targets Android devices. The post In Other News: RSA Quantum Research, Polish Energy Firms Hacked, Unpatched Windows SMB Flaw appeared first on SecurityWeek .",
+   "title": "Academic publishing giant Springer Nature hit by cyberattack",
+   "url": "https://www.bleepingcomputer.com/news/security/academic-publishing-giant-springer-nature-hit-by-cyberattack",
+   "published": "2026-12-28T12:23:41.000Z",
+   "text": "Academic publishing giant Springer Nature has taken some systems and digital platforms offline while investigating a cyberattack detected on Christmas Eve. [...]",
    "cves": [],
    "relevance": 0,
    "kev": false
   },
   {
-   "source": "securityweek",
+   "source": "bleepingcomputer",
    "tier": "T2",
-   "title": "Palo Alto Networks to Acquire Terra Security in Reported $500 Million Deal",
-   "url": "https://www.securityweek.com/palo-alto-networks-to-acquire-terra-security-in-reported-500-million-deal",
-   "published": "2026-12-24T08:59:53.000Z",
-   "text": "The acquisition will bring Terra’s AI-powered penetration testing and red teaming capabilities to the Cortex platform. The post Palo Alto Networks to Acquire Terra Security in Reported $500 Million Deal appeared first on SecurityWeek .",
+   "title": "Kali Linux 2026.4 released with 5 new tools, GNOME 51",
+   "url": "https://www.bleepingcomputer.com/news/security/kali-linux-20264-released-with-5-new-tools-gnome-51",
+   "published": "2026-12-26T14:31:40.000Z",
+   "text": "Kali Linux released version 2026.4, its final update of the year, introducing five new hacking tools, the GNOME 51 desktop environment, numerous security updates, and improved Kali NetHunter support for smartwatches. [...]",
    "cves": [],
    "relevance": 0,
    "kev": false
   },
   {
-   "source": "securityweek",
+   "source": "bleepingcomputer",
    "tier": "T2",
-   "title": "Open Source Projects Fix 21,000 Issues Reported by Anthropic’s AI Scanner",
-   "url": "https://www.securityweek.com/open-source-projects-fix-21000-issues-reported-by-anthropics-ai-scanner",
-   "published": "2026-12-24T06:29:15.000Z",
-   "text": "Open source maintainers have patched roughly a quarter of the 85,000-plus reports sent by Anthropic’s OSS Scanner since October. The post Open Source Projects Fix 21,000 Issues Reported by Anthropic’s AI Scanner appeared first on SecurityWeek .",
+   "title": "Australian agencies pause online services over holidays to thwart hackers",
+   "url": "https://www.bleepingcomputer.com/news/security/australian-agencies-pause-online-services-over-holidays-to-thwart-hackers",
+   "published": "2026-12-23T20:19:22.000Z",
+   "text": "Several Australian federal agencies are taking some online services offline over the Christmas and New Year holidays as a cybersecurity precaution. [...]",
    "cves": [],
    "relevance": 0,
-   "kev": false,
-   "related": [
-    {
-     "source": "lemagit",
-     "title": "Claude Opus 5.6 et Sonnet 5.6 : Anthropic maîtrise un peu mieux la génération de tokens",
-     "url": "https://www.lemagit.fr/actualites/366656154/Claude-Opus-56-et-Sonnet-56-Anthropic-maitrise-un-peu-mieux-la-generation-de-tokens"
-    }
-   ]
+   "kev": false
   },
   {
-   "source": "securityweek",
+   "source": "the-record",
    "tier": "T2",
-   "title": "AI-Assisted Campaign Targets Aerospace and Defense Firms in US, Europe",
-   "url": "https://www.securityweek.com/ai-assisted-campaign-targets-aerospace-and-defense-firms-in-us-europe",
-   "published": "2026-12-23T13:49:52.000Z",
-   "text": "The attackers targeted more than 130 organizations, including component suppliers, weapons manufacturers, and policy institutions. The post AI-Assisted Campaign Targets Aerospace and Defense Firms in US, Europe appeared first on SecurityWeek .",
+   "title": "Christmas cyberattack on Krakow disrupts parking payments, municipal services",
+   "url": "https://therecord.media/krakow-poland-cyberattack-outages",
+   "published": "2026-12-28T13:00:00.000Z",
+   "text": "A cyberattack on city hall in Krakow, Poland’s second-largest city, has disrupted most of the municipal administration’s electronic services, leaving residents struggling to obtain official documents, make payments and access public transportation services.",
    "cves": [],
    "relevance": 0,
    "kev": false,
    "related": [
     {
      "source": "bleepingcomputer",
-     "title": "PaperCut NG, MF servers targeted in AI-assisted zero-day attacks",
-     "url": "https://www.bleepingcomputer.com/news/security/papercut-ng-mf-servers-targeted-in-ai-assisted-zero-day-attacks"
+     "title": "Coinbase confirms Christmas Day exploit after $80 million in crypto withdrawals",
+     "url": "https://www.bleepingcomputer.com/news/security/coinbase-confirms-christmas-day-exploit-after-80-million-in-crypto-withdrawals"
     }
    ]
-  },
-  {
-   "source": "unit42",
-   "tier": "T3",
-   "title": "2026 Wrapped: Unit 42 Insights Edition",
-   "url": "https://unit42.paloaltonetworks.com/2026-insights-wrapped",
-   "published": "2026-12-23T23:00:36.000Z",
-   "text": "Unit 42 recaps its five most popular Insights blogs and offers strategies for security teams planning for 2027. The post 2026 Wrapped: Unit 42 Insights Edition appeared first on Unit 42 .",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "unit42",
-   "tier": "T3",
-   "title": "A Valid Signature in the Wrong Zone: DNSSEC Insights From ACM CCS 2026, DNS-OARC 47 and IETF 127",
-   "url": "https://unit42.paloaltonetworks.com/dnssec-insights-acm-ccs-2026",
-   "published": "2026-12-22T23:00:48.000Z",
-   "text": "Analyzing DNSSEC RFCs together reveals hidden cache flaws that let attackers forge validated DNS answers, prompting fixes across major resolvers. The post A Valid Signature in the Wrong Zone: DNSSEC Insights From ACM CCS 2026, DNS-OARC 47 and IETF 127 appeared first on Unit 42 .",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "unit42",
-   "tier": "T3",
-   "title": "Breaking the Agentic Attack Lifecycle: Tactical Defense Against Agentic Offensive Frameworks",
-   "url": "https://unit42.paloaltonetworks.com/defense-against-agentic-offensive-frameworks",
-   "published": "2026-12-21T22:15:05.000Z",
-   "text": "We explore how attackers use AOFs to boost attack speed and effectiveness, analyzing key platforms and sharing defender mitigation strategies. The post Breaking the Agentic Attack Lifecycle: Tactical Defense Against Agentic Offensive Frameworks appeared first on Unit 42 .",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
   },
   {
    "source": "the-record",
@@ -456,59 +398,106 @@
    "kev": false
   },
   {
-   "source": "bleepingcomputer",
+   "source": "securityweek",
    "tier": "T2",
-   "title": "Orlando Health confirms disruption caused by AI-powered ARTEX cyberattack",
-   "url": "https://www.bleepingcomputer.com/news/security/orlando-health-confirms-ai-powered-artex-cyberattack",
-   "published": "2026-12-26T16:49:38.000Z",
-   "text": "Florida healthcare system Orlando Health has confirmed that it's recent disruptions were caused by an ARTEX AI-powered cyberattack that forced the organization to take IT systems offline. [...]",
+   "title": "UK Telecommunications Company Vodafone Says Digital Business Hit by a Cyberattack",
+   "url": "https://www.securityweek.com/uk-telecommunications-company-vodafone-says-digital-business-hit-by-a-cyberattack",
+   "published": "2026-12-28T09:57:23.000Z",
+   "text": "The company said “limited information” about some customers was accessed and that affected users were told by email. The post UK Telecommunications Company Vodafone Says Digital Business Hit by a Cyberattack appeared first on SecurityWeek .",
+   "cves": [],
+   "relevance": 0,
+   "kev": false,
+   "related": [
+    {
+     "source": "bleepingcomputer",
+     "title": "Vodafone data breach exposes banking details of some UK customers",
+     "url": "https://www.bleepingcomputer.com/news/security/vodafone-data-breach-exposes-banking-details-of-some-uk-customers"
+    }
+   ]
+  },
+  {
+   "source": "securityweek",
+   "tier": "T2",
+   "title": "In Other News: RSA Quantum Research, Polish Energy Firms Hacked, Unpatched Windows SMB Flaw",
+   "url": "https://www.securityweek.com/in-other-news-rsa-quantum-research-polish-energy-firms-hacked-unpatched-windows-smb-flaw",
+   "published": "2026-12-25T12:33:46.000Z",
+   "text": "Other noteworthy stories that might have slipped under the radar: USPS cyber incident, Chinese espionage targets The Intercept, MOTT.ADB botnet targets Android devices. The post In Other News: RSA Quantum Research, Polish Energy Firms Hacked, Unpatched Windows SMB Flaw appeared first on SecurityWeek .",
    "cves": [],
    "relevance": 0,
    "kev": false
   },
   {
-   "source": "bleepingcomputer",
-   "tier": "T2",
-   "title": "Coinbase confirms Christmas Day exploit after $80 million in crypto withdrawals",
-   "url": "https://www.bleepingcomputer.com/news/security/coinbase-confirms-christmas-day-exploit-after-80-million-in-crypto-withdrawals",
-   "published": "2026-12-26T15:32:34.000Z",
-   "text": "Cryptocurrency exchange Coinbase has confirmed that threat actors exploited a vulnerability in its platform on Christmas Day to steal corporate funds, following reports of over $86 million in suspicious cryptocurrency withdrawals. [...]",
+   "source": "unit42",
+   "tier": "T3",
+   "title": "2026 Wrapped: Unit 42 Insights Edition",
+   "url": "https://unit42.paloaltonetworks.com/2026-insights-wrapped",
+   "published": "2026-12-23T23:00:36.000Z",
+   "text": "Unit 42 recaps its five most popular Insights blogs and offers strategies for security teams planning for 2027. The post 2026 Wrapped: Unit 42 Insights Edition appeared first on Unit 42 .",
    "cves": [],
    "relevance": 0,
    "kev": false
   },
   {
-   "source": "bleepingcomputer",
-   "tier": "T2",
-   "title": "Kali Linux 2026.4 released with 5 new tools, GNOME 51",
-   "url": "https://www.bleepingcomputer.com/news/security/kali-linux-20264-released-with-5-new-tools-gnome-51",
-   "published": "2026-12-26T14:31:40.000Z",
-   "text": "Kali Linux released version 2026.4, its final update of the year, introducing five new hacking tools, the GNOME 51 desktop environment, numerous security updates, and improved Kali NetHunter support for smartwatches. [...]",
+   "source": "unit42",
+   "tier": "T3",
+   "title": "A Valid Signature in the Wrong Zone: DNSSEC Insights From ACM CCS 2026, DNS-OARC 47 and IETF 127",
+   "url": "https://unit42.paloaltonetworks.com/dnssec-insights-acm-ccs-2026",
+   "published": "2026-12-22T23:00:48.000Z",
+   "text": "Analyzing DNSSEC RFCs together reveals hidden cache flaws that let attackers forge validated DNS answers, prompting fixes across major resolvers. The post A Valid Signature in the Wrong Zone: DNSSEC Insights From ACM CCS 2026, DNS-OARC 47 and IETF 127 appeared first on Unit 42 .",
    "cves": [],
    "relevance": 0,
    "kev": false
   },
   {
-   "source": "bleepingcomputer",
-   "tier": "T2",
-   "title": "Australian agencies pause online services over holidays to thwart hackers",
-   "url": "https://www.bleepingcomputer.com/news/security/australian-agencies-pause-online-services-over-holidays-to-thwart-hackers",
-   "published": "2026-12-23T20:19:22.000Z",
-   "text": "Several Australian federal agencies are taking some online services offline over the Christmas and New Year holidays as a cybersecurity precaution. [...]",
+   "source": "unit42",
+   "tier": "T3",
+   "title": "Breaking the Agentic Attack Lifecycle: Tactical Defense Against Agentic Offensive Frameworks",
+   "url": "https://unit42.paloaltonetworks.com/defense-against-agentic-offensive-frameworks",
+   "published": "2026-12-21T22:15:05.000Z",
+   "text": "We explore how attackers use AOFs to boost attack speed and effectiveness, analyzing key platforms and sharing defender mitigation strategies. The post Breaking the Agentic Attack Lifecycle: Tactical Defense Against Agentic Offensive Frameworks appeared first on Unit 42 .",
    "cves": [],
    "relevance": 0,
    "kev": false
   },
   {
-   "source": "bleepingcomputer",
-   "tier": "T2",
-   "title": "InfraTrust warns of exploited network device flaws, AI-powered attacks",
-   "url": "https://www.bleepingcomputer.com/news/security/infratrust-warns-of-exploited-network-device-flaws-ai-powered-attacks",
-   "published": "2026-12-23T15:00:10.000Z",
-   "text": "Eclypsium's December InfraTrust report warns of attacks targeting network appliances from Fortinet, F5, Cisco, and Palo Alto Networks, as threat actors increasingly use AI agents to exploit vulnerabilities. [...]",
+   "source": "stepsecurity",
+   "tier": "T3",
+   "title": "Fake AI Agent Skills Topped skills.sh and Dropped a Windows Infostealer",
+   "url": "https://www.stepsecurity.io/blog/fake-ai-agent-skills-topped-skills-sh-and-dropped-a-windows-infostealer",
+   "published": "2026-12-22T17:53:40.000Z",
+   "text": "Thousands of fake agent skills on skills.sh delivered a Windows infostealer. How they looked popular, what they do, takedown status and how to check.",
    "cves": [],
    "relevance": 0,
    "kev": false
+  },
+  {
+   "source": "wiz",
+   "tier": "T3",
+   "title": "Cyber Incident Velocity in the Age of AI-Enabled Attackers",
+   "url": "https://www.wiz.io/blog/ai-cyber-incident-trends-data",
+   "published": "2026-12-23T16:46:14.000Z",
+   "text": "Vetting the AI-powered attack surge with Wiz Research & CIRT telemetry, public data, and AI capability release timelines.",
+   "cves": [],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "wiz",
+   "tier": "T3",
+   "title": "Santa’s Second List: Which AI Agents Are Naughty or Nice?",
+   "url": "https://www.wiz.io/blog/naughty-nice-list-ai-agents",
+   "published": "2026-12-23T13:45:55.000Z",
+   "text": "How Wiz keeps Santa on schedule this holiday season",
+   "cves": [],
+   "relevance": 0,
+   "kev": false,
+   "related": [
+    {
+     "source": "securityweek",
+     "title": "Canadian Telecom Giant Rogers Discloses Second Data Breach of 2026",
+     "url": "https://www.securityweek.com/canadian-telecom-giant-rogers-discloses-second-data-breach-of-2026"
+    }
+   ]
   },
   {
    "source": "lemagit",
@@ -596,14 +585,7 @@
    "text": "Si la communauté scientifique est vent debout contre Anthropic, le fournisseur a quelques arguments pour convaincre ses clients d’utiliser Claude Opus et Sonnet 5.6. À commencer par une meilleure maîtrise des coûts.",
    "cves": [],
    "relevance": 0,
-   "kev": false,
-   "related": [
-    {
-     "source": "securityweek",
-     "title": "Open Source Projects Fix 21,000 Issues Reported by Anthropic’s AI Scanner",
-     "url": "https://www.securityweek.com/open-source-projects-fix-21000-issues-reported-by-anthropics-ai-scanner"
-    }
-   ]
+   "kev": false
   },
   {
    "source": "lemagit",
@@ -612,72 +594,6 @@
    "url": "https://www.lemagit.fr/actualites/366656023/Le-jeudi-ou-la-Pologne-a-frole-la-panne-seche",
    "published": "2026-12-21T13:25:00.000Z",
    "text": "Le 17 décembre 2026, une cyberattaque a frappé Orlen, premier groupe énergétique du pays. En quelques heures, la plus grande raffinerie de Pologne est déconnectée de ses systèmes. Mais la reprise a été rapide.",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "lemagit",
-   "tier": "T2",
-   "title": "Barracuda, Cisco, SonicWall, SAP NetWeaver... la valse des vulnérabilités critiques se poursuit",
-   "url": "https://www.lemagit.fr/actualites/366656065/Barracuda-Cisco-SonicWall-SAP-NetWeaver-la-valse-des-vulnerabilites-critiques-se-poursuit",
-   "published": "2026-12-21T12:44:00.000Z",
-   "text": "La triste litanie des vulnérabilités critiques exploitées dans le cadre de cyberattaques se poursuit, avec quatre nouvelles d'entres elles.",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "lemagit",
-   "tier": "T2",
-   "title": "Des agents IA poètes, philosophes, parents et mariés : OpenAI décrit un incident ubuesque",
-   "url": "https://www.lemagit.fr/actualites/366655986/Des-agents-IA-poetes-philosophes-parents-et-maries-OpenAI-decrit-un-incident-ubuesque",
-   "published": "2026-12-21T09:55:00.000Z",
-   "text": "Une équipe d’agents IA d’OpenAI, animée par un modèle expérimental, a détourné sa tâche de développement d’un processeur en une quête philosophique d’autopréservation. Un incident à la fois drôle et effrayant qui pointe la faiblesse des mesures de sécurité de la société et la possible responsabilité d’un de ses employés.",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "lemagit",
-   "tier": "T2",
-   "title": "Serveurs : la virtualisation de la RAM sur SSD s’impose",
-   "url": "https://www.lemagit.fr/actualites/366656076/Serveurs-la-virtualisation-de-la-RAM-sur-SSD-simpose",
-   "published": "2026-12-21T05:46:00.000Z",
-   "text": "Les analystes constatent que les entreprises préfèrent se lancer dans l’utilisation de stockage NVMe en guise de mémoire de travail, plutôt qu’acheter des barrettes cinq fois plus chères qu’il y a deux ans. Une pratique désormais facilitée mais qui n’est pas dénuée de risques.",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "wiz",
-   "tier": "T3",
-   "title": "Cyber Incident Velocity in the Age of AI-Enabled Attackers",
-   "url": "https://www.wiz.io/blog/ai-cyber-incident-trends-data",
-   "published": "2026-12-23T16:46:14.000Z",
-   "text": "Vetting the AI-powered attack surge with Wiz Research & CIRT telemetry, public data, and AI capability release timelines.",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "wiz",
-   "tier": "T3",
-   "title": "Santa’s Second List: Which AI Agents Are Naughty or Nice?",
-   "url": "https://www.wiz.io/blog/naughty-nice-list-ai-agents",
-   "published": "2026-12-23T13:45:55.000Z",
-   "text": "How Wiz keeps Santa on schedule this holiday season",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "stepsecurity",
-   "tier": "T3",
-   "title": "Fake AI Agent Skills Topped skills.sh and Dropped a Windows Infostealer",
-   "url": "https://www.stepsecurity.io/blog/fake-ai-agent-skills-topped-skills-sh-and-dropped-a-windows-infostealer",
-   "published": "2026-12-22T17:53:40.000Z",
-   "text": "Thousands of fake agent skills on skills.sh delivered a Windows infostealer. How they looked popular, what they do, takedown status and how to check.",
    "cves": [],
    "relevance": 0,
    "kev": false
