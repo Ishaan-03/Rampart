@@ -35,5 +35,6 @@ sources:
       - summary
       - whatToDo
 story: cyberstrikeai-linked-isp-intrusion-agentic-framework
-updates: []
+updates:
+  - { date: 2026-12-29, note: "Elastic published a follow-up on its own AWS case, which also involved CyberStrikeAI. It found three related hosts and says only one appeared in its AWS logs, so the rest is inferred. It advises hunting behaviour, such as bursts of instance user-data reads, because the hosts and indicators change fast. Source: Elastic Security Labs." }
 ---

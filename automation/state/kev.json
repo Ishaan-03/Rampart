@@ -1,6 +1,9 @@
 {
- "version": "2026.12.23",
+ "version": "2026.12.28",
  "known": [
+  "CVE-2026-152654",
+  "CVE-2026-139968",
+  "CVE-2026-155261",
   "CVE-2026-156442",
   "CVE-2026-156441",
   "CVE-2026-125615",
@@ -1871,6 +1874,33 @@
  ],
  "recent": [
   {
+   "cve": "CVE-2026-152654",
+   "vendor": "SonicWall",
+   "product": "SMA1000 Appliances",
+   "name": "SonicWall SMA1000 Appliances Authentication Bypass Using an Alternate Path or Channel Vulnerability",
+   "added": "2026-12-28",
+   "due": "2026-12-31",
+   "inStack": false
+  },
+  {
+   "cve": "CVE-2026-139968",
+   "vendor": "Six Apart",
+   "product": "Movable Type",
+   "name": "Six Apart Movable Type Code Injection Vulnerability",
+   "added": "2026-12-28",
+   "due": "2026-12-31",
+   "inStack": false
+  },
+  {
+   "cve": "CVE-2026-155261",
+   "vendor": "Rocket Software",
+   "product": "Rocket Terminal Emulator",
+   "name": "Rocket Software Rocket Terminal Emulator Missing Authentication for Critical Function Vulnerability",
+   "added": "2026-12-28",
+   "due": "2026-12-31",
+   "inStack": false
+  },
+  {
    "cve": "CVE-2026-156442",
    "vendor": "Quantum",
    "product": "CatDV",
@@ -2237,33 +2267,6 @@
    "name": "Microsoft Windows Out-of-bounds Read Vulnerability",
    "added": "2026-12-16",
    "due": "2026-12-19",
-   "inStack": false
-  },
-  {
-   "cve": "CVE-2026-142119",
-   "vendor": "ONLYOFFICE",
-   "product": "Workspace",
-   "name": "ONLYOFFICE Workspace Insufficient Verification of Data Authenticity Vulnerability",
-   "added": "2026-12-15",
-   "due": "2026-12-18",
-   "inStack": false
-  },
-  {
-   "cve": "CVE-2026-123903",
-   "vendor": "Broadcom",
-   "product": "VMware vCenter Server",
-   "name": "Broadcom VMware vCenter Server Improper Authentication Vulnerability",
-   "added": "2026-12-15",
-   "due": "2026-12-18",
-   "inStack": false
-  },
-  {
-   "cve": "CVE-2026-140097",
-   "vendor": "Vite",
-   "product": "Vite",
-   "name": "Vite Improper Encoding or Escaping of Output Vulnerability",
-   "added": "2026-12-11",
-   "due": "2026-12-14",
    "inStack": false
   }
  ]
