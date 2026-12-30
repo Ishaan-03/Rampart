@@ -43,5 +43,6 @@ sources:
     supports:
       - summary
 story: ansible-galaxy-offline-after-breach-1026-versions-checked
-updates: []
+updates:
+  - { date: 2026-12-30, note: "SecurityWeek reports that Red Hat is investigating. Its summary says a zero-day flaw let an attacker run code during collection imports and expose API tokens, GitHub tokens and admin credentials in public logs. Only the summary was read, as the page did not open. Red Hat's own notice is still awaited." }
 ---

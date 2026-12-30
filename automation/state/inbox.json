@@ -1,28 +1,90 @@
 {
- "fetched": "2026-12-29T12:45:45.387Z",
+ "fetched": "2026-12-30T11:58:47.022Z",
  "items": [
   {
-   "source": "aws-security-blog",
-   "tier": "T1",
-   "title": "Fall 2026 SOC 1, 2, and 3 reports are now available with 188 services in scope",
-   "url": "https://aws.amazon.com/blogs/security/fall-2026-soc-1-2-and-3-reports-are-now-available-with-188-services-in-scope",
-   "published": "2026-12-22T18:52:55.000Z",
-   "text": "Amazon Web Services (AWS) is pleased to announce that the Fall 2026 System and Organization Controls (SOC) 1, 2, and 3 reports are now available. The reports cover 188 services over the 12-month period from October 1, 2025 – September 30, 2026, giving customers a full year of assurance. These reports demonstrate our continuous commitment to adhering to the heightened expectations of cloud service providers. Customers can download the Fall 2026 SOC 1, 2, &amp; 3 reports through AWS Artifact, a self-service portal for on-demand access to AWS compliance reports. Sign in to AWS Artifact in the AWS Management Console or learn more at Getting Started with AWS Artifact . The SOC 3 report can also be found publicly on the AWS SOC Compliance Page . AWS strives to continuously bring services into the scope of its compliance programs to help customers meet their architectural and regulatory needs. You can view the current list of services in scope on our Services in Scope page . As an AWS customer, you can reach out to your AWS account team if you have any questions or feedback about SOC compliance. To learn more about AWS compliance and security programs, see AWS Compliance Programs . If you have questions about this post, contact AWS Support or start a new thread on AWS re:Post . Noah Miller Noah is a Compliance Program Manager at AWS and supports multiple security and privacy initiatives within AWS. Noah has 6 years of experience in information security. He has a master’s degree in Cybersecurity Risk Management and a bachelor’s degree in Informatics from Indiana University. Faraz Haq Faraz is a Compliance Program Manager at AWS leading various compliance and security assurance initiatives. Faraz has over 10 years of experience in information security and compliance. He holds Bachelor of Science Degrees in Accounting and Finance from Oakland University. Baj Bajwa Baj is the Global Lead for Third-Party Assurance within AWS Compliance, Assurance, and Privacy Services (CAPS), where he owns the strategy and delivery of the AWS third-party attestation and certification portfolio. He brings over 15 years of experience across information security, compliance, and risk management, and holds a master’s degree in cybersecurity. Baj holds CISSP, CISA, PMP, and GISF certifications. Tushar Jain Tushar is a Compliance Program Manager at AWS where he leads multiple security and privacy initiatives Tushar holds a Master of Business Administration from Indian Institute of Management Shillong, India and a Bachelor of Technology in electronics and telecommunication engineering from Marathwada University, India. He has over 14 years of experience in information security and holds CISM, CCSK and CSXF certifications. Michael Murphy Michael is a Compliance Program Manager at AWS where he leads multiple security and privacy initiatives. Michael has over 15 years of experience in information security and holds a master’s degree and a bachelor’s degree in computer engineering from Stevens Institute of Technology. He also holds CISSP, CRISC, CISA, and CISM certifications. Jeff Cheung Jeff is a Compliance Program Manager at AWS where he leads multiple security and privacy initiatives across business lines. Jeff has Bachelors degrees in Information Systems, and Economics from SUNY Stony Brook, and has over 20 years of experience in information security and assurance. Jeff has held professional certifications such as CISA, CISM, and PCI-QSA. Will Black Will is a Compliance Program Manager at AWS where he leads multiple security and compliance initiatives. Will has 10 years of experience in compliance and security assurance and holds a degree in Management Information Systems from Temple University. Additionally, he is a PCI Internal Security Assessor (ISA) for AWS and holds the CCSK and ISO 27001 Lead Implementer certifications. Ziv Wand Ziv is a Compliance Program Manager at AWS and leads multiple security and privacy initiatives. Ziv has over 6 years of experience in information security assurance, external IT security audits, security control design and implementation, and audit readiness. He holds a Bachelor of Science in Management Information Systems from Binghamton University. Shalini Mishra Shalini is a Compliance Program Manager at AWS. She has over 5 years of experience leading end-to-end compliance programs across ISO, SOC, and cloud security frameworks, with deep expertise in third-party risk management and enterprise governance, driving measurable improvements in security posture and audit readiness. Shalini holds a Master of Science degree in Information Systems, CRISC and ISO 27001 lead auditor certification. Jimmy Chang Jimmy is a Security Assurance Analyst at AWS, where he assists with multiple security and privacy initiatives, with expertise in application security and secure software development life cycle. He has over 4 years of experience in information security and holds CISSP and CCSK certifications, and holds a Master of Information Systems Management from Carnegie Mellon University. Logan Moore Logan is a Compliance Program Manager at AWS where he leads multiple security and compliance initiatives. Logan has over 10 years of experience in information security and holds a Bachelor’s Degree in Information Systems Management from Virginia Polytechnic Institute and State University.",
+   "source": "krebsonsecurity",
+   "tier": "T2",
+   "title": "Happy 17th Birthday to KrebsOnSecurity.com",
+   "url": "https://krebsonsecurity.com/2026/12/happy-17th-birthday-to-krebsonsecurity-com",
+   "published": "2026-12-29T23:17:21.000Z",
+   "text": "Image: Shutterstock.com. KrebsOnSecurity celebrates its 17th anniversary today! Congratulations on making it through a rather tumultuous year that ceaselessly tested us on nearly everything we’ve learned about security. Despite featuring far fewer stories than ever before, somehow this blog attracted a record number of eyeballs in 2026. So thank you for your readership — long-timers, newcomers and drive-by critics alike. An early and frequent target for coverage here this year was the Kimwolf botnet , which spread to millions of Internet of Things (IoT) systems almost overnight at the tail end of 2025 and launched a withering stream of record-breaking distributed denial-of-service (DDoS) attacks well into 2026. Kimwolf diminished greatly in firepower after researchers revealed the botnet spread primarily by exploiting a widespread security weakness in various “residential proxy” services that use malware to secretly rent the victim’s Internet address out to strangers. In February, KrebsOnSecurity identified a 23-year-old Ottawa man as likely responsible for Kimwolf, and in May that individual was arrested on criminal hacking charges in both Canada and the United States. Long favored by cybercriminals as a sort of “last mile” conduit for anonymizing one’s Internet traffic, most of these residential proxy services have rebranded themselves as dirt cheap bandwidth providers for entities engaged in mass data-scraping to benefit the growth of artificial intelligence platforms. Researchers found residential proxy nodes were alarmingly prevalent in government and corporate networks — including the White House’s own network — and strongly correlated with dodgy mobile apps and hundreds of models of unofficial Android TV streaming boxes that come with proxy malware pre-installed . Residential proxy services have largely recast themselves as critical infrastructure for the AI scraping economy. Image: Synthient.com. Two weeks after multiple security firms traced the sprawling Popa IoT botnet to a publicly-traded Israeli company, the FBI seized the proxy platform and Popa’s control servers. In July, it emerged that fully 42 percent of apps available for download on the web store of the home appliance giant LG Electronics USA were bundling software that turned one’s smart TV into a residential proxy node. LG subsequently announced it was suspending any apps that bundle proxy services . This past year was marked by a series of major software supply-chain hacks from the cybercriminal group TeamPCP , which vaulted onto the scene in late 2025 by embedding malicious code in hundreds of open source software tools and extorting victims for profit. In July, KrebsOnSecurity identified and interviewed a 21-year-old man from Australia as the likely leader of the group, and the following month Australian authorities arrested that individual along with another Australian TeamPCP suspect. In May, KrebsOnSecurity revealed that a contractor with the Cybersecurity and Infrastructure Security (CISA) had exposed roughly 844 MB of agency data and credentials — including administrative keys for three AWS GovCloud accounts — on a public GitHub repository called “Private-CISA” for nearly six months. When lawmakers in the House and Senate demanded to know why it took CISA more than two days to invalidate the exposed credentials after being notified, CISA produced a post-mortem report that blamed the delayed response on the complexities of the agency’s systems and interconnections with federal and industry partners. In September, we showed how a breach at the identity verification company IDScan.net led to the theft of digital scans of more than 153 million drivers licenses from people in the United States and Canada, and to the emergence of a new cybercrime service called Nexus that was selling the stolen scans. Happily, Nexus closed up shop and disappeared shortly after that story, which prompted the FBI to announce it was investigating IDScan.net and forced the company to acknowledge that their systems had been hacked for at least six months. The record totals listed by the Nexus identity theft service. Also in September, we broke the news that authorities in the Netherlands had arrested a convicted and supposedly reformed criminal hacker as the alleged leader of ShinyHunters , a prolific data theft and extortion group responsible for some of the most consequential cyber intrusions of the past several years. At the start of 2026, ShinyHunters went on a voice phishing spree that caused breaches at hundreds of organizations. In April, the educational software company Instructure paid an undisclosed ransom amount after the crime group stole and threatened to publish 275 million records across nearly 9,000 educational institutions. In late May and early June, ShinyHunters stole human resources and payroll data from more than 100 organizations by exploiting a then-unpatched vulnerability in PeopleSoft , a software-as-a-service platform from Oracle that is broadly used by companies to manage hiring and HR. Immediately following the Dutch suspect’s arrest, a ShinyHunters member using the moniker “Rey” announced the group had hacked the FBI’s recruitment portal, stealing highly sensitive records on thousands of FBI employees. Days later, a suspected ShinyHunters member in Amman named Saif Al-din Khader was detained by Jordanian authorities and was cooperating with the FBI. KrebsOnSecurity identified Rey as Khader in a November 2025 profile , in which the young man admitted working with multiple ransomware groups. Last week, the Department of Justice unsealed an indictment against two French nationals wanted for alleged involvement with the group, while the Dutch suspect faced charges in court that he had plotted to murder one of the French suspects, as well as a former researcher at Google. KrebsOnSecurity spent little time in 2026 documenting the ridiculous number of ransomware attacks and distinct ransomware groups that material",
    "cves": [],
-   "relevance": 6,
+   "relevance": 10,
    "kev": false
   },
   {
-   "source": "bleepingcomputer",
+   "source": "securityweek",
    "tier": "T2",
-   "title": "Citrix discloses breach, urges customers to rotate credentials",
-   "url": "https://www.bleepingcomputer.com/news/security/citrix-urges-customers-to-rotate-api-keys-access-tokens-after-cloud-breach",
-   "published": "2026-12-29T08:14:58.000Z",
-   "text": "Citrix warned customers that attackers who breached its Endpoint Management cloud service on Christmas Eve stole sensitive data, including credentials and API keys. [...]",
+   "title": "Critical ByteDance AI Agent Vulnerability Exploited in Attacks",
+   "url": "https://www.securityweek.com/critical-bytedance-ai-agent-vulnerability-exploited-in-attacks",
+   "published": "2026-12-30T08:22:42.000Z",
+   "text": "The max-severity flaw was fixed in UI-TARS source code, but the patch was never pushed to NPM. The post Critical ByteDance AI Agent Vulnerability Exploited in Attacks appeared first on SecurityWeek .",
+   "cves": [],
+   "relevance": 8,
+   "kev": false,
+   "related": [
+    {
+     "source": "bleepingcomputer",
+     "title": "Hackers exploit critical RCE flaw in ByteDance AI agent",
+     "url": "https://www.bleepingcomputer.com/news/security/hackers-exploit-critical-rce-flaw-in-bytedance-ai-agent"
+    }
+   ]
+  },
+  {
+   "source": "securityweek",
+   "tier": "T2",
+   "title": "Red Hat Investigating Ansible Galaxy Hack",
+   "url": "https://www.securityweek.com/red-hat-investigating-ansible-galaxy-hack",
+   "published": "2026-12-29T13:00:19.000Z",
+   "text": "A zero-day flaw let an attacker run code during collection imports and expose API tokens, GitHub tokens, and admin credentials in public logs. The post Red Hat Investigating Ansible Galaxy Hack appeared first on SecurityWeek .",
+   "cves": [],
+   "relevance": 8,
+   "kev": false,
+   "related": [
+    {
+     "source": "bleepingcomputer",
+     "title": "Red Hat takes Ansible Galaxy offline following security breach",
+     "url": "https://www.bleepingcomputer.com/news/security/red-hat-takes-ansible-galaxy-offline-following-security-breach"
+    },
+    {
+     "source": "stepsecurity",
+     "title": "Ansible Galaxy Compromise: What We Verified Across 1,026 Collection Versions, and How to Check Your Exposure",
+     "url": "https://www.stepsecurity.io/blog/ansible-galaxy-compromise-what-we-verified-how-to-check-exposure"
+    }
+   ]
+  },
+  {
+   "source": "cisa-advisories",
+   "tier": "T1",
+   "title": "CISA Adds Four Known Exploited Vulnerabilities to Catalog",
+   "url": "https://www.cisa.gov/news-events/alerts/2026/12/29/cisa-adds-four-known-exploited-vulnerabilities-catalog",
+   "published": "2026-12-29T12:00:00.000Z",
+   "text": "CISA has added four new vulnerabilities to its Known Exploited Vulnerabilities (KEV) Catalog , based on evidence of active exploitation. CVE-2020-15175 Teclib GLPI Files or Directories Accessible to External Parties Vulnerability CVE-2026-52728 pluginsGLPI GenericObject Improper Control of Generation of Code Vulnerability CVE-2026-149358 CAREL boss Supervisors Use of Weak Credentials Vulnerability CVE-2026-161211 Validator Nu.Validator Improper Control of Generation of Code Vulnerability These types of vulnerabilities are a frequent attack vector for malicious cyber actors and pose significant risks to the federal enterprise. Binding Operational Directive (BOD) 26-04: Prioritizing Security Updates Based on Risk establishes vulnerability management requirements for Federal Civilian Executive Branch (FCEB) agencies. BOD 26-04 reinforces the importance of the KEV Catalog and requires federal agencies to prioritize rapid remediation of high-risk vulnerabilities, specifically those identified by Common Vulnerabilities and Exposures (CVEs) listed in CISA’s KEV Catalog on publicly exposed assets that grant total control of the asset post-exploitation, while deferring action for lower-risk vulnerabilities. BOD 26-04 further establishes basic expectations for when agencies must check whether threat actors compromised the system before the patch was applied. While BOD 26-04 applies only to FCEB agencies, CISA encourages all organizations to adopt risk-based vulnerability management and prioritize remediation of KEV Catalog vulnerabilities . CISA will continue to add vulnerabilities to the catalog that meet the specified criteria . Aware of an exploited vulnerability not currently listed in the KEV Catalog? Submit it for potential addition through CISA’s KEV Nomination Form . Potential KEV additions must have a CVE ID, evidence of exploitation, and clear mitigation guidance.",
+   "cves": [
+    "CVE-2020-15175",
+    "CVE-2026-52728",
+    "CVE-2026-149358",
+    "CVE-2026-161211"
+   ],
+   "relevance": 6,
+   "kev": true
+  },
+  {
+   "source": "the-record",
+   "tier": "T2",
+   "title": "Citrix says breach exposed customers’ device management credentials",
+   "url": "https://therecord.media/citrix-cyberattack-breach-cloud",
+   "published": "2026-12-29T13:30:00.000Z",
+   "text": "Citrix said an attacker broke into one of its cloud services on Christmas Eve and stole customer data, potentially exposing the passwords and keys organizations use to manage their employees’ phones and laptops.",
    "cves": [],
    "relevance": 6,
    "kev": false,
    "related": [
+    {
+     "source": "bleepingcomputer",
+     "title": "Citrix discloses breach, urges customers to rotate credentials",
+     "url": "https://www.bleepingcomputer.com/news/security/citrix-urges-customers-to-rotate-api-keys-access-tokens-after-cloud-breach"
+    },
     {
      "source": "securityweek",
      "title": "Citrix Cloud Service Hacked via Known Apache Vulnerability",
@@ -33,289 +95,162 @@
   {
    "source": "bleepingcomputer",
    "tier": "T2",
-   "title": "Mistral AI discloses breach, asks users to rotate credentials",
-   "url": "https://www.bleepingcomputer.com/news/security/mistral-ai-urges-vibe-sandbox-users-to-rotate-creds-after-breach",
-   "published": "2026-12-28T15:45:22.000Z",
-   "text": "Paris-based artificial intelligence (AI) company Mistral AI notified customers of a security breach after attackers accessed their Vibe sandboxes in early November. [...]",
-   "cves": [],
-   "relevance": 6,
-   "kev": false,
-   "related": [
-    {
-     "source": "securityweek",
-     "title": "Mistral AI Discloses Security Breach Affecting Vibe Users",
-     "url": "https://www.securityweek.com/mistral-ai-discloses-security-breach-affecting-vibe-users"
-    }
-   ]
-  },
-  {
-   "source": "bleepingcomputer",
-   "tier": "T2",
-   "title": "HaloPSA urges self-hosted users to go offline amid zero-day attacks",
-   "url": "https://www.bleepingcomputer.com/news/security/halopsa-urges-self-hosted-users-to-go-offline-amid-zero-day-attacks",
-   "published": "2026-12-28T19:59:35.000Z",
-   "text": "Hackers are exploiting a critical vulnerability in unpatched, self-hosted HaloPSA platforms used by IT service providers, after the exploit code became publicly available. [...]",
+   "title": "PaperCut patches seven flaws exploited in zero-day attacks",
+   "url": "https://www.bleepingcomputer.com/news/security/papercut-patches-seven-flaws-exploited-in-zero-day-attacks",
+   "published": "2026-12-29T20:36:45.000Z",
+   "text": "PaperCut has released emergency security updates for its NG and MF print management software, addressing seven flaws, some of them exploited in attacks against internet-exposed servers. [...]",
    "cves": [],
    "relevance": 5,
    "kev": false,
    "related": [
     {
      "source": "securityweek",
-     "title": "HaloPSA Zero-Day Halo2Shell Exploited One Day After Disclosure",
-     "url": "https://www.securityweek.com/halopsa-zero-day-halo2shell-exploited-one-day-after-disclosure"
+     "title": "PaperCut Rolls Out Patches for Exploited Zero-Days",
+     "url": "https://www.securityweek.com/papercut-rolls-out-patches-for-exploited-zero-days"
     }
    ]
-  },
-  {
-   "source": "securityweek",
-   "tier": "T2",
-   "title": "HaloPSA Zero-Day Halo2Shell Exploited One Day After Disclosure",
-   "url": "https://www.securityweek.com/halopsa-zero-day-halo2shell-exploited-one-day-after-disclosure",
-   "published": "2026-12-29T10:25:43.000Z",
-   "text": "Halo has patched all hosted instances, but threat actors are targeting self-hosted deployments. The post HaloPSA Zero-Day Halo2Shell Exploited One Day After Disclosure appeared first on SecurityWeek .",
-   "cves": [],
-   "relevance": 5,
-   "kev": false,
-   "related": [
-    {
-     "source": "bleepingcomputer",
-     "title": "HaloPSA urges self-hosted users to go offline amid zero-day attacks",
-     "url": "https://www.bleepingcomputer.com/news/security/halopsa-urges-self-hosted-users-to-go-offline-amid-zero-day-attacks"
-    }
-   ]
-  },
-  {
-   "source": "stepsecurity",
-   "tier": "T3",
-   "title": "Ansible Galaxy Compromise: What We Verified Across 1,026 Collection Versions, and How to Check Your Exposure",
-   "url": "https://www.stepsecurity.io/blog/ansible-galaxy-compromise-what-we-verified-how-to-check-exposure",
-   "published": "2026-12-28T21:39:48.000Z",
-   "text": "We recovered the Ansible Galaxy attacker's uploads, found they targeted Galaxy credentials and users' GitHub OAuth tokens, and verified 1,026 collection versions. How to check your exposure.",
-   "cves": [],
-   "relevance": 5,
-   "kev": false,
-   "related": [
-    {
-     "source": "bleepingcomputer",
-     "title": "Red Hat takes Ansible Galaxy offline following security breach",
-     "url": "https://www.bleepingcomputer.com/news/security/red-hat-takes-ansible-galaxy-offline-following-security-breach"
-    }
-   ]
-  },
-  {
-   "source": "lemagit",
-   "tier": "T2",
-   "title": "SecNumCloud : France 2030 met 75 millions € pour développer les services d’IA « de confiance »",
-   "url": "https://www.lemagit.fr/actualites/366656165/SecNumCloud-France-2030-met-75-millions-pour-developper-les-services-dIA",
-   "published": "2026-12-28T08:55:00.000Z",
-   "text": "OVHcloud, Cloud Temple et Scaleway sont les trois lauréats de l’appel à projets qui doit renforcer l’offre souveraine « de confiance » dans l’analytique, le Big Data, l’IAM, la cybersécurité et bien sûr l’IA.",
-   "cves": [],
-   "relevance": 5,
-   "kev": false
   },
   {
    "source": "bleepingcomputer",
    "tier": "T2",
-   "title": "CISA confirms SonicWall auth bypass now exploited in attacks",
-   "url": "https://www.bleepingcomputer.com/news/security/cisa-confirms-sonicwall-auth-bypass-now-exploited-in-attacks",
-   "published": "2026-12-29T09:16:32.000Z",
-   "text": "The US Cybersecurity and Infrastructure Security Agency (CISA) has confirmed that a recently patched SonicWall authentication bypass flaw is now being exploited in attacks and ordered federal agencies to secure their systems by Thursday. [...]",
-   "cves": [],
-   "relevance": 3,
-   "kev": false
-  },
-  {
-   "source": "cisa-advisories",
-   "tier": "T1",
-   "title": "CISA Adds Three Known Exploited Vulnerabilities to Catalog",
-   "url": "https://www.cisa.gov/news-events/alerts/2026/12/28/cisa-adds-three-known-exploited-vulnerabilities-catalog",
-   "published": "2026-12-28T12:00:00.000Z",
-   "text": "CISA has added three new vulnerabilities to its&nbsp; Known Exploited Vulnerabilities (KEV) Catalog , based on evidence of active exploitation. CVE-2026-139968 Six Apart Movable Type Code Injection Vulnerability CVE-2026-152654 SonicWall SMA1000 Appliances Authentication Bypass Using an Alternate Path or Channel Vulnerability CVE-2026-155261 Rocket Software Rocket Terminal Emulator Missing Authentication for Critical Function Vulnerability These types of vulnerabilities are a frequent attack vec",
+   "title": "Hackers exploit critical RCE flaw in ByteDance AI agent",
+   "url": "https://www.bleepingcomputer.com/news/security/hackers-exploit-critical-rce-flaw-in-bytedance-ai-agent",
+   "published": "2026-12-29T19:17:32.000Z",
+   "text": "A critical vulnerability (CVE-2026-81735) in UI-TARS, ByteDance's open-source AI agent project, is being exploited in attacks to execute commands without authentication. [...]",
    "cves": [
-    "CVE-2026-139968",
-    "CVE-2026-152654",
-    "CVE-2026-155261"
+    "CVE-2026-81735"
    ],
-   "relevance": 3,
-   "kev": true
-  },
-  {
-   "source": "the-record",
-   "tier": "T2",
-   "title": "French law firm whose clients include Telegram’s Durov confirms cyberattack",
-   "url": "https://therecord.media/france-cyberattack-ransomware-anubis",
-   "published": "2026-12-28T14:45:00.000Z",
-   "text": "A prominent French law firm whose clients have included Telegram founder Pavel Durov and former French President Nicolas Sarkozy confirmed over the weekend that it was hit by a cyberattack after a ransomware group claimed responsibility for the incident.",
-   "cves": [],
-   "relevance": 3,
-   "kev": false
-  },
-  {
-   "source": "securityweek",
-   "tier": "T2",
-   "title": "PaperCut Rolls Out Patches for Exploited Zero-Days",
-   "url": "https://www.securityweek.com/papercut-rolls-out-patches-for-exploited-zero-days",
-   "published": "2026-12-29T08:42:00.000Z",
-   "text": "PaperCut has fixed 7 flaws, warning that attackers have been chaining up to 4 to achieve remote code execution. The post PaperCut Rolls Out Patches for Exploited Zero-Days appeared first on SecurityWeek .",
-   "cves": [],
-   "relevance": 3,
-   "kev": false
-  },
-  {
-   "source": "lemagit",
-   "tier": "T2",
-   "title": "OUTSCALE sur la marketplace AWS : les points de vigilance juridique pour les DSI",
-   "url": "https://www.lemagit.fr/conseil/OUTSCALE-sur-la-marketplace-AWS-les-points-de-vigilance-juridique-pour-les-DSI",
-   "published": "2026-12-23T03:57:00.000Z",
-   "text": "Acheter du cloud OUTSCALE via la marketplace d’AWS ne pose pas de problème de principe au regard du CLOUD Act, estime l’avocat Marc Schuler (Taylor Wessing). Mais les données de facturation et la dépendance au compte AWS méritent l’attention des DSI.",
-   "cves": [],
-   "relevance": 3,
-   "kev": false
-  },
-  {
-   "source": "lemagit",
-   "tier": "T2",
-   "title": "En 2027, les offres SecNumCloud du Français OUTSCALE rejoindront la marketplace de l’Américain AWS",
-   "url": "https://www.lemagit.fr/actualites/366656159/En-2027-les-offres-SecNumCloud-du-Francais-OUTSCALE-rejoindront-la-marketplace-de-lamericain-AWS",
-   "published": "2026-12-22T13:21:00.000Z",
-   "text": "Pour étendre l’accès à ses instances qualifiées SecNumCloud, la filiale cloud de Dassault Systèmes s’associe à AWS pour les vendre depuis la fameuse Marketplace. OUTSCALE assure qu’AWS n’aura aucun accès technique à ses data centers, mais la dépendance commerciale est à étudier, juge un avocat contacté par LeMagIT.",
-   "cves": [],
-   "relevance": 3,
-   "kev": false
-  },
-  {
-   "source": "elastic-security-labs",
-   "tier": "T3",
-   "title": "How we traced an AWS intrusion to three CyberStrikeAI hosts",
-   "url": "https://www.elastic.co/security-labs/threat-command/cyberstrikeai-aws-intrusion-infrastructure",
-   "published": "2026-12-28T15:30:00.000Z",
-   "text": "On November 13, 2026, Elastic Threat Command published 56 AWS API calls in 141 milliseconds: Inside an AI-run intrusion , which covered a CyberStrikeAI-assisted intrusion into AWS. That post detailed our initial observables, attribution to the tooling, and detection strategies, but did not cover the full extent of our infrastructure investigation and notes. This follow-up shares what we found and how we found it, in hopes it may aid other researchers and defenders with similar investigations. In",
-   "cves": [],
-   "relevance": 3,
-   "kev": false
-  },
-  {
-   "source": "microsoft-security",
-   "tier": "T3",
-   "title": "Behind the prompts: What agentic attackers’ own conversations reveal",
-   "url": "https://www.microsoft.com/en-us/security/blog/2026/12/23/behind-the-prompts-what-agentic-attackers-own-conversations-reveal",
-   "published": "2026-12-23T22:22:29.000Z",
-   "text": "In this article Inside the operations of an agentic attack The frustrated attackers and their AI agents The economics of Agentic Offensive Frameworks (AOFs) The agents were configured to save cost Estimating the inference cost of agentic attacks: $30, 25 targets, and 1.6 billion tokens Beyond the conversations: The data and evidence attackers left behind What these behind-the-scenes insights tell us about the evolution of agentic attacks How organizations can protect themselves against AI-powere",
-   "cves": [],
-   "relevance": 3,
-   "kev": false
-  },
-  {
-   "source": "bleepingcomputer",
-   "tier": "T2",
-   "title": "Red Hat takes Ansible Galaxy offline following security breach",
-   "url": "https://www.bleepingcomputer.com/news/security/red-hat-takes-ansible-galaxy-offline-following-security-breach",
-   "published": "2026-12-29T12:28:42.000Z",
-   "text": "Red Hat has taken its Ansible Galaxy community hub offline while it investigates a security breach that cybersecurity firm Lava reported over the weekend. [...]",
-   "cves": [],
-   "relevance": 1,
-   "kev": false,
-   "related": [
-    {
-     "source": "stepsecurity",
-     "title": "Ansible Galaxy Compromise: What We Verified Across 1,026 Collection Versions, and How to Check Your Exposure",
-     "url": "https://www.stepsecurity.io/blog/ansible-galaxy-compromise-what-we-verified-how-to-check-exposure"
-    }
-   ]
-  },
-  {
-   "source": "bleepingcomputer",
-   "tier": "T2",
-   "title": "Japan suspends some online services after My Number Portal breach",
-   "url": "https://www.bleepingcomputer.com/news/security/japan-suspends-some-online-services-after-my-number-portal-breach",
-   "published": "2026-12-28T22:51:08.000Z",
-   "text": "Japan's Digital Agency has disclosed a cybersecurity incident involving unauthorized access to government application systems that has potentially exposed the data of 300,000 people. [...]",
-   "cves": [],
-   "relevance": 1,
-   "kev": false
-  },
-  {
-   "source": "bleepingcomputer",
-   "tier": "T2",
-   "title": "Blackboard confirms security breach behind global LMS outage",
-   "url": "https://www.bleepingcomputer.com/news/security/blackboard-confirms-security-breach-behind-global-lms-outage",
-   "published": "2026-12-28T21:37:41.000Z",
-   "text": "Blackboard has confirmed that it took its Learning Management System (LMS) service offline after a security breach that impacted some customer environments. [...]",
-   "cves": [],
-   "relevance": 1,
+   "relevance": 5,
    "kev": false,
    "related": [
     {
      "source": "securityweek",
-     "title": "Blackboard Breach Triggers Global Learning Platform Outage",
-     "url": "https://www.securityweek.com/blackboard-breach-triggers-global-learning-platform-outage"
+     "title": "Critical ByteDance AI Agent Vulnerability Exploited in Attacks",
+     "url": "https://www.securityweek.com/critical-bytedance-ai-agent-vulnerability-exploited-in-attacks"
+    }
+   ]
+  },
+  {
+   "source": "securityweek",
+   "tier": "T2",
+   "title": "Google Working to Identify Hacker Who Stole Gemini AI Code",
+   "url": "https://www.securityweek.com/google-working-to-identify-hacker-who-stole-gemini-ai-code",
+   "published": "2026-12-29T17:58:28.000Z",
+   "text": "A hacker broke into a Google cloud testing environment and took code from two widely available Gemini 4 models. The post Google Working to Identify Hacker Who Stole Gemini AI Code appeared first on SecurityWeek .",
+   "cves": [],
+   "relevance": 5,
+   "kev": false,
+   "related": [
+    {
+     "source": "bleepingcomputer",
+     "title": "Google confirms hackers stole Gemini 4 AI model code in breach",
+     "url": "https://www.bleepingcomputer.com/news/security/google-confirms-hackers-stole-gemini-4-ai-model-code-in-breach"
     }
    ]
   },
   {
    "source": "the-record",
    "tier": "T2",
-   "title": "Cyberattack disrupts access to hundreds of scientific journals",
-   "url": "https://therecord.media/cyberattack-disrupts-access-to-science-journals",
-   "published": "2026-12-28T18:59:00.000Z",
-   "text": "Springer Nature, which reportedly hosts more than 13 percent of the world’s scientific papers, said in a Sunday press release that there is no evidence that research records have been affected by the breach.",
+   "title": "Testing environment for two AI models penetrated by attacker, Google says",
+   "url": "https://therecord.media/google-gemini-cyberattack-ai",
+   "published": "2026-12-29T15:45:00.000Z",
+   "text": "A cyber intruder was able to exploit a vulnerability involving a Google employee credential to steal copies of the Gemini 4 Hydrogen and Gemini 4 Carbon AI models from a testing environment, the company said.",
+   "cves": [],
+   "relevance": 3,
+   "kev": false
+  },
+  {
+   "source": "bleepingcomputer",
+   "tier": "T2",
+   "title": "Google confirms hackers stole Gemini 4 AI model code in breach",
+   "url": "https://www.bleepingcomputer.com/news/security/google-confirms-hackers-stole-gemini-4-ai-model-code-in-breach",
+   "published": "2026-12-29T15:00:16.000Z",
+   "text": "Google has disclosed a cybersecurity incident where a threat actor breached a cloud testing environment and stole code from two of its Gemini artificial intelligence models. [...]",
    "cves": [],
    "relevance": 1,
    "kev": false,
    "related": [
     {
      "source": "securityweek",
-     "title": "Industrial Automation Giant Phoenix Contact Hit by Cyberattack",
-     "url": "https://www.securityweek.com/industrial-automation-giant-phoenix-contact-hit-by-cyberattack"
-    },
-    {
-     "source": "securityweek",
-     "title": "UK Telecommunications Company Vodafone Says Digital Business Hit by a Cyberattack",
-     "url": "https://www.securityweek.com/uk-telecommunications-company-vodafone-says-digital-business-hit-by-a-cyberattack"
+     "title": "Google Working to Identify Hacker Who Stole Gemini AI Code",
+     "url": "https://www.securityweek.com/google-working-to-identify-hacker-who-stole-gemini-ai-code"
     }
    ]
   },
   {
    "source": "securityweek",
    "tier": "T2",
-   "title": "Industrial Automation Giant Phoenix Contact Hit by Cyberattack",
-   "url": "https://www.securityweek.com/industrial-automation-giant-phoenix-contact-hit-by-cyberattack",
-   "published": "2026-12-29T08:22:46.000Z",
-   "text": "The German company has taken IT systems offline after hackers stole data in what appears to be preparation for a ransomware attack. The post Industrial Automation Giant Phoenix Contact Hit by Cyberattack appeared first on SecurityWeek .",
-   "cves": [],
-   "relevance": 1,
-   "kev": false,
-   "related": [
-    {
-     "source": "the-record",
-     "title": "Cyberattack disrupts access to hundreds of scientific journals",
-     "url": "https://therecord.media/cyberattack-disrupts-access-to-science-journals"
-    },
-    {
-     "source": "the-record",
-     "title": "Cyberattack targets Hamburg hacker conference, sends fake security warnings to attendees",
-     "url": "https://therecord.media/cyberattack-targets-hamburg-hacker-conference"
-    }
-   ]
-  },
-  {
-   "source": "securityweek",
-   "tier": "T2",
-   "title": "Dutch Court Bans Sales of Meta Glasses in the Netherlands Over Privacy Concerns",
-   "url": "https://www.securityweek.com/dutch-court-bans-sales-of-meta-glasses-in-the-netherlands-over-privacy-concerns",
-   "published": "2026-12-28T07:50:08.000Z",
-   "text": "The court said the use of the smart glasses with built-in cameras can lead to “large-scale and structural” privacy breaches. The post Dutch Court Bans Sales of Meta Glasses in the Netherlands Over Privacy Concerns appeared first on SecurityWeek .",
+   "title": "Oscar Health Data Breaches Impact 8.1 Million People",
+   "url": "https://www.securityweek.com/oscar-health-data-breach-impacts-8-1-million-people",
+   "published": "2026-12-30T09:06:43.000Z",
+   "text": "Contact information, Social Security numbers, and health insurance details were stolen in three separate incidents. The post Oscar Health Data Breaches Impact 8.1 Million People appeared first on SecurityWeek .",
    "cves": [],
    "relevance": 1,
    "kev": false
   },
   {
-   "source": "cert-fr",
-   "tier": "T1",
-   "title": "Vulnérabilité dans Evidian Web Access Manager (23 décembre 2026)",
-   "url": "https://www.cert.cyber.gouv.fr/avis/CERTFR-2026-AVI-1751",
-   "published": "2026-12-23T00:00:00.000Z",
-   "text": "Une vulnérabilité a été découverte dans Evidian Web Access Manager. Elle permet à un attaquant de provoquer un contournement de la politique de sécurité.",
+   "source": "securityweek",
+   "tier": "T2",
+   "title": "ezTaxReturn Data Breach Impacts 2.6 Million People",
+   "url": "https://www.securityweek.com/eztaxreturn-data-breach-impacts-2-6-million-people",
+   "published": "2026-12-30T07:23:20.000Z",
+   "text": "ezTaxReturn provides online services for preparing and filing federal and state tax returns. The post ezTaxReturn Data Breach Impacts 2.6 Million People appeared first on SecurityWeek .",
+   "cves": [],
+   "relevance": 1,
+   "kev": false
+  },
+  {
+   "source": "bleepingcomputer",
+   "tier": "T2",
+   "title": "Coinbase says Christmas Day hack didn't affect customer funds",
+   "url": "https://www.bleepingcomputer.com/news/security/coinbase-says-december-crypto-theft-didnt-affect-customers",
+   "published": "2026-12-30T09:16:32.000Z",
+   "text": "Coinbase, one of the world's largest cryptocurrency exchanges, says that attackers behind a crypto theft incident on Christmas Day didn't steal any customer funds. [...]",
+   "cves": [],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "bleepingcomputer",
+   "tier": "T2",
+   "title": "New BunkerBuster Linux kernel flaw lets attackers bypass firewalls",
+   "url": "https://www.bleepingcomputer.com/news/security/new-bunkerbuster-linux-kernel-flaw-lets-attackers-bypass-firewalls",
+   "published": "2026-12-30T08:14:11.000Z",
+   "text": "A 12-year-old Linux kernel security flaw (dubbed BunkerBuster) can let remote attackers bypass host-based IPv6 firewall rules and reach internal or restricted network services like SSH, even when the firewall explicitly blocks external access. [...]",
+   "cves": [],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "bleepingcomputer",
+   "tier": "T2",
+   "title": "Wyoming declares state of emergency after flood of cyberattacks",
+   "url": "https://www.bleepingcomputer.com/news/security/wyoming-declares-state-of-emergency-after-flood-of-cyberattacks",
+   "published": "2026-12-29T16:32:43.000Z",
+   "text": "The State of Wyoming declared a state of emergency on Monday following multiple cyberattacks, the most recent of which affected government systems this month. [...]",
+   "cves": [],
+   "relevance": 0,
+   "kev": false,
+   "related": [
+    {
+     "source": "securityweek",
+     "title": "Wyoming Becomes Fourth State to Declare Cyber Emergency in December",
+     "url": "https://www.securityweek.com/wyoming-becomes-fourth-state-to-declare-cyber-emergency-in-december"
+    },
+    {
+     "source": "the-record",
+     "title": "Wyoming latest state to declare state of emergency after series of cyber intrusions",
+     "url": "https://therecord.media/wyoming-state-government-cyberattacks"
+    }
+   ]
+  },
+  {
+   "source": "bleepingcomputer",
+   "tier": "T2",
+   "title": "Hidden Claude Code data collector used on less than 10% of users",
+   "url": "https://www.bleepingcomputer.com/news/security/anthropic-says-hidden-claude-code-data-collector-impacts-10-percent-of-users",
+   "published": "2026-12-29T14:43:10.000Z",
+   "text": "Anthropic confirmed that it removed the device-fingerprinting mechanism in Claude Desktop and is deleting all data collected during the test. [...]",
    "cves": [],
    "relevance": 0,
    "kev": false
@@ -365,90 +300,12 @@
    "kev": false
   },
   {
-   "source": "bleepingcomputer",
-   "tier": "T2",
-   "title": "Microsoft Defender fails to block malicious sites on iPhones",
-   "url": "https://www.bleepingcomputer.com/news/microsoft/microsoft-defender-fails-to-block-malicious-sites-on-iphones",
-   "published": "2026-12-29T10:56:50.000Z",
-   "text": "Microsoft says iPhone users who updated to iOS 27 can still open malicious websites that IT teams have blocked using Microsoft Defender for Endpoint Web Protection. [...]",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "bleepingcomputer",
-   "tier": "T2",
-   "title": "Anthropic removes Claude app system scanner after privacy backlash",
-   "url": "https://www.bleepingcomputer.com/news/security/anthropic-removes-claude-app-system-scanner-after-backlash",
-   "published": "2026-12-28T15:23:54.000Z",
-   "text": "Anthropic has disabled a device-fingerprinting mechanism in Claude Desktop for Windows and macOS after a researcher uncovered an extensive data-collection module called Umber Finch. [...]",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "bleepingcomputer",
-   "tier": "T2",
-   "title": "Microsoft to disable Exchange Online basic auth by default in January",
-   "url": "https://www.bleepingcomputer.com/news/microsoft/microsoft-will-disable-exchange-online-basic-auth-in-january",
-   "published": "2026-12-28T14:39:18.000Z",
-   "text": "Microsoft warned customers that it will start turning off SMTP basic authentication for Exchange Online by default in late January 2027. [...]",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "bleepingcomputer",
-   "tier": "T2",
-   "title": "Microsoft Teams now lets admins block custom file extensions",
-   "url": "https://www.bleepingcomputer.com/news/microsoft/microsoft-teams-now-lets-admins-block-custom-file-extensions",
-   "published": "2026-12-28T13:28:56.000Z",
-   "text": "Microsoft Teams now lets administrators modify the list of file extensions commonly associated with security threats to meet their company's security requirements. [...]",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "the-record",
-   "tier": "T2",
-   "title": "University of Arizona delays classes after cyberattack",
-   "url": "https://therecord.media/arizona-cyberattack-university-ai",
-   "published": "2026-12-28T19:15:00.000Z",
-   "text": "A cyberattack forced the University of Arizona to shut down most campus systems and delay winter classes.",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "the-record",
-   "tier": "T2",
-   "title": "Cyberattack targets Hamburg hacker conference, sends fake security warnings to attendees",
-   "url": "https://therecord.media/cyberattack-targets-hamburg-hacker-conference",
-   "published": "2026-12-28T17:15:00.000Z",
-   "text": "The fraudulent emails, sent in German and English, claimed there was a security threat to the 40th Chaos Communication Congress (40C3) and its attendees.",
-   "cves": [],
-   "relevance": 0,
-   "kev": false,
-   "related": [
-    {
-     "source": "securityweek",
-     "title": "Industrial Automation Giant Phoenix Contact Hit by Cyberattack",
-     "url": "https://www.securityweek.com/industrial-automation-giant-phoenix-contact-hit-by-cyberattack"
-    },
-    {
-     "source": "securityweek",
-     "title": "UK Telecommunications Company Vodafone Says Digital Business Hit by a Cyberattack",
-     "url": "https://www.securityweek.com/uk-telecommunications-company-vodafone-says-digital-business-hit-by-a-cyberattack"
-    }
-   ]
-  },
-  {
-   "source": "the-record",
-   "tier": "T2",
-   "title": "Coinbase confirms security incident after $84 million stolen on Christmas Day",
-   "url": "https://therecord.media/coinbase-crypto-theft-cyberattack",
-   "published": "2026-12-28T16:45:00.000Z",
-   "text": "Coinbase suffered a security incident on Christmas that involved the theft of more than $80 million worth of cryptocurrency.",
+   "source": "cert-fr",
+   "tier": "T1",
+   "title": "Multiples vulnérabilités dans les produits Systancia (30 décembre 2026)",
+   "url": "https://www.cert.cyber.gouv.fr/avis/CERTFR-2026-AVI-1757",
+   "published": "2026-12-30T00:00:00.000Z",
+   "text": "De multiples vulnérabilités ont été découvertes dans les produits Systancia. Elles permettent à un attaquant de provoquer une exécution de code arbitraire à distance et une élévation de privilèges.",
    "cves": [],
    "relevance": 0,
    "kev": false
@@ -456,90 +313,88 @@
   {
    "source": "securityweek",
    "tier": "T2",
-   "title": "Citrix Cloud Service Hacked via Known Apache Vulnerability",
-   "url": "https://www.securityweek.com/citrix-cloud-service-hacked-via-known-apache-vulnerability",
-   "published": "2026-12-29T10:50:00.000Z",
-   "text": "An attacker exploited an Apache Axis flaw in Citrix’s Endpoint Management cloud service, stealing customer data. The post Citrix Cloud Service Hacked via Known Apache Vulnerability appeared first on SecurityWeek .",
+   "title": "Wyoming Becomes Fourth State to Declare Cyber Emergency in December",
+   "url": "https://www.securityweek.com/wyoming-becomes-fourth-state-to-declare-cyber-emergency-in-december",
+   "published": "2026-12-30T09:03:21.000Z",
+   "text": "Four December cyberattacks, two of them believed to be AI-assisted, disrupted state services and exposed personal information. The post Wyoming Becomes Fourth State to Declare Cyber Emergency in December appeared first on SecurityWeek .",
    "cves": [],
    "relevance": 0,
    "kev": false,
    "related": [
     {
      "source": "bleepingcomputer",
-     "title": "Citrix discloses breach, urges customers to rotate credentials",
-     "url": "https://www.bleepingcomputer.com/news/security/citrix-urges-customers-to-rotate-api-keys-access-tokens-after-cloud-breach"
-    }
-   ]
-  },
-  {
-   "source": "unit42",
-   "tier": "T3",
-   "title": "Abuse With RMMs: The Needle in a Haystack",
-   "url": "https://unit42.paloaltonetworks.com/rmm-abuse-threat-hunting",
-   "published": "2026-12-28T15:00:14.000Z",
-   "text": "Discover how attackers exploit legitimate RMM tools like ScreenConnect and AnyDesk to deploy malware, and how defenders can hunt malicious RMM abuse. The post Abuse With RMMs: The Needle in a Haystack appeared first on Unit 42 .",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "unit42",
-   "tier": "T3",
-   "title": "2026 Wrapped: Unit 42 Insights Edition",
-   "url": "https://unit42.paloaltonetworks.com/2026-insights-wrapped",
-   "published": "2026-12-23T23:00:36.000Z",
-   "text": "Unit 42 recaps its five most popular Insights blogs and offers strategies for security teams planning for 2027. The post 2026 Wrapped: Unit 42 Insights Edition appeared first on Unit 42 .",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "unit42",
-   "tier": "T3",
-   "title": "A Valid Signature in the Wrong Zone: DNSSEC Insights From ACM CCS 2026, DNS-OARC 47 and IETF 127",
-   "url": "https://unit42.paloaltonetworks.com/dnssec-insights-acm-ccs-2026",
-   "published": "2026-12-22T23:00:48.000Z",
-   "text": "Analyzing DNSSEC RFCs together reveals hidden cache flaws that let attackers forge validated DNS answers, prompting fixes across major resolvers. The post A Valid Signature in the Wrong Zone: DNSSEC Insights From ACM CCS 2026, DNS-OARC 47 and IETF 127 appeared first on Unit 42 .",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "wiz",
-   "tier": "T3",
-   "title": "Cyber Incident Velocity in the Age of AI-Enabled Attackers",
-   "url": "https://www.wiz.io/blog/ai-cyber-incident-trends-data",
-   "published": "2026-12-23T16:46:14.000Z",
-   "text": "Vetting the AI-powered attack surge with Wiz Research & CIRT telemetry, public data, and AI capability release timelines.",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "wiz",
-   "tier": "T3",
-   "title": "Santa’s Second List: Which AI Agents Are Naughty or Nice?",
-   "url": "https://www.wiz.io/blog/naughty-nice-list-ai-agents",
-   "published": "2026-12-23T13:45:55.000Z",
-   "text": "How Wiz keeps Santa on schedule this holiday season",
-   "cves": [],
-   "relevance": 0,
-   "kev": false,
-   "related": [
+     "title": "Wyoming declares state of emergency after flood of cyberattacks",
+     "url": "https://www.bleepingcomputer.com/news/security/wyoming-declares-state-of-emergency-after-flood-of-cyberattacks"
+    },
     {
-     "source": "securityweek",
-     "title": "Canadian Telecom Giant Rogers Discloses Second Data Breach of 2026",
-     "url": "https://www.securityweek.com/canadian-telecom-giant-rogers-discloses-second-data-breach-of-2026"
+     "source": "the-record",
+     "title": "Wyoming latest state to declare state of emergency after series of cyber intrusions",
+     "url": "https://therecord.media/wyoming-state-government-cyberattacks"
     }
    ]
+  },
+  {
+   "source": "securityweek",
+   "tier": "T2",
+   "title": "CISO Conversations: James Blake, CISO of CISOs",
+   "url": "https://www.securityweek.com/ciso-conversations-james-blake-ciso-of-cisos",
+   "published": "2026-12-29T13:02:30.000Z",
+   "text": "James Blake is a British – one could say ‘very British’ – cybersecurity expert. The post CISO Conversations: James Blake, CISO of CISOs appeared first on SecurityWeek .",
+   "cves": [],
+   "relevance": 0,
+   "kev": false
   },
   {
    "source": "lemagit",
    "tier": "T2",
-   "title": "2026, l'année des véritables débuts de l'inférence locale",
+   "title": "Stockage : Swarmfile partage des fichiers géants sans téléchargement",
+   "url": "https://www.lemagit.fr/actualites/366656079/Stockage-Swarmfile-partage-des-fichiers-geants-sans-telechargement",
+   "published": "2026-12-30T03:23:00.000Z",
+   "text": "Le système de la startup britannique permet à différents sites de production d’éditer les mêmes fichiers lourds en chargeant sur le poste de chaque collaborateur seulement les fragments qui les intéressent. Il abolit les temps de transfert et les coûts d’export.",
+   "cves": [],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "lemagit",
+   "tier": "T2",
+   "title": "Lorsque la réponse à incident est débordée, il faut un plan B",
+   "url": "https://www.lemagit.fr/actualites/366656166/Lorsque-la-reponse-a-incident-est-debordee-il-faut-un-plan-B",
+   "published": "2026-12-29T12:52:00.000Z",
+   "text": "Disposer d’un contrat de rétention avec une entreprise spécialiste de la réponse à incident n’implique pas nécessairement de pouvoir compter sur elle immédiatement. Une situation qu’il faut anticiper.",
+   "cves": [],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "lemagit",
+   "tier": "T2",
+   "title": "Développer avec des agents d’IA : sept niveaux de maturité",
+   "url": "https://www.lemagit.fr/conseil/Developper-avec-des-agents-dIA-sept-niveaux-de-maturite",
+   "published": "2026-12-29T10:04:00.000Z",
+   "text": "De la ligne relue au relais entre agents, développer avec l’IA peut signifier des choses très différentes. C’est ce que rappelle David Gued (Converteo), dans cette chronique qui donne des pistes précieuses pour identifier à quel niveau vous en êtes.",
+   "cves": [],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "lemagit",
+   "tier": "T2",
+   "title": "Les éditeurs tiennent leurs prix, les ESN plient",
+   "url": "https://www.lemagit.fr/actualites/366656045/Les-editeurs-tiennent-leurs-prix-les-ESN-plient",
+   "published": "2026-12-29T09:16:00.000Z",
+   "text": "Le dernier Observatoire de Numeum et Xerfi dessine un marché du numérique à deux vitesses. Les éditeurs de logiciels gardent un fort pouvoir de négociation tarifaire, quand les ESN voient leurs marges fondre.",
+   "cves": [],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "lemagit",
+   "tier": "T2",
+   "title": "2026, l’année des véritables débuts de l’inférence locale",
    "url": "https://www.lemagit.fr/tribune/2026-lannee-des-veritables-debuts-de-linference-locale",
    "published": "2026-12-28T12:17:00.000Z",
-   "text": "L'IA générative pour tous, sur le terminal, sans Cloud ? Depuis le printemps, ce n'est plus un rêve lointain réservé aux bourses les mieux remplies. Et le phénomène ne fait que s'accélérer.",
+   "text": "L’IA générative pour tous, sur le terminal, sans cloud ? Depuis le printemps, ce n’est plus un rêve lointain réservé aux bourses les mieux remplies. Et le phénomène ne fait que s’accélérer.",
    "cves": [],
    "relevance": 0,
    "kev": false
@@ -589,12 +444,79 @@
    "kev": false
   },
   {
-   "source": "lemagit",
+   "source": "unit42",
+   "tier": "T3",
+   "title": "2026 Wrapped: Unit 42 Insights Edition",
+   "url": "https://unit42.paloaltonetworks.com/2026-insights-wrapped",
+   "published": "2026-12-23T23:00:36.000Z",
+   "text": "Unit 42 recaps its five most popular Insights blogs and offers strategies for security teams planning for 2027. The post 2026 Wrapped: Unit 42 Insights Edition appeared first on Unit 42 .",
+   "cves": [],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "the-record",
    "tier": "T2",
-   "title": "Comment Back Market analyse l’empreinte environnementale de l’IA",
-   "url": "https://www.lemagit.fr/etude/Comment-Back-Market-estime-lempreinte-environnementale-de-lIA",
-   "published": "2026-12-23T11:24:00.000Z",
-   "text": "Inquiet de l’impact de l’IA sur son bilan RSE, Back Market a fait appel à un expert de la mesure de l’empreinte environnementale pour « remettre l’église au milieu du village ». À défaut de certitudes absolues, la société a désormais un cadre méthodologique pour évaluer sereinement sa consommation des outils et, au passage, mieux gérer ses budgets.",
+   "title": "Wyoming latest state to declare state of emergency after series of cyber intrusions",
+   "url": "https://therecord.media/wyoming-state-government-cyberattacks",
+   "published": "2026-12-29T21:19:00.000Z",
+   "text": "The director of Wyoming's Department of Enterprise Technology Service said the state had “experienced a series of separate, similarly styled cyberattacks targeting state websites and infrastructure.”",
+   "cves": [],
+   "relevance": 0,
+   "kev": false,
+   "related": [
+    {
+     "source": "bleepingcomputer",
+     "title": "Wyoming declares state of emergency after flood of cyberattacks",
+     "url": "https://www.bleepingcomputer.com/news/security/wyoming-declares-state-of-emergency-after-flood-of-cyberattacks"
+    },
+    {
+     "source": "securityweek",
+     "title": "Wyoming Becomes Fourth State to Declare Cyber Emergency in December",
+     "url": "https://www.securityweek.com/wyoming-becomes-fourth-state-to-declare-cyber-emergency-in-december"
+    }
+   ]
+  },
+  {
+   "source": "the-record",
+   "tier": "T2",
+   "title": "Sony notifies players their data may be used for AI training, months after changing privacy policy",
+   "url": "https://therecord.media/playstation-privacy-policy-ai",
+   "published": "2026-12-29T19:45:00.000Z",
+   "text": "Sony quietly changed its privacy policy in September to state that it can use PlayStation customers’ personal data to train artificial intelligence.",
+   "cves": [],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "the-record",
+   "tier": "T2",
+   "title": "Two Vienna students hacked a Starlink dish, netting $100,000 SpaceX bounty",
+   "url": "https://therecord.media/starlink-hack-vienna-students",
+   "published": "2026-12-29T16:45:00.000Z",
+   "text": "Two university students in Vienna who bought second-hand Starlink dishes found a way to seize control of one of the satellite terminals’ operating systems, earning a $100,000 bug bounty from SpaceX.",
+   "cves": [],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "wiz",
+   "tier": "T3",
+   "title": "Cyber Incident Velocity in the Age of AI-Enabled Attackers",
+   "url": "https://www.wiz.io/blog/ai-cyber-incident-trends-data",
+   "published": "2026-12-23T16:46:14.000Z",
+   "text": "Vetting the AI-powered attack surge with Wiz Research & CIRT telemetry, public data, and AI capability release timelines.",
+   "cves": [],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "wiz",
+   "tier": "T3",
+   "title": "Santa’s Second List: Which AI Agents Are Naughty or Nice?",
+   "url": "https://www.wiz.io/blog/naughty-nice-list-ai-agents",
+   "published": "2026-12-23T13:45:55.000Z",
+   "text": "How Wiz keeps Santa on schedule this holiday season",
    "cves": [],
    "relevance": 0,
    "kev": false
