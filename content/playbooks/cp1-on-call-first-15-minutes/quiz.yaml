@@ -1,0 +1,50 @@
+questions:
+  - id: first-goal
+    question: "What is the first goal in the first 15 minutes of an outage?"
+    section: "The task in plain words"
+    options:
+      - { text: "Stop the harm for users, and keep the evidence for later", correct: true, why: "Google's order is: stop the bleeding, restore service, preserve the evidence." }
+      - { text: "Find the root cause, so that the fix is the right one", why: "Root cause comes later. Users wait while you search." }
+      - { text: "Write the postmortem while the details are still fresh", why: "The postmortem comes after the incident, not during the first minutes." }
+  - id: insufficient-data
+    question: "Your service is down, but no alarm is in ALARM. One alarm shows INSUFFICIENT_DATA. What does that tell you?"
+    section: "Steps"
+    options:
+      - { text: "Nothing useful, because the alarm has no data at all", why: "Missing data can itself be the sign. A service that is down may stop sending metrics." }
+      - { text: "The metric stopped arriving, which is a reason to look", correct: true, why: "By default, missing data leads to INSUFFICIENT_DATA, not ALARM." }
+      - { text: "The alarm is healthy and simply waiting for traffic", why: "No data is never proof of health." }
+  - id: declare-when
+    question: "Which of these is enough on its own to declare an incident, in Google's guidance?"
+    section: "Steps"
+    options:
+      - { text: "The outage is visible to customers", correct: true, why: "Customer visibility is one of the three signs. The others are a second team, or an hour without a solution." }
+      - { text: "The on-call engineer has been paged twice this week", why: "Page count is about load, not about this outage." }
+      - { text: "A manager asks whether something is wrong", why: "A question is not a criterion. Customer impact, a second team or an hour unsolved are." }
+  - id: provider-check
+    question: "Why sign in to the AWS Health Dashboard instead of using only the public status page?"
+    section: "Steps"
+    options:
+      - { text: "The public page shows public events only, not those for your account", correct: true, why: "AWS recommends signing in to see the events that can affect your account." }
+      - { text: "The public page needs a paid support plan to open", why: "Anyone can open the public page. The Health API is the part that needs a support plan." }
+      - { text: "The public page shows only events older than 90 days", why: "It shows open and recent issues. The 90-day log belongs to your account view." }
+  - id: rollback-ongoing
+    question: "The bad ECS deployment is still IN_PROGRESS. What is the fitting rollback?"
+    section: "Steps"
+    options:
+      - { text: "Stop the deployment with the ROLLBACK stop type", correct: true, why: "ECS returns the service to the previous service revision, even without an automatic rollback setting." }
+      - { text: "Delete the service and create it again from the old file", why: "That causes a full outage and loses settings. It is not a rollback." }
+      - { text: "Wait until it finishes, then deploy the newest revision again", why: "The newest revision is the suspect. Waiting extends the harm." }
+  - id: correlation
+    question: "A deploy finished two minutes before the errors began. What does that prove?"
+    section: "Steps"
+    options:
+      - { text: "That the deploy caused the outage, so the postmortem can skip it", why: "Timing is a lead. Google's own case shows a match that turned out to be chance." }
+      - { text: "Nothing yet, but a safe rollback is a fair test", correct: true, why: "A correlation is a lead. Rolling back tests it and may end the harm." }
+      - { text: "That the provider had an outage at the same time", why: "The deploy and the provider are separate questions. Check both." }
+  - id: attacker-signs
+    question: "In step 5 you see access keys created by a user nobody knows. What now?"
+    section: "Branches"
+    options:
+      - { text: "Delete the keys and continue with the rollback", why: "Changing things alone can destroy evidence and warn an intruder." }
+      - { text: "Stop and hand over to the security incident process", correct: true, why: "Signs of an attacker change the job. Keep the evidence and escalate." }
+      - { text: "Note it for the postmortem and continue", why: "An active intruder cannot wait for the postmortem." }

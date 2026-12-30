@@ -1,0 +1,44 @@
+id: cp1-on-call-first-15-minutes
+nodes:
+  - { id: ack, type: step, step: acknowledge }
+  - { id: impact, type: step, step: check-impact }
+  - { id: real, type: decision, label: "Do users feel it now?" }
+  - { id: noise, type: stop, label: "Note it in the ticket and fix the alert in working hours" }
+  - { id: provider, type: step, step: check-provider }
+  - { id: declare, type: step, step: declare }
+  - { id: change, type: step, step: find-change }
+  - { id: attacker, type: decision, label: "Any sign of an attacker?" }
+  - { id: security, type: stop, label: "Hand over to the security incident process and keep the evidence" }
+  - { id: changed, type: decision, label: "Did a change start just before the impact?" }
+  - { id: handover, type: stop, label: "Give your notes to the incident commander for other mitigations" }
+  - { id: rollback, type: step, step: roll-back }
+  - { id: verify, type: step, step: verify-recovery }
+  - { id: recovered, type: decision, label: "Do users recover?" }
+  - { id: escalate, type: stop, label: "Undo the rollback only if it made things worse, then escalate" }
+  - { id: update, type: step, step: post-update }
+  - { id: done, type: done }
+edges:
+  - { from: ack, to: impact }
+  - { from: impact, to: real }
+  - { from: real, to: noise, when: "no" }
+  - { from: real, to: provider, when: "yes" }
+  - { from: provider, to: declare }
+  - { from: declare, to: change }
+  - { from: change, to: attacker }
+  - { from: attacker, to: security, when: "yes" }
+  - { from: attacker, to: changed, when: "no" }
+  - { from: changed, to: rollback, when: "yes" }
+  - { from: changed, to: handover, when: "no" }
+  - { from: rollback, to: verify }
+  - { from: verify, to: recovered }
+  - { from: recovered, to: update, when: "yes" }
+  - { from: recovered, to: escalate, when: "no" }
+  - { from: update, to: done }
+drill:
+  wrong_moves:
+    - { at: ack, move: "Start debugging in your own terminal before you acknowledge", feedback: "Nobody knows that someone has it, and a second person may start too. Acknowledge, open the channel, then look." }
+    - { at: impact, move: "See no alarm in ALARM and decide all is well", feedback: "A service that is down may stop sending metrics. Its alarm then shows INSUFFICIENT_DATA, not ALARM. Look at both." }
+    - { at: provider, move: "Use only the public status page", feedback: "It shows public events only. Sign in to see the events for your own account." }
+    - { at: declare, move: "Wait an hour before declaring, in case it fixes itself", feedback: "Customers already see it. Declare early: managed incidents are resolved faster." }
+    - { at: change, move: "Read the code of the last release to find the bug", feedback: "That is root cause work. First find what changed and whether a safe rollback can stop the harm." }
+    - { at: rollback, move: "Roll back and also restart the database to be sure", feedback: "Two changes at once hide which one helped, and the second can make it worse. One change, then check." }

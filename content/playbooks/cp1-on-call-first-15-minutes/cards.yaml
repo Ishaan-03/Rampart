@@ -1,0 +1,10 @@
+cards:
+  - { id: order, front: "In what order do you act in an outage, per Google's SRE book?", back: "Stop the bleeding, restore service, keep the evidence for the root cause.", section: "The task in plain words" }
+  - { id: golden-signals, front: "Name the four golden signals.", back: "Latency, traffic, errors and saturation.", section: "Steps" }
+  - { id: no-data, front: "What does a CloudWatch alarm show by default when its metric stops arriving?", back: "INSUFFICIENT_DATA, not ALARM. A silent service can look calm.", section: "Steps" }
+  - { id: alarm-types, front: "What does describe-alarms return if you leave out --alarm-types?", back: "Only metric alarms, even if composite or log alarms exist.", section: "Steps" }
+  - { id: declare-signs, front: "Name Google's three signs that make an issue an incident.", back: "A second team is needed, customers can see it, or it is unsolved after an hour of focused work.", section: "Steps" }
+  - { id: roles, front: "Who may change the system during a managed incident?", back: "The operations lead. Others who change things on their own are freelancing.", section: "Steps" }
+  - { id: last-change, front: "Where do you look first for a cause?", back: "At recent changes: deploys and configuration changes just before the impact.", section: "Steps" }
+  - { id: handover, front: "How do you hand over the incident commander role?", back: "Brief fully, say it clearly, and wait for a clear yes.", section: "Steps" }
+  - { id: update, front: "What goes in a status update?", back: "What users feel, what you did, what comes next, the roles, and the time of the next update.", section: "Deliverable" }

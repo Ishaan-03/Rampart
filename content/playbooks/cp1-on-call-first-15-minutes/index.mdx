@@ -1,0 +1,445 @@
+---
+code: CP1
+title: "On call: service down, the first 15 minutes"
+summary: "The pager goes off and a service is down. In about 15 minutes: see what users feel, check the provider, ask for help early, find the last change, roll it back if it fits, and tell people. Root cause comes later."
+trigger: "You are on call and a page says a service is down or failing."
+difficulty: needs-support
+timeBox: "About 15 minutes for the first response, then the incident process takes over"
+risk: changes-production
+tools: [Pager or alerting tool, Team chat, Dashboards, AWS CLI, Amazon CloudWatch, Amazon ECS, CloudTrail, AWS Health Dashboard]
+access: ["Read access to CloudWatch, CloudTrail, ECS and the AWS Health Dashboard in the service's account", "Permission to roll back the service, granted to the on-call role", "The escalation list and the incident channel"]
+role: [cloud-platform, devsecops, cloud-security]
+theme: [misconfiguration]
+concept: [logging.audit-trail, config.inventory]
+attack: []
+defend: []
+csf: [DE, RS, RC]
+detours: [your-change-broke-it, bigger-than-the-task, no-permission, conflicting-instructions]
+cases: [storm-0558-2023]
+interview:
+  question: "You are on call and the pager says the checkout service is down. Walk me through your first 15 minutes."
+  answer: "I acknowledge the page so nobody else starts in parallel, and I open the incident channel and a notes document with times in UTC. Then I look at what users feel: errors, latency, traffic and saturation, and which alarms fire, including alarms that lost their data. I check the provider's health page for my account and Region. If customers are affected I declare an incident right away and call the people I need, because declaring early speeds things up. Then I look for the last change: deployments and configuration changes in the last two hours. If a deploy lines up with the start of the impact, I roll it back, because mitigation comes before root cause. I check that the signals recover, and I post a short update with what we know, what we did and when the next update comes. If I see signs of an intruder, I stop and hand over to the security process."
+explainBack:
+  prompt: "A new colleague on call says: when the pager goes off, I first find the root cause, because otherwise I might fix the wrong thing. Explain what the first 15 minutes should look like instead."
+  reference: "The first job is to stop the harm for users, not to understand it fully. You confirm the impact, check the provider, ask for help early and look at what changed last. A fast, safe step such as rolling back the last deploy often ends the harm before anyone knows why. You keep the evidence, and the root cause comes later in the postmortem."
+  rubric: ["Says mitigation comes before root cause", "Mentions confirming user impact from signals", "Mentions declaring early and asking for help", "Mentions the last change and rollback", "Mentions keeping evidence and updating people"]
+lastVerified: 2026-12-30
+sources:
+  - { id: s1, title: "Managing Incidents (Site Reliability Engineering)", url: "https://sre.google/sre-book/managing-incidents/", publisher: Google, tier: primary-doc, opened: 2026-12-30, supports: ["incident roles", "declare early, three criteria", "stop the bleeding, restore service, preserve evidence", "freelancing", "live incident document", "clear handoff"] }
+  - { id: s2, title: "Effective Troubleshooting (Site Reliability Engineering)", url: "https://sre.google/sre-book/effective-troubleshooting/", publisher: Google, tier: primary-doc, opened: 2026-12-30, supports: ["triage first", "fly the airplane", "recent changes as a starting point", "correlation can mislead", "keep logs for later"] }
+  - { id: s3, title: "Being On-Call (Site Reliability Engineering)", url: "https://sre.google/sre-book/being-on-call/", publisher: Google, tier: primary-doc, opened: 2026-12-30, supports: ["5 and 30 minute response times", "triage and escalate", "escalation paths", "stress and confirmation bias"] }
+  - { id: s4, title: "Incident Response (The Site Reliability Workbook)", url: "https://sre.google/workbook/incident-response/", publisher: Google, tier: primary-doc, opened: 2026-12-30, supports: ["three Cs", "declare early and often", "mitigate first", "rollback as a generic mitigation", "periodic updates"] }
+  - { id: s5, title: "Monitoring Distributed Systems (Site Reliability Engineering)", url: "https://sre.google/sre-book/monitoring-distributed-systems/", publisher: Google, tier: primary-doc, opened: 2026-12-30, supports: ["four golden signals", "symptoms and causes"] }
+  - { id: s6, title: "AWS Health Dashboard, service health", url: "https://docs.aws.amazon.com/health/latest/ug/aws-health-dashboard-status.html", publisher: AWS, tier: primary-doc, opened: 2026-12-30, supports: ["public page shows public events only", "sign in for account events"] }
+  - { id: s7, title: "Getting started with your AWS Health Dashboard", url: "https://docs.aws.amazon.com/health/latest/ug/getting-started-health-dashboard.html", publisher: AWS, tier: primary-doc, opened: 2026-12-30, supports: ["account events", "event log of 90 days"] }
+  - { id: s8, title: "Integrating AWS Health with other systems using the AWS Health API", url: "https://docs.aws.amazon.com/health/latest/ug/health-api.html", publisher: AWS, tier: primary-doc, opened: 2026-12-30, supports: ["API needs a Business or Enterprise support plan"] }
+  - { id: s9, title: "AWS CLI reference: cloudwatch describe-alarms", url: "https://docs.aws.amazon.com/cli/latest/reference/cloudwatch/describe-alarms.html", publisher: AWS, tier: primary-doc, opened: 2026-12-30, supports: ["only metric alarms by default", "alarm types", "states", "paginated"] }
+  - { id: s10, title: "Configuring how CloudWatch alarms treat missing data", url: "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/alarms-and-missing-data.html", publisher: AWS, tier: primary-doc, opened: 2026-12-30, supports: ["missing data leads to INSUFFICIENT_DATA by default"] }
+  - { id: s11, title: "AWS CLI reference: ecs list-service-deployments", url: "https://docs.aws.amazon.com/cli/latest/reference/ecs/list-service-deployments.html", publisher: AWS, tier: primary-doc, opened: 2026-12-30, supports: ["created-at filter", "status values", "20 results per call and nextToken"] }
+  - { id: s12, title: "AWS CLI reference: ecs describe-service-revisions", url: "https://docs.aws.amazon.com/cli/latest/reference/ecs/describe-service-revisions.html", publisher: AWS, tier: primary-doc, opened: 2026-12-30, supports: ["task definition of a revision", "up to 20 ARNs"] }
+  - { id: s13, title: "Stopping Amazon ECS service deployments", url: "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/stop-service-deployment.html", publisher: AWS, tier: primary-doc, opened: 2026-12-30, supports: ["roll back an ongoing deployment", "states that can be stopped"] }
+  - { id: s14, title: "AWS CLI reference: ecs update-service", url: "https://docs.aws.amazon.com/cli/latest/reference/ecs/update-service.html", publisher: AWS, tier: primary-doc, opened: 2026-12-30, supports: ["task-definition family:revision starts a new deployment", "rolling update order"] }
+  - { id: s15, title: "Viewing recent management events with the AWS CLI", url: "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events-cli.html", publisher: AWS, tier: primary-doc, opened: 2026-12-30, supports: ["90 days", "one Region", "ReadOnly filter", "two lookups per second", "UTC"] }
+  - { id: s16, title: "What is Azure Service Health?", url: "https://learn.microsoft.com/en-us/azure/service-health/overview", publisher: Microsoft, tier: primary-doc, opened: 2026-12-30, supports: ["personalised view of outages", "resource health"] }
+  - { id: s17, title: "Personalized Service Health overview", url: "https://docs.cloud.google.com/service-health/docs/overview", publisher: Google Cloud, tier: primary-doc, opened: 2026-12-30, supports: ["incidents relevant to your projects"] }
+  - { id: s18, title: "Enhanced Monitoring to Detect APT Activity Targeting Outlook Online (AA23-193A)", url: "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-193a", publisher: CISA and FBI, tier: T1, published: 2023-07-12, supports: ["an agency noticed unusual mailbox access in June 2023", "reported to Microsoft and CISA"] }
+status: published
+---
+
+## The task in plain words
+
+<Simple>
+
+A pilot whose engine fails does not first open the manual on engine design. The first rule is "fly the airplane": keep it in the air, call the tower, then work out the cause. The first minutes of an outage work the same way.
+
+</Simple>
+
+You are on call. The pager says a service is down, or failing for many users. This playbook covers the first 15 minutes or so. Its goal is to stop the harm, not to understand it fully.
+
+Google's SRE book puts the order like this: stop the bleeding, restore service, and keep the evidence for the root cause later [s1]. It says that a first response is to make the system work as well as it can, before root-causing [s2]. The workbook adds that first responders must put mitigation above all else [s4].
+
+**This playbook starts when** the pager goes off at 09:14 and says: "orders-api: error rate above 5% for 5 minutes."
+
+**It ends when** the harm has stopped, or when an incident commander has taken over with your notes. The full story comes later, in a [blameless postmortem](/playbooks/cp2-blameless-postmortem/).
+
+## Task card
+
+<Simple>
+
+Fifteen minutes is short. You look, you ask for help, you take one safe step, and you tell people.
+
+</Simple>
+
+| | |
+|---|---|
+| For | Cloud platform, DevSecOps, cloud security |
+| Level | Needs support. Never alone on your first rotations: pair with the secondary on call |
+| Time | About 15 minutes, then the incident process |
+| Risk | Read-only until step 6. Step 6 rolls back production |
+| Tools | Pager, chat, dashboards, AWS CLI, CloudWatch, ECS, CloudTrail, AWS Health Dashboard |
+
+The AWS commands use an ECS service called `orders-api` in the cluster `prod`, Region `eu-west-1`, as the example. Adapt them to how your team deploys.
+
+## Before you start
+
+<Simple>
+
+You cannot find the fire exits during the fire. Learn them before your first shift.
+
+</Simple>
+
+Ask your manager before your first on-call week. Write the answers in your notes.
+
+1. Which services am I on call for? Where are their dashboards and runbooks?
+2. How fast must I answer a page? Google's SRE book names 5 minutes for user-facing services and 30 minutes for less urgent ones [s3]. What is ours?
+3. Who is the secondary on call, and who do I escalate to? What is the phone number when chat is down?
+4. When do we declare an incident, and who becomes incident commander?
+5. May I roll back a deploy on my own, or do I need a yes from someone? Write the answer down.
+6. Where do I post status updates, and who reads them?
+7. Who is the security contact if something looks like an attack?
+8. What must I never touch during an incident, such as a database failover?
+
+**Test your access now.** Run each read-only command on this page against the service once, on a quiet day. A permission error at 09:14 costs minutes you do not have.
+
+## The map
+
+<Simple>
+
+The road is short and mostly straight. Three forks matter: is the pain real, is an attacker involved, and did a change just happen?
+
+</Simple>
+
+<Diagram name="map" title="Decision map" />
+
+## Steps
+
+<Simple>
+
+Look, call for help, find the last change, undo it, check, and tell people. One minute of thinking saves ten minutes of panic.
+
+</Simple>
+
+The phases are Detect and analyse, Contain and recover, and Report. The order and the minute budgets are Rampart practice. They add up to 15 minutes.
+
+### Detect and analyse
+
+<Step id="acknowledge" title="1. Acknowledge the page and open a channel" time="1 min">
+
+**Do:** acknowledge the page. Open the incident channel and a shared notes document. Write the time in UTC and the alert text.
+
+**Why:** the acknowledgement tells the secondary and the team that someone has it. The notes become the live incident document that Google recommends: one place, most important facts at the top [s1].
+
+**Check:** the channel exists, and the first line in the notes reads like "09:15 UTC, page acknowledged by primary on call".
+
+**Pitfall:** do not fix things quietly in a private terminal. Google calls unmanaged side work "freelancing", and its example shows one such change making the outage worse [s1].
+
+</Step>
+
+<Step id="check-impact" title="2. See what users feel" time="2 min">
+
+**Do:** open the service dashboard. Read the four golden signals: latency, traffic, errors and saturation [s5]. Then list the alarms that are firing.
+
+**Why:** the alert is a symptom. You need to know how big the pain is and where. Google separates "what is broken" from "why" [s5]. In this step you only answer "what".
+
+<Evidence caption="AWS CLI, read-only. Lists alarms in ALARM and alarms that lost their data">
+
+```bash
+REGION=eu-west-1
+for state in ALARM INSUFFICIENT_DATA; do
+  echo "== $state =="
+  aws cloudwatch describe-alarms --region "$REGION" --state-value "$state" \
+    --alarm-types MetricAlarm CompositeAlarm --output json \
+    --query '{metric:MetricAlarms[].[AlarmName,StateUpdatedTimestamp],composite:CompositeAlarms[].[AlarmName,StateUpdatedTimestamp]}' ||
+    echo "$state: NOT CHECKED"
+done
+```
+
+</Evidence>
+
+**Read it like this:** without `--alarm-types`, the command returns metric alarms only, even when composite alarms exist [s9]. This command asks for both. It does not list log alarms, so look at those in the console. The CLI collects all pages by itself [s9]. "NOT CHECKED" means unknown, not "no alarms".
+
+**Watch the silent ones.** An alarm whose metric stops arriving goes to `INSUFFICIENT_DATA` by default, not to `ALARM` [s10]. A service that is fully down may stop sending numbers. So an alarm with no data is a reason to look, never a sign of health.
+
+**Check:** you can say in one sentence what users feel, for example: "since 09:09, about 40% of checkout calls fail, in eu-west-1 only".
+
+**Evidence to save:** a screenshot of the dashboard with the time range, and the command output.
+
+</Step>
+
+<Step id="check-provider" title="3. Check the provider's health page" time="1 min">
+
+**Do:** open the AWS Health Dashboard while signed in to the account, and look at open issues for your Region.
+
+**Why:** if the provider has an outage, your team's fix may be to wait, fail over or tell customers. It saves you from hunting for a bug in your own code.
+
+**Know the limits.** The public status page shows only public events, not events for your account. AWS recommends signing in to see those [s6]. The signed-in view lists your account's open and recent events, with an event log of 90 days [s7]. The AWS Health API needs a Business or Enterprise support plan [s8], so this step uses the console.
+
+**Equivalents.** On Azure, Service Health gives a personal view of outages for the services and Regions you use [s16]. On Google Cloud, Personalized Service Health shows the incidents relevant to your projects [s17].
+
+**Check:** the notes say "provider: no open issue in eu-west-1 at 09:17" or name the event.
+
+**Pitfall:** a provider event does not prove the provider caused your outage. Keep going with step 4 unless the event clearly matches your symptoms.
+
+</Step>
+
+<Step id="declare" title="4. Declare an incident and call for help" time="2 min">
+
+**Do:** if users feel it, declare an incident in the agreed way. Name the incident commander. Until someone else takes the role, it is you. Page the secondary or the owning team.
+
+**Why:** Google says to declare early rather than hours in. Any one of three signs is enough: a second team is needed, customers can see the outage, or the problem is unsolved after an hour of focused work [s1]. Its workbook says "declare incidents early and often" and found that managed incidents are resolved faster [s4].
+
+**Roles.** The incident commander coordinates. An operations lead is the only one who changes the system. A communications lead sends updates [s1]. In a small team, one person may hold several roles at first. That is fine, as long as everyone knows who holds which.
+
+**Check:** the channel shows when the incident was declared, and who holds each role. For example: incident commander and operations lead are the primary on call, communications is the secondary.
+
+**Pitfall:** waiting to declare because "it is probably nothing". In the workbook's GKE case, responders worked without a clear structure for about two hours [s4].
+
+</Step>
+
+<Step id="find-change" title="5. Find the last change" time="3 min">
+
+**Do:** list what changed in the two hours before the impact started: deployments of the service, and changes in the account.
+
+**Why:** a system that worked tends to keep working until something acts on it, such as a configuration change [s2]. Google calls recent changes a productive place to start [s2].
+
+<Evidence caption="AWS CLI, read-only. ECS deployments since 07:00 UTC">
+
+```bash
+aws ecs list-service-deployments --region eu-west-1 --cluster prod --service orders-api \
+  --created-at after=2026-12-18T07:00:00Z --output json \
+  --query '{deployments:serviceDeployments[].[createdAt,finishedAt,status,serviceDeploymentArn,targetServiceRevisionArn],more:nextToken}'
+```
+
+</Evidence>
+
+One call returns up to 20 deployments [s11]. If `more` is not null, there are more. Run the command again with `--next-token` and that value. `status` shows, for example, `IN_PROGRESS`, `SUCCESSFUL` or `ROLLBACK_FAILED` [s11].
+
+To see which task definition each deployment brought, pass up to 20 revision ARNs from the output [s12]:
+
+```bash
+aws ecs describe-service-revisions --region eu-west-1 \
+  --service-revision-arns arn:aws:ecs:eu-west-1:111122223333:service-revision/prod/orders-api/4980306466373577095 \
+  --query 'serviceRevisions[].[serviceRevisionArn,taskDefinition,createdAt]' --output text
+```
+
+Then look for other changes in the account. The `ReadOnly=false` filter keeps only changes [s15]:
+
+<Evidence caption="AWS CLI, read-only. Account changes in the service's Region since 07:00 UTC">
+
+```bash
+for region in eu-west-1; do
+  aws cloudtrail lookup-events --region "$region" --output text \
+    --lookup-attributes AttributeKey=ReadOnly,AttributeValue=false \
+    --start-time 2026-12-18T07:00:00Z \
+    --query 'Events[].[EventTime,EventSource,EventName,Username]' > "changes-$region.txt" ||
+    { echo "$region: NOT CHECKED"; continue; }
+  echo "$region: $(wc -l < "changes-$region.txt") changes"
+done
+```
+
+</Evidence>
+
+**Know the limits.** Lookup covers 90 days in one Region per call [s15]. Add every Region the service uses to the list. A Region you leave out is not searched, and the output will not warn you. The limit is two lookups per second per account and Region, and a throttling error then shows as "NOT CHECKED" [s15]. Run that Region again. This view shows changes made through the AWS API only. A feature flag, a database setting or a change at a supplier is not in it. Ask in the channel: "Did anyone change anything around 09:00?"
+
+**Check:** the notes list each change with its time, and say which sources were not checked.
+
+**Pitfall:** a change at the right time is a lead, not proof. Google's case study shows a correlation that turned out to be chance [s2]. Rolling back is still a fair test when the rollback is safe.
+
+</Step>
+
+### Contain and recover
+
+<Step id="roll-back" title="6. Roll back the change" time="2 min" changesState>
+
+**Do this when** a deploy started shortly before the impact, and your team allows rollback by the on-call engineer.
+
+**Do:** say in the channel what you will do. Then roll back.
+
+**Why:** rollback is a generic mitigation: blunt and fast, and you can use it before you know the root cause [s4]. In the workbook's GKE case, rolling back to a known good state would likely have ended the outage much earlier [s4].
+
+**If the deployment is still running** (`PENDING` or `IN_PROGRESS`), stop it with a rollback. ECS then returns the service to the previous service revision. This works even if the service was not set up for automatic rollback [s13].
+
+<Evidence caption="AWS CLI, changes state. Rolls back a deployment that is still running">
+
+```bash
+aws ecs stop-service-deployment --region eu-west-1 --stop-type ROLLBACK \
+  --service-deployment-arn arn:aws:ecs:eu-west-1:111122223333:service-deployment/prod/orders-api/NCWGC2ZR-taawPAYrIaU5
+```
+
+</Evidence>
+
+**If the deployment already finished** (`SUCCESSFUL`), deploy the task definition from before it. Use the `family:revision` that step 5 showed for the previous revision. This starts a new deployment [s14].
+
+<Evidence caption="AWS CLI, changes state. Deploys the previous task definition, here revision 40">
+
+```bash
+aws ecs update-service --region eu-west-1 --cluster prod --service orders-api \
+  --task-definition orders-api:40 \
+  --query 'service.deployments[].[status,taskDefinition,rolloutState]' --output text
+```
+
+</Evidence>
+
+There is no dry run for these commands. Your safety is the check in step 5: you know which revision you go back to, and that it ran well before.
+
+**Check:** the new deployment shows the old task definition. In a rolling update, ECS starts new tasks and stops old ones after the new ones run [s14]. So the change takes a few minutes. Write the time in the notes.
+
+**Pitfall:** a rollback does not undo a database change that the bad version made. If the deploy also changed data or a schema, stop and ask the owning team first.
+
+<Rollback>
+
+If the rollback makes things worse, go forward to the version you rolled back from. Deploy it again with its own revision, here 41:
+
+```bash
+aws ecs update-service --region eu-west-1 --cluster prod --service orders-api \
+  --task-definition orders-api:41
+```
+
+Tell the channel first, and let the incident commander decide the next step. Do not stack a third change on top.
+
+</Rollback>
+
+</Step>
+
+<Step id="verify-recovery" title="7. Check that users recover" time="2 min">
+
+**Do:** watch the same signals as in step 2 for a few minutes. Run the alarm command again.
+
+**Why:** the goal is that users stop feeling pain, not that a command said "success".
+
+**Check:** the error rate is back near its normal level, and the alarms move back to `OK`. An alarm that sits in `INSUFFICIENT_DATA` is not good news [s10]. Find out why it has no data.
+
+**Evidence to save:** the dashboard from 30 minutes before the impact to now, with the time of the rollback marked.
+
+**Pitfall:** do not close the incident yet. Quiet for five minutes is not stable. The incident commander decides when it is over.
+
+</Step>
+
+### Report
+
+<Step id="post-update" title="8. Post a status update and hand over" time="2 min">
+
+**Do:** post a short update in the agreed place. Say what users feel, what you did, what you do next, and when the next update comes. Then hand over to the incident commander, or confirm that you keep the role.
+
+**Why:** communication is one of the three Cs of incident response, next to coordinating and keeping control [s4]. People who are not told start asking, or start fixing things on their own. The communications lead sends periodic updates [s4].
+
+**How to hand over:** brief the next person fully. Then say it clearly: "You are now incident commander, okay?" Wait for a clear yes [s1].
+
+**Check:** the update is posted, and the notes say who holds each role now.
+
+</Step>
+
+## Branches
+
+<Simple>
+
+Each fork asks one question. Answer it with what you see, not with what you hope.
+
+</Simple>
+
+- **Do users feel it now?** (after step 2)
+  - *Yes:* go on with step 3.
+  - *No:* the signals are normal and no customer path fails. Note it in the ticket, and fix or tune the alert in working hours. Google says pages should be urgent, actionable and about something users see or will soon see [s5]. A page that is none of these is a problem to fix too.
+- **Any sign of an attacker?** (after step 5)
+  - *Yes:* a change made by an identity nobody knows, new access keys or users, or traffic to strange places. Stop and hand over to the security incident process. Keep the evidence, and change nothing on your own.
+  - *No:* go on.
+- **Did a change start just before the impact?** (after step 5)
+  - *Yes:* roll it back (step 6).
+  - *No:* hand your notes to the incident commander. The team now looks at other generic mitigations, such as moving traffic away from a broken place [s2]. These need the owner of the service.
+- **Do users recover?** (after step 7)
+  - *Yes:* post the update (step 8).
+  - *No:* use the way back in step 6 only if the rollback made things worse. Then escalate to the incident commander with your notes.
+
+## Stop and escalate if
+
+<Simple>
+
+On call does not mean alone. Asking early is part of the job, not a failure.
+
+</Simple>
+
+- You see signs of an intruder: unknown identities making changes, new keys, deleted logs, or a ransom note.
+- Customer or personal data may be exposed, or lost.
+- The fix needs a change you have no permission for. Never borrow access.
+- The problem is still unsolved after 15 minutes, or it spreads to other services.
+- A rollback would also need a data or schema change.
+- Two people give you conflicting orders. Ask the incident commander, and note the answer.
+- You feel overwhelmed. Google lists noticing panic and asking for support as a best practice [s1]. Its book also warns that stress pushes people towards fast guesses and confirmation bias [s3].
+
+## Done means
+
+<Simple>
+
+The harm has stopped or the right people own it, and anyone can read what happened so far.
+
+</Simple>
+
+- [ ] The page was acknowledged within the agreed time.
+- [ ] The incident channel and notes exist, with times in UTC.
+- [ ] User impact is described in one sentence, from the signals.
+- [ ] The provider's health page was checked, and the result is in the notes.
+- [ ] An incident was declared if users felt it, with named roles.
+- [ ] Recent changes are listed, with the sources that were not checked.
+- [ ] A rollback, if done, is in the notes with its time and revision.
+- [ ] Users recovered, or the incident commander has your notes.
+- [ ] A status update is posted, with the time of the next one.
+
+## Deliverable
+
+<Simple>
+
+The first update is short. It says what people feel, what you did and when they hear from you again.
+
+</Simple>
+
+**Template.** Rampart practice.
+
+```text
+[INCIDENT <number>] <service> <degraded / down>, update <n>, <time UTC>
+Impact:     <what users feel, where, since when>
+Cause:      <known / suspected / unknown>. Do not guess in public.
+Done so far: <actions with times>
+Next:       <next action and owner>
+Roles:      IC <name or role>, Ops <...>, Comms <...>
+Next update: <time UTC>
+```
+
+**Filled-in example (fictional)**
+
+```text
+[INCIDENT 2187] orders-api degraded, update 1, 09:29 UTC
+Impact:     Since 09:09, about 40% of checkout calls failed in eu-west-1.
+            Error rate back under 1% since 09:27.
+Cause:      Suspected: deploy of orders-api:41 at 09:07. Not confirmed.
+Done so far: 09:18 incident declared. 09:24 rolled back to orders-api:40.
+Next:       Watch for 30 minutes. Owning team checks the change in 41.
+Roles:      IC primary on call, Ops primary on call, Comms secondary on call
+Next update: 09:45 UTC
+```
+
+## Common mistakes
+
+<Simple>
+
+Most bad first responses come from going too deep too early, or from staying silent.
+
+</Simple>
+
+- **Debugging before mitigating.** Users wait while you read code. Mitigate first [s4].
+- **Fixing alone, without telling anyone.** Two people change the system at once, and nobody knows what helped [s1].
+- **Declaring late.** The structure arrives when the damage is done [s4].
+- **Trusting a quiet dashboard.** Missing data looks calm. Check for `INSUFFICIENT_DATA` [s10].
+- **Checking one Region or one source of changes.** The change that matters was in the other place.
+- **Treating a matching time as proof.** It is a lead [s2].
+- **Cleaning up evidence.** Restarting everything can wipe the logs you need later. Keep them [s2].
+- **No next update time.** People keep asking, and that costs you more time than the update.
+
+## Real breaches where this would have helped
+
+<Simple>
+
+Not every page is an outage. Sometimes the strange alarm is the first sign of an intruder. The habit is the same: take it seriously, write it down, escalate.
+
+</Simple>
+
+- [Microsoft Storm-0558 (2023)](/cases/storm-0558-2023/): in June 2023, a US federal agency saw unusual access to mailboxes in its audit log. A program that did not normally read mail had done so [s18]. The agency reported it to Microsoft and CISA [s18]. Rampart practice: the steps on this page fit that moment. Acknowledge the odd signal, check what changed, and hand over to the security process early, instead of muting the alert.
