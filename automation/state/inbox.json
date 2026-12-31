@@ -1,160 +1,134 @@
 {
- "fetched": "2026-12-30T11:58:47.022Z",
+ "fetched": "2026-12-31T12:28:19.779Z",
  "items": [
   {
-   "source": "krebsonsecurity",
-   "tier": "T2",
-   "title": "Happy 17th Birthday to KrebsOnSecurity.com",
-   "url": "https://krebsonsecurity.com/2026/12/happy-17th-birthday-to-krebsonsecurity-com",
-   "published": "2026-12-29T23:17:21.000Z",
-   "text": "Image: Shutterstock.com. KrebsOnSecurity celebrates its 17th anniversary today! Congratulations on making it through a rather tumultuous year that ceaselessly tested us on nearly everything we’ve learned about security. Despite featuring far fewer stories than ever before, somehow this blog attracted a record number of eyeballs in 2026. So thank you for your readership — long-timers, newcomers and drive-by critics alike. An early and frequent target for coverage here this year was the Kimwolf botnet , which spread to millions of Internet of Things (IoT) systems almost overnight at the tail end of 2025 and launched a withering stream of record-breaking distributed denial-of-service (DDoS) attacks well into 2026. Kimwolf diminished greatly in firepower after researchers revealed the botnet spread primarily by exploiting a widespread security weakness in various “residential proxy” services that use malware to secretly rent the victim’s Internet address out to strangers. In February, KrebsOnSecurity identified a 23-year-old Ottawa man as likely responsible for Kimwolf, and in May that individual was arrested on criminal hacking charges in both Canada and the United States. Long favored by cybercriminals as a sort of “last mile” conduit for anonymizing one’s Internet traffic, most of these residential proxy services have rebranded themselves as dirt cheap bandwidth providers for entities engaged in mass data-scraping to benefit the growth of artificial intelligence platforms. Researchers found residential proxy nodes were alarmingly prevalent in government and corporate networks — including the White House’s own network — and strongly correlated with dodgy mobile apps and hundreds of models of unofficial Android TV streaming boxes that come with proxy malware pre-installed . Residential proxy services have largely recast themselves as critical infrastructure for the AI scraping economy. Image: Synthient.com. Two weeks after multiple security firms traced the sprawling Popa IoT botnet to a publicly-traded Israeli company, the FBI seized the proxy platform and Popa’s control servers. In July, it emerged that fully 42 percent of apps available for download on the web store of the home appliance giant LG Electronics USA were bundling software that turned one’s smart TV into a residential proxy node. LG subsequently announced it was suspending any apps that bundle proxy services . This past year was marked by a series of major software supply-chain hacks from the cybercriminal group TeamPCP , which vaulted onto the scene in late 2025 by embedding malicious code in hundreds of open source software tools and extorting victims for profit. In July, KrebsOnSecurity identified and interviewed a 21-year-old man from Australia as the likely leader of the group, and the following month Australian authorities arrested that individual along with another Australian TeamPCP suspect. In May, KrebsOnSecurity revealed that a contractor with the Cybersecurity and Infrastructure Security (CISA) had exposed roughly 844 MB of agency data and credentials — including administrative keys for three AWS GovCloud accounts — on a public GitHub repository called “Private-CISA” for nearly six months. When lawmakers in the House and Senate demanded to know why it took CISA more than two days to invalidate the exposed credentials after being notified, CISA produced a post-mortem report that blamed the delayed response on the complexities of the agency’s systems and interconnections with federal and industry partners. In September, we showed how a breach at the identity verification company IDScan.net led to the theft of digital scans of more than 153 million drivers licenses from people in the United States and Canada, and to the emergence of a new cybercrime service called Nexus that was selling the stolen scans. Happily, Nexus closed up shop and disappeared shortly after that story, which prompted the FBI to announce it was investigating IDScan.net and forced the company to acknowledge that their systems had been hacked for at least six months. The record totals listed by the Nexus identity theft service. Also in September, we broke the news that authorities in the Netherlands had arrested a convicted and supposedly reformed criminal hacker as the alleged leader of ShinyHunters , a prolific data theft and extortion group responsible for some of the most consequential cyber intrusions of the past several years. At the start of 2026, ShinyHunters went on a voice phishing spree that caused breaches at hundreds of organizations. In April, the educational software company Instructure paid an undisclosed ransom amount after the crime group stole and threatened to publish 275 million records across nearly 9,000 educational institutions. In late May and early June, ShinyHunters stole human resources and payroll data from more than 100 organizations by exploiting a then-unpatched vulnerability in PeopleSoft , a software-as-a-service platform from Oracle that is broadly used by companies to manage hiring and HR. Immediately following the Dutch suspect’s arrest, a ShinyHunters member using the moniker “Rey” announced the group had hacked the FBI’s recruitment portal, stealing highly sensitive records on thousands of FBI employees. Days later, a suspected ShinyHunters member in Amman named Saif Al-din Khader was detained by Jordanian authorities and was cooperating with the FBI. KrebsOnSecurity identified Rey as Khader in a November 2025 profile , in which the young man admitted working with multiple ransomware groups. Last week, the Department of Justice unsealed an indictment against two French nationals wanted for alleged involvement with the group, while the Dutch suspect faced charges in court that he had plotted to murder one of the French suspects, as well as a former researcher at Google. KrebsOnSecurity spent little time in 2026 documenting the ridiculous number of ransomware attacks and distinct ransomware groups that material",
-   "cves": [],
-   "relevance": 10,
+   "source": "microsoft-security",
+   "tier": "T3",
+   "title": "Turning threat intelligence into action: Strengthening defenses against emerging AI-powered attacks",
+   "url": "https://www.microsoft.com/en-us/security/blog/2026/12/30/turning-threat-intelligence-into-action-strengthening-defenses-against-emerging-ai-powered-attacks",
+   "published": "2026-12-30T21:00:00.000Z",
+   "text": "Agentic offensive frameworks (AOFs) are influencing the speed and cost of cyberattacks. Building on our December 11, 2026, customer guidance and the new agentic defenses we introduced on December 21, 2026 , this post shows how Microsoft Perception and Microsoft Defender apply to the threats Microsoft Threat Intelligence reported last week. Each section helps security teams answer three questions: Am I exposed? Have I been compromised? How do I remove the attacker and help prevent their return? Get started with the Microsoft Perception trial What we’re seeing Abuse of trusted application integrations. Since December 18, 2026, Microsoft Defender Experts have investigated a campaign in which Storm-3429 signed in to Microsoft Entra ID tenants as Ivanti IT Service Management (ITSM) integrations, using credentials stored in Ivanti ITSM. Ivanti has confirmed that a database holding those credentials was accessed. In affected tenants, the actor mapped users and applications through Microsoft Graph and, in some, searched mailboxes for credentials and added credentials to other applications. Microsoft assesses that the actor used an AOF to automate the activity. Because these integrations are registered in each organization’s own tenant, organizations can act directly to contain them. Read the Storm-3429 research and Ivanti’s advisory . A critical Node.js vulnerability. On December 17, the Node.js project disclosed CVE-2026-143945, which affects how Node.js 26 parses JSON. Public proof-of-concept code can crash a vulnerable application, and under specific conditions the flaw can allow code to run on the server. Customers who installed Node.js 26.15.0 still need to upgrade to version 26.15.1 or later. As of December 30, 2026, Microsoft has not observed exploitation or related customer compromise, and we assess denial of service as the more immediate risk. Read our Node.js research . What attackers’ own conversations reveal. Our December 23, 2026, research provided a rare look into how attackers use agentic offensive frameworks, revealing both the limitations of AI agents and the economics driving their adoption. In one case, we estimated that an attacker incurred just $30 in AI inference costs over five days while targeting financial institutions around the world. These findings suggest that relatively low operating costs could enable some attackers to operate at greater scale. Read Behind the prompts . Microsoft Perception and Microsoft Defender help security teams put this intelligence to work by assessing exposure, investigating potential compromise, prioritizing remediation, and reducing the risk of future attacks. Applying Microsoft Perception and Microsoft Defender to this week’s threats at a glance Determine organizational impact: Investigate whether Storm-3429 has impacted your organization using the Hunt for a threat playbook in Perception that runs the Threat Intelligence Agent and Threat Hunting Agent, now in preview. Accelerate investigation and containment: Enable automatic triggers for the Triage alert and Investigate attack playbooks in Perception to validate findings and scope compromise as supported alerts and incidents emerge. Use attack disruption in Defender to contain active attacks. Remediate compromised application identities: Help enable targeted, evidence-backed remediation using the Remediate incident playbook in Perception that runs the Incident Remediation Agent, starting with service principal compromise. Identify and reduce vulnerability exposure: Find and prioritize vulnerable Node.js runtimes using the Protect against a threat and Identify attack paths playbooks in Microsoft Perception, alongside vulnerability management in Defender. Putting these capabilities to work 1. Determine whether Storm-3429 reached your tenant Storm-3429 rotated through cloud-hosted addresses, so searching for known IP addresses alone can miss its activity. Security teams also need to look for the pattern the campaign leaves behind: application sign-ins followed by broad Microsoft Graph reconnaissance, mailbox searches for credential terms, and new credentials added to applications by another application. The Hunt for a threat playbook in Perception coordinates the Threat Intelligence Agent and the Threat Hunting Agent to turn threat intelligence into targeted hunts across your available security telemetry. Select the Storm-3429 research or threat analytics report to run the playbook and generate an impact assessment that distinguishes four outcomes: impacted, suspected, no evidence of impact, or insufficient information. Teams also receive supporting hunting queries and a view of telemetry gaps, so they can see where the evidence is thin. To conduct a targeted hunt using their own queries and investigation workflows, security teams can use Microsoft Defender’s built-in detections and advanced hunting capabilities. Start by identifying every application whose name or purpose relates to Ivanti, and every application whose credentials were stored in Ivanti ITSM. Microsoft Defender also alerts on failed service principal sign-ins across multiple applications from a suspicious IP address, and on suspicious service principal sign-ins from threat-associated IP addresses. Because the absence of an alert does not rule out this activity, run the advanced hunting queries in our Storm-3429 research as well, and export the sign-in logs you need (kept for 7 days with Entra ID Free and 30 days with P1 or P2) without delaying containment. 2. Accelerate investigation and determine the scope of compromise When hunting or detections surface evidence of potential compromise, security teams need to quickly validate findings, establish the full scope of attacker activity, and identify affected assets to inform targeted remediation. Automated attacks may move quickly from initial access to impact, making it important to investigate potential threats promptly. Enable automatic triggers for the Triage alert and Inv",
+   "cves": [
+    "CVE-2026-143945"
+   ],
+   "relevance": 7,
+   "kev": false
+  },
+  {
+   "source": "aws-bulletins",
+   "tier": "T1",
+   "title": "CVE-2026-156608 - Improper verification of a communication endpoint in web experience auto-discovery in the Amazon Q Business browser extension",
+   "url": "https://aws.amazon.com/security/security-bulletins/rss/2026-240-aws",
+   "published": "2026-12-30T20:05:33.000Z",
+   "text": "Bulletin ID: 2026-240-AWS Publication Date: 12/30/2026 12:00 PM PST Description: The Amazon Q Business browser extension is a browser add-on for Chrome and Firefox that lets enterprise users interact with their organization's Amazon Q Business web experience from the browser sidebar. We identified CVE-2026-156608, an issue in the web experience auto-discovery feature of the Amazon Q Business browser extension for Chrome and Firefox. The extension did not verify that a discovered web experience belonged to an AWS domain, so a crafted web page could be presented to the user as a trusted Amazon Q Business web experience. If the user selected that page and signed in, an actor who controls the page might obtain the credentials issued for the user's Amazon Q Business session and access the data that user is entitled to. Impacted versions: &lt; 1.0.2003.0 Refer to the article for the most up-to-date and complete information.",
+   "cves": [
+    "CVE-2026-156608"
+   ],
+   "relevance": 6,
    "kev": false
   },
   {
    "source": "securityweek",
    "tier": "T2",
-   "title": "Critical ByteDance AI Agent Vulnerability Exploited in Attacks",
-   "url": "https://www.securityweek.com/critical-bytedance-ai-agent-vulnerability-exploited-in-attacks",
-   "published": "2026-12-30T08:22:42.000Z",
-   "text": "The max-severity flaw was fixed in UI-TARS source code, but the patch was never pushed to NPM. The post Critical ByteDance AI Agent Vulnerability Exploited in Attacks appeared first on SecurityWeek .",
+   "title": "In Other News: Anthropic Foils Cyberattacks, $100K Starlink Hack, Linux Backdoor",
+   "url": "https://www.securityweek.com/in-other-news-anthropic-foils-cyberattacks-100k-starlink-hack-linux-backdoor",
+   "published": "2026-12-31T10:47:21.000Z",
+   "text": "Other noteworthy stories that might have slipped under the radar: Pentagon unveils new cyber strategy, ZeroTier hacked via suspected zero-day, Google adds cryptanalysis safeguards. The post In Other News: Anthropic Foils Cyberattacks, $100K Starlink Hack, Linux Backdoor appeared first on SecurityWeek .",
    "cves": [],
-   "relevance": 8,
-   "kev": false,
-   "related": [
-    {
-     "source": "bleepingcomputer",
-     "title": "Hackers exploit critical RCE flaw in ByteDance AI agent",
-     "url": "https://www.bleepingcomputer.com/news/security/hackers-exploit-critical-rce-flaw-in-bytedance-ai-agent"
-    }
-   ]
-  },
-  {
-   "source": "securityweek",
-   "tier": "T2",
-   "title": "Red Hat Investigating Ansible Galaxy Hack",
-   "url": "https://www.securityweek.com/red-hat-investigating-ansible-galaxy-hack",
-   "published": "2026-12-29T13:00:19.000Z",
-   "text": "A zero-day flaw let an attacker run code during collection imports and expose API tokens, GitHub tokens, and admin credentials in public logs. The post Red Hat Investigating Ansible Galaxy Hack appeared first on SecurityWeek .",
-   "cves": [],
-   "relevance": 8,
-   "kev": false,
-   "related": [
-    {
-     "source": "bleepingcomputer",
-     "title": "Red Hat takes Ansible Galaxy offline following security breach",
-     "url": "https://www.bleepingcomputer.com/news/security/red-hat-takes-ansible-galaxy-offline-following-security-breach"
-    },
-    {
-     "source": "stepsecurity",
-     "title": "Ansible Galaxy Compromise: What We Verified Across 1,026 Collection Versions, and How to Check Your Exposure",
-     "url": "https://www.stepsecurity.io/blog/ansible-galaxy-compromise-what-we-verified-how-to-check-exposure"
-    }
-   ]
+   "relevance": 6,
+   "kev": false
   },
   {
    "source": "cisa-advisories",
    "tier": "T1",
-   "title": "CISA Adds Four Known Exploited Vulnerabilities to Catalog",
-   "url": "https://www.cisa.gov/news-events/alerts/2026/12/29/cisa-adds-four-known-exploited-vulnerabilities-catalog",
-   "published": "2026-12-29T12:00:00.000Z",
-   "text": "CISA has added four new vulnerabilities to its Known Exploited Vulnerabilities (KEV) Catalog , based on evidence of active exploitation. CVE-2020-15175 Teclib GLPI Files or Directories Accessible to External Parties Vulnerability CVE-2026-52728 pluginsGLPI GenericObject Improper Control of Generation of Code Vulnerability CVE-2026-149358 CAREL boss Supervisors Use of Weak Credentials Vulnerability CVE-2026-161211 Validator Nu.Validator Improper Control of Generation of Code Vulnerability These types of vulnerabilities are a frequent attack vector for malicious cyber actors and pose significant risks to the federal enterprise. Binding Operational Directive (BOD) 26-04: Prioritizing Security Updates Based on Risk establishes vulnerability management requirements for Federal Civilian Executive Branch (FCEB) agencies. BOD 26-04 reinforces the importance of the KEV Catalog and requires federal agencies to prioritize rapid remediation of high-risk vulnerabilities, specifically those identified by Common Vulnerabilities and Exposures (CVEs) listed in CISA’s KEV Catalog on publicly exposed assets that grant total control of the asset post-exploitation, while deferring action for lower-risk vulnerabilities. BOD 26-04 further establishes basic expectations for when agencies must check whether threat actors compromised the system before the patch was applied. While BOD 26-04 applies only to FCEB agencies, CISA encourages all organizations to adopt risk-based vulnerability management and prioritize remediation of KEV Catalog vulnerabilities . CISA will continue to add vulnerabilities to the catalog that meet the specified criteria . Aware of an exploited vulnerability not currently listed in the KEV Catalog? Submit it for potential addition through CISA’s KEV Nomination Form . Potential KEV additions must have a CVE ID, evidence of exploitation, and clear mitigation guidance.",
+   "title": "CISA Adds Eight Known Exploited Vulnerabilities to Catalog",
+   "url": "https://www.cisa.gov/news-events/alerts/2026/12/30/cisa-adds-eight-known-exploited-vulnerabilities-catalog",
+   "published": "2026-12-30T12:00:00.000Z",
+   "text": "CISA has added eight new vulnerabilities to its Known Exploited Vulnerabilities (KEV) Catalog , based on evidence of active exploitation. CVE-2026-13403 Trellix HX Console Server-Side Request Forgery Vulnerability CVE-2026-94182 PaperCut NG/MF Weak Authentication Vulnerability CVE-2026-107101 Trellix HX Console Authentication Bypass by Spoofing Vulnerability CVE-2026-107105 Trellix HX Console Authentication Bypass Using an Alternate Path or Channel Vulnerability CVE-2026-149566 Broadcom VMware vCenter OS Command Injection Vulnerability CVE-2026-160616 PaperCut NG/MF Insufficient Granularity of Access Control Vulnerability CVE-2026-160618 PaperCut MF External Control of File Name or Path Vulnerability CVE-2026-160619 PaperCut MF Deserialization of Untrusted Data Vulnerability These types of vulnerabilities are a frequent attack vector for malicious cyber actors and pose significant risks to the federal enterprise. Binding Operational Directive (BOD) 26-04: Prioritizing Security Updates Based on Risk establishes vulnerability management requirements for Federal Civilian Executive Branch (FCEB) agencies. BOD 26-04 reinforces the importance of the KEV Catalog and requires federal agencies to prioritize rapid remediation of high-risk vulnerabilities, specifically those identified by Common Vulnerabilities and Exposures (CVEs) listed in CISA’s KEV Catalog on publicly exposed assets that grant total control of the asset post-exploitation, while deferring action for lower-risk vulnerabilities. BOD 26-04 further establishes basic expectations for when agencies must check whether threat actors compromised the system before the patch was applied. While BOD 26-04 applies only to FCEB agencies, CISA encourages all organizations to adopt risk-based vulnerability management and prioritize remediation of KEV Catalog vulnerabilities . CISA will continue to add vulnerabilities to the catalog that meet the specified criteria . Aware of an exploited vulnerability not currently listed in the KEV Catalog? Submit it for potential addition through CISA’s KEV Nomination Form . Potential KEV additions must have a CVE ID, evidence of exploitation, and clear mitigation guidance.",
    "cves": [
-    "CVE-2020-15175",
-    "CVE-2026-52728",
-    "CVE-2026-149358",
-    "CVE-2026-161211"
-   ],
-   "relevance": 6,
-   "kev": true
-  },
-  {
-   "source": "the-record",
-   "tier": "T2",
-   "title": "Citrix says breach exposed customers’ device management credentials",
-   "url": "https://therecord.media/citrix-cyberattack-breach-cloud",
-   "published": "2026-12-29T13:30:00.000Z",
-   "text": "Citrix said an attacker broke into one of its cloud services on Christmas Eve and stole customer data, potentially exposing the passwords and keys organizations use to manage their employees’ phones and laptops.",
-   "cves": [],
-   "relevance": 6,
-   "kev": false,
-   "related": [
-    {
-     "source": "bleepingcomputer",
-     "title": "Citrix discloses breach, urges customers to rotate credentials",
-     "url": "https://www.bleepingcomputer.com/news/security/citrix-urges-customers-to-rotate-api-keys-access-tokens-after-cloud-breach"
-    },
-    {
-     "source": "securityweek",
-     "title": "Citrix Cloud Service Hacked via Known Apache Vulnerability",
-     "url": "https://www.securityweek.com/citrix-cloud-service-hacked-via-known-apache-vulnerability"
-    }
-   ]
-  },
-  {
-   "source": "bleepingcomputer",
-   "tier": "T2",
-   "title": "PaperCut patches seven flaws exploited in zero-day attacks",
-   "url": "https://www.bleepingcomputer.com/news/security/papercut-patches-seven-flaws-exploited-in-zero-day-attacks",
-   "published": "2026-12-29T20:36:45.000Z",
-   "text": "PaperCut has released emergency security updates for its NG and MF print management software, addressing seven flaws, some of them exploited in attacks against internet-exposed servers. [...]",
-   "cves": [],
-   "relevance": 5,
-   "kev": false,
-   "related": [
-    {
-     "source": "securityweek",
-     "title": "PaperCut Rolls Out Patches for Exploited Zero-Days",
-     "url": "https://www.securityweek.com/papercut-rolls-out-patches-for-exploited-zero-days"
-    }
-   ]
-  },
-  {
-   "source": "bleepingcomputer",
-   "tier": "T2",
-   "title": "Hackers exploit critical RCE flaw in ByteDance AI agent",
-   "url": "https://www.bleepingcomputer.com/news/security/hackers-exploit-critical-rce-flaw-in-bytedance-ai-agent",
-   "published": "2026-12-29T19:17:32.000Z",
-   "text": "A critical vulnerability (CVE-2026-81735) in UI-TARS, ByteDance's open-source AI agent project, is being exploited in attacks to execute commands without authentication. [...]",
-   "cves": [
-    "CVE-2026-81735"
+    "CVE-2026-13403",
+    "CVE-2026-94182",
+    "CVE-2026-107101",
+    "CVE-2026-107105",
+    "CVE-2026-149566",
+    "CVE-2026-160616",
+    "CVE-2026-160618",
+    "CVE-2026-160619"
    ],
    "relevance": 5,
-   "kev": false,
+   "kev": true,
    "related": [
     {
      "source": "securityweek",
-     "title": "Critical ByteDance AI Agent Vulnerability Exploited in Attacks",
-     "url": "https://www.securityweek.com/critical-bytedance-ai-agent-vulnerability-exploited-in-attacks"
+     "title": "Third VMware vCenter Flaw Flagged as Exploited in Two Months",
+     "url": "https://www.securityweek.com/third-vmware-vcenter-flaw-flagged-as-exploited-in-two-months"
     }
    ]
   },
   {
    "source": "securityweek",
    "tier": "T2",
-   "title": "Google Working to Identify Hacker Who Stole Gemini AI Code",
-   "url": "https://www.securityweek.com/google-working-to-identify-hacker-who-stole-gemini-ai-code",
-   "published": "2026-12-29T17:58:28.000Z",
-   "text": "A hacker broke into a Google cloud testing environment and took code from two widely available Gemini 4 models. The post Google Working to Identify Hacker Who Stole Gemini AI Code appeared first on SecurityWeek .",
-   "cves": [],
+   "title": "Third VMware vCenter Flaw Flagged as Exploited in Two Months",
+   "url": "https://www.securityweek.com/third-vmware-vcenter-flaw-flagged-as-exploited-in-two-months",
+   "published": "2026-12-31T10:30:44.000Z",
+   "text": "CVE-2026-149566 is a high-severity authenticated command injection in sendmail workflow that leads to arbitrary command execution. The post Third VMware vCenter Flaw Flagged as Exploited in Two Months appeared first on SecurityWeek .",
+   "cves": [
+    "CVE-2026-149566"
+   ],
    "relevance": 5,
-   "kev": false,
+   "kev": true,
    "related": [
     {
-     "source": "bleepingcomputer",
-     "title": "Google confirms hackers stole Gemini 4 AI model code in breach",
-     "url": "https://www.bleepingcomputer.com/news/security/google-confirms-hackers-stole-gemini-4-ai-model-code-in-breach"
+     "source": "cisa-advisories",
+     "title": "CISA Adds Eight Known Exploited Vulnerabilities to Catalog",
+     "url": "https://www.cisa.gov/news-events/alerts/2026/12/30/cisa-adds-eight-known-exploited-vulnerabilities-catalog"
     }
    ]
   },
   {
-   "source": "the-record",
+   "source": "bleepingcomputer",
    "tier": "T2",
-   "title": "Testing environment for two AI models penetrated by attacker, Google says",
-   "url": "https://therecord.media/google-gemini-cyberattack-ai",
-   "published": "2026-12-29T15:45:00.000Z",
-   "text": "A cyber intruder was able to exploit a vulnerability involving a Google employee credential to steal copies of the Gemini 4 Hydrogen and Gemini 4 Carbon AI models from a testing environment, the company said.",
+   "title": "Apache Software Foundation discloses breach, resets credentials",
+   "url": "https://www.bleepingcomputer.com/news/security/apache-software-foundation-discloses-breach-resets-credentials",
+   "published": "2026-12-30T13:58:29.000Z",
+   "text": "The Apache Software Foundation (ASF) disclosed a security breach after attackers gained access to internal systems and backups in an early December incident. [...]",
+   "cves": [],
+   "relevance": 4,
+   "kev": false
+  },
+  {
+   "source": "aws-bulletins",
+   "tier": "T1",
+   "title": "CVE-2026-151871 - Missing authorization in the kernel-internal supervisor calls in the Arm Cortex-R82 MPU port in FreeRTOS-Kernel",
+   "url": "https://aws.amazon.com/security/security-bulletins/rss/2026-239-aws",
+   "published": "2026-12-30T19:43:52.000Z",
+   "text": "Bulletin ID: 2026-239-AWS Publication Date: 12/30/2026 11:30 AM PST Description: FreeRTOS-Kernel is an open-source real-time operating system kernel for microcontrollers and small microprocessors. We are aware of CVE-2026-151871, an issue in the Arm Cortex-R82 MPU port in FreeRTOS-Kernel versions V11.3.0 through V11.3.3. The port did not check that the caller of a supervisor call reserved for kernel use was privileged. On MPU-enabled builds, an unprivileged task might use this supervisor call to",
+   "cves": [
+    "CVE-2026-151871"
+   ],
+   "relevance": 3,
+   "kev": false
+  },
+  {
+   "source": "aws-bulletins",
+   "tier": "T1",
+   "title": "CVE-2026-156607 - Document-Level Security bypass via aggregations in the OpenSearch Security Plugin",
+   "url": "https://aws.amazon.com/security/security-bulletins/rss/2026-241-aws",
+   "published": "2026-12-30T20:57:17.000Z",
+   "text": "Bulletin ID: 2026-241-AWS Publication Date: 12/30/2026 12:30 PM PST Description: The OpenSearch Security Plugin is the open-source plugin that provides fine-grained access control, including Document-Level Security (DLS), for OpenSearch and Amazon OpenSearch Service. We identified CVE-2026-156607, an issue in the DLS enforcement in the OpenSearch Security Plugin and Amazon OpenSearch Service. An authenticated remote user whose role is restricted by a DLS rule might be able to read field values a",
+   "cves": [
+    "CVE-2026-156607"
+   ],
+   "relevance": 3,
+   "kev": false
+  },
+  {
+   "source": "bleepingcomputer",
+   "tier": "T2",
+   "title": "Princess Cruises phishing emails use real customer booking data",
+   "url": "https://www.bleepingcomputer.com/news/security/princess-cruises-phishing-emails-use-real-customer-booking-data",
+   "published": "2026-12-30T16:31:42.000Z",
+   "text": "Princess Cruises customers are being targeted in a phishing campaign that uses legitimate reservation information and company emails to trick recipients into sharing their credit card information. [...]",
    "cves": [],
    "relevance": 3,
    "kev": false
@@ -162,61 +136,76 @@
   {
    "source": "bleepingcomputer",
    "tier": "T2",
-   "title": "Google confirms hackers stole Gemini 4 AI model code in breach",
-   "url": "https://www.bleepingcomputer.com/news/security/google-confirms-hackers-stole-gemini-4-ai-model-code-in-breach",
-   "published": "2026-12-29T15:00:16.000Z",
-   "text": "Google has disclosed a cybersecurity incident where a threat actor breached a cloud testing environment and stole code from two of its Gemini artificial intelligence models. [...]",
+   "title": "Webinar: Why protecting passwords is no longer enough",
+   "url": "https://www.bleepingcomputer.com/news/security/webinar-why-protecting-passwords-is-no-longer-enough",
+   "published": "2026-12-30T13:10:18.000Z",
+   "text": "Attackers don't always need to steal passwords to compromise corporate accounts. Join BleepingComputer and Nord Security for a live webinar exploring browser-based attacks and the security blind spots they expose. [...]",
+   "cves": [],
+   "relevance": 3,
+   "kev": false
+  },
+  {
+   "source": "lemagit",
+   "tier": "T2",
+   "title": "Intégration : Boomi tente de s’adapter à l’IA souveraine et locale",
+   "url": "https://www.lemagit.fr/actualites/366656124/Integration-Boomi-tente-de-sadapter-a-lIA-souveraine-et-locale",
+   "published": "2026-12-30T13:20:00.000Z",
+   "text": "Si Gartner reconnaît les capacités d’IA agentique de Boomi, l’éditeur ne permet pas à ses clients de maintenir le control plane de sa solution. Il compte toutefois renforcer les options de déploiement de sa plateforme API sur les clouds locaux depuis la marketplace d’AWS.",
+   "cves": [],
+   "relevance": 3,
+   "kev": false
+  },
+  {
+   "source": "lemagit",
+   "tier": "T2",
+   "title": "Agents IA poètes : OpenAI ne veut pas froisser ses futurs modèles",
+   "url": "https://www.lemagit.fr/actualites/366656177/Agents-IA-poetes-une-responsabilite-partagee-entre-lemploye-et-les-chercheurs-dOpenAI",
+   "published": "2026-12-30T09:34:00.000Z",
+   "text": "Si l’émergence d’agents IA poètes et parents chez OpenAI découle bien des modifications de configuration du harnais par l’un de ses employés, la procédure d’entraînement du modèle EIM-1 explique également ces écarts de comportement. Néanmoins, les chercheurs d’OpenAI ne veulent pas explicitement les présenter comme des dérives. De futurs modèles pourraient mal interpréter leurs propos.",
+   "cves": [],
+   "relevance": 3,
+   "kev": false
+  },
+  {
+   "source": "the-record",
+   "tier": "T2",
+   "title": "European banks shut off online services as cyberattacks surge",
+   "url": "https://therecord.media/european-banks-shut-online-services-amid-ai-fears",
+   "published": "2026-12-31T00:00:00.000Z",
+   "text": "At least 18 banks in six European countries have restricted their online services over the past two weeks — some after security breaches while others as a precaution — amid growing concerns that AI-enabled cyberattacks could cause widespread disruption to the financial sector.",
    "cves": [],
    "relevance": 1,
-   "kev": false,
-   "related": [
-    {
-     "source": "securityweek",
-     "title": "Google Working to Identify Hacker Who Stole Gemini AI Code",
-     "url": "https://www.securityweek.com/google-working-to-identify-hacker-who-stole-gemini-ai-code"
-    }
-   ]
+   "kev": false
   },
   {
-   "source": "securityweek",
+   "source": "the-record",
    "tier": "T2",
-   "title": "Oscar Health Data Breaches Impact 8.1 Million People",
-   "url": "https://www.securityweek.com/oscar-health-data-breach-impacts-8-1-million-people",
-   "published": "2026-12-30T09:06:43.000Z",
-   "text": "Contact information, Social Security numbers, and health insurance details were stolen in three separate incidents. The post Oscar Health Data Breaches Impact 8.1 Million People appeared first on SecurityWeek .",
+   "title": "Singapore grapples with wave of cyberattacks as HIV treatment provider discloses ransom demand",
+   "url": "https://therecord.media/singapore-cyberattacks-hiv-ai",
+   "published": "2026-12-30T18:30:00.000Z",
+   "text": "A Singapore nonprofit providing HIV prevention and treatment said it received a ransom demand from a hacker claiming to have breached its testing registration system, the latest in a string of cyber incidents affecting the country.",
    "cves": [],
    "relevance": 1,
    "kev": false
   },
   {
-   "source": "securityweek",
-   "tier": "T2",
-   "title": "ezTaxReturn Data Breach Impacts 2.6 Million People",
-   "url": "https://www.securityweek.com/eztaxreturn-data-breach-impacts-2-6-million-people",
-   "published": "2026-12-30T07:23:20.000Z",
-   "text": "ezTaxReturn provides online services for preparing and filing federal and state tax returns. The post ezTaxReturn Data Breach Impacts 2.6 Million People appeared first on SecurityWeek .",
-   "cves": [],
-   "relevance": 1,
-   "kev": false
-  },
-  {
-   "source": "bleepingcomputer",
-   "tier": "T2",
-   "title": "Coinbase says Christmas Day hack didn't affect customer funds",
-   "url": "https://www.bleepingcomputer.com/news/security/coinbase-says-december-crypto-theft-didnt-affect-customers",
-   "published": "2026-12-30T09:16:32.000Z",
-   "text": "Coinbase, one of the world's largest cryptocurrency exchanges, says that attackers behind a crypto theft incident on Christmas Day didn't steal any customer funds. [...]",
+   "source": "unit42",
+   "tier": "T3",
+   "title": "Clear Rules, Creative Excuses: What Using ARTEX Teaches Us About Guardrails",
+   "url": "https://unit42.paloaltonetworks.com/what-using-artex-teaches-us-about-guardrails",
+   "published": "2026-12-30T21:00:43.000Z",
+   "text": "Our fictional fintech test proves ARTEX ignores prompt-based guardrails. For AOFs, defenders must enforce hard, external limits. The post Clear Rules, Creative Excuses: What Using ARTEX Teaches Us About Guardrails appeared first on Unit 42 .",
    "cves": [],
    "relevance": 0,
    "kev": false
   },
   {
-   "source": "bleepingcomputer",
-   "tier": "T2",
-   "title": "New BunkerBuster Linux kernel flaw lets attackers bypass firewalls",
-   "url": "https://www.bleepingcomputer.com/news/security/new-bunkerbuster-linux-kernel-flaw-lets-attackers-bypass-firewalls",
-   "published": "2026-12-30T08:14:11.000Z",
-   "text": "A 12-year-old Linux kernel security flaw (dubbed BunkerBuster) can let remote attackers bypass host-based IPv6 firewall rules and reach internal or restricted network services like SSH, even when the firewall explicitly blocks external access. [...]",
+   "source": "ncsc-uk",
+   "tier": "T1",
+   "title": "NCSC statement on algorithms requiring post-quantum cryptography migration",
+   "url": "https://www.ncsc.gov.uk/news/statement-on-algorithms-requiring-post-quantum-cryptography-migration",
+   "published": "2026-12-30T12:00:00.000Z",
+   "text": "NCSC CEO Richard Horne reinforces the importance of urgent action on post-quantum cryptography migration following an update from US advisory.",
    "cves": [],
    "relevance": 0,
    "kev": false
@@ -224,88 +213,43 @@
   {
    "source": "bleepingcomputer",
    "tier": "T2",
-   "title": "Wyoming declares state of emergency after flood of cyberattacks",
-   "url": "https://www.bleepingcomputer.com/news/security/wyoming-declares-state-of-emergency-after-flood-of-cyberattacks",
-   "published": "2026-12-29T16:32:43.000Z",
-   "text": "The State of Wyoming declared a state of emergency on Monday following multiple cyberattacks, the most recent of which affected government systems this month. [...]",
+   "title": "New Vim flaw allows Linux, macOS command execution when opening files",
+   "url": "https://www.bleepingcomputer.com/news/security/vim-flaw-lets-a-crafted-text-file-run-commands-when-opened",
+   "published": "2026-12-31T08:15:23.000Z",
+   "text": "A vulnerability in the terminal-based Vim text editor for Linux and other Unix-like systems allows attackers to execute arbitrary operating system commands when users open specially crafted text files. [...]",
    "cves": [],
    "relevance": 0,
-   "kev": false,
-   "related": [
-    {
-     "source": "securityweek",
-     "title": "Wyoming Becomes Fourth State to Declare Cyber Emergency in December",
-     "url": "https://www.securityweek.com/wyoming-becomes-fourth-state-to-declare-cyber-emergency-in-december"
-    },
-    {
-     "source": "the-record",
-     "title": "Wyoming latest state to declare state of emergency after series of cyber intrusions",
-     "url": "https://therecord.media/wyoming-state-government-cyberattacks"
-    }
-   ]
+   "kev": false
   },
   {
    "source": "bleepingcomputer",
    "tier": "T2",
-   "title": "Hidden Claude Code data collector used on less than 10% of users",
-   "url": "https://www.bleepingcomputer.com/news/security/anthropic-says-hidden-claude-code-data-collector-impacts-10-percent-of-users",
-   "published": "2026-12-29T14:43:10.000Z",
-   "text": "Anthropic confirmed that it removed the device-fingerprinting mechanism in Claude Desktop and is deleting all data collected during the test. [...]",
+   "title": "NSA confirms weaknesses in ECC, DSA, and Diffie-Hellman cryptography",
+   "url": "https://www.bleepingcomputer.com/news/security/nsa-confirms-weaknesses-in-ecc-dsa-and-diffie-hellman-cryptography",
+   "published": "2026-12-30T22:47:28.000Z",
+   "text": "The US government is warning that mathematical discoveries made by AI labs put some widely used encryption algorithms at risk, including elliptic curve cryptography that helps secure web traffic, software, and remote logins. [...]",
    "cves": [],
    "relevance": 0,
    "kev": false
   },
   {
-   "source": "cert-fr",
-   "tier": "T1",
-   "title": "Vulnérabilité dans Apache Tomcat (24 décembre 2026)",
-   "url": "https://www.cert.cyber.gouv.fr/avis/CERTFR-2026-AVI-1753",
-   "published": "2026-12-24T00:00:00.000Z",
-   "text": "Une vulnérabilité a été découverte dans Apache Tomcat. Elle permet à un attaquant de provoquer un contournement de la politique de sécurité.",
+   "source": "bleepingcomputer",
+   "tier": "T2",
+   "title": "Fake IT support hackers moved 44 GB of data to the cloud in 80 minutes",
+   "url": "https://www.bleepingcomputer.com/news/security/fake-it-support-hackers-moved-44-gb-of-data-to-the-cloud-in-80-minutes",
+   "published": "2026-12-30T15:26:18.000Z",
+   "text": "An attacker using variants of the SynkLoader malware in fake IT support campaigns exfiltrated more than 43GB of data from a single organization in about 80 minutes. [...]",
    "cves": [],
    "relevance": 0,
    "kev": false
   },
   {
-   "source": "cert-fr",
-   "tier": "T1",
-   "title": "Vulnérabilité dans Forgejo (28 décembre 2026)",
-   "url": "https://www.cert.cyber.gouv.fr/avis/CERTFR-2026-AVI-1754",
-   "published": "2026-12-28T00:00:00.000Z",
-   "text": "Une vulnérabilité a été découverte dans Forgejo. Elle permet à un attaquant de provoquer une exécution de code arbitraire à distance.",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "cert-fr",
-   "tier": "T1",
-   "title": "Vulnérabilité dans HestiaCP (28 décembre 2026)",
-   "url": "https://www.cert.cyber.gouv.fr/avis/CERTFR-2026-AVI-1755",
-   "published": "2026-12-28T00:00:00.000Z",
-   "text": "Une vulnérabilité a été découverte dans HestiaCP. Elle permet à un attaquant de provoquer une exécution de code arbitraire à distance.",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "cert-fr",
-   "tier": "T1",
-   "title": "Multiples vulnérabilités dans easypanel (28 décembre 2026)",
-   "url": "https://www.cert.cyber.gouv.fr/avis/CERTFR-2026-AVI-1756",
-   "published": "2026-12-28T00:00:00.000Z",
-   "text": "De multiples vulnérabilités ont été découvertes dans easypanel. Elles permettent à un attaquant de provoquer une exécution de code arbitraire à distance et un contournement de la politique de sécurité.",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "cert-fr",
-   "tier": "T1",
-   "title": "Multiples vulnérabilités dans les produits Systancia (30 décembre 2026)",
-   "url": "https://www.cert.cyber.gouv.fr/avis/CERTFR-2026-AVI-1757",
-   "published": "2026-12-30T00:00:00.000Z",
-   "text": "De multiples vulnérabilités ont été découvertes dans les produits Systancia. Elles permettent à un attaquant de provoquer une exécution de code arbitraire à distance et une élévation de privilèges.",
+   "source": "bleepingcomputer",
+   "tier": "T2",
+   "title": "26-year-old Linux glibc flaw gives hackers root on most distros",
+   "url": "https://www.bleepingcomputer.com/news/linux/26-year-old-linux-glibc-flaw-gives-hackers-root-on-most-distros",
+   "published": "2026-12-30T12:51:52.000Z",
+   "text": "A 26-year-old local privilege escalation flaw in the GNU C Library (glibc) allows unprivileged local attackers to gain root on default installations of major Linux distributions. [...]",
    "cves": [],
    "relevance": 0,
    "kev": false
@@ -313,33 +257,116 @@
   {
    "source": "securityweek",
    "tier": "T2",
-   "title": "Wyoming Becomes Fourth State to Declare Cyber Emergency in December",
-   "url": "https://www.securityweek.com/wyoming-becomes-fourth-state-to-declare-cyber-emergency-in-december",
-   "published": "2026-12-30T09:03:21.000Z",
-   "text": "Four December cyberattacks, two of them believed to be AI-assisted, disrupted state services and exposed personal information. The post Wyoming Becomes Fourth State to Declare Cyber Emergency in December appeared first on SecurityWeek .",
+   "title": "Zoho Customer Data Exfiltrated in Social Engineering Attack",
+   "url": "https://www.securityweek.com/zoho-customer-data-exfiltrated-in-social-engineering-attack",
+   "published": "2026-12-31T10:11:07.000Z",
+   "text": "Hackers compromised two employee accounts and used them to copy customer information from Zoho’s systems. The post Zoho Customer Data Exfiltrated in Social Engineering Attack appeared first on SecurityWeek .",
+   "cves": [],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "securityweek",
+   "tier": "T2",
+   "title": "US Government Names Crypto Algorithms at Risk From AI Discoveries",
+   "url": "https://www.securityweek.com/us-government-names-crypto-algorithms-at-risk-from-ai-discoveries",
+   "published": "2026-12-31T08:33:19.000Z",
+   "text": "Agencies say DSA, old Diffie-Hellman groups and pairing-based cryptography need immediate attention, with P-256 and Ed25519 next. The post US Government Names Crypto Algorithms at Risk From AI Discoveries appeared first on SecurityWeek .",
+   "cves": [],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "securityweek",
+   "tier": "T2",
+   "title": "CISA Urges Immediate Patching of Seven Exploited Vulnerabilities",
+   "url": "https://www.securityweek.com/cisa-urges-immediate-patching-of-seven-exploited-vulnerabilities",
+   "published": "2026-12-30T17:34:33.000Z",
+   "text": "The cybersecurity agency added GLPI, Carel boss, Nu.Validator, Movable Type, SonicWall SMA 1000, and Rocket flaws to the KEV catalog. The post CISA Urges Immediate Patching of Seven Exploited Vulnerabilities appeared first on SecurityWeek .",
    "cves": [],
    "relevance": 0,
    "kev": false,
    "related": [
     {
-     "source": "bleepingcomputer",
-     "title": "Wyoming declares state of emergency after flood of cyberattacks",
-     "url": "https://www.bleepingcomputer.com/news/security/wyoming-declares-state-of-emergency-after-flood-of-cyberattacks"
-    },
-    {
-     "source": "the-record",
-     "title": "Wyoming latest state to declare state of emergency after series of cyber intrusions",
-     "url": "https://therecord.media/wyoming-state-government-cyberattacks"
+     "source": "stepsecurity",
+     "title": "Open Mercato CI Incident: A Compromised Maintainer Account and a GitHub App Targeted Seven Repositories, Exposing npm and Signing Secrets",
+     "url": "https://www.stepsecurity.io/blog/open-mercato-ci-incident-maintainer-account-ci-secrets-npm"
     }
    ]
   },
   {
-   "source": "securityweek",
+   "source": "the-record",
    "tier": "T2",
-   "title": "CISO Conversations: James Blake, CISO of CISOs",
-   "url": "https://www.securityweek.com/ciso-conversations-james-blake-ciso-of-cisos",
-   "published": "2026-12-29T13:02:30.000Z",
-   "text": "James Blake is a British – one could say ‘very British’ – cybersecurity expert. The post CISO Conversations: James Blake, CISO of CISOs appeared first on SecurityWeek .",
+   "title": "Intelligence and security agencies specify four cryptologic algorithms that need attention now",
+   "url": "https://therecord.media/nsa-cisa-dni-nist-specify-four-cryptologic-algorithms-for-upgrades",
+   "published": "2026-12-30T22:00:00.000Z",
+   "text": "The NSA and several other agencies took an extra step in trying to warn about specific vulnerable cryptologic algorithms, saying organizations should replace four for higher-security, post-quantum encryption.",
+   "cves": [],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "the-record",
+   "tier": "T2",
+   "title": "Snap to pay $350 million and make sweeping changes in deal over child safety harms",
+   "url": "https://therecord.media/snapchat-state-attorney-generals-lawsuit-proposed-settlement",
+   "published": "2026-12-30T20:52:00.000Z",
+   "text": "A proposed settlement with dozens of state attorneys general includes significant changes to how Snapchat will treat minors.",
+   "cves": [],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "the-record",
+   "tier": "T2",
+   "title": "Rhode Island cancels New Year court dates after cyberattack",
+   "url": "https://therecord.media/rhode-island-cancels-court-dates-after-incident",
+   "published": "2026-12-30T19:55:00.000Z",
+   "text": "The Rhode Island Judiciary said the incident began on Sunday, December 27 and forced the court’s Chief Justice to issue an executive order suspending court dates until January 6.",
+   "cves": [],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "lemagit",
+   "tier": "T2",
+   "title": "Stockage : le Fibre Channel se met au RDMA pour rester dans la course",
+   "url": "https://www.lemagit.fr/actualites/366656180/Stockage-le-Fibre-Channel-se-met-au-RDMA-pour-rester-dans-la-course",
+   "published": "2026-12-31T06:49:00.000Z",
+   "text": "La nouvelle norme FC-RDMA doit permettre de réutiliser les baies de stockage de type FC dans les projets d’IA qui, sinon, auraient nécessité l’achat de nouvelles baies équipées de contrôleurs Nvidia. Arrive aussi un FC-NVMe-3 plus compétitif face à NVMe/RoCE.",
+   "cves": [],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "lemagit",
+   "tier": "T2",
+   "title": "Storage 43 : face à la pénurie de NAND, le secteur du stockage se réoriente vers les outils d’IA",
+   "url": "https://www.lemagit.fr/actualites/366656179/Storage-43-Face-a-la-penurie-de-NAND-le-secteur-du-stockage-se-reoriente-vers-les-outils-dIA",
+   "published": "2026-12-30T11:11:00.000Z",
+   "text": "Ce nouveau numéro de Storage s’intéresse aux chemins de traverse que prennent les fournisseurs de stockage dans un contexte où la pénurie de mémoires NAND les empêche de commercialiser de nouveaux équipements. Sans surprise, les principaux acteurs se démènent pour proposer des outils qui facilitent la préparation des données à l’IA.",
+   "cves": [],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "lemagit",
+   "tier": "T2",
+   "title": "Storage 43 – Le stockage devient une usine de préparation des données pour l’IA",
+   "url": "https://www.lemagit.fr/ezine/STORAGE/Storage-43-Le-stockage-devient-une-usine-de-preparation-des-donnees-pour-lIA",
+   "published": "2026-12-30T09:37:00.000Z",
+   "text": "Ce nouveau no s’intéresse aux chemins de traverse que prennent les fournisseurs de stockage, dans un contexte où la pénurie de mémoires NAND les empêche de commercialiser de nouveaux équipements. Sans surprise, les principaux acteurs se démènent pour proposer des outils facilitant la préparation des données à l’IA (Everpure, NetApp, Dell...).",
+   "cves": [],
+   "relevance": 0,
+   "kev": false
+  },
+  {
+   "source": "lemagit",
+   "tier": "T2",
+   "title": "En 2026, l’IA souveraine fait toujours débat en Europe",
+   "url": "https://www.lemagit.fr/actualites/366656080/En-2026-lIA-souveraine-fait-debat-en-Europe",
+   "published": "2026-12-30T09:20:00.000Z",
+   "text": "À Adopt AI, Emmanuel Macron a défendu la nécessité d’un modèle frontière européen. Le patron de BBVA juge au contraire qu’une approche multimodèle suffit à se prémunir de la dépendance, quand la BCE cherche une voie médiane. Tous s’accordent en revanche sur l’urgence de l’adoption.",
    "cves": [],
    "relevance": 0,
    "kev": false
@@ -350,7 +377,7 @@
    "title": "Stockage : Swarmfile partage des fichiers géants sans téléchargement",
    "url": "https://www.lemagit.fr/actualites/366656079/Stockage-Swarmfile-partage-des-fichiers-geants-sans-telechargement",
    "published": "2026-12-30T03:23:00.000Z",
-   "text": "Le système de la startup britannique permet à différents sites de production d’éditer les mêmes fichiers lourds en chargeant sur le poste de chaque collaborateur seulement les fragments qui les intéressent. Il abolit les temps de transfert et les coûts d’export.",
+   "text": "Le système de la startup britannique permet à différents sites de production d’éditer les mêmes fichiers lourds, en chargeant sur le poste de chaque collaborateur seulement les fragments qui les intéressent. Il abolit les temps de transfert et les coûts d’export.",
    "cves": [],
    "relevance": 0,
    "kev": false
@@ -400,126 +427,27 @@
    "kev": false
   },
   {
-   "source": "lemagit",
-   "tier": "T2",
-   "title": "DataEnclave : VAST Data met l’informatique confidentielle au service des fournisseurs de LLM",
-   "url": "https://www.lemagit.fr/actualites/366656118/DataEnclave-VAST-met-linformatique-confidentielle-au-service-des-fournisseurs-de-LLM",
-   "published": "2026-12-24T11:20:00.000Z",
-   "text": "Le spécialiste du stockage à large échelle propose une solution d’informatique confidentielle censée avant tout rassurer les fournisseurs de LLM souhaitant héberger leurs modèles chez les neoclouds. Les clients finaux, eux, devront être attentif aux mécanismes en place.",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "lemagit",
-   "tier": "T2",
-   "title": "IA responsable : l'agence Lucie certifiera les projets vertueux dès 2027",
-   "url": "https://www.lemagit.fr/actualites/366656196/IA-responsable-lagence-Lucie-certifiera-les-projets-dIA-vertueux-des-2027",
-   "published": "2026-12-24T10:09:00.000Z",
-   "text": "L'agence experte en labellisation RSE lancera en janvier une certification qui distinguera les projets d'IA non pas pour ce qu’ils consomment, mais pour les progrès qu’ils permettent de réaliser dans les domaines sociétaux et environnementaux.",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "lemagit",
-   "tier": "T2",
-   "title": "2027 : la SaaSpocalypse s’éloigne pour les éditeurs",
-   "url": "https://www.lemagit.fr/actualites/366656010/2027-la-SaaSpocalypse-seloigne-pour-les-editeurs-francais",
-   "published": "2026-12-24T06:33:00.000Z",
-   "text": "Selon le dernier Observatoire de conjoncture de Numeum et Xerfi, le ciel s'éclaircit pour les éditeurs français qui se sentent moins menacés par les agents IA, dont certains analystes pensaient qu’ils pouvaient les remplacer. Les gains de productivité qu’ils attendent de l’IA sont pourtant revus à la baisse, et sa facture commence à peser sur les marges.",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "lemagit",
-   "tier": "T2",
-   "title": "Infrastructure IA : Corbenic AI lance Galahad pour accélérer le cache",
-   "url": "https://www.lemagit.fr/actualites/366656027/Infrastructure-IA-Corbenic-AI-lance-Galahad-pour-accelerer-le-cache",
-   "published": "2026-12-23T13:51:00.000Z",
-   "text": "Le système mis au point par la startup belge stocke sur SSD la mémoire brute d’un GPU. Au-delà du KV cache qui sauvegardait déjà l’historique d’une conversation, Galahad permet de recharger plus rapidement les documents précédemment épinglés en RAG.",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "unit42",
+   "source": "stepsecurity",
    "tier": "T3",
-   "title": "2026 Wrapped: Unit 42 Insights Edition",
-   "url": "https://unit42.paloaltonetworks.com/2026-insights-wrapped",
-   "published": "2026-12-23T23:00:36.000Z",
-   "text": "Unit 42 recaps its five most popular Insights blogs and offers strategies for security teams planning for 2027. The post 2026 Wrapped: Unit 42 Insights Edition appeared first on Unit 42 .",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "the-record",
-   "tier": "T2",
-   "title": "Wyoming latest state to declare state of emergency after series of cyber intrusions",
-   "url": "https://therecord.media/wyoming-state-government-cyberattacks",
-   "published": "2026-12-29T21:19:00.000Z",
-   "text": "The director of Wyoming's Department of Enterprise Technology Service said the state had “experienced a series of separate, similarly styled cyberattacks targeting state websites and infrastructure.”",
+   "title": "ByteDance MCP Filesystem Server: Symlinks in a Cloned Git Repo Expose SSH Keys and .zshrc",
+   "url": "https://www.stepsecurity.io/blog/bytedance-ui-tars-cve-2026-81735-filesystem-server-escape",
+   "published": "2026-12-31T10:55:42.000Z",
+   "text": "Version 1.2.30 of ByteDance's UI-TARS MCP filesystem server still follows symlinks out of its allowed folder. What we tested, and how to find and replace it.",
    "cves": [],
    "relevance": 0,
    "kev": false,
    "related": [
     {
      "source": "bleepingcomputer",
-     "title": "Wyoming declares state of emergency after flood of cyberattacks",
-     "url": "https://www.bleepingcomputer.com/news/security/wyoming-declares-state-of-emergency-after-flood-of-cyberattacks"
+     "title": "Hackers exploit critical RCE flaw in ByteDance AI agent",
+     "url": "https://www.bleepingcomputer.com/news/security/hackers-exploit-critical-rce-flaw-in-bytedance-ai-agent"
     },
     {
      "source": "securityweek",
-     "title": "Wyoming Becomes Fourth State to Declare Cyber Emergency in December",
-     "url": "https://www.securityweek.com/wyoming-becomes-fourth-state-to-declare-cyber-emergency-in-december"
+     "title": "Critical ByteDance AI Agent Vulnerability Exploited in Attacks",
+     "url": "https://www.securityweek.com/critical-bytedance-ai-agent-vulnerability-exploited-in-attacks"
     }
    ]
-  },
-  {
-   "source": "the-record",
-   "tier": "T2",
-   "title": "Sony notifies players their data may be used for AI training, months after changing privacy policy",
-   "url": "https://therecord.media/playstation-privacy-policy-ai",
-   "published": "2026-12-29T19:45:00.000Z",
-   "text": "Sony quietly changed its privacy policy in September to state that it can use PlayStation customers’ personal data to train artificial intelligence.",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "the-record",
-   "tier": "T2",
-   "title": "Two Vienna students hacked a Starlink dish, netting $100,000 SpaceX bounty",
-   "url": "https://therecord.media/starlink-hack-vienna-students",
-   "published": "2026-12-29T16:45:00.000Z",
-   "text": "Two university students in Vienna who bought second-hand Starlink dishes found a way to seize control of one of the satellite terminals’ operating systems, earning a $100,000 bug bounty from SpaceX.",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "wiz",
-   "tier": "T3",
-   "title": "Cyber Incident Velocity in the Age of AI-Enabled Attackers",
-   "url": "https://www.wiz.io/blog/ai-cyber-incident-trends-data",
-   "published": "2026-12-23T16:46:14.000Z",
-   "text": "Vetting the AI-powered attack surge with Wiz Research & CIRT telemetry, public data, and AI capability release timelines.",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
-  },
-  {
-   "source": "wiz",
-   "tier": "T3",
-   "title": "Santa’s Second List: Which AI Agents Are Naughty or Nice?",
-   "url": "https://www.wiz.io/blog/naughty-nice-list-ai-agents",
-   "published": "2026-12-23T13:45:55.000Z",
-   "text": "How Wiz keeps Santa on schedule this holiday season",
-   "cves": [],
-   "relevance": 0,
-   "kev": false
   }
  ]
 }
