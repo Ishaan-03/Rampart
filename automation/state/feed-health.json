@@ -1,116 +1,115 @@
 {
  "cisa-kev": {
   "failures": 0,
-  "etag": "W/\"5937c2ba57bd7d8809a5e97516134485411fb996822833b0f7e2b4a5cb50cf81\"",
-  "lastOk": "2026-12-31T12:28:19.779Z"
+  "etag": "W/\"1bb4a2dbdd53b91e6cf83d9658ef75dd3abd35190a819931b6ac2862bccced2a\"",
+  "lastOk": "2027-01-01T12:55:52.840Z"
  },
  "ncsc-uk": {
   "failures": 0,
   "etag": "W/\"1798668602\"",
   "modified": "Wed, 30 Dec 2026 22:10:02 GMT",
-  "lastOk": "2026-12-31T12:28:19.779Z"
+  "lastOk": "2027-01-01T12:55:52.840Z"
  },
  "krebsonsecurity": {
   "failures": 0,
   "modified": "Thu, 31 Dec 2026 12:13:03 GMT",
-  "lastOk": "2026-12-31T12:28:19.779Z"
+  "lastOk": "2027-01-01T12:55:52.840Z"
  },
  "kubernetes-cve": {
   "failures": 0,
-  "etag": "W/\"e67793023256243e0e9352a70026a98b-ssl\"",
-  "lastOk": "2026-12-31T12:28:19.779Z"
+  "etag": "W/\"0c0ca8cb0143d9634cb96914d3772dc5-ssl\"",
+  "lastOk": "2027-01-01T12:55:52.840Z"
  },
  "aws-bulletins": {
   "failures": 0,
-  "modified": "Thu, 31 Dec 2026 12:25:05 GMT",
-  "lastOk": "2026-12-31T12:28:19.779Z"
+  "modified": "Fri, 01 Jan 2027 12:25:05 GMT",
+  "lastOk": "2027-01-01T12:55:52.840Z"
  },
  "the-record": {
   "failures": 0,
-  "lastOk": "2026-12-31T12:28:19.779Z"
+  "lastOk": "2027-01-01T12:55:52.840Z"
  },
  "securityweek": {
   "failures": 0,
-  "etag": "\"3fe57c081e085186b1fde1996ab23743\"",
-  "modified": "Thu, 31 Dec 2026 10:49:00 GMT",
-  "lastOk": "2026-12-31T12:28:19.779Z"
+  "etag": "\"670b5c1186861b955fccc3ad923af681\"",
+  "modified": "Thu, 31 Dec 2026 17:20:18 GMT",
+  "lastOk": "2027-01-01T12:55:52.840Z"
  },
  "bleepingcomputer": {
   "failures": 0,
-  "etag": "c8067065964fcdf514d96d9ff3dde028",
-  "modified": "Thu, 31 Dec 2026 12:24:41 GMT",
-  "lastOk": "2026-12-31T12:28:19.779Z"
+  "etag": "9aa62791d6277a934fff26959f00984e",
+  "modified": "Fri, 01 Jan 2027 12:47:19 GMT",
+  "lastOk": "2027-01-01T12:55:52.840Z"
  },
  "datadog-security-labs": {
   "failures": 0,
   "etag": "W/\"5685ddf53858c33c6a35bf1c7e192c1f\"",
   "modified": "Tue, 22 Dec 2026 11:38:50 GMT",
-  "lastOk": "2026-12-31T12:28:19.779Z"
+  "lastOk": "2027-01-01T12:55:52.840Z"
  },
  "wiz": {
   "failures": 0,
-  "lastOk": "2026-12-31T12:28:19.779Z"
+  "lastOk": "2027-01-01T12:55:52.840Z"
  },
  "cnil": {
   "failures": 0,
-  "etag": "\"1798719610-gzip\"",
-  "modified": "Thu, 31 Dec 2026 12:20:10 GMT",
-  "lastOk": "2026-12-31T12:28:19.779Z"
+  "etag": "\"1798805214-gzip\"",
+  "modified": "Fri, 01 Jan 2027 12:06:54 GMT",
+  "lastOk": "2027-01-01T12:55:52.840Z"
  },
  "stepsecurity": {
   "failures": 0,
-  "modified": "Thu, 31 Dec 2026 10:56:34 GMT",
-  "lastOk": "2026-12-31T12:28:19.779Z"
+  "modified": "Fri, 01 Jan 2027 09:46:02 GMT",
+  "lastOk": "2027-01-01T12:55:52.840Z"
  },
  "talos": {
   "failures": 0,
   "etag": "W/\"9035b-kemePLne+qUvoIjyPTAV0omSY/E\"",
-  "lastOk": "2026-12-31T12:28:19.779Z"
+  "lastOk": "2027-01-01T12:55:52.840Z"
  },
  "lemagit": {
   "failures": 0,
-  "modified": "Thu, 31 Dec 2026 12:23:28 GMT",
-  "lastOk": "2026-12-31T12:28:19.779Z"
+  "modified": "Fri, 01 Jan 2027 12:55:53 GMT",
+  "lastOk": "2027-01-01T12:55:52.840Z"
  },
  "aws-security-blog": {
   "failures": 0,
   "modified": "Mon, 28 Dec 2026 18:30:49 GMT",
-  "lastOk": "2026-12-31T12:28:19.779Z"
+  "lastOk": "2027-01-01T12:55:52.840Z"
  },
  "cisa-advisories": {
   "failures": 0,
-  "lastOk": "2026-12-31T12:28:19.779Z"
+  "lastOk": "2027-01-01T12:55:52.840Z"
  },
  "cert-fr": {
-  "failures": 1,
-  "etag": "\"3fb38f6686745c87f7efb2d8d7a23a1d\"",
-  "modified": "Wed, 30 Dec 2026 10:36:34 GMT",
-  "lastOk": "2026-12-30T11:58:47.022Z",
-  "lastError": "fetch failed"
+  "failures": 0,
+  "etag": "\"08b90a6f364483cebc902a8c0dbdc067\"",
+  "modified": "Thu, 31 Dec 2026 13:43:05 GMT",
+  "lastOk": "2027-01-01T12:55:52.840Z"
  },
  "unit42": {
   "failures": 0,
-  "etag": "\"1be6d71c790e521d0167f97a16f6b551-gzip\"",
-  "modified": "Wed, 30 Dec 2026 21:00:43 GMT",
-  "lastOk": "2026-12-31T12:28:19.779Z"
+  "etag": "\"5decdec2e4267848208d3fe96bd542e1-gzip\"",
+  "modified": "Thu, 31 Dec 2026 22:58:40 GMT",
+  "lastOk": "2027-01-01T12:55:52.840Z"
  },
  "gcp-bulletins": {
   "failures": 0,
   "modified": "Wed, 23 Dec 2026 21:57:52 GMT",
-  "lastOk": "2026-12-31T12:28:19.779Z"
+  "lastOk": "2027-01-01T12:55:52.840Z"
  },
  "elastic-security-labs": {
   "failures": 0,
-  "lastOk": "2026-12-31T12:28:19.779Z"
+  "lastOk": "2027-01-01T12:55:52.840Z"
  },
  "microsoft-security": {
   "failures": 0,
-  "etag": "\"f5932d21ab557d0cd5a243244716be8e-gzip\"",
-  "modified": "Wed, 30 Dec 2026 23:08:53 GMT",
-  "lastOk": "2026-12-31T12:28:19.779Z"
+  "etag": "\"9bf2f8e6e19b5cb2dae1398f2c564605-gzip\"",
+  "modified": "Thu, 31 Dec 2026 20:00:00 GMT",
+  "lastOk": "2027-01-01T12:55:52.840Z"
  },
  "google-threat-intel": {
   "failures": 0,
-  "lastOk": "2026-12-31T12:28:19.779Z"
+  "lastOk": "2027-01-01T12:55:52.840Z"
  }
 }

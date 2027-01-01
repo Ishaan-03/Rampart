@@ -1,0 +1,8 @@
+
+> rampart@0.1.0 validate
+> tsx scripts/validate.ts
+
+warn  content/wire/2026/12/22-how-to-detect-and-defend-against-artex-ai-agent-activity-in-your-aws-e.md [style] sentence over 30 words: "In incidents its response team has handled since August 2026..."
+warn  content/wire/2026/12/23-pymilvus-3-0-6-pypi-credential-stealer.md [style] sentence over 30 words: "StepSecurity reports that pymilvus 3.0.6, the Milvus Python ..."
+ERROR content/wire/2027/01/01-projectdiscovery-ci-token-leak-actions-and-templates-changed.md [schema] summary: String must contain at most 600 character(s)
+1 errors, 2 warnings
