@@ -21,3 +21,4 @@
 {"job":"content","start":"2026-12-30T08:38:54Z","seconds":961,"result":"ok","items":2}
 {"job":"wire-daily","start":"2026-12-30T11:58:49Z","seconds":100,"result":"ok","items":3}
 {"job":"wire-daily","start":"2026-12-31T12:28:23Z","seconds":94,"result":"ok","items":3}
+{"job":"attack-sync-monthly","start":"2027-01-01T10:21:11Z","seconds":6,"result":"ok","items":1}
