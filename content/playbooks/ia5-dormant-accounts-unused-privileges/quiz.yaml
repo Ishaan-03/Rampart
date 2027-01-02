@@ -1,0 +1,50 @@
+questions:
+  - id: threshold
+    question: "How many days of inactivity does CIS Controls safeguard 5.3 name?"
+    section: "Before you start"
+    options:
+      - { text: "45 days", correct: true, why: "CIS says to disable dormant accounts after 45 days, where the system supports it." }
+      - { text: "90 days", why: "90 to 180 days is the window Microsoft says many organisations choose, not the CIS number." }
+      - { text: "400 days", why: "400 days is how far back AWS last accessed information reaches." }
+  - id: empty-success
+    question: "An Entra user has no value for lastSuccessfulSignInDateTime. What can you conclude?"
+    section: "Steps"
+    options:
+      - { text: "The account was never used and is safe to delete", why: "The property only exists since 2023-12-01. Older use is not in it." }
+      - { text: "No successful sign-in was recorded since 2023-12-01", correct: true, why: "Microsoft did not fill in older data. Check the other dates and ask the owner." }
+      - { text: "The account belongs to a guest from another company", why: "Guests are shown by userType, not by an empty sign-in date." }
+  - id: failed-counts
+    question: "Why can lastSignInDateTime make a dormant account look active?"
+    section: "Steps"
+    options:
+      - { text: "It also records failed sign-in attempts", correct: true, why: "Someone guessing the password updates it. Compare it with the last successful sign-in." }
+      - { text: "It is updated every time an admin opens the user", why: "Viewing a user does not change its sign-in data." }
+      - { text: "It resets when the password expires", why: "Password expiry does not change the sign-in date." }
+  - id: aws-password
+    question: "You delete the console password of a quiet IAM user. What still works?"
+    section: "Steps"
+    options:
+      - { text: "Nothing, the user is fully blocked now", why: "AWS says active access keys keep working." }
+      - { text: "Its active access keys", correct: true, why: "That is why this playbook attaches a deny policy instead." }
+      - { text: "Only sign-in to the AWS console", why: "The console needs the password, so that is what stops." }
+  - id: gcp-recs-limit
+    question: "Google's IAM recommender shows no suggestion for a project. What does that tell you?"
+    section: "Steps"
+    options:
+      - { text: "Every role in the project is in use", why: "It only looks at 90 days, and other roles may need Security Command Center Premium." }
+      - { text: "There is no suggestion, which is not proof of no unused rights", correct: true, why: "Write down what it could not see, such as non-basic roles or ACLs." }
+      - { text: "The project has no IAM policy at all", why: "A project always has a policy. The recommender just had nothing to suggest." }
+  - id: emergency
+    question: "An emergency admin account has not signed in for a year. What does this playbook say?"
+    section: "Steps"
+    options:
+      - { text: "Switch it off like any other dormant account", why: "It is meant to look unused, and you may need it in a crisis." }
+      - { text: "Delete it, because a year is far past any threshold", why: "It is meant to look unused. Keep it for the day the normal way in fails." }
+      - { text: "Leave it, and check it in the break-glass process", correct: true, why: "Rampart practice keeps emergency accounts apart from the cleanup." }
+  - id: restore-window
+    question: "How long can you restore a deleted Entra user?"
+    section: "Steps"
+    options:
+      - { text: "7 days", why: "Microsoft gives a longer window than that." }
+      - { text: "30 days", correct: true, why: "After 30 days the user is permanently deleted." }
+      - { text: "90 days", why: "Microsoft keeps deleted users for a shorter time than that." }

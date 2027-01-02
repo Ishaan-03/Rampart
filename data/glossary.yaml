@@ -518,3 +518,16 @@
   analogy: "A doorman with a list: staff need a badge, managers need a badge and a fingerprint."
   concept: identity.human-sso
   source: { title: "Microsoft Learn: Conditional Access report-only mode", url: "https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-conditional-access-report-only" }
+- id: dormant-account
+  term: "Dormant account"
+  match: ["dormant account", "dormant accounts"]
+  definition: "An account that still works but has not been used for a long time. CIS Controls say to disable it after 45 days without activity, where the system allows it."
+  analogy: "A gym card of a member who moved away. Nobody uses it, but it still opens the door."
+  source: { title: "CIS Controls Assessment Specification: Control 5", url: "https://cas.docs.cisecurity.org/en/latest/source/Controls5/" }
+- id: joiner-mover-leaver
+  term: "Joiner, mover, leaver"
+  match: ["joiner, mover and leaver", "joiner, mover, leaver", "joiners, movers and leavers"]
+  definition: "The three moments when a person's access must change: they start, they change role, or they leave."
+  analogy: "A new tenant gets keys, a tenant who moves flats swaps keys, and a tenant who moves out hands all keys back."
+  concept: identity.human-sso
+  source: { title: "Microsoft Learn: What are lifecycle workflows?", url: "https://learn.microsoft.com/en-us/entra/id-governance/what-are-lifecycle-workflows" }

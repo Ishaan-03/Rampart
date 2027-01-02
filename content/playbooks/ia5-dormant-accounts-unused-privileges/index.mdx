@@ -1,0 +1,556 @@
+---
+code: IA5
+title: "Find and remove dormant accounts and unused privileges"
+summary: "Accounts that nobody uses still open doors. Find people who have not signed in for months in Entra ID and AWS, find roles that are never used in AWS and Google Cloud, switch off what nobody needs, wait, then remove it."
+trigger: "Your team runs a hygiene sprint, and you get the task: find the accounts and rights that nobody uses."
+difficulty: intern-ready
+timeBox: "Two days to find and judge, then 30 days of waiting before anything is deleted"
+risk: changes-production
+tools: [Microsoft Graph PowerShell, AWS CLI, gcloud CLI, a spreadsheet]
+access: ["Reports Reader in Entra ID, and a Microsoft Entra ID P1 or P2 licence for sign-in activity", "Read access to IAM in each AWS account", "IAM Role Viewer and IAM Recommender Viewer in each Google Cloud project", "For the changes: User Administrator in Entra, IAM write access in AWS, and the owner's written OK"]
+role: [iam, cloud-security, cloud-platform]
+theme: [identity, misconfiguration]
+concept: [identity.access-analysis, identity.human-sso, config.inventory]
+attack: [T1078, T1078.004]
+defend: [D3-AL, D3-UAP, D3-CR]
+csf: [ID, PR]
+detours: [no-owner, many-accounts, missing-logs, tool-unavailable, your-change-broke-it, bigger-than-the-task]
+cases: [snowflake-customers-2024, cloudflare-thanksgiving-2023, france-travail-2024]
+interview:
+  question: "Your manager asks you to clean up dormant accounts. How do you do it without breaking anything?"
+  answer: "First I agree on a threshold with my manager. CIS Controls name 45 days, and Microsoft says many organisations pick 90 to 180 days. Then I pull the last successful sign-in for every user in Entra ID, and the credential report in each AWS account. I write down what each source cannot see. For example, Entra only records the last successful sign-in since December 2023, so an empty value is not proof of anything. For rights, I use AWS last accessed information and Google's role recommendations. Then I ask three questions for each account: is the person still here, do they still need it, and is there another reason to keep it. Accounts nobody needs are switched off first, not deleted. I wait 30 days. If nobody complains, I delete them. Emergency accounts are left alone, because they are meant to be unused."
+explainBack:
+  prompt: "A colleague says: this account has not signed in for a year, so it is harmless. Do you agree? What do you do?"
+  reference: "I do not agree. An account that still works can be used by whoever has the password. Mandiant found that many Snowflake customer passwords were still valid years after malware stole them. Nobody notices an account that nobody uses. So I check if the person still works here and still needs it. If not, I switch it off, not delete it, so that I can turn it back on if I was wrong. After 30 quiet days I delete it. I also check whether it was an emergency account, because those should look unused."
+  rubric: ["Says that an unused account still works", "Names a real case or the risk that nobody watches it", "Checks whether the person still needs it", "Switches off before deleting", "Names a waiting period", "Mentions emergency accounts as an exception"]
+lastVerified: 2027-01-02
+sources:
+  - { id: s1, title: "How to manage inactive user accounts", url: "https://learn.microsoft.com/en-us/entra/identity/monitoring-health/howto-manage-inactive-user-accounts", publisher: Microsoft, tier: primary-doc, opened: 2027-01-02, supports: ["P1 or P2 licence and Reports Reader", "90 to 180 days is a common window", "blank when never used or before April 2020", "up to 24 hours delay", "three questions", "guests have their own guide", "access reviews need extra licences"] }
+  - { id: s2, title: "signInActivity resource type", url: "https://learn.microsoft.com/en-us/graph/api/resources/signinactivity?view=graph-rest-1.0", publisher: Microsoft, tier: primary-doc, opened: 2027-01-02, supports: ["lastSuccessfulSignInDateTime since 2023-12-01, not backfilled", "lastSignInDateTime counts failed attempts", "non-interactive sign-ins"] }
+  - { id: s3, title: "List users", url: "https://learn.microsoft.com/en-us/graph/api/user-list?view=graph-rest-1.0", publisher: Microsoft, tier: primary-doc, opened: 2027-01-02, supports: ["AuditLog.Read.All for signInActivity", "pages of at most 500 users"] }
+  - { id: s4, title: "Generate credential reports for your AWS account", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_getting-report.html", publisher: AWS, tier: primary-doc, opened: 2027-01-02, supports: ["columns of the report", "no_information and N/A", "gap in May 2018", "every four hours"] }
+  - { id: s5, title: "Find unused AWS credentials", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_finding-unused.html", publisher: AWS, tier: primary-doc, opened: 2027-01-02, supports: ["remove credentials when people leave", "unused means unused for a period you choose"] }
+  - { id: s6, title: "Refine permissions in AWS using last accessed information", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_last-accessed.html", publisher: AWS, tier: primary-doc, opened: 2027-01-02, supports: ["at least 400 days", "four hours delay", "attempts, not only successes", "only identity policies", "same principal must read the report", "PassRole not tracked"] }
+  - { id: s7, title: "AWS CLI reference: get-service-last-accessed-details", url: "https://docs.aws.amazon.com/cli/latest/reference/iam/get-service-last-accessed-details.html", publisher: AWS, tier: primary-doc, opened: 2027-01-02, supports: ["JobStatus values", "LastAuthenticated is null without attempts", "IsTruncated and Marker"] }
+  - { id: s8, title: "Remove or deactivate an IAM user", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_users_remove.html", publisher: AWS, tier: primary-doc, opened: 2027-01-02, supports: ["deactivate with a deny policy", "check last accessed first", "a deleted user cannot be restored", "CLI order for deletion"] }
+  - { id: s9, title: "Manage passwords for IAM users", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_passwords_admin-change-user.html", publisher: AWS, tier: primary-doc, opened: 2027-01-02, supports: ["access keys keep working without a password"] }
+  - { id: s10, title: "Role recommendations overview", url: "https://docs.cloud.google.com/policy-intelligence/docs/role-recommendations-overview", publisher: Google Cloud, tier: primary-doc, opened: 2027-01-02, supports: ["90 days of usage", "never increases access", "basic roles free, others need Security Command Center Premium or Enterprise", "ignores ACLs and Kubernetes RBAC", "new grants need up to 15 days", "one Owner stays"] }
+  - { id: s11, title: "Review and apply role recommendations", url: "https://docs.cloud.google.com/policy-intelligence/docs/review-apply-role-recommendations", publisher: Google Cloud, tier: primary-doc, opened: 2027-01-02, supports: ["list command", "roles needed", "revert in Recommendations history"] }
+  - { id: s12, title: "Principal identifiers", url: "https://docs.cloud.google.com/iam/docs/principal-identifiers", publisher: Google Cloud, tier: primary-doc, opened: 2027-01-02, supports: ["deleted:user: and deleted:group: prefixes"] }
+  - { id: s13, title: "gcloud projects remove-iam-policy-binding", url: "https://docs.cloud.google.com/sdk/gcloud/reference/projects/remove-iam-policy-binding", publisher: Google Cloud, tier: primary-doc, opened: 2027-01-02, supports: ["--member and --role", "conditions must match, or --all"] }
+  - { id: s14, title: "gcloud projects add-iam-policy-binding", url: "https://docs.cloud.google.com/sdk/gcloud/reference/projects/add-iam-policy-binding", publisher: Google Cloud, tier: primary-doc, opened: 2027-01-02, supports: ["add a binding back"] }
+  - { id: s15, title: "Safeguards of CIS Control 5: Account Management", url: "https://cas.docs.cisecurity.org/en/latest/source/Controls5/", publisher: CIS, tier: primary-doc, opened: 2027-01-02, supports: ["5.3: disable dormant accounts after 45 days", "5.1: validate accounts at least quarterly"] }
+  - { id: s16, title: "Revoke user access in an emergency in Microsoft Entra ID", url: "https://learn.microsoft.com/en-us/entra/identity/users/users-revoke-access", publisher: Microsoft, tier: primary-doc, opened: 2027-01-02, supports: ["disable and revoke commands", "roles needed", "access tokens last one hour"] }
+  - { id: s17, title: "Restore or permanently remove recently deleted user", url: "https://learn.microsoft.com/en-us/entra/fundamentals/users-restore", publisher: Microsoft, tier: primary-doc, opened: 2027-01-02, supports: ["30 days to restore", "synced users come back from the on-premises directory"] }
+  - { id: s18, title: "UNC5537 Targets Snowflake Customer Instances for Data Theft and Extortion", url: "https://cloud.google.com/blog/topics/threat-intelligence/unc5537-snowflake-data-theft-extortion", publisher: Mandiant (Google Cloud), tier: T3, published: 2024-06-10, supports: ["credentials valid years after theft", "not rotated for up to four years", "no MFA"] }
+  - { id: s19, title: "Thanksgiving 2023 security incident", url: "https://blog.cloudflare.com/thanksgiving-2023-security-incident/", publisher: Cloudflare, tier: T1, opened: 2027-01-02, supports: ["one token and three accounts believed unused"] }
+  - { id: s20, title: "Data breach: €5 million fine against FRANCE TRAVAIL", url: "https://www.cnil.fr/en/data-breach-5million-fine-france-travail", publisher: CNIL, tier: T1, published: 2026-01-29, supports: ["authorisations defined too broadly"] }
+  - { id: s21, title: "Remove-MgUser", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.graph.users/remove-mguser?view=graph-powershell-1.0", publisher: Microsoft, tier: primary-doc, opened: 2027-01-02, supports: ["WhatIf parameter", "restored within 30 days with group memberships"] }
+status: published
+---
+
+## The task in plain words
+
+<Simple>
+
+Think of a gym. Members move away, but their cards still open the door. Nobody misses a card that nobody uses, so nobody notices when a stranger uses it. You walk through the member list, find the cards that have not been used for months, and switch them off.
+
+</Simple>
+
+A **dormant account** is an account that still works, but nobody has used it for a long time. The same idea applies to rights. A role that was given for one project and never used again is an **unused privilege**.
+
+Both are risky for one plain reason. An account that works can be used by anyone who holds its password or key. Mandiant found that many stolen Snowflake customer passwords were still valid years after they were stolen [s18].
+
+**This playbook starts when** your team runs a hygiene sprint, and you get the task: find the accounts and rights that nobody uses.
+
+## Task card
+
+<Simple>
+
+Looking is safe. Switching off can lock out a real person, so you ask first and keep a way back.
+
+</Simple>
+
+| | |
+|---|---|
+| For | IAM, cloud security, cloud platform |
+| Level | Intern-ready. Switching off needs the owner's written OK |
+| Time | Two days to find and judge, then 30 days before deleting |
+| Risk | Changes production from step 7 |
+| Tools | Graph PowerShell, AWS CLI, gcloud CLI, a spreadsheet |
+
+The steps cover people in Microsoft Entra ID, IAM users in AWS, and roles in AWS and Google Cloud. Three things are left out:
+
+- Keys and secrets of programs. [The non-human identity playbook](/playbooks/ia7-non-human-identities-cleanup/) covers those.
+- Google user accounts themselves. They live in Cloud Identity or Google Workspace, with their own admin console.
+- Local accounts inside apps that do not use single sign-on.
+
+Say so in your report, and list them as the next round.
+
+## Before you start
+
+<Simple>
+
+Agree on three things first: how long is "too long", where you look, and who decides when an account goes.
+
+</Simple>
+
+1. **What is our threshold for "dormant"?** CIS Controls say 45 days [s15]. Microsoft says many organisations choose 90 to 180 days [s1]. Pick one number with your manager and write it down.
+2. **Which tenants, AWS accounts and Google Cloud projects are in scope?** Get the full list. Anything you cannot open is "not checked".
+3. **Do we have Entra ID P1 or P2?** Without it, you cannot read the last sign-in through Graph [s1]. Then Entra is "not checked" in this round.
+4. **Who may switch an account off?** Usually the manager of the person, or HR for a leaver.
+5. **Which accounts must never be touched?** Ask for the list of emergency (break-glass) accounts.
+6. **Is there a change freeze?** Then you only find and judge. You switch off after it.
+
+## The map
+
+<Simple>
+
+Find the quiet accounts and the unused rights. Ask about each one. Switch off what nobody needs. Wait. Delete.
+
+</Simple>
+
+<Diagram name="map" title="Decision map" />
+
+## Steps
+
+<Simple>
+
+Steps 1 to 6 only read. Steps 7 and 8 switch things off and take rights away. Step 9 deletes. Step 10 makes it a habit.
+
+</Simple>
+
+### Find quiet accounts
+
+<Step id="entra-signins" title="1. List the last sign-in of every Entra user" time="30 min">
+
+**Do:** export the sign-in activity of all users, then keep the ones that look quiet.
+
+<Evidence caption="Microsoft Graph PowerShell, read-only. Set the number of days to your threshold">
+
+```powershell
+Connect-MgGraph -Scopes "User.Read.All", "AuditLog.Read.All"
+$days = 90
+$cutoff = (Get-Date).ToUniversalTime().AddDays(-$days)
+$props = "id,displayName,userPrincipalName,userType,accountEnabled,createdDateTime,signInActivity"
+$users = Get-MgUser -All -Property $props | Select-Object Id, DisplayName, UserPrincipalName, UserType, AccountEnabled, CreatedDateTime,
+  @{ n = "LastSuccess"; e = { $_.SignInActivity.LastSuccessfulSignInDateTime } },
+  @{ n = "LastInteractive"; e = { $_.SignInActivity.LastSignInDateTime } },
+  @{ n = "LastNonInteractive"; e = { $_.SignInActivity.LastNonInteractiveSignInDateTime } }
+$users | Export-Csv entra-signins.csv -NoTypeInformation
+$users | Where-Object { $_.AccountEnabled -and $_.CreatedDateTime -lt $cutoff -and (-not $_.LastSuccess -or $_.LastSuccess -lt $cutoff) } |
+  Export-Csv entra-quiet.csv -NoTypeInformation
+"All users: $($users.Count). Quiet for $days days or more: $((Import-Csv entra-quiet.csv).Count)"
+```
+
+</Evidence>
+
+The filter keeps accounts that are switched on, older than the threshold, and without a successful sign-in since the cutoff. New accounts are skipped, because a person who starts next week has not signed in yet.
+
+`-All` follows every page of results. Graph returns at most 500 users per page when you ask for sign-in activity [s3], so a script without it sees only the first page.
+
+**Read the three dates with care:**
+
+| Column | What it means | Trap |
+|---|---|---|
+| `LastSuccess` | Last successful sign-in, interactive or not [s2] | Recorded only since 2023-12-01, and older data was not filled in [s2] |
+| `LastInteractive` | Last sign-in attempt by a person, including failures [s2] | A failed attempt also counts [s2]. An attacker guessing passwords makes an account look active |
+| `LastNonInteractive` | Last attempt by an app on behalf of the user [s2] | Some people only use apps, not the sign-in page [s2] |
+
+An empty value can mean "never signed in" or "last attempt before April 2020" [s1]. The dates can be up to 24 hours late [s1].
+
+**Guests.** Accounts with `UserType` set to `Guest` belong to people outside the company. Microsoft has a separate guide for cleaning them up [s1]. Keep them in their own tab.
+
+**If the command fails** with a licence or permission error, write "Entra: not checked" and the error. Never report an empty file as "no dormant accounts".
+
+**Check:** the count of all users matches the count in the admin center under **Users**. Open two quiet accounts there and compare the last sign-in.
+
+</Step>
+
+<Step id="aws-users" title="2. List quiet IAM users in each AWS account" time="15 min per account">
+
+**Do:** download the credential report and print the columns about use.
+
+<Evidence caption="AWS CLI, read-only. Run it in each account">
+
+```bash
+aws iam generate-credential-report
+aws iam get-credential-report --query Content --output text | base64 --decode > creds-ACCOUNT_ID.csv
+cut -d, -f1,3,4,5,9,11,14,16 creds-ACCOUNT_ID.csv
+```
+
+</Evidence>
+
+The last line prints eight columns: `user`, `user_creation_time`, `password_enabled`, `password_last_used`, `access_key_1_active`, `access_key_1_last_used_date`, `access_key_2_active` and `access_key_2_last_used_date` [s4]. Check the header line. If the names differ, use the header and not the numbers.
+
+**Read the special values:**
+
+- `password_last_used` is `no_information` when the password was never used, or not since 2014-10-20 [s4].
+- It is `N/A` when the user has no password [s4].
+- An access key date is `N/A` when there is no key, or it was never used, or not since 2015-04-22 [s4].
+- Password use from 2018-05-03 to 2018-05-23 is missing because of a service issue [s4]. It only matters if your window reaches back that far.
+
+AWS makes a new report at most every four hours [s4]. If the second line fails, wait a minute and run it again.
+
+**A user is quiet** when both the password and every active key are older than your threshold, or were never used. AWS leaves the exact period to you [s5].
+
+**What this step leaves out.** The report covers IAM users. People who reach AWS through single sign-on appear in the identity provider, so step 1 covers them if that provider is Entra ID (Rampart practice).
+
+**Check:** one file per account, and a list of the accounts you could not open.
+
+</Step>
+
+<Step id="gcp-deleted" title="3. Find deleted people who still hold roles in Google Cloud" time="30 min">
+
+**Do:** search every project's IAM policy for members that start with `deleted:`. Google shows a deleted account as `deleted:user:` and a deleted group as `deleted:group:` [s12].
+
+<Evidence caption="gcloud CLI, read-only. Prints &quot;not checked&quot; for each project it cannot read">
+
+```bash
+for p in $(gcloud projects list --format='value(projectId)'); do
+  out=$(gcloud projects get-iam-policy "$p" --flatten='bindings[].members' \
+    --filter='bindings.members ~ ^deleted:' \
+    --format='value(bindings.role,bindings.members)') || { echo "not checked: $p"; continue; }
+  [ -n "$out" ] && printf '%s\n' "$out" | sed "s|^|$p |"
+done | tee gcp-deleted.txt
+```
+
+</Evidence>
+
+Each line shows the project, the role and the deleted member. Google says not to add deleted principals to policies [s12]. Rampart practice: remove the ones you find, so the list shows only real people.
+
+**What the loop leaves out.** It reads project policies only, not folders, the organisation or single resources such as buckets. `gcloud projects list` shows only projects you may see. Compare the count with your scope list. Each missing project is "not checked".
+
+**Check:** every project from your scope list appears in the output, or on your "not checked" list.
+
+</Step>
+
+### Find unused rights
+
+<Step id="aws-last-accessed" title="4. See which services an AWS role or user never uses" time="15 min per identity">
+
+**Do:** for each powerful role or quiet user, ask IAM when each allowed service was last used.
+
+<Evidence caption="AWS CLI, read-only. Use your own ARN">
+
+```bash
+job=$(aws iam generate-service-last-accessed-details \
+  --arn arn:aws:iam::111122223333:role/report-role --query JobId --output text)
+aws iam get-service-last-accessed-details --job-id "$job" --max-items 1000 \
+  --query '{status: JobStatus, truncated: IsTruncated, services: ServicesLastAccessed[].[ServiceNamespace, LastAuthenticated]}'
+```
+
+</Evidence>
+
+Run the second command again until `status` is `COMPLETED` [s7]. If `truncated` is `true`, more results wait. Run it again with `--marker` and the `Marker` value from the full output [s7].
+
+A service with `LastAuthenticated` set to `null` had no attempt in the tracking period [s7]. That period is at least 400 days [s6].
+
+**Know the limits:**
+
+- The data counts attempts, including denied ones [s6]. A date does not prove success.
+- It looks at identity policies only. Access through resource-based policies, SCPs and permissions boundaries is not included [s6].
+- `iam:PassRole` is not tracked [s6].
+- New activity takes up to four hours to appear [s6].
+- Only the principal that made the report can read it [s6]. Run both commands in the same session.
+
+**Check:** the list of services matches what the role's policies allow. Then hand each unused service to [the right-sizing playbook](/playbooks/cs5-right-size-iam-role/), which rewrites the policy safely.
+
+</Step>
+
+<Step id="gcp-recommendations" title="5. Read Google's role recommendations" time="30 min">
+
+**Do:** in each project, list the IAM recommender's suggestions.
+
+<Evidence caption="gcloud CLI, read-only">
+
+```bash
+gcloud recommender recommendations list \
+  --project=PROJECT_ID --location=global \
+  --recommender=google.iam.policy.Recommender --format=json > gcp-recs-PROJECT_ID.json
+```
+
+</Evidence>
+
+You need IAM Role Viewer and IAM Recommender Viewer [s11]. Each recommendation suggests removing a role or replacing it with a smaller one [s10]. It never suggests more access [s10].
+
+**Know the limits:**
+
+- It looks at up to 90 days of use [s10]. A yearly job can look unused.
+- Recommendations for basic roles (Owner, Editor, Viewer) are free. Other roles need Security Command Center Premium or Enterprise [s10]. Without it, write "non-basic roles: not checked".
+- It ignores access through ACLs and Kubernetes RBAC [s10].
+- Roles with conditions get no insights [s10]. A new grant can take up to 15 days [s10].
+- It keeps at least one Owner on each project [s10].
+
+An empty file means "no suggestion", not "no unused rights".
+
+**Check:** one file per project, and a line in your report about which roles were covered.
+
+</Step>
+
+### Judge
+
+<Step id="judge" title="6. Ask three questions about each candidate" time="1 day">
+
+**Do:** put everything into one sheet. For each row, add the owner, the answer to three questions, and your decision.
+
+Microsoft suggests three questions [s1]:
+
+1. Does the person still work here?
+2. Do they still need this access?
+3. Is the account needed for any other reason?
+
+Ask the manager of the person, or the owner of the role. Use a deadline, for example five working days. Rampart practice: "no answer by the deadline" means "switch off", because a switch-off can be undone.
+
+**Keep apart:**
+
+- **Emergency accounts.** They are meant to look unused. Leave them, and check them in the break-glass process instead (Rampart practice).
+- **Long leave.** Parental leave or sick leave. Agree a date with HR instead of switching off.
+- **Seasonal work.** Year-end or audit accounts. Ask when they are used.
+- **Synced accounts.** If Entra gets a user from an on-premises directory, the sync can bring a deleted user back [s17]. Those are switched off in the on-premises directory, by its admins.
+
+**Check:** every row has a decision: keep, switch off, or ask again. Every "keep" has a reason.
+
+</Step>
+
+### Act
+
+<Step id="switch-off" title="7. Switch off dormant accounts" time="10 min per account" changesState>
+
+**Do:** with the written OK, block each account. Do not delete yet.
+
+<Evidence caption="Microsoft Graph PowerShell. Look first, then change">
+
+```powershell
+Connect-MgGraph -Scopes "User.ReadWrite.All"
+$u = Get-MgUser -UserId "old.user@example.com" -Property "id,displayName,accountEnabled"
+$u | Select-Object DisplayName, Id, AccountEnabled
+Update-MgUser -UserId $u.Id -AccountEnabled:$false
+Revoke-MgUserSignInSession -UserId $u.Id
+```
+
+</Evidence>
+
+Microsoft gives these two steps: switch the account off, then revoke its sessions [s16]. You need User Administrator for normal users, and Privileged Authentication Administrator for admins [s16]. An access token that was already issued can stay valid for up to one hour [s16].
+
+In AWS, a missing password is not enough. Access keys keep working when the password is gone [s9]. AWS suggests a deny policy instead, which keeps the credentials and can be removed later [s8].
+
+<Evidence caption="AWS CLI. Look first, then change. The file holds the deny-all policy from the AWS guide">
+
+```bash
+aws iam list-user-policies --user-name old-user
+cat > deny-all.json <<'EOF'
+{ "Version": "2012-10-17", "Statement": [ { "Effect": "Deny", "Action": "*", "Resource": "*" } ] }
+EOF
+aws iam put-user-policy --user-name old-user --policy-name dormant-deny-all --policy-document file://deny-all.json
+aws iam list-user-policies --user-name old-user
+```
+
+</Evidence>
+
+**Dry run:** run only the "look" lines first. You must see exactly one account, and the right one.
+
+**Then wait 30 days** (Rampart practice). Put the delete date in the sheet and the calendar.
+
+**Check:** Entra shows `AccountEnabled` as `False`. In AWS, `list-user-policies` shows `dormant-deny-all`.
+
+<Rollback>
+
+**Entra:** run the update line again with `-AccountEnabled:$true`. The person signs in again as normal.
+
+**AWS:** remove the deny policy. The keys and the password work again, because they were never removed [s8].
+
+```bash
+aws iam delete-user-policy --user-name old-user --policy-name dormant-deny-all
+```
+
+Tell the person and their manager when access is back.
+
+</Rollback>
+
+</Step>
+
+<Step id="trim-roles" title="8. Take away roles nobody uses" time="10 min per role" changesState>
+
+**Do:** with the owner's OK, remove each unused Google Cloud role, and each binding of a deleted member from step 3. For AWS policies, follow [the right-sizing playbook](/playbooks/cs5-right-size-iam-role/).
+
+<Evidence caption="gcloud CLI. Save the policy first, then remove one binding">
+
+```bash
+gcloud projects get-iam-policy PROJECT_ID --format=json > policy-PROJECT_ID-before.json
+gcloud projects remove-iam-policy-binding PROJECT_ID \
+  --member='user:old.user@example.com' --role='roles/editor'
+```
+
+</Evidence>
+
+If the binding has a condition, the command removes it only when the condition matches. `--all` removes every binding of that role for that member [s13]. For a deleted member, copy the full `deleted:user:` value from step 3 into `--member`.
+
+**Dry run:** read the saved policy file. The member and role must be there exactly once, and they must be the ones you mean.
+
+**Check:** run `get-iam-policy` again. The binding is gone and nothing else changed.
+
+<Rollback>
+
+Add the same binding back [s14]:
+
+```bash
+gcloud projects add-iam-policy-binding PROJECT_ID \
+  --member='user:old.user@example.com' --role='roles/editor'
+```
+
+If you applied a recommendation in the console, you can also press **Revert** under **Recommendations history** [s11]. A deleted member cannot be added again, and Google says not to [s12]. That is fine, because a deleted account cannot sign in.
+
+</Rollback>
+
+</Step>
+
+<Step id="delete" title="9. Delete after 30 quiet days" time="10 min per account" changesState>
+
+**Do:** check the sheet one last time. Then delete the accounts that nobody missed.
+
+<Evidence caption="Microsoft Graph PowerShell. Look first, then delete">
+
+```powershell
+$u = Get-MgUser -UserId "old.user@example.com" -Property "id,displayName,accountEnabled"
+$u | Select-Object DisplayName, Id, AccountEnabled
+Remove-MgUser -UserId $u.Id -WhatIf
+```
+
+</Evidence>
+
+`-WhatIf` only shows what would happen [s21]. Run it again without `-WhatIf` when the output names the right account, and `AccountEnabled` is still `False` from step 7.
+
+In AWS, the command line needs everything attached removed first: password, keys, certificates, SSH keys, service credentials, MFA devices, policies and groups, then the user [s8]. AWS lists the commands in that order [s8]. The console does most of it for you [s8].
+
+**Check:** the account is gone from the list, and the sheet says "deleted" with the date.
+
+<Rollback>
+
+**Entra:** a deleted user stays restorable for 30 days under **Users**, **Deleted users**, with **Restore user** [s17]. A restored user also gets back their group memberships [s21]. After 30 days, the user is gone for good [s17].
+
+**AWS:** there is no undo. A deleted IAM user and its access keys cannot be restored [s8]. The only way back is a new user with new credentials. That is why step 7 waits 30 days first.
+
+</Rollback>
+
+</Step>
+
+### Keep it clean
+
+<Step id="keep-clean" title="10. Make it a routine" time="1 hour">
+
+**Do:** propose a schedule and a rule to your manager.
+
+- **Run steps 1 to 6 every quarter.** CIS Controls ask to check that active accounts are authorised at least once a quarter [s15].
+- **Use your licences.** Microsoft points to access reviews in Microsoft Entra ID Governance for this [s1]. They need extra licences [s1]. If you have them, ask the owner to set one up.
+- **Tie it to leavers.** Most dormant accounts belong to people who left. [The joiner, mover and leaver playbook](/playbooks/ia3-joiner-mover-leaver-review/) fixes that at the source.
+
+**Check:** the next review has a date and an owner.
+
+</Step>
+
+## Branches
+
+<Simple>
+
+Three questions decide: does the quiet account show odd recent use, does someone still need it, and did anything break after you switched it off?
+
+</Simple>
+
+- **Does a "quiet" account show recent failed attempts, or sign-ins from odd places?**
+  - *Yes:* stop and call the incident contact. Do not switch it off yourself.
+  - *No:* go on.
+- **Is it still needed, or is it an exception?** Emergency account, long leave, seasonal job.
+  - *Yes:* keep it, and write the reason and a review date.
+  - *No, or no answer by the deadline:* switch it off in step 7, and trim its roles in step 8.
+- **Did something break within the 30 days?**
+  - *Yes:* switch it back on, find an owner, and keep it with a reason.
+  - *No:* delete it in step 9.
+
+## Stop and escalate if
+
+<Simple>
+
+A gym card that nobody carries but that was used last night is not a cleanup. It is a break-in.
+
+</Simple>
+
+- An account that looks dormant has recent failed sign-ins. `LastInteractive` counts failures [s2], so compare it with `LastSuccess`.
+- A quiet account holds an admin role, and nobody knows why.
+- A person who left still has a working account with access to personal data. Bring in the privacy contact too.
+- An AWS root user shows recent use that nobody can explain.
+- An owner refuses to switch off an admin account and gives no reason.
+
+## Done means
+
+<Simple>
+
+For every quiet account and every unused role, you can say: kept with a reason, switched off with a date, or deleted.
+
+</Simple>
+
+- [ ] The threshold is written down and agreed.
+- [ ] One sheet with quiet accounts from Entra ID and AWS, and unused roles from AWS and Google Cloud.
+- [ ] A "not checked" list with every tenant, account, project or role type you could not read, and why.
+- [ ] Every row has a decision and an owner or "nobody".
+- [ ] Switched-off accounts have a delete date 30 days later.
+- [ ] The next review has a date.
+
+## Deliverable
+
+<Simple>
+
+One sheet for the next reviewer. Six lines for your manager.
+
+</Simple>
+
+**Template**
+
+```text
+Dormant account and unused rights review, <date>
+Threshold:        <n> days, agreed with <name>
+In scope:         <n> Entra tenants, <n> AWS accounts, <n> Google Cloud projects
+Not checked:      <list and reason>
+Found:            <n> quiet accounts, <n> unused roles, <n> deleted members in policies
+Switched off:     <n>, delete on <date>     Kept: <n>, with reason
+Biggest risk now: <account or role, what it can reach, who decides>
+```
+
+**Filled-in example (fictional)**
+
+```text
+Dormant account and unused rights review, 2027-01-02
+Threshold:        90 days, agreed with the IAM lead
+In scope:         1 Entra tenant, 5 AWS accounts, 9 Google Cloud projects
+Not checked:      Google non-basic roles (no Security Command Center Premium). 1 AWS account, no access yet.
+Found:            37 quiet accounts, 12 unused roles, 4 deleted members in policies
+Switched off:     29, delete on 2027-02-01     Kept: 8, with reason (3 emergency, 4 on leave, 1 audit)
+Biggest risk now: A quiet Entra account with Global Administrator. Owner: IT manager. Decision by 2027-01-09.
+```
+
+## Common mistakes
+
+<Simple>
+
+The account that causes trouble is the one everybody thought was already gone.
+
+</Simple>
+
+- **Trusting an empty date.** In Entra, an empty `LastSuccess` can mean "nothing since 2023-12-01" [s2]. Look at the other two dates too.
+- **Reading only the first page.** Graph pages stop at 500 users with sign-in activity [s3]. Use `-All`.
+- **Taking away only the password in AWS.** The access keys still work [s9].
+- **Deleting first.** Switch off, wait, then delete.
+- **Switching off an emergency account.** It is supposed to look unused.
+- **Calling an empty search clean.** A tenant without a licence, or a project you could not read, is "not checked".
+
+## Real breaches where this would have helped
+
+<Simple>
+
+In each case, access that should have been gone, or should have been smaller, was still there.
+
+</Simple>
+
+- [Snowflake customers (2024)](/cases/snowflake-customers-2024/): Mandiant says stolen credentials were still valid years after the theft, and some had not been changed for up to four years [s18]. The accounts had no MFA [s18]. Rampart infers that a dormant account review would have switched off some of them before anyone tried the passwords.
+- [Cloudflare (2023)](/cases/cloudflare-thanksgiving-2023/): one token and three service accounts were not rotated, because Cloudflare wrongly believed they were unused [s19]. Step 7's rule applies: if you think it is unused, switch it off and see.
+- [France Travail (2024)](/cases/france-travail-2024/): the CNIL found that account authorisations were defined too broadly [s20]. Rampart infers that a regular check for rights nobody needs would have made each stolen account reach less.

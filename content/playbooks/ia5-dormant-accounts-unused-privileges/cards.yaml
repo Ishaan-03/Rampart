@@ -1,0 +1,11 @@
+cards:
+  - { id: dormant, front: "What is a dormant account?", back: "An account that still works, but nobody has used it for a long time.", section: "The task in plain words" }
+  - { id: cis-45, front: "After how many days without activity does CIS Controls say to disable an account?", back: "45 days, where the system supports it.", section: "Before you start" }
+  - { id: ms-window, front: "Which window for inactive accounts does Microsoft say many organisations choose?", back: "90 to 180 days.", section: "Before you start" }
+  - { id: success-since, front: "Since when does Entra record the last successful sign-in?", back: "Since 2023-12-01. Older data was not filled in.", section: "Steps" }
+  - { id: graph-page, front: "How many users per page does Graph return when you ask for sign-in activity?", back: "At most 500. Use -All to read every page.", section: "Steps" }
+  - { id: keys-without-password, front: "Do AWS access keys work after you delete the user's password?", back: "Yes. Attach a deny policy to block the user.", section: "Steps" }
+  - { id: aws-400, front: "How far back does AWS last accessed information reach?", back: "At least 400 days.", section: "Steps" }
+  - { id: gcp-90, front: "How many days of use does Google's IAM recommender look at?", back: "Up to 90 days.", section: "Steps" }
+  - { id: deleted-prefix, front: "How does a deleted Google account look in an IAM policy?", back: "As a member that starts with deleted:user:", section: "Steps" }
+  - { id: restore-30, front: "How long can you restore a deleted Entra user?", back: "30 days.", section: "Steps" }

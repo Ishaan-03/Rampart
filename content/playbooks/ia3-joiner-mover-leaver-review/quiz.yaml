@@ -1,0 +1,50 @@
+questions:
+  - id: mover
+    question: "Which person is a mover?"
+    section: "The task in plain words"
+    options:
+      - { text: "A marketing employee who joins the sales team", correct: true, why: "They change team inside the company, so their access must change." }
+      - { text: "A new hire on their first day", why: "That is a joiner." }
+      - { text: "An employee who retires", why: "That is a leaver." }
+  - id: cis-revoke
+    question: "What does CIS safeguard 6.2 ask for when someone leaves?"
+    section: "The task in plain words"
+    options:
+      - { text: "Disable the account within 45 days", why: "45 days is the CIS number for dormant accounts, not for leavers." }
+      - { text: "Disable the account at once upon termination", correct: true, why: "CIS asks for a revoking process that disables accounts immediately." }
+      - { text: "Delete the account at the next yearly review", why: "A year of working access for a leaver is a long open door." }
+  - id: hr-first
+    question: "Why does the review start from the HR list?"
+    section: "Steps"
+    options:
+      - { text: "The identity provider only knows what it was told", correct: true, why: "HR dates are the truth you test the directory against." }
+      - { text: "HR can switch off accounts faster than IT", why: "The list is for testing, not for making changes." }
+      - { text: "The directory does not store any names", why: "It stores names, but not whether the person still works here." }
+  - id: sign-in-after
+    question: "A leaver's account had a successful sign-in after the leave date. What do you do?"
+    section: "Stop and escalate if"
+    options:
+      - { text: "Switch it off and note it in the report", why: "It may be an intruder. The incident contact must keep the evidence." }
+      - { text: "Stop and call the incident contact", correct: true, why: "Somebody used the account after the person left. That is not a cleanup." }
+      - { text: "Ask the former employee by email", why: "If someone else used the account, the former employee cannot help, and you warn nobody." }
+  - id: sessions
+    question: "You switch off a leaver's Entra account. What may still work for a while?"
+    section: "Steps"
+    options:
+      - { text: "New sign-ins with the old password", why: "A disabled account cannot get new tokens." }
+      - { text: "Password resets through the help desk", why: "A reset does not switch the account back on." }
+      - { text: "An app session that the app issued itself", correct: true, why: "Microsoft says it lasts until it expires, so revoke sessions too." }
+  - id: dynamic
+    question: "A mover is still in a dynamic group of the old team. Why does step 9's removal command not help?"
+    section: "Steps"
+    options:
+      - { text: "The group's rule decides who is in it", correct: true, why: "Fix the user's attributes or the rule instead." }
+      - { text: "Dynamic groups cannot hold any users", why: "They hold users, chosen by a rule." }
+      - { text: "Only Global Administrators may change groups", why: "Group owners and other roles can change normal groups." }
+  - id: report-counts
+    question: "How should the report to managers describe the gaps?"
+    section: "Common mistakes"
+    options:
+      - { text: "A list of every person who kept access", why: "That blames people. Names go only to those who fix them." }
+      - { text: "Counts per process step, with a fix and an owner", correct: true, why: "A count shows where the process leaks." }
+      - { text: "A score for each team lead", why: "The review is about the process, not about ranking people." }

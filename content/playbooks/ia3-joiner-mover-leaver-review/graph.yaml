@@ -1,0 +1,44 @@
+id: ia3-joiner-mover-leaver-review
+nodes:
+  - { id: list, type: step, step: hr-list }
+  - { id: process, type: step, step: map-process }
+  - { id: idp, type: step, step: leaver-idp }
+  - { id: signedin, type: decision, label: "Leaver signed in after the leave date?" }
+  - { id: escalate, type: stop, label: "Call the incident contact" }
+  - { id: outside, type: step, step: leaver-outside }
+  - { id: open, type: decision, label: "Leaver access still open anywhere?" }
+  - { id: fixleavers, type: step, step: fix-leavers }
+  - { id: movers, type: step, step: mover-groups }
+  - { id: oldneeded, type: decision, label: "Mover still needs the old access?" }
+  - { id: fixmovers, type: step, step: fix-movers }
+  - { id: joiners, type: step, step: joiner-sample }
+  - { id: findings, type: step, step: findings }
+  - { id: broke, type: decision, label: "Did a fix break something?" }
+  - { id: rollback, type: stop, label: "Roll back and tell the manager" }
+  - { id: report, type: step, step: process-fix }
+  - { id: done, type: done }
+edges:
+  - { from: list, to: process }
+  - { from: process, to: idp }
+  - { from: idp, to: signedin }
+  - { from: signedin, to: escalate, when: "yes" }
+  - { from: signedin, to: outside, when: "no" }
+  - { from: outside, to: open }
+  - { from: open, to: fixleavers, when: "yes" }
+  - { from: open, to: movers, when: "no" }
+  - { from: fixleavers, to: movers }
+  - { from: movers, to: oldneeded }
+  - { from: oldneeded, to: joiners, when: "yes, with an end date" }
+  - { from: oldneeded, to: fixmovers, when: "no" }
+  - { from: fixmovers, to: joiners }
+  - { from: joiners, to: findings }
+  - { from: findings, to: broke }
+  - { from: broke, to: rollback, when: "yes" }
+  - { from: broke, to: report, when: "no" }
+  - { from: report, to: done }
+drill:
+  wrong_moves:
+    - { at: list, move: "Start from the directory and skip the HR list", feedback: "The directory only knows what it was told. The HR list is what you test against." }
+    - { at: idp, move: "Call a leaver clean because the Entra account is switched off", feedback: "IAM users, app logins and open sessions live outside Entra. Check them in step 4." }
+    - { at: signedin, move: "Switch off the account that signed in after the leave date and close the ticket", feedback: "That may be an intruder. Call the incident contact, who keeps the evidence." }
+    - { at: movers, move: "Only look at leavers, because movers still work here", feedback: "Movers quietly keep the rights of their old team. Check their groups too." }

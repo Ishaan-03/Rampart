@@ -1,0 +1,546 @@
+---
+code: IA3
+title: "Review the joiner, mover and leaver process"
+summary: "People keep access after they change team or leave. Take a sample of recent joiners, movers and leavers, check their access in Entra ID, AWS and Google Cloud against their dates, fix what is wrong, and show where the process leaks."
+trigger: "You notice that people keep their old access after they change team, and your manager asks you to check the process."
+difficulty: intern-ready
+timeBox: "Three days for a sample of 30 people, plus the fixes"
+risk: changes-production
+tools: [Microsoft Graph PowerShell, AWS CLI, gcloud CLI, a spreadsheet]
+access: ["A list of recent joiners, movers and leavers from HR", "Reports Reader in Entra ID, and a Microsoft Entra ID P1 or P2 licence for sign-in activity", "Read access to IAM Identity Center in the AWS management account, and IAM read access in each account", "For the fixes: User Administrator or group owner rights in Entra, write access to the identity store in AWS, and the manager's written OK"]
+role: [iam, cloud-security, cloud-platform]
+theme: [identity, insider]
+concept: [identity.human-sso, identity.access-analysis, config.inventory]
+attack: [T1078, T1078.004]
+defend: [D3-AL, D3-UAP, D3-UGPH, D3-ST]
+csf: [GV, ID, PR]
+detours: [personal-data, no-owner, no-permission, many-accounts, your-change-broke-it, bigger-than-the-task, conflicting-instructions]
+cases: [france-travail-2024, snowflake-customers-2024]
+interview:
+  question: "How would you check whether our joiner, mover and leaver process works?"
+  answer: "I would not start with the tools. I would ask HR for everyone who joined, moved or left in the last 90 days, with their dates. Then I take a sample and check each person against reality. For leavers, is the account in Entra ID switched off, and did it sign in after the leave date? Does the person still have an IAM user in AWS, or a role in Google Cloud, that single sign-on does not reach? For movers, do they still sit in the groups of their old team? For joiners, did their access come from the standard groups for their role, with an approval? Each gap goes into a list with the person's date, the date access really changed, and the system. Then I fix what is urgent with the manager's OK, with a way back. The main result is the process gap: for example, moves never remove old access, or an app is not connected to the identity provider. CIS Controls ask for a process that removes access at once when someone leaves or changes role."
+explainBack:
+  prompt: "Your colleague says: when someone leaves, we switch off their Entra account, so we are covered. What would you check?"
+  reference: "Switching off the account is the right start, but it is not all. Microsoft says apps with their own sessions can keep a user signed in until the session ends, so sessions must be revoked too. Some access does not go through Entra at all, such as a local IAM user in AWS with an access key, or an app with its own login. Those need their own step. I would also check the timing: CIS asks to disable accounts at once upon termination. And I would look at movers, because people who change team often keep their old groups."
+  rubric: ["Says that disabling the account is needed but not enough", "Mentions sessions or tokens that stay valid", "Names access outside the identity provider", "Checks the timing against the leave date", "Mentions movers who keep old access"]
+lastVerified: 2027-01-02
+sources:
+  - { id: s1, title: "Safeguards of CIS Control 6: Access Control Management", url: "https://cas.docs.cisecurity.org/en/latest/source/Controls6/", publisher: CIS, tier: primary-doc, opened: 2027-01-02, supports: ["6.1 granting process on hire or role change", "6.2 revoking process, disable at once", "6.8 role-based access, reviewed at least yearly"] }
+  - { id: s2, title: "Safeguards of CIS Control 5: Account Management", url: "https://cas.docs.cisecurity.org/en/latest/source/Controls5/", publisher: CIS, tier: primary-doc, opened: 2027-01-02, supports: ["inventory with start and stop dates", "validate at least quarterly", "centralise account management"] }
+  - { id: s3, title: "What are lifecycle workflows?", url: "https://learn.microsoft.com/en-us/entra/id-governance/what-are-lifecycle-workflows", publisher: Microsoft, tier: primary-doc, opened: 2027-01-02, supports: ["joiner, mover, leaver", "triggers on employeeHireDate", "needs Entra ID Governance or Entra Suite"] }
+  - { id: s4, title: "Revoke user access in an emergency in Microsoft Entra ID", url: "https://learn.microsoft.com/en-us/entra/identity/users/users-revoke-access", publisher: Microsoft, tier: primary-doc, opened: 2027-01-02, supports: ["disable and revoke", "app sessions stay until they expire", "access tokens last one hour", "automatic deprovisioning", "provisioning every 20 to 40 minutes", "apps that need manual removal", "roles needed"] }
+  - { id: s5, title: "signInActivity resource type", url: "https://learn.microsoft.com/en-us/graph/api/resources/signinactivity?view=graph-rest-1.0", publisher: Microsoft, tier: primary-doc, opened: 2027-01-02, supports: ["lastSuccessfulSignInDateTime since 2023-12-01"] }
+  - { id: s6, title: "How to manage inactive user accounts", url: "https://learn.microsoft.com/en-us/entra/identity/monitoring-health/howto-manage-inactive-user-accounts", publisher: Microsoft, tier: primary-doc, opened: 2027-01-02, supports: ["P1 or P2 licence", "AuditLog.Read.All and User.Read.All", "up to 24 hours delay", "dynamic groups"] }
+  - { id: s7, title: "Find unused AWS credentials", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_finding-unused.html", publisher: AWS, tier: primary-doc, opened: 2027-01-02, supports: ["when users leave, their credentials must stop working"] }
+  - { id: s8, title: "Generate credential reports for your AWS account", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_getting-report.html", publisher: AWS, tier: primary-doc, opened: 2027-01-02, supports: ["report columns", "every four hours"] }
+  - { id: s9, title: "AWS CLI reference: list-account-assignments-for-principal", url: "https://docs.aws.amazon.com/cli/latest/reference/sso-admin/list-account-assignments-for-principal.html", publisher: AWS, tier: primary-doc, opened: 2027-01-02, supports: ["call from the management account", "paginated", "output fields"] }
+  - { id: s10, title: "AWS CLI reference: list-group-memberships-for-member", url: "https://docs.aws.amazon.com/cli/latest/reference/identitystore/list-group-memberships-for-member.html", publisher: AWS, tier: primary-doc, opened: 2027-01-02, supports: ["member-id syntax", "MembershipId and GroupId", "paginated"] }
+  - { id: s11, title: "AWS CLI reference: get-user-id", url: "https://docs.aws.amazon.com/cli/latest/reference/identitystore/get-user-id.html", publisher: AWS, tier: primary-doc, opened: 2027-01-02, supports: ["look up by userName", "value must be JSON"] }
+  - { id: s12, title: "AWS CLI reference: delete-group-membership", url: "https://docs.aws.amazon.com/cli/latest/reference/identitystore/delete-group-membership.html", publisher: AWS, tier: primary-doc, opened: 2027-01-02, supports: ["remove by MembershipId"] }
+  - { id: s13, title: "AWS CLI reference: create-group-membership", url: "https://docs.aws.amazon.com/cli/latest/reference/identitystore/create-group-membership.html", publisher: AWS, tier: primary-doc, opened: 2027-01-02, supports: ["add a member back"] }
+  - { id: s14, title: "Remove-MgGroupMemberDirectoryObjectByRef", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.graph.groups/remove-mggroupmemberdirectoryobjectbyref?view=graph-powershell-1.0", publisher: Microsoft, tier: primary-doc, opened: 2027-01-02, supports: ["remove a member", "not for dynamic groups", "WhatIf"] }
+  - { id: s15, title: "New-MgGroupMember", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.graph.groups/new-mggroupmember?view=graph-powershell-1.0", publisher: Microsoft, tier: primary-doc, opened: 2027-01-02, supports: ["add a member back"] }
+  - { id: s16, title: "Remove or deactivate an IAM user", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_users_remove.html", publisher: AWS, tier: primary-doc, opened: 2027-01-02, supports: ["deactivate with a deny policy", "restore by removing it"] }
+  - { id: s17, title: "Principal identifiers", url: "https://docs.cloud.google.com/iam/docs/principal-identifiers", publisher: Google Cloud, tier: primary-doc, opened: 2027-01-02, supports: ["deleted:user: prefix"] }
+  - { id: s18, title: "Restore or permanently remove recently deleted user", url: "https://learn.microsoft.com/en-us/entra/fundamentals/users-restore", publisher: Microsoft, tier: primary-doc, opened: 2027-01-02, supports: ["synced users come back from the on-premises directory"] }
+  - { id: s19, title: "Data breach: €5 million fine against FRANCE TRAVAIL", url: "https://www.cnil.fr/en/data-breach-5million-fine-france-travail", publisher: CNIL, tier: T1, published: 2026-01-29, supports: ["partner adviser accounts taken over", "authorisations defined too broadly"] }
+  - { id: s20, title: "UNC5537 Targets Snowflake Customer Instances for Data Theft and Extortion", url: "https://cloud.google.com/blog/topics/threat-intelligence/unc5537-snowflake-data-theft-extortion", publisher: Mandiant (Google Cloud), tier: T3, published: 2024-06-10, supports: ["contractor systems infected", "credentials valid years later"] }
+  - { id: s21, title: "Get-MgUserMemberOf", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.graph.users/get-mgusermemberof?view=graph-powershell-1.0", publisher: Microsoft, tier: primary-doc, opened: 2027-01-02, supports: ["groups and directory roles of a user", "-All lists all pages"] }
+status: published
+---
+
+## The task in plain words
+
+<Simple>
+
+Think of a block of flats. A new tenant gets keys. A tenant who moves to another flat in the same building should hand back the old key. A tenant who moves out should hand back every key. If the caretaker never asks for keys back, soon many people can open doors that are no longer theirs.
+
+</Simple>
+
+**Joiner, mover, leaver** names the three moments when a person's access must change [s3]:
+
+- A **joiner** starts and needs access.
+- A **mover** changes team or role. They may need new access, and should lose the old [s3].
+- A **leaver** goes. Their access must be removed [s3].
+
+CIS Controls ask for a documented process for giving access on hire or role change [s1]. They ask for a second one that removes access, by switching accounts off at once upon termination or role change [s1]. This playbook checks whether those processes really work.
+
+**This playbook starts when** you notice that people keep their old access after they change team, and your manager asks you to check the process.
+
+## Task card
+
+<Simple>
+
+You test the process with real people from the last three months. Looking is safe. Fixing a person's access needs their manager's OK.
+
+</Simple>
+
+| | |
+|---|---|
+| For | IAM, cloud security, cloud platform |
+| Level | Intern-ready. The fixes need the manager's written OK |
+| Time | Three days for a sample of 30 people, plus the fixes |
+| Risk | Changes production in steps 8 and 9 |
+| Tools | Graph PowerShell, AWS CLI, gcloud CLI, a spreadsheet |
+
+The steps cover Microsoft Entra ID as the identity provider, AWS IAM Identity Center and IAM users, and Google Cloud IAM. Laptops, building badges, and apps with their own logins are checked by asking their owners, in step 2. Say what you did not check in your report.
+
+## Before you start
+
+<Simple>
+
+You will handle names and dates of real people. Agree on what you may see, and who decides about fixes.
+
+</Simple>
+
+1. **Can HR list everyone who joined, moved or left in the last 90 days?** You need the name, the sign-in name and the date. For movers, you also need the old and the new team.
+2. **Who may see this list?** It is personal data. Store it in the place your manager names, and delete it when the review ends.
+3. **Which systems are in scope?** Entra ID, AWS, Google Cloud, and which other apps?
+4. **Who owns each step of the process?** HR, the IT help desk, team leads, app owners.
+5. **Who may approve a fix?** Usually the person's current manager. For a leaver, HR or your manager.
+6. **Who handles a leaver who still signs in?** You need the incident contact before you start.
+
+## The map
+
+<Simple>
+
+Get the list. Learn how the process should work. Test leavers, then movers, then joiners. Fix what is urgent. Report where the process leaks.
+
+</Simple>
+
+<Diagram name="map" title="Decision map" />
+
+## Steps
+
+<Simple>
+
+Steps 1 to 7 only read. Steps 8 and 9 change access for single people. Step 10 is a proposal, not a change.
+
+</Simple>
+
+### Prepare
+
+<Step id="hr-list" title="1. Get the list of people and pick a sample" time="1 hour">
+
+**Do:** ask HR for every joiner, mover and leaver in the last 90 days. Save it as `people.csv` with the columns `upn`, `kind`, `date`, `old_team` and `new_team`.
+
+**Pick the sample** (Rampart practice):
+
+- All leavers if there are 30 or fewer. Otherwise 30, with the most recent and the most privileged first.
+- 10 movers and 5 joiners.
+- At least two people from each large team.
+
+**Why HR:** the identity provider only knows what it was told. The HR list is the truth you test against. CIS Controls ask for an account inventory with start and stop dates for each person [s2].
+
+**Check:** the list has dates for every row. Ask HR about rows without a date.
+
+</Step>
+
+<Step id="map-process" title="2. Write down how the process should work" time="2 hours">
+
+**Do:** for each kind of change, ask who starts it, what happens in which system, and how long it should take. Fill one row per system.
+
+| System | Connected to single sign-on? | Who adds people? | Who removes people? | How fast? |
+|---|---|---|---|---|
+| Entra ID | It is the identity provider | | | |
+| AWS IAM Identity Center | | | | |
+| IAM users in AWS accounts | No | | | |
+| Google Cloud | | | | |
+| Each other app | | | | |
+
+**What to look for:**
+
+- **Automatic or by hand?** CIS prefers an automated process for giving and removing access [s1]. Microsoft advises automatic deprovisioning, and a separate process for apps that cannot do it [s4].
+- **Moves.** Does anything remove old access when someone moves? Often nobody is asked to.
+- **Apps with their own logins.** They are not switched off with the Entra account. Microsoft says to list them and give their owners a quick manual task [s4].
+
+**Check:** every system in scope has a row. An empty cell is a finding, not a blank.
+
+</Step>
+
+### Test leavers
+
+<Step id="leaver-idp" title="3. Check each leaver's Entra account" time="1 hour">
+
+**Do:** for each leaver, check whether the account is switched off, and when it last signed in.
+
+<Evidence caption="Microsoft Graph PowerShell, read-only. Reads people.csv from step 1">
+
+```powershell
+Connect-MgGraph -Scopes "User.Read.All", "AuditLog.Read.All"
+$leavers = Import-Csv people.csv | Where-Object kind -eq "leaver"
+$rows = foreach ($p in $leavers) {
+  $u = Get-MgUser -UserId $p.upn -Property "id,userPrincipalName,accountEnabled,signInActivity" -ErrorAction SilentlyContinue
+  [pscustomobject]@{
+    Upn = $p.upn; LeftOn = $p.date
+    Found = [bool]$u
+    Enabled = $u.AccountEnabled
+    LastSuccess = $u.SignInActivity.LastSuccessfulSignInDateTime
+  }
+}
+$rows | Export-Csv leaver-entra.csv -NoTypeInformation
+$rows | Format-Table
+```
+
+</Evidence>
+
+**Read each row:**
+
+- `Enabled` is `True`: the account still works. That is a finding.
+- `LastSuccess` is later than `LeftOn`: somebody signed in after the person left. Stop and call the incident contact.
+- `Found` is `False`: the account may be deleted, or the sign-in name changed. It is "not found", not "clean". Look under **Users**, **Deleted users** in the admin center.
+
+You need a P1 or P2 licence and `AuditLog.Read.All` to read the sign-in data [s6]. The last successful sign-in is only recorded since 2023-12-01 [s5]. It can be up to 24 hours late [s6].
+
+**Synced accounts.** If the user comes from an on-premises directory, the account must be switched off there. A sync can bring back a user that was only removed in Entra [s18].
+
+**Check:** every leaver in the sample has a row, with `Found`, `Enabled` and `LastSuccess` filled in or marked.
+
+</Step>
+
+<Step id="leaver-outside" title="4. Look for leaver access outside single sign-on" time="2 hours">
+
+**Do:** search the places where switching off the Entra account does not help.
+
+**AWS IAM users.** A person may have an IAM user with a password or an access key. AWS says that when people leave, their credentials must stop working [s7]. Search the credential report of each account for the leaver's name:
+
+<Evidence caption="AWS CLI, read-only. Run it in each account. Replace the names with your leavers">
+
+```bash
+aws iam generate-credential-report
+aws iam get-credential-report --query Content --output text | base64 --decode > creds-ACCOUNT_ID.csv
+cut -d, -f1,4,5,9,11,14,16 creds-ACCOUNT_ID.csv | grep -i -E 'jane|j\.doe|jdoe' || echo "no match in ACCOUNT_ID"
+```
+
+</Evidence>
+
+The columns are `user`, `password_enabled`, `password_last_used`, `access_key_1_active`, `access_key_1_last_used_date`, `access_key_2_active` and `access_key_2_last_used_date` [s8]. IAM user names often differ from email names. Try the name forms your company uses. "No match" means "no user with these names", not "no access".
+
+**Google Cloud.** A deleted Google account that still holds a role shows up as `deleted:user:` in a policy [s17]. [The dormant accounts playbook](/playbooks/ia5-dormant-accounts-unused-privileges/) has a loop that finds them in every project. If the Google account was only suspended, search for its email instead:
+
+<Evidence caption="gcloud CLI, read-only. One project">
+
+```bash
+gcloud projects get-iam-policy PROJECT_ID --flatten='bindings[].members' \
+  --filter='bindings.members:jane.doe@example.com' --format='value(bindings.role)'
+```
+
+</Evidence>
+
+**Other apps.** For each app without single sign-on from step 2, ask its owner to check the leavers by name. Write down who checked and when.
+
+**Sessions.** Microsoft says an app that issued its own session can keep the user signed in until that session ends [s4]. Revoking sessions is part of step 8.
+
+**Check:** each leaver has a row per system: "none found", "found", or "not checked".
+
+</Step>
+
+### Test movers and joiners
+
+<Step id="mover-groups" title="5. Check what each mover still holds" time="15 min per person">
+
+**Do:** list the groups of each mover, in Entra and in AWS IAM Identity Center. Mark the ones that belong to the old team.
+
+<Evidence caption="Microsoft Graph PowerShell, read-only">
+
+```powershell
+Get-MgUserMemberOf -UserId "jane.doe@example.com" -All |
+  Select-Object Id, @{ n = "Name"; e = { $_.AdditionalProperties.displayName } } |
+  Export-Csv mover-jane-entra.csv -NoTypeInformation
+```
+
+</Evidence>
+
+This lists the groups and directory roles of the user [s21]. `-All` reads every page [s21].
+
+<Evidence caption="AWS CLI, read-only. Run in the management account. Use your identity store ID and instance ARN">
+
+```bash
+uid=$(aws identitystore get-user-id --identity-store-id d-1234567890 \
+  --alternate-identifier '{"UniqueAttribute": {"AttributePath": "userName", "AttributeValue": "jane.doe@example.com"}}' \
+  --query UserId --output text)
+aws identitystore list-group-memberships-for-member --identity-store-id d-1234567890 \
+  --member-id UserId="$uid" --query 'GroupMemberships[].[GroupId, MembershipId]' --output text
+aws sso-admin list-account-assignments-for-principal \
+  --instance-arn arn:aws:sso:::instance/ssoins-1234567890abcdef \
+  --principal-id "$uid" --principal-type USER \
+  --query 'AccountAssignments[].[AccountId, PermissionSetArn]' --output text
+```
+
+</Evidence>
+
+The lookup value must be JSON [s11]. Both lists are paginated, and the CLI reads every page by default [s9, s10]. The account assignments call works only from the management account of the organisation instance [s9]. Rampart practice: also run it for each group the user is in, with `--principal-type GROUP` and the group ID. Then you see every account the person reaches through a group.
+
+**Read it against the move:** for each group, ask "does the new role need this?" A group of the old team with no reason is a finding. Save the `MembershipId` for step 9.
+
+**Check:** each mover has a list of groups, each marked "new role", "both" or "old only".
+
+</Step>
+
+<Step id="joiner-sample" title="6. Check how joiners got their access" time="15 min per person">
+
+**Do:** for each joiner in the sample, compare their groups with two people in the same role. Use the same command as step 5.
+
+**Ask three things:**
+
+1. Did the access come from the standard groups for the role? CIS asks for documented access rights per role [s1].
+2. Is there a request and an approval for each extra right? CIS asks for a documented process for giving access [s1].
+3. Did the access exist on the first day, or before? Early access is a gap too.
+
+**Check:** each joiner has a row: "matches the role", "extra rights with approval", or "extra rights without approval".
+
+</Step>
+
+### Judge
+
+<Step id="findings" title="7. Turn the results into findings" time="2 hours">
+
+**Do:** for each gap, write one row: person, kind, HR date, date access really changed (or "still open"), system, and the process step that failed.
+
+Then count per kind. For example: "9 of 30 leavers still had an IAM user in AWS" or "7 of 10 movers kept their old groups". A count shows the process gap. A single name does not.
+
+**Sort by risk** (Rampart practice): a leaver with working access first, then admin rights kept after a move, then everything else.
+
+**Check:** each gap has a process step next to it, not only a name.
+
+</Step>
+
+### Fix
+
+<Step id="fix-leavers" title="8. Close the access of leavers" time="10 min per person" changesState>
+
+**Do:** with HR's or your manager's written OK, switch off each leaver account you found, and end its sessions.
+
+<Evidence caption="Microsoft Graph PowerShell. Look first, then change">
+
+```powershell
+Connect-MgGraph -Scopes "User.ReadWrite.All"
+$u = Get-MgUser -UserId "jane.doe@example.com" -Property "id,displayName,accountEnabled"
+$u | Select-Object DisplayName, Id, AccountEnabled
+Update-MgUser -UserId $u.Id -AccountEnabled:$false
+Revoke-MgUserSignInSession -UserId $u.Id
+```
+
+</Evidence>
+
+These are the steps Microsoft gives [s4]. You need User Administrator for normal users and Privileged Authentication Administrator for admins [s4]. An access token already issued can stay valid until it expires, by default after one hour [s4].
+
+For a leftover IAM user in AWS, attach a deny policy. AWS describes this way to block a user and restore them later [s16].
+
+<Evidence caption="AWS CLI. Look first, then change">
+
+```bash
+aws iam list-user-policies --user-name jane.doe
+cat > deny-all.json <<'EOF'
+{ "Version": "2012-10-17", "Statement": [ { "Effect": "Deny", "Action": "*", "Resource": "*" } ] }
+EOF
+aws iam put-user-policy --user-name jane.doe --policy-name leaver-deny-all --policy-document file://deny-all.json
+aws iam list-user-policies --user-name jane.doe
+```
+
+</Evidence>
+
+**Dry run:** run only the "look" lines first. You must see exactly one person, and the right one.
+
+Deleting comes later, with the [dormant accounts playbook](/playbooks/ia5-dormant-accounts-unused-privileges/), after a waiting period.
+
+**Check:** Entra shows `AccountEnabled` as `False`. AWS shows `leaver-deny-all` in the user's policies.
+
+<Rollback>
+
+**Entra:** run the update line again with `-AccountEnabled:$true`. The person signs in again. Revoked sessions do not come back, so they sign in fresh.
+
+**AWS:** remove the policy. The user works as before, because the credentials were kept [s16].
+
+```bash
+aws iam delete-user-policy --user-name jane.doe --policy-name leaver-deny-all
+```
+
+Tell HR and the manager when access is back, and why.
+
+</Rollback>
+
+</Step>
+
+<Step id="fix-movers" title="9. Remove old access from movers" time="10 min per group" changesState>
+
+**Do:** with the current manager's written OK, remove each group marked "old only" in step 5.
+
+<Evidence caption="Microsoft Graph PowerShell. Shows what would happen first">
+
+```powershell
+$u = Get-MgUser -UserId "jane.doe@example.com"
+Remove-MgGroupMemberDirectoryObjectByRef -GroupId "GROUP_ID" -DirectoryObjectId $u.Id -WhatIf
+```
+
+</Evidence>
+
+`-WhatIf` only reports what would happen [s14]. Run it again without `-WhatIf` when the output is right. A dynamic group cannot be changed this way [s14]. Its rule decides who is in it, so fix the user's attributes or the rule instead.
+
+<Evidence caption="AWS CLI. Look first, then change. The MembershipId comes from step 5">
+
+```bash
+aws identitystore list-group-memberships-for-member --identity-store-id d-1234567890 \
+  --member-id UserId="$uid" --query 'GroupMemberships[].[GroupId, MembershipId]' --output text
+aws identitystore delete-group-membership --identity-store-id d-1234567890 --membership-id MEMBERSHIP_ID
+```
+
+</Evidence>
+
+The delete call takes the `MembershipId` of one membership [s12]. Check that the first command shows it next to the old team's `GroupId`.
+
+**If the groups come from Entra through automatic provisioning,** change them in Entra. Microsoft says provisioning usually runs every 20 to 40 minutes [s4]. Rampart infers that a change made only in AWS can be undone by the next run, because Entra still holds the old membership.
+
+**Check:** run the "look" commands again. The old group is gone, and the new-role groups are still there.
+
+<Rollback>
+
+**Entra:** add the person back to the group [s15].
+
+```powershell
+New-MgGroupMember -GroupId "GROUP_ID" -DirectoryObjectId $u.Id
+```
+
+**AWS:** create the membership again. It gets a new `MembershipId` [s13].
+
+```bash
+aws identitystore create-group-membership --identity-store-id d-1234567890 \
+  --group-id GROUP_ID --member-id UserId="$uid"
+```
+
+Tell the person and their manager when access is back.
+
+</Rollback>
+
+</Step>
+
+### Report
+
+<Step id="process-fix" title="10. Propose fixes to the process" time="2 hours">
+
+**Do:** for each process gap from step 7, propose one change and an owner. Proposals are not changes. The owners decide.
+
+| Gap you found | Change to propose |
+|---|---|
+| Leavers are switched off days late | Start the leaver step from the HR system. CIS asks to disable at once upon termination [s1] |
+| Movers keep old groups | Make "remove old access" part of every move. The new manager confirms (Rampart practice) |
+| Apps outside single sign-on | Connect them to the identity provider. CIS asks to centralise account management [s2] |
+| Apps that cannot be connected | A manual removal task with an owner, as Microsoft advises [s4] |
+| Many extra rights for joiners | Standard groups per role. Microsoft suggests dynamic groups that add and remove people by their attributes [s6] |
+| The same gaps come back | A quarterly check of active accounts, which CIS asks for [s2] |
+
+**If you have the licence:** Microsoft's lifecycle workflows run tasks for joiners, movers and leavers, for example on the hire date [s3]. They need Microsoft Entra ID Governance or Microsoft Entra Suite [s3].
+
+**Check:** each proposal has an owner and a date to decide by.
+
+</Step>
+
+## Branches
+
+<Simple>
+
+Four questions decide: did a leaver sign in after leaving, is the account switched off, does a mover still need the old access, and did the fix break anything?
+
+</Simple>
+
+- **Did a leaver's account sign in after the leave date?**
+  - *Yes:* stop and call the incident contact. Do not switch it off yourself. Evidence matters.
+  - *No:* go on.
+- **Is any leaver access still open, in Entra, AWS, Google Cloud or an app?**
+  - *Yes:* close it in step 8.
+  - *No:* go to the movers.
+- **Does the mover still need the old access?**
+  - *Yes, for a handover:* keep it with an end date, agreed with the new manager.
+  - *No:* remove it in step 9.
+- **Did a fix break something?**
+  - *Yes:* roll back first, tell the manager, then find out what the person really needs.
+  - *No:* report the process gaps in step 10.
+
+## Stop and escalate if
+
+<Simple>
+
+A key handed back should not open a door. If it still does, that is security's job, not a cleanup.
+
+</Simple>
+
+- A leaver's account signed in after the leave date.
+- A leaver still holds admin rights anywhere.
+- A leaver's access reaches personal data. Bring in the privacy contact.
+- HR and the identity provider disagree about who works here, and nobody can say who is right.
+- You need a permission for the review that you do not have. Ask for the narrowest one and wait.
+
+## Done means
+
+<Simple>
+
+You can say how many people of each kind the process handled correctly, and exactly where it leaks.
+
+</Simple>
+
+- [ ] A sample of leavers, movers and joiners, with HR dates.
+- [ ] A table of how the process should work, one row per system.
+- [ ] Each person checked per system: "none found", "found" or "not checked".
+- [ ] Open leaver access closed, with written OK and a way back.
+- [ ] Old mover access removed or given an end date.
+- [ ] Process gaps with counts, proposals and owners.
+- [ ] The HR list deleted or stored where your manager said.
+
+## Deliverable
+
+<Simple>
+
+A short report that counts people, not blame.
+
+</Simple>
+
+**Template**
+
+```text
+Joiner, mover, leaver review, <date>
+Sample:         <n> leavers, <n> movers, <n> joiners from <start> to <end>
+Systems:        <list>        Not checked: <list and reason>
+Leavers:        <n> with open access. Systems: <list>. Closed: <n>
+Movers:         <n> kept old access. Removed: <n>. Kept with end date: <n>
+Joiners:        <n> with rights outside their role
+Top gap:        <process step, count, proposed fix, owner>
+```
+
+**Filled-in example (fictional)**
+
+```text
+Joiner, mover, leaver review, 2027-01-02
+Sample:         24 leavers, 10 movers, 5 joiners from 2026-10-01 to 2026-12-31
+Systems:        Entra ID, AWS (4 accounts), Google Cloud (6 projects), ticket system
+                Not checked: payroll app, owner on leave until 2027-01-12
+Leavers:        6 with open access. 5 had an IAM user in AWS, 1 a role in Google Cloud. Closed: 6
+Movers:         7 kept old groups. Removed: 6. Kept with end date 2027-01-31: 1
+Joiners:        2 with rights outside their role, both without approval
+Top gap:        Moves never remove old access (7 of 10). Proposal: new manager confirms removal. Owner: IT lead
+```
+
+## Common mistakes
+
+<Simple>
+
+The process you were told about and the process that happens are often two different things. Test the second.
+
+</Simple>
+
+- **Testing the tool instead of the people.** Start from the HR list, not from the directory.
+- **Stopping at the identity provider.** IAM users, app logins and sessions live elsewhere [s4].
+- **Forgetting movers.** Leavers get attention. Movers quietly collect rights.
+- **Fixing in the wrong place.** If Entra provisions AWS, fix the group in Entra, not only in AWS.
+- **Naming people in the report to managers.** Count gaps per process step. Names go to the people who must fix them.
+- **Keeping the HR list.** Delete it when the review ends.
+
+## Real breaches where this would have helped
+
+<Simple>
+
+In each case, accounts that belonged to people outside the core team could reach more than they needed, or stayed valid too long.
+
+</Simple>
+
+- [France Travail (2024)](/cases/france-travail-2024/): attackers took over accounts of advisers at the partner Cap emploi, and the CNIL found that account authorisations were defined too broadly [s19]. Rampart infers that a process giving each joiner only the rights of their role would have limited what each stolen account could see.
+- [Snowflake customers (2024)](/cases/snowflake-customers-2024/): Mandiant says some infections started on contractor systems, and stolen credentials stayed valid, in some cases years after the theft [s20]. Rampart infers that a leaver process for contractors, not only for employees, would have closed some of these accounts.

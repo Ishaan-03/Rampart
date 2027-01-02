@@ -1,0 +1,40 @@
+id: ia5-dormant-accounts-unused-privileges
+nodes:
+  - { id: entra, type: step, step: entra-signins }
+  - { id: aws, type: step, step: aws-users }
+  - { id: gcp, type: step, step: gcp-deleted }
+  - { id: lastused, type: step, step: aws-last-accessed }
+  - { id: recs, type: step, step: gcp-recommendations }
+  - { id: judge, type: step, step: judge }
+  - { id: odd, type: decision, label: "Odd recent use on a quiet account?" }
+  - { id: escalate, type: stop, label: "Call the incident contact" }
+  - { id: needed, type: decision, label: "Still needed, or an exception?" }
+  - { id: keep, type: step, step: keep-clean }
+  - { id: off, type: step, step: switch-off }
+  - { id: trim, type: step, step: trim-roles }
+  - { id: broke, type: decision, label: "Did something break within 30 days?" }
+  - { id: delete, type: step, step: delete }
+  - { id: done, type: done }
+edges:
+  - { from: entra, to: aws }
+  - { from: aws, to: gcp }
+  - { from: gcp, to: lastused }
+  - { from: lastused, to: recs }
+  - { from: recs, to: judge }
+  - { from: judge, to: odd }
+  - { from: odd, to: escalate, when: "yes" }
+  - { from: odd, to: needed, when: "no" }
+  - { from: needed, to: keep, when: "yes, with a reason" }
+  - { from: needed, to: off, when: "no, or no answer" }
+  - { from: off, to: trim }
+  - { from: trim, to: broke }
+  - { from: broke, to: keep, when: "yes, switched back on" }
+  - { from: broke, to: delete, when: "no" }
+  - { from: delete, to: keep }
+  - { from: keep, to: done }
+drill:
+  wrong_moves:
+    - { at: entra, move: "Treat every user with an empty last sign-in date as never used", feedback: "The last successful sign-in is only recorded since 2023-12-01. Look at the other two dates and ask the owner." }
+    - { at: aws, move: "Remove the console password and call the user switched off", feedback: "Access keys keep working without a password. Attach a deny policy, which you can remove later." }
+    - { at: judge, move: "Switch off the emergency admin account, because nobody used it all year", feedback: "Emergency accounts are meant to look unused. Check them in the break-glass process instead." }
+    - { at: off, move: "Delete the quiet accounts at once to finish the sprint", feedback: "A deleted IAM user cannot be restored. Switch off, wait 30 days, then delete." }

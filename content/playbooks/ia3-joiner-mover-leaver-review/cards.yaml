@@ -1,0 +1,10 @@
+cards:
+  - { id: jml, front: "What are joiners, movers and leavers?", back: "People who start, change role, or leave. Each moment needs an access change.", section: "The task in plain words" }
+  - { id: cis-61, front: "What does CIS safeguard 6.1 ask for?", back: "A documented process, preferably automated, for giving access on hire or role change.", section: "The task in plain words" }
+  - { id: cis-62, front: "What does CIS safeguard 6.2 ask for?", back: "A process that removes access, by disabling accounts at once upon termination or role change.", section: "The task in plain words" }
+  - { id: hr-truth, front: "What do you test the directory against?", back: "The HR list of joiners, movers and leavers, with their dates.", section: "Steps" }
+  - { id: two-steps, front: "Which two steps does Microsoft give to cut off a user in Entra?", back: "Switch the account off, then revoke its sessions.", section: "Steps" }
+  - { id: token-hour, front: "How long can an Entra access token stay valid after you cut off a user?", back: "Until it expires, by default after one hour.", section: "Steps" }
+  - { id: outside-sso, front: "Name two places where leaver access survives a disabled Entra account.", back: "An IAM user in AWS with a key or password, and apps with their own logins.", section: "Steps" }
+  - { id: management-account, front: "From which AWS account must you list Identity Center account assignments?", back: "The management account of the organisation instance.", section: "Steps" }
+  - { id: lifecycle-licence, front: "Which licence do Entra lifecycle workflows need?", back: "Microsoft Entra ID Governance or Microsoft Entra Suite.", section: "Steps" }
